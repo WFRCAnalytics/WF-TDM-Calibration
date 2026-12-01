@@ -1,0 +1,358 @@
+---
+title: Calibration Run Log
+echo: false
+warning: false
+message: false
+---
+
+What was changed or tested in each calibration run. This page is **generated at
+render time** from `scenario-configs/*.yaml` (each run's description, TDM version, and
+parameter overrides, compared against the run before it), plus the hand-written notes in
+`scenario-configs/_notes.txt` (which cover the earlier runs, including C50-C64 that no
+longer have a YAML). TDM code changes between runs come from each run's recorded TDM
+commit (`runs/<run>/run_info/`) and the pinned `tdm/` submodule's history.
+
+Parameter changes show `old → new` against the **previous run that has a YAML**. A
+parameter marked *(new)* wasn't overridden in the previous run (so it ran at the TDM's own
+default), and *(removed)* means the override was dropped. To make this page more useful for
+future runs, put a real sentence in each new run's `description:` -- runs with only the
+generic "Calibration iteration Cnn" text show no summary.
+
+```{=html}
+<style>
+  /* keep run IDs ("C86") and counts on one line in the overview table */
+  #quarto-document-content table td:nth-child(1),
+  #quarto-document-content table th:nth-child(1),
+  #quarto-document-content table td:nth-child(3),
+  #quarto-document-content table td:nth-child(4) { white-space: nowrap; }
+</style>
+```
+
+```{python}
+import re
+import json
+import subprocess
+from pathlib import Path
+
+import yaml
+from IPython.display import Markdown, display
+
+repo_root = Path()
+CFG_DIR = repo_root / "scenario-configs"
+RUNS_DIR = repo_root / "runs"
+TDM_DIR = repo_root / "tdm"
+
+GENERIC_DESC = re.compile(r"^Calibration iteration C\d+, base year \d{4}\.?$")
+# control-center keys that change on every run purely because they embed the run id
+NOISY_CC = {"SpdFactor", "CapFactor", "runId"}
+
+
+def run_num(run_id):
+    return int(re.sub(r"\D", "", run_id))
+
+
+# ---- YAML configs ---------------------------------------------------------
+configs = {}
+for p in sorted(CFG_DIR.glob("C*.yaml"), key=lambda p: run_num(p.stem)):
+    with open(p, encoding="utf-8") as f:
+        configs[p.stem] = yaml.safe_load(f) or {}
+
+# ---- hand-written notes (C50-C69 etc.) -------------------------------------
+notes = {}
+notes_path = CFG_DIR / "_notes.txt"
+if notes_path.exists():
+    current = None
+    for line in notes_path.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^(C\d+):?\s*$", line)
+        if m:
+            current = m.group(1)
+            notes[current] = []
+        elif current is not None:
+            notes[current].append(line)
+    notes = {k: "\n".join(v).strip("\n") for k, v in notes.items() if "".join(v).strip()}
+
+all_runs = sorted(set(configs) | set(notes), key=run_num)
+
+
+# ---- TDM commit per run (from the newest recorded run_info) ---------------
+def resolved_tdm_commit(run_id):
+    info_dir = RUNS_DIR / run_id / "run_info"
+    if not info_dir.is_dir():
+        return None
+    for f in sorted(info_dir.glob("*.json"), reverse=True):
+        try:
+            info = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        commit = (info.get("tdm") or {}).get("resolved_commit")
+        if commit:
+            return commit
+    return None
+
+
+def tdm_log(prev_commit, commit, limit=8):
+    """One-line subjects of TDM commits in prev_commit..commit, or None if the
+    submodule/commits aren't available locally."""
+    if not (prev_commit and commit and prev_commit != commit and TDM_DIR.is_dir()):
+        return None
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(TDM_DIR), "log", f"--max-count={limit + 1}",
+             "--format=%h %s", f"{prev_commit}..{commit}"],
+            capture_output=True, text=True, timeout=20, check=True,
+        ).stdout.strip().splitlines()
+    except (subprocess.SubprocessError, OSError):
+        return None
+    return out or None
+
+
+def fmt(v):
+    return "`" + str(v) + "`"
+
+
+def diff_dict(prev, cur, skip=()):
+    """Lines describing changes from prev to cur (dicts), keyed by name."""
+    lines = []
+    prev, cur = prev or {}, cur or {}
+    for k in sorted(set(prev) | set(cur)):
+        if k in skip:
+            continue
+        if k not in prev:
+            lines.append(f"{fmt(k)}: {fmt(cur[k])} *(new)*")
+        elif k not in cur:
+            lines.append(f"{fmt(k)}: {fmt(prev[k])} *(removed)*")
+        elif prev[k] != cur[k]:
+            lines.append(f"{fmt(k)}: {fmt(prev[k])} → {fmt(cur[k])}")
+    return lines
+
+
+def one_line(text):
+    return " ".join(str(text).split())
+
+
+# ---- build per-run records --------------------------------------------------
+records = {}
+prev_cfg_id = None
+prev_commit = None
+for rid in all_runs:
+    cfg = configs.get(rid)
+    rec = {"id": rid, "has_yaml": cfg is not None}
+    commit = resolved_tdm_commit(rid)
+    rec["commit"] = commit
+    desc = one_line((cfg or {}).get("description") or "")
+    desc = "" if GENERIC_DESC.match(desc) else re.sub(
+        r"^Calibration iteration C\d+, base year \d{4}\.\s*", "", desc)
+    rec["desc"] = desc
+    rec["note"] = notes.get(rid, "")
+    if cfg is not None:
+        rec["tdm_ref"] = cfg.get("tdm_ref")
+        prev = configs.get(prev_cfg_id, {}) if prev_cfg_id else None
+        rec["prev_id"] = prev_cfg_id
+        if prev is not None:
+            rec["gp_changes"] = diff_dict(prev.get("general_parameter_overrides"),
+                                          cfg.get("general_parameter_overrides"))
+            rec["cc_changes"] = diff_dict(prev.get("control_center_overrides"),
+                                          cfg.get("control_center_overrides"), skip=NOISY_CC)
+            other = {k: (prev.get(k), cfg.get(k))
+                     for k in ("tdm_ref", "baseline_control_center", "driver_script",
+                               "start_at_label", "start_from_copy")
+                     if prev.get(k) != cfg.get(k)}
+            rec["other_changes"] = [f"{fmt(k)}: {fmt(a)} → {fmt(b)}" for k, (a, b) in other.items()
+                                    if k != "tdm_ref"]
+            # tags are often re-cut per run on the same commit, so compare
+            # resolved commits when both are known (tag names only as a fallback)
+            if commit and prev_commit:
+                rec["tdm_ref_changed"] = commit != prev_commit
+                rec["tdm_known"] = True
+            else:
+                rec["tdm_ref_changed"] = prev.get("tdm_ref") != cfg.get("tdm_ref")
+                rec["tdm_known"] = False
+        else:
+            rec["gp_changes"] = None
+            rec["cc_changes"] = None
+            rec["other_changes"] = []
+            rec["tdm_ref_changed"] = False
+            rec["n_gp"] = len(cfg.get("general_parameter_overrides") or {})
+        prev_cfg_id = rid
+    rec["tdm_log"] = tdm_log(prev_commit, commit)
+    if commit:
+        prev_commit = commit
+    records[rid] = rec
+
+
+# ---- SFAC/CFAC (speed/capacity factor) changes --------------------------------
+# These are TDM-side *input* changes (master network link attributes), so they
+# never show up as YAML overrides. Read from the same cached link table the
+# Highway Assignment report uses (runs/<run>/cache/sfac_cfac.parquet, gitignored,
+# built by report/preprocess/); 0 is the network's "no override" sentinel.
+SFAC_COLS = ["LINKID", "SEGID", "STREET", "FTCLASS", "CO_NAME", "SFAC", "CFAC"]
+
+
+def load_sfac_links(run_id):
+    p = RUNS_DIR / run_id / "cache" / "sfac_cfac.parquet"
+    if not p.exists():
+        return None
+    try:
+        import pandas as pd
+        return pd.read_parquet(p)[SFAC_COLS].drop_duplicates("LINKID").set_index("LINKID")
+    except Exception:
+        return None
+
+
+def fmt_factor(v):
+    return "none" if v == 0 else f"{v:g}"
+
+
+def sfac_cfac_changes(prev_links, cur_links, top=6):
+    """Dict summarising link-level SFAC/CFAC differences between two runs, or None."""
+    if prev_links is None or cur_links is None:
+        return None
+    x = prev_links.join(cur_links[["SFAC", "CFAC"]], rsuffix="_n", how="inner")
+    out = {"links": len(x)}
+    changed = (x["SFAC"] != x["SFAC_n"]) | (x["CFAC"] != x["CFAC_n"])
+    ch = x[changed]
+    out["n_links"] = len(ch)
+    out["n_segs"] = int(ch["SEGID"].nunique())
+    for c in ("SFAC", "CFAC"):
+        m = ch[c] != ch[c + "_n"]
+        y = ch[m]
+        out[c] = {
+            "total": int(m.sum()),
+            "set": int(((y[c] == 0) & (y[c + "_n"] != 0)).sum()),
+            "removed": int(((y[c] != 0) & (y[c + "_n"] == 0)).sum()),
+            "changed": int(((y[c] != 0) & (y[c + "_n"] != 0)).sum()),
+        }
+    lines = []
+    if len(ch):
+        g = (ch.groupby(["STREET", "CO_NAME"])
+               .agg(n=("SEGID", "size"), sf=("SFAC", "median"), sfn=("SFAC_n", "median"),
+                    cf=("CFAC", "median"), cfn=("CFAC_n", "median"))
+               .sort_values("n", ascending=False))
+        for (street, county), r in g.head(top).iterrows():
+            parts = []
+            if r.sf != r.sfn:
+                parts.append(f"SFAC {fmt_factor(r.sf)} → {fmt_factor(r.sfn)}")
+            if r.cf != r.cfn:
+                parts.append(f"CFAC {fmt_factor(r.cf)} → {fmt_factor(r.cfn)}")
+            lines.append(f"{street.strip()} ({str(county).title()}): {int(r.n)} links"
+                         + (f", {'; '.join(parts)}" if parts else ""))
+        if len(g) > top:
+            lines.append(f"*... and {len(g) - top} more street/county group(s)*")
+    out["top"] = lines
+    return out
+
+
+prev_links = None
+prev_links_id = None
+for rid in all_runs:
+    links = load_sfac_links(rid)
+    if links is not None:
+        records[rid]["sfac"] = sfac_cfac_changes(prev_links, links)
+        records[rid]["sfac_prev"] = prev_links_id
+        prev_links, prev_links_id = links, rid
+    else:
+        records[rid]["sfac"] = None
+        records[rid]["sfac_prev"] = None
+
+
+def summary(rec):
+    if rec["desc"]:
+        s = rec["desc"]
+    elif rec["note"]:
+        first = [l.strip() for l in rec["note"].splitlines() if l.strip()]
+        s = one_line(first[0]) if first else ""
+    elif rec.get("gp_changes") and not (rec.get("sfac") and rec["sfac"]["n_links"]):
+        s = f"{len(rec['gp_changes'])} parameter change(s)"
+    elif rec.get("sfac") and rec["sfac"]["n_links"]:
+        sf = rec["sfac"]
+        lead = sf["top"][0].split(":")[0] if sf["top"] else ""
+        s = f"SFAC/CFAC changed on {sf['n_segs']} segments" + (f" (mainly {lead})" if lead else "")
+        if rec.get("gp_changes"):
+            s = f"{len(rec['gp_changes'])} parameter change(s); " + s
+    else:
+        s = ""
+    s = s.replace("|", "\\|")
+    return s if len(s) <= 220 else s[:217].rstrip() + "..."
+
+
+# ---- overview table ---------------------------------------------------------
+rows = ["| Run | TDM ref | Param changes | SFAC/CFAC links changed | Summary |", "|---|---|---|---|---|"]
+for rid in reversed(all_runs):
+    r = records[rid]
+    ref = r.get("tdm_ref") or ""
+    if r.get("tdm_ref_changed"):
+        ref += " ⟳"
+    n = len(r["gp_changes"]) if r.get("gp_changes") is not None else ("" if not r["has_yaml"] else "—")
+    sf = r.get("sfac")
+    nsf = "" if sf is None else sf["n_links"]
+    rows.append(f"| [{rid}](#{rid.lower()}) | {ref} | {n} | {nsf} | {summary(r)} |")
+display(Markdown("\n".join(rows)))
+display(Markdown("⟳ = the TDM code differs from the previous run (different commit, or a different tag when commits aren't recorded). "
+                 "\"Param changes\" counts `general_parameter_overrides` that differ from the previous YAML. "
+                 "\"SFAC/CFAC links changed\" counts network links whose speed (SFAC) or capacity (CFAC) factor differs from the previous run's "
+                 "-- these are TDM-side input changes, so they don't appear as YAML parameters (blank = no cached data for that run)."))
+```
+
+```{python}
+#| output: asis
+def bullets(lines, limit=60):
+    out = [f"- {l}" for l in lines[:limit]]
+    if len(lines) > limit:
+        out.append(f"- *... and {len(lines) - limit} more*")
+    return "\n".join(out)
+
+
+parts = []
+for rid in reversed(all_runs):
+    r = records[rid]
+    s = [f"## {rid}\n"]
+    if r["desc"]:
+        s.append(r["desc"] + "\n")
+    if r["has_yaml"]:
+        ref = f"`{r['tdm_ref']}`"
+        if r["commit"]:
+            ref += f" (commit `{r['commit'][:8]}`)"
+        s.append(f"**TDM:** {ref}\n")
+        if r["tdm_log"]:
+            shown = r["tdm_log"][:8]
+            more = "\n- *... and more*" if len(r["tdm_log"]) > 8 else ""
+            s.append("TDM changes since the previous run:\n\n" + bullets(shown) + more + "\n")
+        elif r["tdm_ref_changed"]:
+            s.append("*TDM tag changed from the previous run (commit detail not available locally).*\n")
+        elif r.get("tdm_known"):
+            s.append("*Same TDM commit as the previous run (no model code change).*\n")
+        if r["gp_changes"] is None:
+            s.append(f"First YAML in the log: {r['n_gp']} general-parameter override(s) set. "
+                     "See the notes below (if any) for what changed relative to earlier runs.\n")
+        else:
+            if r["gp_changes"]:
+                s.append(f"**General parameter changes vs {r['prev_id']}:**\n\n" + bullets(r["gp_changes"]) + "\n")
+            else:
+                s.append(f"No general-parameter changes vs {r['prev_id']}.\n")
+            if r["cc_changes"]:
+                s.append("**Control Center override changes:**\n\n" + bullets(r["cc_changes"]) + "\n")
+            if r["other_changes"]:
+                s.append("**Other config changes:**\n\n" + bullets(r["other_changes"]) + "\n")
+    else:
+        s.append("*No YAML retained for this run; notes only.*\n")
+    sf = r.get("sfac")
+    if sf is not None:
+        if sf["n_links"] == 0:
+            s.append(f"**SFAC/CFAC (network speed/capacity factors) vs {r['sfac_prev']}:** no changes.\n")
+        else:
+            def part(name):
+                c = sf[name]
+                bits = [f"{c['set']} set" if c["set"] else "", f"{c['removed']} removed" if c["removed"] else "",
+                        f"{c['changed']} value changed" if c["changed"] else ""]
+                return f"{name} on {c['total']} links ({', '.join(b for b in bits if b)})" if c["total"] else ""
+            head = "; ".join(p for p in (part("SFAC"), part("CFAC")) if p)
+            s.append(f"**SFAC/CFAC (network speed/capacity factors) vs {r['sfac_prev']}:** "
+                     f"{head}; {sf['n_links']} links on {sf['n_segs']} segments in all. "
+                     "(\"none\" = the network's no-override sentinel, 0.)\n\n"
+                     + bullets(sf["top"]) + "\n")
+    if r["note"]:
+        s.append("**Notes:**\n\n```text\n" + r["note"] + "\n```\n")
+    parts.append("\n".join(s))
+
+print("\n".join(parts))
+```

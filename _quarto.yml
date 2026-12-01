@@ -6,6 +6,7 @@ project:
   brand: _extensions/WFRCAnalytics/wfrc-brand/brand.yml
   render:
     - "index.qmd"
+    - "calibration-runs.qmd"
     - "report/**/*.qmd"
   # report/data/basemap/ugrc-wfrc-lite.json is a static MapLibre style
   # fetched client-side (maplibregl.Map({style:
@@ -54,6 +55,7 @@ website:
           - report/2-distribution.qmd
           - report/3-modechoice.qmd
           - report/4-assignhwy.qmd
+      - calibration-runs.qmd
       - report/cvm-update.qmd
   navbar:
     logo-alt: "Wasatch Front Regional Council"
