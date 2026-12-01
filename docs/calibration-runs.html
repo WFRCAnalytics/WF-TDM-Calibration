@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Calibration Run Log – WF-TDM Calibration</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./report/cvm-update.html" rel="next">
+<link href="./report/4-assignhwy.html" rel="prev">
+<link href="site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wfrc-brand\assets\logo\abbreviated\WFRC_logo_abbreviated_color_transparent.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8caf6eaa0938078aad3b4e3e78d03e50.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-391dc9eaa9d5ee7385b50e8209b8eefe.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8caf6eaa0938078aad3b4e3e78d03e50.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-2f12c24eef4d44ea7b2dbbaa6dac09ea.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-3748cc10e89903ace486920e71f8c684.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-2f12c24eef4d44ea7b2dbbaa6dac09ea.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="Calibration Run Log – WF-TDM Calibration">
+<meta property="og:description" content="">
+<meta property="og:site_name" content="WF-TDM Calibration">
+<meta name="twitter:title" content="Calibration Run Log – WF-TDM Calibration">
+<meta name="twitter:description" content="">
+<meta name="twitter:creator" content="@wasatchcouncil">
+<meta name="twitter:site" content="@wasatchcouncil">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wfrc-brand\assets\logo\abbreviated\WFRC_logo_abbreviated_color_transparent.png" alt="Wasatch Front Regional Council" class="navbar-logo light-content">
+    <img src="site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wfrc-brand\assets\logo\abbreviated\WFRC_logo_abbreviated_white_transparent.png" alt="Wasatch Front Regional Council" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">WF-TDM Calibration</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-follow-us" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Follow Us</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-follow-us">    
+        <li>
+    <a class="dropdown-item" href="https://www.facebook.com/WasatchFrontRegionalCouncil/" target="_blank"><i class="bi bi-facebook" role="img">
+</i> 
+ <span class="dropdown-text">Facebook</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://twitter.com/wasatchcouncil/" target="_blank"><i class="bi bi-twitter-x" role="img">
+</i> 
+ <span class="dropdown-text">X (Twitter)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://www.instagram.com/wasatchfrontregionalcouncil/" target="_blank"><i class="bi bi-instagram" role="img">
+</i> 
+ <span class="dropdown-text">Instagram</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://www.linkedin.com/company/wasatch-front-regional-council/" target="_blank"><i class="bi bi-linkedin" role="img">
+</i> 
+ <span class="dropdown-text">LinkedIn</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://www.youtube.com/user/wfrcvideo/" target="_blank"><i class="bi bi-youtube" role="img">
+</i> 
+ <span class="dropdown-text">YouTube</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <div class="dropdown">
+      <a href="" title="" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label=""><i class="bi bi-github"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="https://github.com/WFRCAnalytics/WF-TDM-Calibration" target="_blank">
+            Source Code
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/issues/new" target="_blank">
+            Report a Bug
+            </a>
+          </li>
+      </ul>
+    </div>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./calibration-runs.html">Calibration Run Log</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wfrc-brand\assets\logo\stacked\WFRC_logo_stacked_color_transparent.png" alt="Wasatch Front Regional Council" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wfrc-brand\assets\logo\stacked\WFRC_logo_stacked_white_transparent.png" alt="Wasatch Front Regional Council" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">TDM Calibration Reports</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Reports</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./report/0-hhdisag-autoown.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Household Disaggregation and Auto Ownership</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./report/1-tripgen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trip Generation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./report/2-distribution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trip Distribution &amp; HBW Destination Choice</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./report/3-modechoice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mode Choice</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./report/4-assignhwy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Highway Assignment</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./calibration-runs.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Calibration Run Log</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./report/cvm-update.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Commercial Vehicle Model Update</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="2">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#c87" id="toc-c87" class="nav-link active" data-scroll-target="#c87">C87</a></li>
+  <li><a href="#c86" id="toc-c86" class="nav-link" data-scroll-target="#c86">C86</a></li>
+  <li><a href="#c85" id="toc-c85" class="nav-link" data-scroll-target="#c85">C85</a></li>
+  <li><a href="#c84" id="toc-c84" class="nav-link" data-scroll-target="#c84">C84</a></li>
+  <li><a href="#c83" id="toc-c83" class="nav-link" data-scroll-target="#c83">C83</a></li>
+  <li><a href="#c82" id="toc-c82" class="nav-link" data-scroll-target="#c82">C82</a></li>
+  <li><a href="#c81" id="toc-c81" class="nav-link" data-scroll-target="#c81">C81</a></li>
+  <li><a href="#c80" id="toc-c80" class="nav-link" data-scroll-target="#c80">C80</a></li>
+  <li><a href="#c79" id="toc-c79" class="nav-link" data-scroll-target="#c79">C79</a></li>
+  <li><a href="#c78" id="toc-c78" class="nav-link" data-scroll-target="#c78">C78</a></li>
+  <li><a href="#c77" id="toc-c77" class="nav-link" data-scroll-target="#c77">C77</a></li>
+  <li><a href="#c76" id="toc-c76" class="nav-link" data-scroll-target="#c76">C76</a></li>
+  <li><a href="#c75" id="toc-c75" class="nav-link" data-scroll-target="#c75">C75</a></li>
+  <li><a href="#c74" id="toc-c74" class="nav-link" data-scroll-target="#c74">C74</a></li>
+  <li><a href="#c73" id="toc-c73" class="nav-link" data-scroll-target="#c73">C73</a></li>
+  <li><a href="#c72" id="toc-c72" class="nav-link" data-scroll-target="#c72">C72</a></li>
+  <li><a href="#c71" id="toc-c71" class="nav-link" data-scroll-target="#c71">C71</a></li>
+  <li><a href="#c70" id="toc-c70" class="nav-link" data-scroll-target="#c70">C70</a></li>
+  <li><a href="#c69" id="toc-c69" class="nav-link" data-scroll-target="#c69">C69</a></li>
+  <li><a href="#c68" id="toc-c68" class="nav-link" data-scroll-target="#c68">C68</a></li>
+  <li><a href="#c67" id="toc-c67" class="nav-link" data-scroll-target="#c67">C67</a></li>
+  <li><a href="#c66" id="toc-c66" class="nav-link" data-scroll-target="#c66">C66</a></li>
+  <li><a href="#c65" id="toc-c65" class="nav-link" data-scroll-target="#c65">C65</a></li>
+  <li><a href="#c64" id="toc-c64" class="nav-link" data-scroll-target="#c64">C64</a></li>
+  <li><a href="#c63" id="toc-c63" class="nav-link" data-scroll-target="#c63">C63</a></li>
+  <li><a href="#c62" id="toc-c62" class="nav-link" data-scroll-target="#c62">C62</a></li>
+  <li><a href="#c61" id="toc-c61" class="nav-link" data-scroll-target="#c61">C61</a></li>
+  <li><a href="#c60" id="toc-c60" class="nav-link" data-scroll-target="#c60">C60</a></li>
+  <li><a href="#c59" id="toc-c59" class="nav-link" data-scroll-target="#c59">C59</a></li>
+  <li><a href="#c58" id="toc-c58" class="nav-link" data-scroll-target="#c58">C58</a></li>
+  <li><a href="#c57" id="toc-c57" class="nav-link" data-scroll-target="#c57">C57</a></li>
+  <li><a href="#c56" id="toc-c56" class="nav-link" data-scroll-target="#c56">C56</a></li>
+  <li><a href="#c55" id="toc-c55" class="nav-link" data-scroll-target="#c55">C55</a></li>
+  <li><a href="#c54" id="toc-c54" class="nav-link" data-scroll-target="#c54">C54</a></li>
+  <li><a href="#c53" id="toc-c53" class="nav-link" data-scroll-target="#c53">C53</a></li>
+  <li><a href="#c52" id="toc-c52" class="nav-link" data-scroll-target="#c52">C52</a></li>
+  <li><a href="#c51" id="toc-c51" class="nav-link" data-scroll-target="#c51">C51</a></li>
+  <li><a href="#c50" id="toc-c50" class="nav-link" data-scroll-target="#c50">C50</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content column-body" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Calibration Run Log</h1>
+</div>
+
+
+
+<div class="quarto-title-meta column-body">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>What was changed or tested in each calibration run. This page is <strong>generated at render time</strong> from <code>scenario-configs/*.yaml</code> (each run’s description, TDM version, and parameter overrides, compared against the run before it), plus the hand-written notes in <code>scenario-configs/_notes.txt</code> (which cover the earlier runs, including C50-C64 that no longer have a YAML). TDM code changes between runs come from each run’s recorded TDM commit (<code>runs/&lt;run&gt;/run_info/</code>) and the pinned <code>tdm/</code> submodule’s history.</p>
+<p>Parameter changes show <code>old → new</code> against the <strong>previous run that has a YAML</strong>. A parameter marked <em>(new)</em> wasn’t overridden in the previous run (so it ran at the TDM’s own default), and <em>(removed)</em> means the override was dropped. To make this page more useful for future runs, put a real sentence in each new run’s <code>description:</code> – runs with only the generic “Calibration iteration Cnn” text show no summary.</p>
+<style>
+  /* keep run IDs ("C86") and counts on one line in the overview table */
+  #quarto-document-content table td:nth-child(1),
+  #quarto-document-content table th:nth-child(1),
+  #quarto-document-content table td:nth-child(3),
+  #quarto-document-content table td:nth-child(4) { white-space: nowrap; }
+</style>
+<div id="2d26b4aa" class="cell" data-execution_count="1">
+<div class="cell-output cell-output-display cell-output-markdown">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th>Run</th>
+<th>TDM ref</th>
+<th>Param changes</th>
+<th>SFAC/CFAC links changed</th>
+<th>Summary</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="#c87">C87</a></td>
+<td>calib/C85</td>
+<td>4</td>
+<td>0</td>
+<td>Same as C86 (region-wide CV trip gen calibration) plus county-specific MD/HV calibFac adjustments from C86’s remaining VMT gaps vs.&nbsp;AADT-based county targets: Salt Lake HV x1.086, Davis HV x0.941, Utah MD and HV x0.94…</td>
+</tr>
+<tr class="even">
+<td><a href="#c86">C86</a></td>
+<td>calib/C85</td>
+<td>15</td>
+<td>0</td>
+<td>Region-wide commercial vehicle trip generation calibration to county-wide VMT targets (AADT-based: modeled AWDT VMT / FAC_WDAVG), PC held constant. Scales every county’s calibFac_LT_* by 1.606, calibFac_MD_* by 1.044,…</td>
+</tr>
+<tr class="odd">
+<td><a href="#c85">C85</a></td>
+<td>calib/C85</td>
+<td>2</td>
+<td>0</td>
+<td>Remove one-way bump factors (OneWayBump_Spd and OneWayBump_Cap) that were added in C84 to try to fix a mode choice calibration issue, since they are no longer needed after the mode choice calibration was fixed in C84.</td>
+</tr>
+<tr class="even">
+<td><a href="#c84">C84</a></td>
+<td>calib/C84 ⟳</td>
+<td>0</td>
+<td>281</td>
+<td>SFAC/CFAC changed on 29 segments (mainly I-15 (Utah))</td>
+</tr>
+<tr class="odd">
+<td><a href="#c83">C83</a></td>
+<td>calib/sfac-cfac ⟳</td>
+<td>0</td>
+<td>372</td>
+<td>SFAC/CFAC changed on 29 segments (mainly HOV I-15 (Utah))</td>
+</tr>
+<tr class="even">
+<td><a href="#c82">C82</a></td>
+<td>calib/sfac-cfac ⟳</td>
+<td>0</td>
+<td>539</td>
+<td>SFAC/CFAC changed on 83 segments (mainly I-15 (Utah))</td>
+</tr>
+<tr class="odd">
+<td><a href="#c81">C81</a></td>
+<td>calib/sfac-cfac</td>
+<td>0</td>
+<td>96</td>
+<td>SFAC/CFAC changed on 21 segments (mainly Univ Pkwy (Utah))</td>
+</tr>
+<tr class="even">
+<td><a href="#c80">C80</a></td>
+<td>calib/sfac-cfac</td>
+<td>0</td>
+<td>33</td>
+<td>SFAC/CFAC changed on 7 segments (mainly Center St (Utah))</td>
+</tr>
+<tr class="odd">
+<td><a href="#c79">C79</a></td>
+<td>calib/sfac-cfac</td>
+<td>0</td>
+<td>368</td>
+<td>SFAC/CFAC changed on 59 segments (mainly I-15 (Utah))</td>
+</tr>
+<tr class="even">
+<td><a href="#c78">C78</a></td>
+<td>calib/sfac-cfac</td>
+<td>0</td>
+<td>495</td>
+<td>SFAC/CFAC changed on 65 segments (mainly I-15 (Utah))</td>
+</tr>
+<tr class="odd">
+<td><a href="#c77">C77</a></td>
+<td>calib/sfac-cfac</td>
+<td>0</td>
+<td>560</td>
+<td>SFAC/CFAC changed on 76 segments (mainly I-215 (Salt Lake))</td>
+</tr>
+<tr class="even">
+<td><a href="#c76">C76</a></td>
+<td>calib/sfac-cfac</td>
+<td>0</td>
+<td>397</td>
+<td>SFAC/CFAC changed on 70 segments (mainly Bangerter (Salt Lake))</td>
+</tr>
+<tr class="odd">
+<td><a href="#c75">C75</a></td>
+<td>calib/sfac-cfac ⟳</td>
+<td>0</td>
+<td>260</td>
+<td>SFAC/CFAC changed on 40 segments (mainly Legacy Pk (Davis))</td>
+</tr>
+<tr class="even">
+<td><a href="#c74">C74</a></td>
+<td>calib/C74 ⟳</td>
+<td>0</td>
+<td>416</td>
+<td>SFAC/CFAC changed on 59 segments (mainly Frontage (Salt Lake))</td>
+</tr>
+<tr class="odd">
+<td><a href="#c73">C73</a></td>
+<td>calib/C73 ⟳</td>
+<td>0</td>
+<td>506</td>
+<td>SFAC/CFAC changed on 76 segments (mainly Bangerter (Salt Lake))</td>
+</tr>
+<tr class="even">
+<td><a href="#c72">C72</a></td>
+<td>calib/C72 ⟳</td>
+<td>1</td>
+<td>432</td>
+<td>1 parameter change(s); SFAC/CFAC changed on 87 segments (mainly 1300 Sout (Salt Lake))</td>
+</tr>
+<tr class="odd">
+<td><a href="#c71">C71</a></td>
+<td>calib/C71 ⟳</td>
+<td>46</td>
+<td></td>
+<td>46 parameter change(s)</td>
+</tr>
+<tr class="even">
+<td><a href="#c70">C70</a></td>
+<td>calib/C70 ⟳</td>
+<td>1</td>
+<td></td>
+<td>1 parameter change(s)</td>
+</tr>
+<tr class="odd">
+<td><a href="#c69">C69</a></td>
+<td>calib/C69 ⟳</td>
+<td>1</td>
+<td></td>
+<td>model: tdm_ref calib/C69 – tag not fetched from the TDM remote yet, so resolved commit/model change unknown as of this writing</td>
+</tr>
+<tr class="even">
+<td><a href="#c68">C68</a></td>
+<td>calib/C68 ⟳</td>
+<td>7</td>
+<td></td>
+<td>model: tdm_ref calib/C68, same TDM commit as C67 (1ed76c0a) - no model change</td>
+</tr>
+<tr class="odd">
+<td><a href="#c67">C67</a></td>
+<td>calib/C67 ⟳</td>
+<td>12</td>
+<td></td>
+<td>model: tdm_ref calib/C67, same TDM commit as C66 (1ed76c0a) - no model change</td>
+</tr>
+<tr class="even">
+<td><a href="#c66">C66</a></td>
+<td>calib/C66 ⟳</td>
+<td>16</td>
+<td></td>
+<td>model: tdm_ref calib/C66, TDM moved 9327763b -&gt; 1ed76c0a (“chore: Copy over calibrated mode choice constants”) – bakes C65’s calibrated MC constants directly into the model</td>
+</tr>
+<tr class="odd">
+<td><a href="#c65">C65</a></td>
+<td>calib/C65</td>
+<td>—</td>
+<td></td>
+<td>model: tdm_ref calib/C65, TDM moved 554f01ce -&gt; 9327763b (“chore: Prep mode choice constants for calibration”) – new TDM commit enabling mode-choice calibration keys</td>
+</tr>
+<tr class="even">
+<td><a href="#c64">C64</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>start with C61</td>
+</tr>
+<tr class="odd">
+<td><a href="#c63">C63</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>Want to test some capacity adjustments rather than just freeflow speed adjustments</td>
+</tr>
+<tr class="even">
+<td><a href="#c62">C62</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>6% high on freeway, 6% low on arterial</td>
+</tr>
+<tr class="odd">
+<td><a href="#c61">C61</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>Calibration iteration C61, base year 2023. Tests calibFac_ff_spd_ExpwyFwy</td>
+</tr>
+<tr class="even">
+<td><a href="#c60">C60</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>condition to remedy: freeway volumes 10% high and non-freeways 7% low, also local bus boardings are low</td>
+</tr>
+<tr class="odd">
+<td><a href="#c59">C59</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>skip changes in C58 and start with base C57</td>
+</tr>
+<tr class="even">
+<td><a href="#c58">C58</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>test: With fixed assignment code (uses truck calib facs now), use original CVM adjustments</td>
+</tr>
+<tr class="odd">
+<td><a href="#c57">C57</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>model: tdm_ref calib/C57, same TDM commit as C56 (e8c933f9) - no model change</td>
+</tr>
+<tr class="even">
+<td><a href="#c56">C56</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>model: tdm_ref calib/C56, TDM moved 74c2be11 -&gt; e8c933f9 (“fix: Apply county truck cost calibration factors in assignment”)</td>
+</tr>
+<tr class="odd">
+<td><a href="#c55">C55</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>model: tdm_ref calib/C55, same TDM commit as C54 (74c2be11) - no model change</td>
+</tr>
+<tr class="even">
+<td><a href="#c54">C54</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>model: tdm_ref calib/C54, TDM moved 97d5ac7d -&gt; 74c2be11 (“feature: Add calibration factors for external volumes”)</td>
+</tr>
+<tr class="odd">
+<td><a href="#c53">C53</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>model: tdm_ref calib/C53, same TDM commit as C52 (97d5ac7d) - no model change</td>
+</tr>
+<tr class="even">
+<td><a href="#c52">C52</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>model: tdm_ref calib/C52, same TDM commit as C51 (97d5ac7d) - no model change</td>
+</tr>
+<tr class="odd">
+<td><a href="#c51">C51</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>model: tdm_ref calib/C51, TDM moved 24f1556e -&gt; 97d5ac7d (“Add county calibration factors for LT,MD,HV commercial vehicles”)</td>
+</tr>
+<tr class="even">
+<td><a href="#c50">C50</a></td>
+<td></td>
+<td></td>
+<td></td>
+<td>model: tdm_ref calib/C50, TDM commit 24f1556e “feature: Updates for run automation” (same as calib/C50-start)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output cell-output-display cell-output-markdown">
+<p>⟳ = the TDM code differs from the previous run (different commit, or a different tag when commits aren’t recorded). “Param changes” counts <code>general_parameter_overrides</code> that differ from the previous YAML. “SFAC/CFAC links changed” counts network links whose speed (SFAC) or capacity (CFAC) factor differs from the previous run’s – these are TDM-side input changes, so they don’t appear as YAML parameters (blank = no cached data for that run).</p>
+</div>
+</div>
+<section id="c87" class="level2">
+<h2 class="anchored" data-anchor-id="c87">C87</h2>
+<p>Same as C86 (region-wide CV trip gen calibration) plus county-specific MD/HV calibFac adjustments from C86’s remaining VMT gaps vs.&nbsp;AADT-based county targets: Salt Lake HV x1.086, Davis HV x0.941, Utah MD and HV x0.941. LT, PC, and the other MD/HV factors unchanged from C86.</p>
+<p><strong>TDM:</strong> <code>calib/C85</code> (commit <code>bb06f236</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C86:</strong></p>
+<ul>
+<li><code>calibFac_HV_DA</code>: <code>0.856</code> → <code>0.806</code></li>
+<li><code>calibFac_HV_SL</code>: <code>3.121</code> → <code>3.389</code></li>
+<li><code>calibFac_HV_UT</code>: <code>0.826</code> → <code>0.777</code></li>
+<li><code>calibFac_MD_UT</code>: <code>1.2</code> → <code>1.129</code></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C86:</strong> no changes.</p>
+</section>
+<section id="c86" class="level2">
+<h2 class="anchored" data-anchor-id="c86">C86</h2>
+<p>Region-wide commercial vehicle trip generation calibration to county-wide VMT targets (AADT-based: modeled AWDT VMT / FAC_WDAVG), PC held constant. Scales every county’s calibFac_LT_* by 1.606, calibFac_MD_* by 1.044, and calibFac_HV_* by 1.007 relative to the GeneralParameters.block values C85 ran with. No other changes from C85 (same TDM ref, same SFAC/CFAC).</p>
+<p><strong>TDM:</strong> <code>calib/C85</code> (commit <code>bb06f236</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C85:</strong></p>
+<ul>
+<li><code>calibFac_HV_BE</code>: <code>3.021</code> <em>(new)</em></li>
+<li><code>calibFac_HV_DA</code>: <code>0.856</code> <em>(new)</em></li>
+<li><code>calibFac_HV_SL</code>: <code>3.121</code> <em>(new)</em></li>
+<li><code>calibFac_HV_UT</code>: <code>0.826</code> <em>(new)</em></li>
+<li><code>calibFac_HV_WE</code>: <code>2.114</code> <em>(new)</em></li>
+<li><code>calibFac_LT_BE</code>: <code>1.847</code> <em>(new)</em></li>
+<li><code>calibFac_LT_DA</code>: <code>1.703</code> <em>(new)</em></li>
+<li><code>calibFac_LT_SL</code>: <code>1.606</code> <em>(new)</em></li>
+<li><code>calibFac_LT_UT</code>: <code>1.606</code> <em>(new)</em></li>
+<li><code>calibFac_LT_WE</code>: <code>2.811</code> <em>(new)</em></li>
+<li><code>calibFac_MD_BE</code>: <code>0.762</code> <em>(new)</em></li>
+<li><code>calibFac_MD_DA</code>: <code>2.61</code> <em>(new)</em></li>
+<li><code>calibFac_MD_SL</code>: <code>0.96</code> <em>(new)</em></li>
+<li><code>calibFac_MD_UT</code>: <code>1.2</code> <em>(new)</em></li>
+<li><code>calibFac_MD_WE</code>: <code>0.752</code> <em>(new)</em></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C85:</strong> no changes.</p>
+</section>
+<section id="c85" class="level2">
+<h2 class="anchored" data-anchor-id="c85">C85</h2>
+<p>Remove one-way bump factors (OneWayBump_Spd and OneWayBump_Cap) that were added in C84 to try to fix a mode choice calibration issue, since they are no longer needed after the mode choice calibration was fixed in C84.</p>
+<p><strong>TDM:</strong> <code>calib/C85</code> (commit <code>bb06f236</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C84:</strong></p>
+<ul>
+<li><code>OneWayBump_Cap</code>: <code>1.0</code> <em>(new)</em></li>
+<li><code>OneWayBump_Spd</code>: <code>1.0</code> <em>(new)</em></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C84:</strong> no changes.</p>
+</section>
+<section id="c84" class="level2">
+<h2 class="anchored" data-anchor-id="c84">C84</h2>
+<p><strong>TDM:</strong> <code>calib/C84</code> (commit <code>bb06f236</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>bb06f236 Increase drive-to-CRT RUNFACTORS</li>
+<li>63b2626a refactor: Move hard-coded truck speed reduction to GeneralParameters.block</li>
+<li>df5719ac fix: Use truck-specific travel time in VHT/VHD calcs across the model</li>
+<li>85f6e9f0 feature: Add TAZ facility-based metrics, QC checks, and vizTool updates</li>
+</ul>
+<p>No general-parameter changes vs C83.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C83:</strong> SFAC on 281 links (63 set, 110 removed, 108 value changed); CFAC on 281 links (63 set, 110 removed, 108 value changed); 281 links on 29 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>I-15 (Utah): 163 links, SFAC 1.05 → 1.1; CFAC 1.05 → 1.1</li>
+<li>HOV I-15 (Davis): 56 links, SFAC 0.95 → none; CFAC 0.95 → none</li>
+<li>I-15 (Davis): 54 links, SFAC 0.95 → none; CFAC 0.95 → none</li>
+<li>Bangerter (Salt Lake): 8 links, SFAC 0.9 → 1.1; CFAC 0.9 → 1.1</li>
+</ul>
+</section>
+<section id="c83" class="level2">
+<h2 class="anchored" data-anchor-id="c83">C83</h2>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>a2c1d189</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>a2c1d189 refactor: Move hard-coded truck speed reduction to GeneralParameters.block</li>
+<li>b1e714df fix: Use truck-specific travel time in VHT/VHD calcs across the model</li>
+<li>a1728f77 feature: Add TAZ facility-based metrics, QC checks, and vizTool updates</li>
+</ul>
+<p>No general-parameter changes vs C82.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C82:</strong> SFAC on 372 links (370 set, 2 value changed); CFAC on 372 links (370 set, 2 value changed); 372 links on 29 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>HOV I-15 (Utah): 156 links, SFAC none → 1.05; CFAC none → 1.05</li>
+<li>I-15 (Utah): 102 links, SFAC none → 1.05; CFAC none → 1.05</li>
+<li>HOV I-15 (Davis): 56 links, SFAC none → 0.95; CFAC none → 0.95</li>
+<li>I-15 (Davis): 54 links, SFAC none → 0.95; CFAC none → 0.95</li>
+<li>Eagle Rid (Davis): 4 links, SFAC none → 0.75; CFAC none → 0.75</li>
+</ul>
+</section>
+<section id="c82" class="level2">
+<h2 class="anchored" data-anchor-id="c82">C82</h2>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>8c6932ae</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>8c6932ae feature: Add trip/facility-basis disclaimers for shared attribute codes</li>
+<li>65d9ae17 feature: Re-enable TAZ-based trip metrics and add VMT/VHT/VHD quality checks</li>
+<li>38363804 feature: Add TAZ facility-based VMT/VHT/VHD/lane-mile metrics</li>
+</ul>
+<p>No general-parameter changes vs C81.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C81:</strong> SFAC on 501 links (405 removed, 96 value changed); CFAC on 504 links (4 set, 370 removed, 130 value changed); 539 links on 83 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>I-15 (Utah): 155 links, SFAC 1.15 → none; CFAC 1.15 → none</li>
+<li>I-15 (Davis): 67 links, SFAC 1.1 → none; CFAC 1.1 → none</li>
+<li>Harrison (Weber): 54 links, SFAC 0.95 → none; CFAC 0.95 → none</li>
+<li>Univ Pkwy (Utah): 44 links, SFAC 0.9 → none; CFAC 0.9 → none</li>
+<li>800N Orem (Utah): 36 links, CFAC 1.15 → 1.1</li>
+<li>Blank (Salt Lake): 33 links, SFAC 0.9 → 0.85; CFAC 0.9 → 0.85</li>
+<li><em>… and 9 more street/county group(s)</em></li>
+</ul>
+</section>
+<section id="c81" class="level2">
+<h2 class="anchored" data-anchor-id="c81">C81</h2>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>725a1bea</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p>No general-parameter changes vs C80.</p>
+<p><strong>Control Center override changes:</strong></p>
+<ul>
+<li><code>CoresAvailable</code>: <code>8</code> → <code>12</code></li>
+</ul>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>start_at_label</code>: <code>STEP3</code> → <code>STEP0</code></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C80:</strong> SFAC on 82 links (44 set, 2 removed, 36 value changed); CFAC on 64 links (44 set, 2 removed, 18 value changed); 96 links on 21 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>Univ Pkwy (Utah): 44 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>800N Orem (Utah): 38 links, SFAC 1.15 → 1.1</li>
+<li>Center St (Utah): 14 links, CFAC 0.75 → 0.66</li>
+</ul>
+</section>
+<section id="c80" class="level2">
+<h2 class="anchored" data-anchor-id="c80">C80</h2>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>725a1bea</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p>No general-parameter changes vs C79.</p>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>start_at_label</code>: <code>STEP0</code> → <code>STEP3</code></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C79:</strong> SFAC on 10 links (10 set); CFAC on 33 links (10 set, 23 value changed); 33 links on 7 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>Center St (Utah): 23 links, CFAC 0.9 → 0.75</li>
+<li>Univ Ave (Utah): 10 links, SFAC none → 0.9; CFAC none → 0.75</li>
+</ul>
+</section>
+<section id="c79" class="level2">
+<h2 class="anchored" data-anchor-id="c79">C79</h2>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>725a1bea</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p>No general-parameter changes vs C78.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C78:</strong> SFAC on 368 links (137 set, 231 value changed); CFAC on 368 links (144 set, 224 value changed); 368 links on 59 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>I-15 (Utah): 154 links, SFAC 1.1 → 1.15; CFAC 1.1 → 1.15</li>
+<li>Harrison (Weber): 54 links, SFAC none → 0.95; CFAC none → 0.95</li>
+<li>Legacy Pk (Davis): 48 links, SFAC 0.95 → 0.93; CFAC 0.95 → 0.93</li>
+<li>800N Orem (Utah): 38 links, SFAC 1.1 → 1.15; CFAC 1.1 → 1.15</li>
+<li>Univ Ave (Utah): 26 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>I-15 (Salt Lake): 21 links, SFAC none → 0.95; CFAC none → 0.95</li>
+<li><em>… and 4 more street/county group(s)</em></li>
+</ul>
+</section>
+<section id="c78" class="level2">
+<h2 class="anchored" data-anchor-id="c78">C78</h2>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>725a1bea</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p>No general-parameter changes vs C77.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C77:</strong> SFAC on 222 links (222 value changed); CFAC on 495 links (273 set, 222 value changed); 495 links on 65 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>I-15 (Utah): 133 links, CFAC none → 1.1</li>
+<li>Frontage (Salt Lake): 84 links, SFAC 0.85 → 0.9; CFAC 0.85 → 0.9</li>
+<li>I-15 (Davis): 67 links, CFAC none → 1.1</li>
+<li>MVC (Salt Lake): 53 links, SFAC 0.85 → 0.9; CFAC 0.85 → 0.9</li>
+<li>Legacy Pk (Davis): 48 links, SFAC 0.92 → 0.95; CFAC 0.92 → 0.95</li>
+<li>I-80 (Salt Lake): 41 links, CFAC none → 1.1</li>
+<li><em>… and 6 more street/county group(s)</em></li>
+</ul>
+</section>
+<section id="c77" class="level2">
+<h2 class="anchored" data-anchor-id="c77">C77</h2>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>725a1bea</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p>No general-parameter changes vs C76.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C76:</strong> SFAC on 495 links (494 set, 1 removed); CFAC on 117 links (117 set); 560 links on 76 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>I-215 (Salt Lake): 162 links, SFAC none → 1.1</li>
+<li>I-15 (Utah): 91 links, SFAC none → 1.1</li>
+<li>I-80 (Salt Lake): 73 links, SFAC none → 1.1</li>
+<li>I-15 (Davis): 67 links, SFAC none → 1.1</li>
+<li>800N Orem (Utah): 32 links, CFAC none → 1.1</li>
+<li>I-15 (Weber): 30 links, SFAC none → 1.1</li>
+<li><em>… and 8 more street/county group(s)</em></li>
+</ul>
+</section>
+<section id="c76" class="level2">
+<h2 class="anchored" data-anchor-id="c76">C76</h2>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>725a1bea</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p>No general-parameter changes vs C75.</p>
+<p><strong>Control Center override changes:</strong></p>
+<ul>
+<li><code>CoresAvailable</code>: <code>8</code> <em>(new)</em></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C75:</strong> SFAC on 397 links (192 set, 205 removed); CFAC on 263 links (72 set, 191 removed); 397 links on 70 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>Bangerter (Salt Lake): 89 links, SFAC none → 1.1; CFAC none → 1.1</li>
+<li>Univ Ave (Utah): 66 links, SFAC 0.9 → none; CFAC 0.9 → none</li>
+<li>Univ Pkwy (Utah): 48 links, SFAC 0.9 → none; CFAC 0.9 → none</li>
+<li>I-15 (Utah): 44 links, SFAC none → 1.1</li>
+<li>Blank (Salt Lake): 33 links, SFAC none → 0.9</li>
+<li>Freedom Bl (Utah): 28 links, SFAC 0.85 → none; CFAC 0.45 → none</li>
+<li><em>… and 9 more street/county group(s)</em></li>
+</ul>
+</section>
+<section id="c75" class="level2">
+<h2 class="anchored" data-anchor-id="c75">C75</h2>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>725a1bea</code>)</p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p>No general-parameter changes vs C74.</p>
+<p><strong>Control Center override changes:</strong></p>
+<ul>
+<li><code>MasterPrefix</code>: <code>WFv1000_MasterNet_20260430_sfac_cfac</code> → <code>../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac</code></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C74:</strong> SFAC on 260 links (143 set, 59 removed, 58 value changed); CFAC on 174 links (109 set, 7 removed, 58 value changed); 260 links on 40 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>Legacy Pk (Davis): 48 links, SFAC 0.95 → 0.92; CFAC 0.95 → 0.92</li>
+<li>Univ Ave (Utah): 34 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>800N Orem (Utah): 34 links, SFAC none → 1.1</li>
+<li>HOV I-15 (Utah): 26 links, SFAC 1.1 → none</li>
+<li>I-15 (Utah): 26 links, SFAC 1.1 → none</li>
+<li>500 West (Utah): 22 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li><em>… and 9 more street/county group(s)</em></li>
+</ul>
+</section>
+<section id="c74" class="level2">
+<h2 class="anchored" data-anchor-id="c74">C74</h2>
+<p><strong>TDM:</strong> <code>calib/C74</code> (commit <code>ec681e00</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>ec681e00 Add next round of SFAC and CFAC tests</li>
+</ul>
+<p>No general-parameter changes vs C73.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C73:</strong> SFAC on 396 links (52 set, 83 removed, 261 value changed); CFAC on 364 links (20 set, 83 removed, 261 value changed); 416 links on 59 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>Frontage (Salt Lake): 84 links, SFAC 0.9 → 0.85; CFAC 0.9 → 0.85</li>
+<li>Bangerter (Salt Lake): 79 links, SFAC 0.9 → none; CFAC 0.9 → none</li>
+<li>MVC (Salt Lake): 53 links, SFAC 0.9 → 0.85; CFAC 0.9 → 0.85</li>
+<li>Legacy Pk (Davis): 48 links, SFAC 0.9 → 0.95; CFAC 0.9 → 0.95</li>
+<li>Univ Ave (Utah): 32 links, CFAC none → 0.8</li>
+<li>I-15 (Utah): 26 links, SFAC none → 1.1</li>
+<li><em>… and 8 more street/county group(s)</em></li>
+</ul>
+</section>
+<section id="c73" class="level2">
+<h2 class="anchored" data-anchor-id="c73">C73</h2>
+<p><strong>TDM:</strong> <code>calib/C73</code> (commit <code>d9f36214</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>d9f36214 Add first round of SFAC and CFAC tests</li>
+</ul>
+<p>No general-parameter changes vs C72.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C72:</strong> SFAC on 506 links (506 set); CFAC on 506 links (506 set); 506 links on 76 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>Bangerter (Salt Lake): 153 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>Frontage (Salt Lake): 85 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>MVC (Salt Lake): 53 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>Univ Pkwy (Utah): 48 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>Legacy Pk (Davis): 48 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>US-89 (Weber): 27 links, SFAC none → 0.8; CFAC none → 0.8</li>
+<li><em>… and 13 more street/county group(s)</em></li>
+</ul>
+</section>
+<section id="c72" class="level2">
+<h2 class="anchored" data-anchor-id="c72">C72</h2>
+<p><strong>TDM:</strong> <code>calib/C72</code> (commit <code>a9190bff</code>)</p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>General parameter changes vs C71:</strong></p>
+<ul>
+<li><code>CALIB_MC</code>: <code>1</code> → <code>0</code></li>
+</ul>
+<p><strong>Control Center override changes:</strong></p>
+<ul>
+<li><code>MasterPrefix</code>: <code>WFv1000_MasterNet_20260430_sfac_cfac</code> <em>(new)</em></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C71:</strong> SFAC on 432 links (432 removed); CFAC on 2 links (2 removed); 432 links on 87 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>1300 Sout (Salt Lake): 56 links, SFAC 0.8 → none</li>
+<li>US-89 (Davis): 44 links, SFAC 0.82 → none</li>
+<li>800 South (Salt Lake): 36 links, SFAC 0.8 → none</li>
+<li>Legacy Pk (Davis): 32 links, SFAC 0.95 → none</li>
+<li>900 South (Salt Lake): 26 links, SFAC 0.8 → none</li>
+<li>SR-193 (Davis): 26 links, SFAC 1.2 → none</li>
+<li><em>… and 19 more street/county group(s)</em></li>
+</ul>
+</section>
+<section id="c71" class="level2">
+<h2 class="anchored" data-anchor-id="c71">C71</h2>
+<p><strong>TDM:</strong> <code>calib/C71</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>General parameter changes vs C70:</strong></p>
+<ul>
+<li><code>DA_FwyTruckCostFac</code>: <code>1.3</code> <em>(removed)</em></li>
+<li><code>DA_NonFwyTruckCostFac</code>: <code>0.75</code> <em>(removed)</em></li>
+<li><code>DA_RampTruckPenAdd</code>: <code>1.42</code> <em>(removed)</em></li>
+<li><code>SL_FwyTruckCostFac</code>: <code>1.15</code> <em>(removed)</em></li>
+<li><code>SL_NonFwyTruckCostFac</code>: <code>0.95</code> <em>(removed)</em></li>
+<li><code>SL_RampTruckPenAdd</code>: <code>0.65</code> <em>(removed)</em></li>
+<li><code>WE_NonFwyTruckCostFac</code>: <code>1.25</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3604</code>: <code>1.15</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3606</code>: <code>1.1</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3609</code>: <code>1.2</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3612</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3614</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3620</code>: <code>1.23</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3628</code>: <code>1.1</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3604</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3606</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3609</code>: <code>1.2</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3612</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3614</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3620</code>: <code>1.23</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3628</code>: <code>1.11</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3604</code>: <code>1.82</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3606</code>: <code>1.2</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3609</code>: <code>1.1</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3612</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3614</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3620</code>: <code>1.23</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3628</code>: <code>1.11</code> <em>(removed)</em></li>
+<li><code>calibFac_HV_BE</code>: <code>3.0</code> <em>(removed)</em></li>
+<li><code>calibFac_HV_DA</code>: <code>0.85</code> <em>(removed)</em></li>
+<li><code>calibFac_HV_SL</code>: <code>3.1</code> <em>(removed)</em></li>
+<li><code>calibFac_HV_UT</code>: <code>0.82</code> <em>(removed)</em></li>
+<li><code>calibFac_HV_WE</code>: <code>2.1</code> <em>(removed)</em></li>
+<li><code>calibFac_LT_BE</code>: <code>1.15</code> <em>(removed)</em></li>
+<li><code>calibFac_LT_DA</code>: <code>1.06</code> <em>(removed)</em></li>
+<li><code>calibFac_LT_SL</code>: <code>1.0</code> <em>(removed)</em></li>
+<li><code>calibFac_LT_UT</code>: <code>1.0</code> <em>(removed)</em></li>
+<li><code>calibFac_LT_WE</code>: <code>1.75</code> <em>(removed)</em></li>
+<li><code>calibFac_MD_BE</code>: <code>0.73</code> <em>(removed)</em></li>
+<li><code>calibFac_MD_DA</code>: <code>2.5</code> <em>(removed)</em></li>
+<li><code>calibFac_MD_SL</code>: <code>0.92</code> <em>(removed)</em></li>
+<li><code>calibFac_MD_UT</code>: <code>1.15</code> <em>(removed)</em></li>
+<li><code>calibFac_MD_WE</code>: <code>0.72</code> <em>(removed)</em></li>
+<li><code>calibFac_ff_spd_ArtColLoc</code>: <code>0.9</code> <em>(removed)</em></li>
+<li><code>calibFac_ff_spd_ExpwyFwy</code>: <code>0.95</code> <em>(removed)</em></li>
+<li><code>calibFac_mc_transit_share</code>: <code>1.23</code> <em>(removed)</em></li>
+</ul>
+<p><strong>Control Center override changes:</strong></p>
+<ul>
+<li><code>Run_vizTool</code>: <code>0</code> → <code>1</code></li>
+<li><code>keyOutputPrfx</code>: <code>_</code> <em>(removed)</em></li>
+</ul>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>baseline_control_center</code>: <code>_ControlCenter - BY_2023.block</code> → <code>_ControlCenter - Base_2023.block</code></li>
+<li><code>start_at_label</code>: <code>STEP4_11</code> → <code>STEP0</code></li>
+<li><code>start_from_copy</code>: <code>C69</code> → <code>None</code></li>
+</ul>
+</section>
+<section id="c70" class="level2">
+<h2 class="anchored" data-anchor-id="c70">C70</h2>
+<p><strong>TDM:</strong> <code>calib/C70</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>General parameter changes vs C69:</strong></p>
+<ul>
+<li><code>calibFac_mc_transit_share</code>: <code>1.23</code> <em>(new)</em></li>
+</ul>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>start_at_label</code>: <code>STEP4_05</code> → <code>STEP4_11</code></li>
+<li><code>start_from_copy</code>: <code>C68</code> → <code>C69</code></li>
+</ul>
+</section>
+<section id="c69" class="level2">
+<h2 class="anchored" data-anchor-id="c69">C69</h2>
+<p><strong>TDM:</strong> <code>calib/C69</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>General parameter changes vs C68:</strong></p>
+<ul>
+<li><code>CALIB_MC</code>: <code>1</code> <em>(new)</em></li>
+</ul>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>start_at_label</code>: <code>STEP0</code> → <code>STEP4_05</code></li>
+<li><code>start_from_copy</code>: <code>None</code> → <code>C68</code></li>
+</ul>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>model: tdm_ref calib/C69 -- tag not fetched from the TDM remote yet, so resolved commit/model change unknown as of this writing
+yaml: general_parameter_overrides commented "# same as C68" -- LT/MD/HV/truck-cost/ramp-penalty/Ext factors all unchanged from C68 -- plus a new MC_CALIB: 1. CAUTION: likely a typo -- GeneralParameters.block's real key is CALIB_MC (as used in C65), not MC_CALIB, so this override will fail tdmcalib's key validation as currently written. Also declares start_from_copy: C69 (self-referential -- seeds this run's own working folder from C69's own most recent successful run) + start_at_label STEP4_05, to redo mode-choice-onward without rerunning steps 1-4.05 -- but no runs/C69 folder or successful C69 attempt exists yet, so start_from_copy has no source to copy from as currently configured</code></pre>
+</section>
+<section id="c68" class="level2">
+<h2 class="anchored" data-anchor-id="c68">C68</h2>
+<p><strong>TDM:</strong> <code>calib/C68</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>General parameter changes vs C67:</strong></p>
+<ul>
+<li><code>calibFac_Ext_PL_3609</code>: <code>1.0</code> → <code>1.1</code></li>
+<li><code>calibFac_HV_DA</code>: <code>1.1</code> → <code>0.85</code></li>
+<li><code>calibFac_HV_SL</code>: <code>2.9</code> → <code>3.1</code></li>
+<li><code>calibFac_HV_UT</code>: <code>0.85</code> → <code>0.82</code></li>
+<li><code>calibFac_HV_WE</code>: <code>2.2</code> → <code>2.1</code></li>
+<li><code>calibFac_MD_SL</code>: <code>0.87</code> → <code>0.92</code></li>
+<li><code>calibFac_MD_WE</code>: <code>0.75</code> → <code>0.72</code></li>
+</ul>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>model: tdm_ref calib/C68, same TDM commit as C67 (1ed76c0a) - no model change
+yaml: MD_WE 0.75-&gt;0.72 ("a little less"), MD_SL 0.87-&gt;0.92 ("a little more"); HV_WE 2.20-&gt;2.10 ("a little less"), HV_DA 1.10-&gt;0.85 ("way less HV"), HV_SL 2.90-&gt;3.10 ("a little more"), HV_UT 0.85-&gt;0.82 ("a little less"); Ext_PL_3609 (I-84 Morgan) un-locked, 1.00-&gt;1.10 ("Low VMT in Weber suggest need more externals")
+note: first run attempt crashed (no resolved model completion report in _RunTime.txt); second attempt was still running as of this writing</code></pre>
+</section>
+<section id="c67" class="level2">
+<h2 class="anchored" data-anchor-id="c67">C67</h2>
+<p><strong>TDM:</strong> <code>calib/C67</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>General parameter changes vs C66:</strong></p>
+<ul>
+<li><code>DA_RampTruckPenAdd</code>: <code>1.35</code> → <code>1.42</code></li>
+<li><code>calibFac_HV_BE</code>: <code>2.93</code> → <code>3.0</code></li>
+<li><code>calibFac_HV_DA</code>: <code>1.25</code> → <code>1.1</code></li>
+<li><code>calibFac_HV_SL</code>: <code>3.0</code> → <code>2.9</code></li>
+<li><code>calibFac_HV_UT</code>: <code>0.89</code> → <code>0.85</code></li>
+<li><code>calibFac_HV_WE</code>: <code>2.27</code> → <code>2.2</code></li>
+<li><code>calibFac_LT_WE</code>: <code>1.5</code> → <code>1.75</code></li>
+<li><code>calibFac_MD_BE</code>: <code>0.75</code> → <code>0.73</code></li>
+<li><code>calibFac_MD_DA</code>: <code>3.0</code> → <code>2.5</code></li>
+<li><code>calibFac_MD_SL</code>: <code>0.97</code> → <code>0.87</code></li>
+<li><code>calibFac_MD_UT</code>: <code>1.2</code> → <code>1.15</code></li>
+<li><code>calibFac_MD_WE</code>: <code>0.9</code> → <code>0.75</code></li>
+</ul>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>model: tdm_ref calib/C67, same TDM commit as C66 (1ed76c0a) - no model change
+yaml: LT_WE 1.50-&gt;1.75 ("Weber needs more volume", third straight bump); MD_BE 0.75-&gt;0.73, MD_WE 0.90-&gt;0.75 (direction reversed: "Weber needs a little less MD volume"), MD_DA 3.00-&gt;2.50, MD_SL 0.97-&gt;0.87, MD_UT 1.20-&gt;1.15 (all "a little less MD"); HV_BE 2.93-&gt;3.00, HV_WE 2.27-&gt;2.20, HV_DA 1.25-&gt;1.10 ("Davis needs less HV"), HV_SL 3.00-&gt;2.90, HV_UT 0.89-&gt;0.85; DA_RampTruckPenAdd 1.35-&gt;1.42; all Ext_* factors unchanged (still locked in)</code></pre>
+</section>
+<section id="c66" class="level2">
+<h2 class="anchored" data-anchor-id="c66">C66</h2>
+<p><strong>TDM:</strong> <code>calib/C66</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>General parameter changes vs C65:</strong></p>
+<ul>
+<li><code>CALIB_MC</code>: <code>1</code> <em>(removed)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBC_PK</code>: <code>20</code> <em>(removed)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBO_OK</code>: <code>20</code> <em>(removed)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBO_PK</code>: <code>20</code> <em>(removed)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBW_OK</code>: <code>20</code> <em>(removed)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBW_PK</code>: <code>20</code> <em>(removed)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_NHB_OK</code>: <code>20</code> <em>(removed)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_NHB_PK</code>: <code>20</code> <em>(removed)</em></li>
+<li><code>DA_RampTruckPenAdd</code>: <code>1.5</code> → <code>1.35</code></li>
+<li><code>SL_FwyTruckCostFac</code>: <code>1.25</code> → <code>1.15</code></li>
+<li><code>SL_RampTruckPenAdd</code>: <code>0.75</code> → <code>0.65</code></li>
+<li><code>calibFac_Ext_MD_3628</code>: <code>1.15</code> → <code>1.11</code></li>
+<li><code>calibFac_Ext_PL_3604</code>: <code>1.6</code> → <code>1.82</code></li>
+<li><code>calibFac_Ext_PL_3628</code>: <code>1.25</code> → <code>1.11</code></li>
+<li><code>calibFac_LT_WE</code>: <code>1.3</code> → <code>1.5</code></li>
+<li><code>calibFac_mc_transit_share</code>: <code>1.23</code> <em>(removed)</em></li>
+</ul>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>model: tdm_ref calib/C66, TDM moved 9327763b -&gt; 1ed76c0a ("chore: Copy over calibrated mode choice constants") -- bakes C65's calibrated MC constants directly into the model
+yaml: dropped calibFac_mc_transit_share/CALIB_MC/CALIB_MC_BREAK_ITER_* now that the MC constants are baked into TDM (no more MC calibration loop needed); LT_WE 1.30-&gt;1.50 (still "Weber needs more volume"); DA_RampTruckPenAdd 1.50-&gt;1.35; SL_FwyTruckCostFac 1.25-&gt;1.15 ("went too far move down"); SL_RampTruckPenAdd 0.75-&gt;0.65; Ext_PL_3604 1.60-&gt;1.82 ("still low on FWY for PC/LT trucks CCS #613 is south of Brigham City, so have to add desired difference to external"); Ext_3606/3609/3612/3614/3620 all marked "LOCKED IN" at their C65 values; Ext_PL_3628 1.25-&gt;1.11, Ext_MD_3628 1.15-&gt;1.11 ("CCS #638. REDUCE!!")</code></pre>
+</section>
+<section id="c65" class="level2">
+<h2 class="anchored" data-anchor-id="c65">C65</h2>
+<p><strong>TDM:</strong> <code>calib/C65</code></p>
+<p>First YAML in the log: 54 general-parameter override(s) set. See the notes below (if any) for what changed relative to earlier runs.</p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>model: tdm_ref calib/C65, TDM moved 554f01ce -&gt; 9327763b ("chore: Prep mode choice constants for calibration") -- new TDM commit enabling mode-choice calibration keys
+yaml: LT_WE 1.15-&gt;1.30 ("Weber needs more volume"); SL_RampTruckPenAdd 0.55-&gt;0.75 (further step in fixing previous wrong-direction adjustment); added Ext_PL_3606 (US-91 Logan) at 1.20 ("Model showing 25,000 and CCS showing 30,000"); Ext_PL_3609 (I-84 Morgan) reduced to 1.00 ("Reduce to 1.0 and LOCK IN. LENGTH DATA SAYS 18000 daily but model is around 28"); Ext_3612 (Tooele) "LOCKED IN. LINES UP WELL WITH CCS"; added Ext_3614 (I-80 Summit) "LOCKED IN. GOOD FOR SEPT WEEKDAY VOLUMES"; Ext_3620 (Provo Canyon) and Ext_3628 (I-15 Juab) both bumped up a bit; first use of mode-choice calibration -- new calibFac_mc_transit_share: 1.23 ("need about 4% increase in transit trips") plus CALIB_MC: 1 and CALIB_MC_BREAK_ITER_* (all set to 20) to actually turn on the TDM's new MC calibration loop
+note: first run attempt crashed mid-model; second attempt succeeded</code></pre>
+</section>
+<section id="c64" class="level2">
+<h2 class="anchored" data-anchor-id="c64">C64</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>start with C61 
+calibFac_Ext_PL_3604: 1.50-&gt;1.60 # I-15 Box Elder - Still low on FWY for PC/LT trucks
+WE_NonFwyTruckCostFac: 1.00-&gt;1.25 # try to avoid heavy truck cut through Weber urban areas
+SL_RampTruckPenAdd: 0.25-&gt;0.55 # to get trucks off freeways (fixing previous wrong direction adjustment)
+calibFac_MD_SL: 0.97 # to get more medium trucks in Salt Lake County</code></pre>
+</section>
+<section id="c63" class="level2">
+<h2 class="anchored" data-anchor-id="c63">C63</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>    Want to test some capacity adjustments rather than just freeflow speed adjustments
+    Testing a 5% reduction in capacity of FT 2-7</code></pre>
+</section>
+<section id="c62" class="level2">
+<h2 class="anchored" data-anchor-id="c62">C62</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>    6% high on freeway, 6% low on arterial
+    4% low on Mocd choice
+    10% reduction in freefow speed on freeways
+    5% increase in mode choice trip calibration factor</code></pre>
+</section>
+<section id="c61" class="level2">
+<h2 class="anchored" data-anchor-id="c61">C61</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>  Calibration iteration C61, base year 2023. Tests calibFac_ff_spd_ExpwyFwy
+  (new TDM factor covering FT 12-15 expressways and FT 20-42
+  freeways/managed-motorways/ramps) at 0.95 -- a 5% freeflow speed reduction
+  -- to see whether freeway/expressway free-flow speed being too high is
+  contributing to freeway volumes running high (per C60's "freeway volumes
+  10% high, non-freeways 7% low" finding).</code></pre>
+</section>
+<section id="c60" class="level2">
+<h2 class="anchored" data-anchor-id="c60">C60</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>condition to remedy: freeway volumes 10% high and non-freeways 7% low, also local bus boardings are low
+yaml: adjusted RampPenWeight: 2.50 from 2.00 to get traffic from freeways onto arterials
+weight for mode choice calibrations, since this may run in under 5 hours without mode choice</code></pre>
+</section>
+<section id="c59" class="level2">
+<h2 class="anchored" data-anchor-id="c59">C59</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>skip changes in C58 and start with base C57
+condition to remedy: low calibration speeds across all time periods with a cluster on the shortest trips being faster in model than observed
+model: tdm_ref calib/C59, TDM moved e8c933f9 -&gt; 554f01ce (2 commits: "Add freeflow speed calibration factor for arterials/collectors/locals", "fix: Replace hard-coded CO_FIPS with variable")
+yaml: restored C57's calibFac_LT/MD/HV_*, truck cost/ramp penalty, and calibFac_Ext_* values (undoing C58's reset)
+add 90% reduction factor to arterial and collector streets FT 2-7
+yaml: new calibFac_ff_spd_ArtColLoc: 0.9 (enabled by the freeflow speed calib factor TDM change above)
+result: now freeflow speeds are under 5% high in AM, PM, and EV. MD speeds are 7+ high. </code></pre>
+</section>
+<section id="c58" class="level2">
+<h2 class="anchored" data-anchor-id="c58">C58</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>test: With fixed assignment code (uses truck calib facs now), use original CVM adjustments
+model: tdm_ref calib/C58, same TDM commit as C57 (e8c933f9 fix: Apply county truck cost calibration factors in assignment) - no model change
+yaml: reset all calibFac_LT/MD/HV_* to 1.00 (was C57's tuned values); dropped DA_/SL_ truck cost + ramp penalty factors and all calibFac_Ext_* (external station) factors entirely
+results: not a better change</code></pre>
+</section>
+<section id="c57" class="level2">
+<h2 class="anchored" data-anchor-id="c57">C57</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>model: tdm_ref calib/C57, same TDM commit as C56 (e8c933f9) - no model change
+yaml: DA_RampTruckPenAdd 1.70-&gt;1.25, SL_RampTruckPenAdd 0.45-&gt;0.25; Ext_3612 (Tooele) PL/MD/HV 1.10-&gt;1.05; added new Ext_3614 (I-80 Summit) factors; Ext_3628 (I-15 Juab) MD/HV retuned 1.25/1.15 -&gt; 1.15/1.10</code></pre>
+</section>
+<section id="c56" class="level2">
+<h2 class="anchored" data-anchor-id="c56">C56</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>model: tdm_ref calib/C56, TDM moved 74c2be11 -&gt; e8c933f9 ("fix: Apply county truck cost calibration factors in assignment")
+yaml: MD_DA 0.90-&gt;3.00, MD_UT 1.06-&gt;1.20, HV_DA 2.50-&gt;1.50, HV_SL 4.05-&gt;3.00 (re-tuned now that truck cost calib factors actually apply in assignment per the TDM fix); DA_FwyTruckCostFac reverted to C51 values per that same fix; added new Ext_* stations 3609 (I-84 Morgan/Summit) and 3620 (Provo Canyon); Ext_3604/3612/3628 retuned</code></pre>
+</section>
+<section id="c55" class="level2">
+<h2 class="anchored" data-anchor-id="c55">C55</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>model: tdm_ref calib/C55, same TDM commit as C54 (74c2be11) - no model change
+yaml: start_at_label STEP3 -&gt; STEP0; retuned per inline comments -- LT_BE 1.49-&gt;1.15, LT_WE 1.22-&gt;1.15 ("will leave some to external adjustment instead"); LT_UT 0.89-&gt;1.00 ("already high, but don't believe HPMS VMT target; CCS too low"); MD_DA 5.08-&gt;0.90 and HV_DA 6.02-&gt;2.50 ("reduce freeway factor to reduce over-prediction ... in C54"); Ext_PL_3604 1.10-&gt;1.25 ("under-predicted in C54"), Ext_MD_3604 1.10-&gt;1.00 ("revert to maintain Box Elder/Weber balance"); added new Ext_*_3628 (I-15 Juab) factors</code></pre>
+</section>
+<section id="c54" class="level2">
+<h2 class="anchored" data-anchor-id="c54">C54</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>model: tdm_ref calib/C54, TDM moved 97d5ac7d -&gt; 74c2be11 ("feature: Add calibration factors for external volumes")
+yaml: start_at_label STEP0 -&gt; STEP3; added first calibFac_Ext_* factors (3604 Box Elder, 3612 Tooele) enabled by the new external-volume calib feature</code></pre>
+</section>
+<section id="c53" class="level2">
+<h2 class="anchored" data-anchor-id="c53">C53</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>model: tdm_ref calib/C53, same TDM commit as C52 (97d5ac7d) - no model change
+yaml: retuned calibFac_LT/MD/HV_* (e.g. LT_BE 1.20-&gt;1.49, MD_DA 7.50-&gt;5.08, HV_DA 6.85-&gt;6.02, HV_SL 3.88-&gt;4.05); no truck cost/ramp penalty changes</code></pre>
+</section>
+<section id="c52" class="level2">
+<h2 class="anchored" data-anchor-id="c52">C52</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>model: tdm_ref calib/C52, same TDM commit as C51 (97d5ac7d) - no model change
+yaml: first use of general_parameter_overrides -- initial calibFac_LT/MD/HV_* by county plus DA_/SL_ truck cost and ramp penalty factors</code></pre>
+</section>
+<section id="c51" class="level2">
+<h2 class="anchored" data-anchor-id="c51">C51</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>model: tdm_ref calib/C51, TDM moved 24f1556e -&gt; 97d5ac7d ("Add county calibration factors for LT,MD,HV commercial vehicles")
+       calibration factors added here, but would have been better to put at 1.0 in model and then put as overrides in yaml
+yaml: start_at_label STEP6 -&gt; STEP0; still no general_parameter_overrides set even though the new calibFac_* keys are now available in TDM</code></pre>
+</section>
+<section id="c50" class="level2">
+<h2 class="anchored" data-anchor-id="c50">C50</h2>
+<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>Notes:</strong></p>
+<pre class="text"><code>model: tdm_ref calib/C50, TDM commit 24f1556e "feature: Updates for run automation" (same as calib/C50-start)
+yaml: no general_parameter_overrides yet -- just baseline control_center_overrides (UserName/UserCompany/keyOutputPrfx); start_at_label STEP6</code></pre>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/wfrcanalytics\.github\.io\/WF-TDM-Calibration\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation column-body">
+  <div class="nav-page nav-page-previous">
+      <a href="./report/4-assignhwy.html" class="pagination-link" aria-label="Highway Assignment">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Highway Assignment</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./report/cvm-update.html" class="pagination-link" aria-label="Commercial Vehicle Model Update">
+        <span class="nav-page-text">Commercial Vehicle Model Update</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2025 <a href="https://wfrc.utah.gov/">Wasatch Front Regional Council</a></p>
+</div>   
+    <div class="nav-footer-center">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/WFRCAnalytics/" target="_blank">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.facebook.com/WasatchFrontRegionalCouncil/" target="_blank">
+      <i class="bi bi-facebook" role="img" aria-label="Facebook">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://twitter.com/wasatchcouncil/" target="_blank">
+      <i class="bi bi-twitter-x" role="img" aria-label="X (Twitter)">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.instagram.com/wasatchfrontregionalcouncil/" target="_blank">
+      <i class="bi bi-instagram" role="img" aria-label="Instagram">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/company/wasatch-front-regional-council/" target="_blank">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.youtube.com/user/wfrcvideo/" target="_blank">
+      <i class="bi bi-youtube" role="img" aria-label="YouTube">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link" href="https://wfrcanalytics.github.io/contact/" target="_blank">
+<p>Contact</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="https://wfrcanalytics.github.io/license/" target="_blank">
+<p>License</p>
+</a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
