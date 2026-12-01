@@ -2859,6 +2859,23 @@ _fac = _fac.where(~_bad_fac, 1.0)
 for _c in ['DY_VMT', 'DY_VMT_PC', 'DY_VMT_LT', 'DY_VMT_MD', 'DY_VMT_HV']:
     mod_vmt_df[_c] = mod_vmt_df[_c] / _fac
 
+# 1b. HPMS functional-class overrides (VMT validation only). The TDM codes some
+#     routes as Freeway (FT >= 30) that HPMS -- and so the VMT targets -- list as
+#     Principal Arterial (e.g. US-89 in Davis County). Reclassify those segments
+#     here so they're compared against the matching target class. Applies to this
+#     VMT rollup only; the network's own FT/FTCLASS is untouched. Routes are
+#     matched on the SEGID route prefix (SEGID = "<route>_<milepost>...").
+#     Each entry: route prefix -> {from TDM FTCLASS: to HPMS FTCLASS}.
+HPMS_FTCLASS_OVERRIDES = {
+    '0089': {'Freeway': 'Principal Arterial'},  # US-89
+}
+_route = mod_vmt_df['SEGID'].astype(str).str.split('_').str[0]
+for _rt, _remap in HPMS_FTCLASS_OVERRIDES.items():
+    _hit = (_route == _rt) & mod_vmt_df['FTCLASS'].isin(list(_remap))
+    print(f"HPMS FTCLASS override, route {_rt}: {int(_hit.sum())} segment rows reclassified "
+          f"({mod_vmt_df.loc[_hit, 'DY_VMT'].sum():,.0f} AADT-VMT)")
+    mod_vmt_df.loc[_hit, 'FTCLASS'] = mod_vmt_df.loc[_hit, 'FTCLASS'].map(_remap)
+
 mod_vmt_df['PCLT'] = mod_vmt_df['DY_VMT_PC'] + mod_vmt_df['DY_VMT_LT']
 mod_vmt_df['MD'] = mod_vmt_df['DY_VMT_MD']
 mod_vmt_df['HV'] = mod_vmt_df['DY_VMT_HV']
@@ -3465,7 +3482,7 @@ html`<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/mapl
 
 ### Screenline Comparison
 
-Screenlines aggregate volumes across every facility crossing a corridor into one crossing total, smoothing out segment-level count noise for a bigger-picture check on the model's overall travel pattern by corridor. Modeled totals come straight from the TDM's own per-run `Summary_Screenline.csv` (built by summing `Summary_SEGID.csv` up to each `ScreenlineID` via a segment-to-screenline crosswalk, both produced fresh every run). Observed totals reuse the same 2023 AADT-based target built for the VMT comparison above, aggregated up to screenline level via that same crosswalk, then split across AM/MD/PM/EV using the model's own period shares (the raw CCS-derived observed data is daily-only).
+Screenlines aggregate volumes across every facility crossing a corridor into one crossing total, smoothing out segment-level count noise for a bigger-picture check on the model's overall travel pattern by corridor. Modeled totals come straight from the TDM's own per-run `Summary_Screenline.csv` (built by summing `Summary_SEGID.csv` up to each `ScreenlineID` via a segment-to-screenline crosswalk, with the crosswalk built during the TDM's network prep). Observed totals use the **HPMS segment-level volumes** (2023 AADT on each HPMS segment) already built into the target for the VMT comparison above: each segment's AADT is converted to an average-weekday volume (× weekday factor) and split by vehicle type, then summed to screenline level via that same crosswalk. Only segments with an HPMS volume contribute to the observed total. Because the observed target is a daily value, the comparison is daily only (no period breakdown).
 
 ```{python}
 # ---------------------------------------------------------
@@ -3526,58 +3543,27 @@ screenline_obs_daily_long = (
     .rename(columns={"AWDT": "Observed_DY"})
 )
 
-# Modeled side: melt Summary_Screenline.csv's wide AM/MD/PM/EV/DY_Vol_* columns
-# into long ScreenlineID x calib_run x PERIOD x vehType -> Modeled.
-screenline_periods = ["AM", "MD", "PM", "EV", "DY"]
+# Modeled side: melt Summary_Screenline.csv's wide DY_Vol_* columns into long
+# ScreenlineID x calib_run x vehType -> Modeled. Daily only -- the observed
+# target (AADT2023 x FAC_WDAVG) is a daily value with no period breakdown, so
+# no period comparison is made.
 screenline_veh_types = ["PCLT", "MD", "HV"]
-screenline_model_long_parts = []
-for period in screenline_periods:
-    part = screenline_model_df[["ScreenlineID", "calib_run"]].copy()
-    part["PCLT"] = (
-        screenline_model_df[f"{period}_Vol_PC"] + screenline_model_df[f"{period}_Vol_LT"]
-    )
-    for veh in ["MD", "HV"]:
-        part[veh] = screenline_model_df[f"{period}_Vol_{veh}"]
-    part["All"] = part[screenline_veh_types].sum(axis=1)
-    part["MDHV"] = part["MD"] + part["HV"]
-    part["PERIOD"] = period
-    screenline_model_long_parts.append(part)
-
-screenline_model_long = pd.concat(screenline_model_long_parts, ignore_index=True)
+screenline_model_long = screenline_model_df[["ScreenlineID", "calib_run"]].copy()
+screenline_model_long["PCLT"] = screenline_model_df["DY_Vol_PC"] + screenline_model_df["DY_Vol_LT"]
+for veh in ["MD", "HV"]:
+    screenline_model_long[veh] = screenline_model_df[f"DY_Vol_{veh}"]
+screenline_model_long["All"] = screenline_model_long[screenline_veh_types].sum(axis=1)
+screenline_model_long["MDHV"] = screenline_model_long["MD"] + screenline_model_long["HV"]
 screenline_model_long = screenline_model_long.melt(
-    id_vars=["ScreenlineID", "calib_run", "PERIOD"],
+    id_vars=["ScreenlineID", "calib_run"],
     value_vars=["All", "PCLT", "MD", "HV", "MDHV"],
     var_name="vehType",
     value_name="Modeled",
 )
 
-# Allocate the daily observed total across periods using each run's own
-# modeled period share, then join back to Modeled for the final comparison.
-screenline_model_share = screenline_model_long.merge(
-    screenline_model_long[screenline_model_long["PERIOD"] == "DY"][
-        ["ScreenlineID", "calib_run", "vehType", "Modeled"]
-    ].rename(columns={"Modeled": "Modeled_DY"}),
-    on=["ScreenlineID", "calib_run", "vehType"],
-    how="left",
-)
-screenline_model_share["Period_Share"] = np.where(
-    screenline_model_share["Modeled_DY"] > 0,
-    screenline_model_share["Modeled"] / screenline_model_share["Modeled_DY"],
-    0,
-)
-
-screenline_obs_long = screenline_model_share.merge(
-    screenline_obs_daily_long, on=["ScreenlineID", "vehType"], how="left"
-)
-screenline_obs_long["Observed"] = np.where(
-    screenline_obs_long["PERIOD"] == "DY",
-    screenline_obs_long["Observed_DY"],
-    screenline_obs_long["Observed_DY"] * screenline_obs_long["Period_Share"],
-)
-
 screenline_compare = screenline_model_long.merge(
-    screenline_obs_long[["ScreenlineID", "calib_run", "PERIOD", "vehType", "Observed"]],
-    on=["ScreenlineID", "calib_run", "PERIOD", "vehType"],
+    screenline_obs_daily_long.rename(columns={"Observed_DY": "Observed"}),
+    on=["ScreenlineID", "vehType"],
     how="inner",
 )
 screenline_compare["Observed"] = screenline_compare["Observed"].round(0)
@@ -3593,9 +3579,6 @@ screenline_compare = screenline_compare.merge(screenline_counties, on="Screenlin
 screenline_compare["COUNTY_NAME"] = screenline_compare["COUNTY_NAME"].fillna("Other")
 screenline_compare["Screenline_Label"] = screenline_compare["ScreenlineID"].astype(str)
 screenline_compare["ScreenlineKey"] = screenline_compare["ScreenlineID"].map(normalize_screenline_id)
-screenline_compare["PERIOD_LABEL"] = screenline_compare["PERIOD"].map(
-    {"AM": "AM", "MD": "MD", "PM": "PM", "EV": "EV", "DY": "Daily"}
-)
 
 # Screenline geometry (static reference, not run-specific).
 gdf_screenlines = gpd.read_file(config_paths["path_in_screenlines"]).to_crs("EPSG:4326")
@@ -3645,11 +3628,6 @@ screenlineCountyOptions = {
   return order.filter(c => vals.has(c))
 }
 
-viewof screenlinePeriod = Inputs.select(
-  new Map([["Daily", "DY"], ["AM Peak", "AM"], ["Midday", "MD"], ["PM Peak", "PM"], ["Evening", "EV"]]),
-  {label: "Period:", value: "DY"}
-)
-
 viewof screenlineVehicle = Inputs.select(
   new Map([["All Vehicles", "All"], ["Cars + Light CV", "PCLT"], ["Medium CV", "MD"], ["Heavy CV", "HV"], ["Medium + Heavy CV", "MDHV"]]),
   {label: "Vehicle:", value: "All"}
@@ -3665,7 +3643,6 @@ viewof screenlineCounty = Inputs.select(
 screenline_filtered = screenline_compare.filter(
   d =>
     d.calib_run === globalCalibRun &&
-    d.PERIOD === screenlinePeriod &&
     d.vehType === screenlineVehicle &&
     (
       screenlineCounty === "All Counties" ||
@@ -3702,11 +3679,11 @@ Plot.plot({
   height: 520,
   grid: true,
   x: {
-    label: `Observed ${screenlinePeriod === "DY" ? "Daily" : screenlinePeriod} Screenline Volume (000s)`,
+    label: "Observed Daily Screenline Volume (000s)",
     domain: [0, max_screenline_k * 1.05]
   },
   y: {
-    label: `Modeled ${screenlinePeriod === "DY" ? "Daily" : screenlinePeriod} Screenline Volume (000s)`,
+    label: "Modeled Daily Screenline Volume (000s)",
     domain: [0, max_screenline_k * 1.05]
   },
   marks: [
