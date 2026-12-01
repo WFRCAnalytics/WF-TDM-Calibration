@@ -95,6 +95,27 @@ def _iter_omx_sources(omx_path: Path):
     yield from split_paths
 
 
+def _iter_omx_matrices(omx_path, matrix_names):
+    """Yields (mat_name, 2-D float array) for each name in matrix_names,
+    one at a time (a full matrix is ~100MB, so callers shouldn't have them
+    all in memory at once), reading from whichever physical file (combined
+    or per-tab split -- see _iter_omx_sources()) holds it. A name found in
+    no source prints a warning and is skipped, same as the combined-file-only
+    loaders this replaces did. Yield order is by source file, then
+    matrix_names order within it."""
+    found = set()
+    for path in _iter_omx_sources(Path(omx_path)):
+        with omx.open_file(path, "r") as f:
+            available = set(f.list_matrices())
+            for mat_name in matrix_names:
+                if mat_name in available and mat_name not in found:
+                    found.add(mat_name)
+                    yield mat_name, f[mat_name][:].astype(float)
+    for mat_name in matrix_names:
+        if mat_name not in found:
+            print(f"Warning: {mat_name} not found in OMX")
+
+
 def _extract_omx_to_df(omx_path, matrix_names, val_col_name, rename_dict=None, optional_missing=None):
     df_list = []
     found = set()
@@ -269,20 +290,15 @@ def load_dist_gc_tlf(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.D
 def load_mod_intra(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.DataFrame:
     """Modeled intrazonal trip percentage by purpose, for one calibration run."""
     results = []
-    with omx.open_file(outputs_dir / "PA_AllPurp_GRAVITY.omx", "r") as f:
-        for mat_name in PURP_MATS:
-            if mat_name not in f.list_matrices():
-                print(f"Warning: {mat_name} not found in OMX")
-                continue
-            mat = f[mat_name][:].astype(float)
-            total_trips = mat.sum()
-            intra_trips = np.trace(mat)
-            results.append({
-                "PURP": mat_name,
-                "total_trips": total_trips,
-                "intra_trips": intra_trips,
-                "pct_intrazonal": 100 * intra_trips / total_trips,
-            })
+    for mat_name, mat in _iter_omx_matrices(outputs_dir / "PA_AllPurp_GRAVITY.omx", PURP_MATS):
+        total_trips = mat.sum()
+        intra_trips = np.trace(mat)
+        results.append({
+            "PURP": mat_name,
+            "total_trips": total_trips,
+            "intra_trips": intra_trips,
+            "pct_intrazonal": 100 * intra_trips / total_trips,
+        })
     return pd.DataFrame(results)[["PURP", "pct_intrazonal"]]
 
 
@@ -294,17 +310,12 @@ def load_master_trips(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.
     taz_ids = np.arange(1, 3630)
 
     od_results = []
-    with omx.open_file(outputs_dir / "PA_AllPurp_GRAVITY.omx", "r") as f:
-        for mat_name in PURP_MATS:
-            if mat_name not in f.list_matrices():
-                print(f"Warning: {mat_name} not found in OMX")
-                continue
-            mat = f[mat_name][:].astype(float)
-            ii, jj = np.nonzero(mat)
-            od_results.extend(
-                {"i": taz_ids[i], "j": taz_ids[j], "trips": mat[i, j], "purpose": mat_name}
-                for i, j in zip(ii, jj)
-            )
+    for mat_name, mat in _iter_omx_matrices(outputs_dir / "PA_AllPurp_GRAVITY.omx", PURP_MATS):
+        ii, jj = np.nonzero(mat)
+        od_results.extend(
+            {"i": taz_ids[i], "j": taz_ids[j], "trips": mat[i, j], "purpose": mat_name}
+            for i, j in zip(ii, jj)
+        )
 
     mod_trips = pd.DataFrame(od_results)
     mod_trips = mod_trips.merge(tazv10[["TAZID", "DISTLRG", "CO_FIPS"]], how="left", left_on="i", right_on="TAZID")
@@ -445,8 +456,11 @@ def load_mod_distrib_hbw_sum(calib_run: str, outputs_dir: Path, repo_root: Path)
     final_hhdisag_pct = final_hhdisag_pct.fillna(0)
 
     taz_ids = list(range(1, 3630))
-    with omx.open_file(outputs_dir / "PA_AllPurp_GRAVITY.omx", "r") as f:
-        mat = f["HBW"][:].astype(float)
+    # exactly one matrix expected; fail loudly rather than silently proceeding
+    # with an undefined `mat` if HBW is in neither the combined file nor any split sibling
+    mat = next((m for _, m in _iter_omx_matrices(outputs_dir / "PA_AllPurp_GRAVITY.omx", ["HBW"])), None)
+    if mat is None:
+        raise KeyError("HBW matrix not found in PA_AllPurp_GRAVITY.omx (or its per-tab split files)")
 
     df = pd.DataFrame(mat, index=taz_ids, columns=taz_ids)
     hbw_distrib_trips = df.stack().reset_index()
