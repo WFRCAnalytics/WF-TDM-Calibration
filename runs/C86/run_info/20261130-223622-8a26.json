@@ -1261,5 +1261,22 @@
       "calibFac_HV_SL": 3.121,
       "calibFac_HV_UT": 0.826
     }
+  },
+  "preprocess": {
+    "status": "failed",
+    "reason": "report cache build exited 1",
+    "stdout_tail": "Warning: II_MD_Adj not found in OMX\nWarning: II_HV_Adj not found in OMX\nWarning: II_MD_Adj not found in OMX\nWarning: II_HV_Adj not found in OMX\n[OK  ] ccs_base: ok\n[OK  ] hhdisag: ok\n[OK  ] vehown: ok\n[OK  ] modeled_tripgen: ok\n[OK  ] modeled_cvtripgen: ok\n[OK  ] tdm_agg: ok\n[OK  ] boardings: ok\n[OK  ] mod_boarding: ok\n[OK  ] crt_dist: ok\n[OK  ] crt_model: ok\n[OK  ] dist_gc_avg: ok\n[OK  ] dist_gc_tlf: ok\n[FAIL] mod_intra: failed: ``M:\\GitHub\\WF-TDM-Calibration\\runs\\C86\\PA_AllPurp_GRAVITY.omx`` does not exist\n[FAIL] master_trips: failed: ``M:\\GitHub\\WF-TDM-Calibration\\runs\\C86\\PA_AllPurp_GRAVITY.omx`` does not exist\n[OK  ] dist_sum_mod: ok\n[OK  ] mod_dist_hbw_sum: ok\n[FAIL] mod_distrib_hbw_sum: failed: ``M:\\GitHub\\WF-TDM-Calibration\\runs\\C86\\PA_AllPurp_GRAVITY.omx`` does not exist\n[OK  ] mod_tidy: ok\n[OK  ] ccs_model_vol: ok\n[OK  ] sfac_cfac: ok\n[OK  ] seg_detail: ok\n[OK  ] xx: ok\n"
+  },
+  "postprocess": {
+    "status": "failed",
+    "reason": "quarto render exited 1",
+    "stderr_tail": "\n[1/8] index.qmd\n\nStarting wftdm-docs kernel...[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.\nDone\n\nExecuting 'index.quarto_ipynb'\n  Cell 1/2: ''...Done\n  Cell 2/2: ''...Done\n\nWARN: OJS block count mismatch. Line number reporting is likely to be wrong\npandoc: index.html: withFile: permission denied (Permission denied)\nWARN: Error encountered when rendering files\n"
+  },
+  "git_publish": {
+    "status": "success",
+    "committed": [
+      "Add C86 calibration run outputs\n\nCo-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>"
+    ],
+    "reason": "docs/report group skipped: render_validation failed"
   }
 }
