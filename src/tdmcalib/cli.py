@@ -65,7 +65,11 @@ def validate_config(ctx, calib_run_id):
 
             general_parameter_overrides = cfg.resolved_general_parameter_overrides(calib_run)
             if general_parameter_overrides:
-                gp_baseline = gp.load_baseline(tdm_path, framework["general_parameters_path"])
+                gp_baseline = gp.load_baseline(
+                    tdm_path,
+                    framework["general_parameters_path"],
+                    cfg.resolved_custom_general_parameters_path(repo_root, framework),
+                )
                 cc.validate_overrides(
                     gp_baseline,
                     general_parameter_overrides,

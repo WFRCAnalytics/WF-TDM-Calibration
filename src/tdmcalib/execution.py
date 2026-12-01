@@ -202,6 +202,7 @@ def _validate_overrides(
     overrides: dict,
     general_parameter_overrides: dict,
     local_layer: dict,
+    repo_root: Path | None = None,
 ) -> dict:
     """Hard-fails before anything else in run() executes if any override key
     -- this calibration run's control_center_overrides/
@@ -216,7 +217,11 @@ def _validate_overrides(
     cc.validate_overrides(baseline, cc_local_layer, "config/local.yaml")
 
     if general_parameter_overrides:
-        gp_baseline = gp.load_baseline(tdm_path, framework["general_parameters_path"])
+        gp_baseline = gp.load_baseline(
+            tdm_path,
+            framework["general_parameters_path"],
+            cfg.resolved_custom_general_parameters_path(repo_root, framework),
+        )
         cc.validate_overrides(
             gp_baseline,
             general_parameter_overrides,
@@ -293,7 +298,7 @@ def run(
     local_layer = framework.get("_local", {})
     cc_local_layer = _validate_overrides(
         tdm_path, framework, calib_run_id, baseline, overrides, general_parameter_overrides,
-        local_layer,
+        local_layer, repo_root,
     )
 
     # --- prep script (hard failure stops this run before execution) ---

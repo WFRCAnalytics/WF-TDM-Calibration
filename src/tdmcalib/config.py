@@ -147,6 +147,17 @@ def resolved_control_center_overrides(calib_run: dict, calib_run_dir: Path) -> d
     return overrides
 
 
+def resolved_custom_general_parameters_path(repo_root, framework: dict):
+    """Absolute path of framework.yaml's optional custom_general_parameters_path
+    (a repo-owned block file of defaults for parameters read only by
+    custom-tdm-scripts/ -- see general_parameters.load_baseline), or None if
+    unset or repo_root is unknown."""
+    rel = framework.get("custom_general_parameters_path")
+    if not rel or repo_root is None:
+        return None
+    return Path(repo_root) / rel
+
+
 def resolved_general_parameter_overrides(calib_run: dict) -> dict:
     """GeneralParameters.block overrides for this calibration run (see
     general_parameters.py) -- no input_files-style path resolution, unlike

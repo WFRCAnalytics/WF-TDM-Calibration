@@ -101,3 +101,30 @@ def test_stage_deletes_stale_s_files_before_copying(repo_root, tmp_path):
 
     remaining = sorted(p.name for p in run_folder.glob("*.s"))
     assert remaining == ["TestDriverScript.s"]
+
+
+def test_override_read_goes_after_real_general_parameters_not_custom_defaults(repo_root, tmp_path):
+    """A custom driver reads CustomGeneralParameters.block *before* the real
+    GeneralParameters.block; the override READ must land after the real one
+    (so overrides win over both), not after the custom defaults line."""
+    scenario_configs = tmp_path / "scenario-configs"
+    scenario_configs.mkdir()
+    (scenario_configs / "Custom.s").write_text(
+        "    READ FILE = '_ControlCenter.block'\n"
+        "    READ FILE = '..\..\..\custom-tdm-scripts\CustomGeneralParameters.block'\n"
+        "    READ FILE = '..\..\1_Inputs\0_GlobalData\GeneralParameters.block'\n"
+        "    GOTO STEP0\n"
+    )
+    run_folder = tmp_path / "run"
+    run_folder.mkdir()
+    ds.stage(
+        scenario_configs,
+        tmp_path / "tdm",
+        "Scenarios/_default",
+        _calib_run(driver_script="Custom.s", general_parameter_overrides={"x": 1}),
+        run_folder,
+    )
+    lines = (run_folder / "Custom.s").read_text().splitlines()
+    idx_real = next(i for i, l in enumerate(lines) if l.endswith("\GeneralParameters.block'"))
+    assert lines[idx_real + 1].strip() == "READ FILE = '_GeneralParametersOverrides.block'"
+    assert "_GeneralParametersOverrides" not in lines[2]

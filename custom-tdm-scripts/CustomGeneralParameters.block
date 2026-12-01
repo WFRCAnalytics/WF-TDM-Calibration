@@ -1,0 +1,21 @@
+;==============================================================================
+; Custom General Parameters -- defaults for parameters read ONLY by this repo's
+; custom-tdm-scripts/ (they do not exist in tdm/'s GeneralParameters.block).
+;
+; Read by the custom driver scripts (custom-tdm-scripts/hail-mary/) BEFORE
+; GeneralParameters.block, so a calibration run's general_parameter_overrides
+; (applied via the per-run override file READ right after
+; GeneralParameters.block) still wins. Registered in config/framework.yaml's
+; custom_general_parameters_path so those overrides pass key validation.
+; Defaults of 1.00 mean "no adjustment" -- every run not setting them is
+; unchanged from the stock TDM.
+;==============================================================================
+
+; County-level trip production factors (custom-tdm-scripts/tripgen/1_TripGen_CountyAdj.s).
+; Multiplied onto the TAZ's trip productions in that county, in addition to
+; the region-wide calibFac_tg_prod_* factors. Weber County (WeCoFips) only.
+calibFac_tg_prod_WE_HBW    = 1.00
+calibFac_tg_prod_WE_HBShp  = 1.00
+calibFac_tg_prod_WE_HBOth  = 1.00
+calibFac_tg_prod_WE_NHBW   = 1.00
+calibFac_tg_prod_WE_NHBNW  = 1.00

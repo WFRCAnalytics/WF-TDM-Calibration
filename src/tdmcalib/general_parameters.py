@@ -30,12 +30,29 @@ from tdmcalib import controlcenter as cc
 OVERRIDE_FILENAME = "_GeneralParametersOverrides.block"
 
 
-def load_baseline(tdm_path: Path, general_parameters_path: str) -> dict:
+def load_baseline(
+    tdm_path: Path, general_parameters_path: str, custom_path: Path | None = None
+) -> dict:
     """Loads tdm/'s real GeneralParameters.block (read-only) so override keys
     can be checked against what it actually defines -- reuses
-    controlcenter.py's own parser, since it's just another Cube block file."""
+    controlcenter.py's own parser, since it's just another Cube block file.
+
+    custom_path (config/framework.yaml's custom_general_parameters_path,
+    resolved against the repo root) is an optional repo-owned block file that
+    declares default values for parameters read only by this repo's custom
+    TDM scripts (custom-tdm-scripts/), e.g. a county trip-gen factor that
+    doesn't exist in tdm/'s GeneralParameters.block. Its keys are added to
+    the valid-key set so a run's general_parameter_overrides can set them;
+    the real file's keys win if both define one. The custom driver scripts
+    READ that file *before* GeneralParameters.block, so the per-run override
+    file (READ right after GeneralParameters.block) still wins over its
+    default."""
     path = tdm_path / general_parameters_path
-    return cc.load_baseline(path.parent, "", path.name)
+    baseline = cc.load_baseline(path.parent, "", path.name)
+    if custom_path is not None:
+        custom = cc.load_baseline(custom_path.parent, "", custom_path.name)
+        baseline = {**custom, **baseline}
+    return baseline
 
 
 def write_override_file(overrides: dict, output_path: Path):

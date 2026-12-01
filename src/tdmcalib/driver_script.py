@@ -81,9 +81,11 @@ _RESUME_POINT_RE = re.compile(r"(RESUME POINT:.*?\n[ \t]*GOTO )(:?)([A-Za-z0-9_]
 # the same indentation. Path prefix is left open (`[^']*`) since it's a
 # relative path that depends on the working-folder depth convention (see
 # config/framework.yaml's scenario_folder_template comment) -- only the
-# filename itself is fixed.
+# filename itself is fixed. The optional directory prefix must end at a path
+# separator so a custom defaults file like CustomGeneralParameters.block (read
+# earlier by custom driver scripts) is never mistaken for the real one.
 _GENERAL_PARAMETERS_READ_RE = re.compile(
-    r"^([ \t]*)READ FILE[ \t]*=[ \t]*'[^']*GeneralParameters\.block'[ \t]*$", re.MULTILINE
+    r"^([ \t]*)READ FILE[ \t]*=[ \t]*'(?:[^']*[\\/])?GeneralParameters\.block'[ \t]*$", re.MULTILINE
 )
 
 # start_at_label value meaning "run from the beginning" -- the required
