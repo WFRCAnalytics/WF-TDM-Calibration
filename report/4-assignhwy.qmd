@@ -2602,7 +2602,7 @@ filteredStations = daily_data
 
 ## Vehicle-Miles Traveled (VMT) Validation
 
-The validation results for the Highway Assignment portion of the model are shown in this section. The target data for 2023 volumes is taken from the Utah Department of Transportation (UDOT) [Average Annual Daily Traffic (AADT) History](https://drive.google.com/file/d/1rDXm0ObugGR1zXgWUuVbzWHNt-Xs1xru/view) and associated with their respective model segments. The traffic model data is taken from segment summary report for the 2023 base year model: `Summary_SEGID.csv`. Model-vs-target daily Vehicle-Miles Traveled (VMT) is compared two ways below, sharing one set of controls: an aggregate chart by geography and roadway class, and a segment-level map.
+The validation results for the Highway Assignment portion of the model are shown in this section. The target data for 2023 volumes is taken from the Utah Department of Transportation (UDOT) [Average Annual Daily Traffic (AADT) History](https://drive.google.com/file/d/1rDXm0ObugGR1zXgWUuVbzWHNt-Xs1xru/view) and associated with their respective model segments. The traffic model data is taken from segment summary report for the 2023 base year model: `Summary_SEGID.csv`. Modeled VMT is average weekday, so it is divided by each segment's `FAC_WDAVG` to convert it to average annual daily VMT before comparison with the AADT-based targets. Model-vs-target daily Vehicle-Miles Traveled (VMT) is compared two ways below, sharing one set of controls: an aggregate chart by geography and roadway class, and a segment-level map.
 
 ```{ojs}
 import {Legend, Swatches} from "@d3/color-legend"
@@ -2840,6 +2840,25 @@ fips_map = {3: 'Box Elder', 11: 'Davis', 35: 'Salt Lake', 49: 'Utah', 57: 'Weber
 # 1. Modeled VMT per segment (using the segment summary's own DY_VMT_*
 #    columns directly, rather than approximating VMT as volume x distance)
 mod_vmt_df = mod_df_wide.copy()
+
+# 1a. Convert modeled average weekday VMT (AWDT-based) to average annual daily
+#     VMT (AADT-based) so it's comparable to the HPMS VMT targets, which are
+#     AADT x length. Segment-level: AADT VMT = AWDT VMT / FAC_WDAVG (FAC_WDAVG
+#     = AWDT / AADT, per the segment shapefile). Segments with a missing or
+#     non-positive factor are left unadjusted (factor = 1.0) rather than
+#     dropped; the count is printed so it's visible.
+_fac_wdavg = segShp[['SEGID', 'FAC_WDAVG']].copy()
+_fac_wdavg['SEGID'] = _fac_wdavg['SEGID'].astype(str)
+_fac_wdavg = _fac_wdavg.drop_duplicates('SEGID').set_index('SEGID')['FAC_WDAVG']
+_fac = mod_vmt_df['SEGID'].astype(str).map(_fac_wdavg)
+_bad_fac = _fac.isna() | (_fac <= 0)
+print(f"VMT AWDT->AADT: {int(_bad_fac.sum())} of {len(_fac)} segment rows lack a usable "
+      f"FAC_WDAVG (left unadjusted, share of DY_VMT: "
+      f"{mod_vmt_df.loc[_bad_fac, 'DY_VMT'].sum() / mod_vmt_df['DY_VMT'].sum():.2%})")
+_fac = _fac.where(~_bad_fac, 1.0)
+for _c in ['DY_VMT', 'DY_VMT_PC', 'DY_VMT_LT', 'DY_VMT_MD', 'DY_VMT_HV']:
+    mod_vmt_df[_c] = mod_vmt_df[_c] / _fac
+
 mod_vmt_df['PCLT'] = mod_vmt_df['DY_VMT_PC'] + mod_vmt_df['DY_VMT_LT']
 mod_vmt_df['MD'] = mod_vmt_df['DY_VMT_MD']
 mod_vmt_df['HV'] = mod_vmt_df['DY_VMT_HV']
