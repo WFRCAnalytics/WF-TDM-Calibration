@@ -32,7 +32,9 @@ uses:
 
 - `list_available_runs(repo_root)` — every `calib_run_id` under `runs/` whose currently
   recorded run succeeded (only the latest attempt is ever kept on disk for a
-  calib_run_id — see `src/tdmcalib/metadata.py`).
+  calib_run_id — see `src/tdmcalib/metadata.py`). Runs named in
+  `report/hidden_runs.txt` are skipped, so a run can stay on disk and in git without
+  showing up in any report; remove its line and re-render to bring it back.
 - `resolve_latest_run_outputs(repo_root, calib_run)` — that run's
   `runs/<calib_run>/` folder (a flat, curated set of model output, sibling of
   that run's `run_info/` attempt history — see `src/tdmcalib/outputs.py`).

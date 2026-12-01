@@ -54,13 +54,25 @@ def list_available_runs(repo_root: Path) -> list:
     output at render time and lets an in-page OJS selector pick which one to
     view against observed data, so this is how each report's Python cell
     discovers what's available instead of reading a single config.json's
-    calib_run."""
+    calib_run.
+
+    Runs listed in report/hidden_runs.txt (one calib_run_id per line, '#'
+    comments allowed) are left out, so a run can be kept on disk and in git
+    (outputs and run_info untouched) without appearing in any report's
+    selector or per-run loads."""
     runs_dir = repo_root / "runs"
     if not runs_dir.is_dir():
         return []
+    hidden = set()
+    hidden_path = repo_root / "report" / "hidden_runs.txt"
+    if hidden_path.exists():
+        for line in hidden_path.read_text(encoding="utf-8").splitlines():
+            line = line.split("#", 1)[0].strip()
+            if line:
+                hidden.add(line)
     available = []
     for calib_dir in sorted(runs_dir.iterdir()):
-        if not calib_dir.is_dir():
+        if not calib_dir.is_dir() or calib_dir.name in hidden:
             continue
         try:
             resolve_latest_run_outputs(repo_root, calib_dir.name)

@@ -1,0 +1,6 @@
+# Calibration runs kept on disk / in git but left out of every report's run
+# selector and per-run loads (see report/_validation_scripts.py's
+# list_available_runs()). One calib_run_id per line. Remove a line and
+# re-render to show that run again. The Calibration Run Log page still lists
+# these runs, since it reads scenario-configs/*.yaml directly.
+C87  # county MD/HV tweaks on top of C86 -- not adopted (Utah MD fixed, HV factors ineffective); C86 stays the baseline
