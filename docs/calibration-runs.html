@@ -417,7 +417,9 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#c87" id="toc-c87" class="nav-link active" data-scroll-target="#c87">C87</a></li>
+  <li><a href="#c89" id="toc-c89" class="nav-link active" data-scroll-target="#c89">C89</a></li>
+  <li><a href="#c88" id="toc-c88" class="nav-link" data-scroll-target="#c88">C88</a></li>
+  <li><a href="#c87" id="toc-c87" class="nav-link" data-scroll-target="#c87">C87</a></li>
   <li><a href="#c86" id="toc-c86" class="nav-link" data-scroll-target="#c86">C86</a></li>
   <li><a href="#c85" id="toc-c85" class="nav-link" data-scroll-target="#c85">C85</a></li>
   <li><a href="#c84" id="toc-c84" class="nav-link" data-scroll-target="#c84">C84</a></li>
@@ -490,7 +492,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content table td:nth-child(3),
   #quarto-document-content table td:nth-child(4) { white-space: nowrap; }
 </style>
-<div id="2d26b4aa" class="cell" data-execution_count="1">
+<div id="c4c1e5a8" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -503,6 +505,20 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </thead>
 <tbody>
+<tr class="odd">
+<td><a href="#c89">C89</a></td>
+<td>calib/C89 ⟳</td>
+<td>5</td>
+<td></td>
+<td>Starts from C88 (identical to C88 – same TDM ref, same SFAC/CFAC, region-wide CV trip gen calibration, and the C88 model-wide freeway speed adjustment calibFac_ff_spd_ExpwyFwy 0.90) except for a targeted Weber County…</td>
+</tr>
+<tr class="even">
+<td><a href="#c88">C88</a></td>
+<td>calib/C85</td>
+<td>5</td>
+<td>0</td>
+<td>Starts from C86 (not C87 – the C87 county MD/HV tweaks are not carried forward): identical to C86 (region-wide CV trip gen calibration, same TDM ref, same SFAC/CFAC) except for a model-wide freeway speed adjustment,…</td>
+</tr>
 <tr class="odd">
 <td><a href="#c87">C87</a></td>
 <td>calib/C85</td>
@@ -776,6 +792,39 @@ ul.task-list li input[type="checkbox"] {
 <p>⟳ = the TDM code differs from the previous run (different commit, or a different tag when commits aren’t recorded). “Param changes” counts <code>general_parameter_overrides</code> that differ from the previous YAML. “SFAC/CFAC links changed” counts network links whose speed (SFAC) or capacity (CFAC) factor differs from the previous run’s – these are TDM-side input changes, so they don’t appear as YAML parameters (blank = no cached data for that run).</p>
 </div>
 </div>
+<section id="c89" class="level2">
+<h2 class="anchored" data-anchor-id="c89">C89</h2>
+<p>Starts from C88 (identical to C88 – same TDM ref, same SFAC/CFAC, region-wide CV trip gen calibration, and the C88 model-wide freeway speed adjustment calibFac_ff_spd_ExpwyFwy 0.90) except for a targeted Weber County trip generation adjustment: HBW, NHBW and NHBNW trip production rates +10%; HBOth and HBShp -5%. These adjustments are based on comparing the model with the Household Travel Survey rates. Kept deliberately small and targeted to avoid overfitting. Weber County VMT is generally low, so this should also help VMT validation. Implemented by custom-tdm-scripts/tripgen/1_TripGen_CountyAdj.s (a copy of the TDM’s 1_TripGen.s plus a county adjustment block) run via the custom driver custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen.s; the factors are calibFac_tg_prod_WE_* in general_parameter_overrides below (defaults of 1.00 in custom-tdm-scripts/CustomGeneralParameters.block).</p>
+<p><strong>TDM:</strong> <code>calib/C89</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>General parameter changes vs C88:</strong></p>
+<ul>
+<li><code>calibFac_tg_prod_WE_HBOth</code>: <code>0.95</code> <em>(new)</em></li>
+<li><code>calibFac_tg_prod_WE_HBShp</code>: <code>0.95</code> <em>(new)</em></li>
+<li><code>calibFac_tg_prod_WE_HBW</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_tg_prod_WE_NHBNW</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_tg_prod_WE_NHBW</code>: <code>1.1</code> <em>(new)</em></li>
+</ul>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>driver_script</code>: <code>__HailMary_resumable.s</code> → <code>../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen.s</code></li>
+</ul>
+</section>
+<section id="c88" class="level2">
+<h2 class="anchored" data-anchor-id="c88">C88</h2>
+<p>Starts from C86 (not C87 – the C87 county MD/HV tweaks are not carried forward): identical to C86 (region-wide CV trip gen calibration, same TDM ref, same SFAC/CFAC) except for a model-wide freeway speed adjustment, calibFac_ff_spd_ExpwyFwy 0.95 -&gt; 0.90 (base freeflow speed on FT 12-15 expressways and FT 20-42 freeways/managed motorways/ramps).</p>
+<p><strong>TDM:</strong> <code>calib/C85</code> (commit <code>bb06f236</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C87:</strong></p>
+<ul>
+<li><code>calibFac_HV_DA</code>: <code>0.806</code> → <code>0.856</code></li>
+<li><code>calibFac_HV_SL</code>: <code>3.389</code> → <code>3.121</code></li>
+<li><code>calibFac_HV_UT</code>: <code>0.777</code> → <code>0.826</code></li>
+<li><code>calibFac_MD_UT</code>: <code>1.129</code> → <code>1.2</code></li>
+<li><code>calibFac_ff_spd_ExpwyFwy</code>: <code>0.9</code> <em>(new)</em></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C87:</strong> no changes.</p>
+</section>
 <section id="c87" class="level2">
 <h2 class="anchored" data-anchor-id="c87">C87</h2>
 <p>Same as C86 (region-wide CV trip gen calibration) plus county-specific MD/HV calibFac adjustments from C86’s remaining VMT gaps vs.&nbsp;AADT-based county targets: Salt Lake HV x1.086, Davis HV x0.941, Utah MD and HV x0.941. LT, PC, and the other MD/HV factors unchanged from C86.</p>
