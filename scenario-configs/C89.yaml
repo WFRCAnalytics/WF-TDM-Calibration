@@ -16,7 +16,7 @@ author: ""
 description: >
   Calibration iteration C89, base year 2023. Starts from C88 (identical to C88 -- same TDM ref, same SFAC/CFAC, region-wide CV trip gen calibration, and the C88 model-wide freeway speed adjustment calibFac_ff_spd_ExpwyFwy 0.90) except for a targeted Weber County trip generation adjustment: HBW, NHBW and NHBNW trip production rates +10%; HBOth and HBShp -5%. These adjustments are based on comparing the model with the Household Travel Survey rates. Kept deliberately small and targeted to avoid overfitting. Weber County VMT is generally low, so this should also help VMT validation. Implemented by custom-tdm-scripts/tripgen/1_TripGen_CountyAdj.s (a copy of the TDM's 1_TripGen.s plus a county adjustment block) run via the custom driver custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen.s; the factors are calibFac_tg_prod_WE_* in general_parameter_overrides below (defaults of 1.00 in custom-tdm-scripts/CustomGeneralParameters.block).
 
-tdm_ref: "calib/C85"
+tdm_ref: "calib/C89"
 baseline_control_center: "_ControlCenter - Base_2023.block"
 
 driver_script: "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen.s"
