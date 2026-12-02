@@ -42,7 +42,7 @@ control_center_overrides:
   # (runs/C76/run_info/20261121-031128-df25.json). C77 and C78 also both
   # completed cleanly at 8. Revert to the baseline (remove this override)
   # once a real fix exists upstream.
-  CoresAvailable: 8  # C90: dropped from 12 -- two attempts crashed with F(105) in Distribution FB Loop 1 (same signature as C75/C76, which 8 cores fixed)
+  CoresAvailable: 16  # C90: dropped from 12 -- two attempts crashed with F(105) in Distribution FB Loop 1 (same signature as C75/C76, which 8 cores fixed)
 
 # calibFac_LT_*/calibFac_MD_*/calibFac_HV_* and the truck-cost/ramp-penalty
 # factors below are GeneralParameters.block keys (tdm/1_Inputs/0_GlobalData/),

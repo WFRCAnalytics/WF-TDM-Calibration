@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "calib_run_id": "C90",
+  "run_id": "20261202-130215-08fc",
+  "status": "failed",
+  "execution_mode": "cli",
+  "started_at": "2026-12-02T13:02:15.352373+00:00",
+  "finished_at": "2026-12-02T13:31:12.459458+00:00",
+  "framework_commit": "4d1e0ee7646d07b501bb8417fa584721e7d0617d",
+  "tdm": {
+    "requested_ref": "calib/C89",
+    "resolved_commit": "537a9a3d11ba286b66ae8a8840f7f59937b02e5a",
+    "resolved_tag": "calib/C89",
+    "branch": null,
+    "detached_head": true,
+    "dirty": false
+  },
+  "control_center": {
+    "baseline_file": "_ControlCenter - Base_2023.block",
+    "overrides": {
+      "UserName": "Bill Hereth",
+      "UserCompany": "WFRC",
+      "runId": "_",
+      "Run_vizTool": 1,
+      "MasterPrefix": "../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac",
+      "SpdFactor": "SFAC_C90",
+      "CapFactor": "CFAC_C90",
+      "CoresAvailable": 8
+    },
+    "rendered_path": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C90\\_ControlCenter.block",
+    "driver_script": "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd.s",
+    "driver_script_override": false,
+    "start_at_label": "STEP0",
+    "start_at_override": false
+  },
+  "scenario_folder": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C90",
+  "execution": {
+    "command": [
+      "cmd.exe",
+      "/c",
+      "M:\\GitHub\\WF-TDM-Calibration\\bin\\RunModel.bat",
+      "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C90\\_ControlCenter.block",
+      "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C90"
+    ],
+    "exit_code": 2,
+    "log_path": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C90\\logs\\orchestrator_invocation.log",
+    "status_source": "exit_code"
+  },
+  "outputs": {
+    "inventory_count": 248,
+    "inventory_total_bytes": 3425357013,
+    "curated": []
+  },
+  "error": "No resolved model completion report in M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C90\\_Log\\_RunTime.txt (see M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C90\\logs\\orchestrator_invocation.log). Voyager exit code: 2.\n\nVoyager errors (TPPL0001.PRN):\nF(105): Error writing file C:\\Users\\bhereth\\AppData\\Local\\Temp\\Voy95196Trn1_47600.$$$ :\nF(105): OS reports: There is not enough space on the disk.\nF(237): Return code: 2 - ffc613a3-12c9-49ee-8b39-7817c1628f4b - Terminating condition noted on file TPPL0028.PRN:  F(105)\nF(237): Return code: 2 - 8305cdb9-2b00-4199-b7c1-e132e8bccf7c - Terminating condition noted on file TPPL0025.PRN:  F(105)\nF(237): Return code: 2 - babf3021-195e-456f-a6e3-18cbecc28521 - Terminating condition noted on file TPPL0023.PRN:  F(105)\nF(237): Return code: 2 - 07f36677-9f07-45bb-9006-f8378f67f86e - Terminating condition noted on file TPPL0029.PRN:  F(105)\nF(237): Return code: 2 - 27e569c6-262f-46af-b045-8e10017e895d - Terminating condition noted on file TPPL0026.PRN:  F(105)\nF(237): Return code: 2 - 72fca532-9b72-4d91-b152-f3fca2392b18 - Terminating condition noted on file TPPL0024.PRN:  F(105)\nF(237): Return code: 2 - 783746f9-e2df-4a11-8e07-9bd47d465564 - Terminating condition noted on file TPPL0027.PRN:  F(105)\nF(641): Step 371, RUN MATRIX can not be run while ONRUNERRORGOTO processing.",
+  "general_parameters": {
+    "overrides": {
+      "CALIB_MC": 0,
+      "calibFac_tg_prod_WE_HBW": 1.15,
+      "calibFac_tg_prod_WE_NHBW": 1.15,
+      "calibFac_tg_prod_WE_NHBNW": 1.1,
+      "calibFac_tg_prod_WE_HBOth": 0.9,
+      "calibFac_tg_prod_WE_HBShp": 0.9,
+      "OneWayBump_Spd": 1.0,
+      "OneWayBump_Cap": 1.0,
+      "calibFac_ff_spd_Expwy": 0.92,
+      "calibFac_ff_spd_Fwy": 0.88,
+      "calibFac_LT_BE": 1.847,
+      "calibFac_LT_WE": 4.217,
+      "calibFac_LT_DA": 1.703,
+      "calibFac_LT_SL": 1.606,
+      "calibFac_LT_UT": 1.606,
+      "calibFac_MD_BE": 0.762,
+      "calibFac_MD_WE": 0.752,
+      "calibFac_MD_DA": 2.61,
+      "calibFac_MD_SL": 0.96,
+      "calibFac_MD_UT": 1.2,
+      "calibFac_HV_BE": 3.021,
+      "calibFac_HV_WE": 2.114,
+      "calibFac_HV_DA": 0.856,
+      "calibFac_HV_SL": 3.121,
+      "calibFac_HV_UT": 0.826
+    }
+  }
+}
