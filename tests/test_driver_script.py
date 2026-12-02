@@ -18,7 +18,7 @@ def _calib_run(**overrides):
 
 def _stage(repo_root, calib_run, run_folder):
     return ds.stage(
-        repo_root / "scenario-configs",
+        repo_root / "calib-set-configs",
         repo_root / "tdm",
         "Scenarios/_default",
         calib_run,
@@ -107,7 +107,7 @@ def test_override_read_goes_after_real_general_parameters_not_custom_defaults(re
     """A custom driver reads CustomGeneralParameters.block *before* the real
     GeneralParameters.block; the override READ must land after the real one
     (so overrides win over both), not after the custom defaults line."""
-    scenario_configs = tmp_path / "scenario-configs"
+    scenario_configs = tmp_path / "calib-set-configs"
     scenario_configs.mkdir()
     (scenario_configs / "Custom.s").write_text(
         "    READ FILE = '_ControlCenter.block'\n"
