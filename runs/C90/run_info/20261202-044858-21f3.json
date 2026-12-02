@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "calib_run_id": "C90",
+  "run_id": "20261202-044858-21f3",
+  "status": "failed",
+  "execution_mode": "cli",
+  "started_at": "2026-12-02T04:48:58.125994+00:00",
+  "finished_at": "2026-12-02T05:08:13.587424+00:00",
+  "framework_commit": "dc648beb382c9d9e5a479947f8ef82218e5161d5",
+  "tdm": {
+    "requested_ref": "calib/C89",
+    "resolved_commit": "537a9a3d11ba286b66ae8a8840f7f59937b02e5a",
+    "resolved_tag": "calib/C89",
+    "branch": null,
+    "detached_head": true,
+    "dirty": false
+  },
+  "control_center": {
+    "baseline_file": "_ControlCenter - Base_2023.block",
+    "overrides": {
+      "UserName": "Bill Hereth",
+      "UserCompany": "WFRC",
+      "runId": "_",
+      "Run_vizTool": 1,
+      "MasterPrefix": "../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac",
+      "SpdFactor": "SFAC_C90",
+      "CapFactor": "CFAC_C90",
+      "CoresAvailable": 12
+    },
+    "rendered_path": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C90\\_ControlCenter.block",
+    "driver_script": "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd.s",
+    "driver_script_override": false,
+    "start_at_label": "STEP0",
+    "start_at_override": false
+  },
+  "scenario_folder": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C90",
+  "execution": {
+    "command": [
+      "cmd.exe",
+      "/c",
+      "M:\\GitHub\\WF-TDM-Calibration\\bin\\RunModel.bat",
+      "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C90\\_ControlCenter.block",
+      "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C90"
+    ],
+    "exit_code": 2,
+    "log_path": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C90\\logs\\orchestrator_invocation.log",
+    "status_source": "exit_code"
+  },
+  "outputs": {
+    "inventory_count": 248,
+    "inventory_total_bytes": 3456942018,
+    "curated": []
+  },
+  "error": "No resolved model completion report in M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C90\\_Log\\_RunTime.txt (see M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C90\\logs\\orchestrator_invocation.log). Voyager exit code: 2.\n\nVoyager errors (TPPL0001.PRN):\nF(237): Return code: 2 - f0572ff1-3045-48e4-8f9b-847bd5b3e8ba - Terminating condition noted on file TPPL0036.PRN:  F(105)\nF(237): Return code: 2 - 529d0083-2b6d-4d2f-80b7-191c39f21125 - Terminating condition noted on file TPPL0039.PRN:  F(105)\nF(237): Return code: 2 - 9ddb7532-06e2-46f3-8f88-0d0913a09b7f - Terminating condition noted on file TPPL0038.PRN:  F(105)\nF(237): Return code: 2 - f96475af-c973-4bee-9bac-6460cbac2a88 - Terminating condition noted on file TPPL0037.PRN:  F(105)\nF(237): Return code: 2 - f1494cca-a5c2-4364-ad43-ca456dbfa4bc - Terminating condition noted on file TPPL0035.PRN:  F(105)\nF(237): Return code: 2 - 203f3cdb-f77f-4cc4-bb0e-b7d35d12e703 - Terminating condition noted on file TPPL0042.PRN:  F(105)\nF(237): Return code: 2 - 831ef55a-bffc-4511-88b1-29dccffcfd66 - Terminating condition noted on file TPPL0043.PRN:  F(105)\nF(237): Return code: 2 - 60348259-b69c-4f38-8dc9-7cf56cdd58e7 - Terminating condition noted on file TPPL0040.PRN:  F(105)\nF(237): Return code: 2 - d4c175e6-9648-45af-b774-9f7c3c9d3edb - Terminating condition noted on file TPPL0045.PRN:  F(105)\nF(237): Return code: 2 - ecd89193-d0b8-42ab-9e43-39b7d99af638 - Terminating condition noted on file TPPL0041.PRN:  F(105)\nF(237): Return code: 2 - 78bb8326-568f-4bee-a265-912208514964 - Terminating condition noted on file TPPL0044.PRN:  F(105)\nF(641): Step 371, RUN MATRIX can not be run while ONRUNERRORGOTO processing.",
+  "general_parameters": {
+    "overrides": {
+      "CALIB_MC": 0,
+      "calibFac_tg_prod_WE_HBW": 1.15,
+      "calibFac_tg_prod_WE_NHBW": 1.15,
+      "calibFac_tg_prod_WE_NHBNW": 1.1,
+      "calibFac_tg_prod_WE_HBOth": 0.9,
+      "calibFac_tg_prod_WE_HBShp": 0.9,
+      "OneWayBump_Spd": 1.0,
+      "OneWayBump_Cap": 1.0,
+      "calibFac_ff_spd_Expwy": 0.92,
+      "calibFac_ff_spd_Fwy": 0.88,
+      "calibFac_LT_BE": 1.847,
+      "calibFac_LT_WE": 2.811,
+      "calibFac_LT_DA": 1.703,
+      "calibFac_LT_SL": 1.606,
+      "calibFac_LT_UT": 1.606,
+      "calibFac_MD_BE": 0.762,
+      "calibFac_MD_WE": 0.752,
+      "calibFac_MD_DA": 2.61,
+      "calibFac_MD_SL": 0.96,
+      "calibFac_MD_UT": 1.2,
+      "calibFac_HV_BE": 3.021,
+      "calibFac_HV_WE": 2.114,
+      "calibFac_HV_DA": 0.856,
+      "calibFac_HV_SL": 3.121,
+      "calibFac_HV_UT": 0.826
+    }
+  }
+}

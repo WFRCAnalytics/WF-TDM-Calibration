@@ -14,7 +14,7 @@
 calib_run_id: C90
 author: ""
 description: >
-  Calibration iteration C90, base year 2023. Starts from C89 (same TDM ref, region-wide CV trip gen calibration, C89 model-wide setup) with these changes: (1) new SFAC/CFAC (SFAC_C90/CFAC_C90); (2) the model-wide freeway/expressway freeflow speed factor calibFac_ff_spd_ExpwyFwy (0.90 in C88/C89, one shared factor for FT 12-15 and FT 20-42) is split in two: expressways (FT 12-15) calibFac_ff_spd_Expwy 0.92, freeways (FT 20-42: freeways, managed motorways, ramps) calibFac_ff_spd_Fwy 0.88 -- implemented by custom copies of the network processing script and its python helper (custom-tdm-scripts/netproc/), run via the custom driver custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd.s; (3) Weber County trip production factors (from C89's HBW/NHBW/NHBNW 1.10, HBOth/HBShp 0.95) now HBW 1.15, NHBW 1.15, NHBNW 1.10 (unchanged), HBOth 0.90, HBShp 0.90 -- still based on comparing the model with the Household Travel Survey rates, kept targeted to avoid overfitting.
+  Calibration iteration C90, base year 2023. Starts from C89 (same TDM ref, region-wide CV trip gen calibration, C89 model-wide setup) with these changes: (1) new SFAC/CFAC (SFAC_C90/CFAC_C90); (2) the model-wide freeway/expressway freeflow speed factor calibFac_ff_spd_ExpwyFwy (0.90 in C88/C89, one shared factor for FT 12-15 and FT 20-42) is split in two: expressways (FT 12-15) calibFac_ff_spd_Expwy 0.92, freeways (FT 20-42: freeways, managed motorways, ramps) calibFac_ff_spd_Fwy 0.88 -- implemented by custom copies of the network processing script and its python helper (custom-tdm-scripts/netproc/), run via the custom driver custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd.s; (3) Weber County trip production factors (from C89's HBW/NHBW/NHBNW 1.10, HBOth/HBShp 0.95) now HBW 1.15, NHBW 1.15, NHBNW 1.10 (unchanged), HBOth 0.90, HBShp 0.90 -- still based on comparing the model with the Household Travel Survey rates, kept targeted to avoid overfitting; (4) Weber County light-truck (LT) trip gen adjustment factor calibFac_LT_WE increased 50% (2.811 in C86-C89 -> 4.217).
 
 tdm_ref: "calib/C89"
 baseline_control_center: "_ControlCenter - Base_2023.block"
@@ -42,7 +42,7 @@ control_center_overrides:
   # (runs/C76/run_info/20261121-031128-df25.json). C77 and C78 also both
   # completed cleanly at 8. Revert to the baseline (remove this override)
   # once a real fix exists upstream.
-  CoresAvailable: 12
+  CoresAvailable: 8  # C90: dropped from 12 -- two attempts crashed with F(105) in Distribution FB Loop 1 (same signature as C75/C76, which 8 cores fixed)
 
 # calibFac_LT_*/calibFac_MD_*/calibFac_HV_* and the truck-cost/ramp-penalty
 # factors below are GeneralParameters.block keys (tdm/1_Inputs/0_GlobalData/),
@@ -74,7 +74,7 @@ general_parameter_overrides: # C89 settings (incl. Weber trip gen factors) plus 
   # region-wide factor (LT 1.606, MD 1.044, HV 1.007; target VMT / modeled
   # AADT-equivalent VMT, C85). LT absorbs the entire PC/LT VMT gap (PC fixed).
   calibFac_LT_BE: 1.847   # 1.15 x 1.606
-  calibFac_LT_WE: 2.811   # 1.75 x 1.606
+  calibFac_LT_WE: 4.217   # C90: C86's 2.811 x 1.5 (+50% Weber LT truck adjustment)
   calibFac_LT_DA: 1.703   # 1.06 x 1.606
   calibFac_LT_SL: 1.606   # 1.00 x 1.606
   calibFac_LT_UT: 1.606   # 1.00 x 1.606

@@ -493,7 +493,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content table td:nth-child(3),
   #quarto-document-content table td:nth-child(4) { white-space: nowrap; }
 </style>
-<div id="d28467a9" class="cell" data-execution_count="1">
+<div id="495adfa3" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -509,9 +509,9 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td><a href="#c90">C90</a></td>
 <td>calib/C89</td>
-<td>3</td>
+<td>8</td>
 <td></td>
-<td>Starts from C89 (same TDM ref, same SFAC/CFAC, region-wide CV trip gen calibration, and the C89 Weber County trip generation adjustments) except that the model-wide freeway/expressway freeflow speed factor is split in…</td>
+<td>Starts from C89 (same TDM ref, region-wide CV trip gen calibration, C89 model-wide setup) with these changes: (1) new SFAC/CFAC (SFAC_C90/CFAC_C90); (2) the model-wide freeway/expressway freeflow speed factor calibFac…</td>
 </tr>
 <tr class="even">
 <td><a href="#c89">C89</a></td>
@@ -802,13 +802,23 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <section id="c90" class="level2">
 <h2 class="anchored" data-anchor-id="c90">C90</h2>
-<p>Starts from C89 (same TDM ref, same SFAC/CFAC, region-wide CV trip gen calibration, and the C89 Weber County trip generation adjustments) except that the model-wide freeway/expressway freeflow speed factor is split in two: calibFac_ff_spd_ExpwyFwy 0.90 (C88/C89, one shared factor for FT 12-15 and FT 20-42) -&gt; expressways (FT 12-15) calibFac_ff_spd_Expwy back to 0.95, freeways (FT 20-42: freeways, managed motorways, ramps) calibFac_ff_spd_Fwy 0.88. Implemented by custom copies of the network processing script and its python helper (custom-tdm-scripts/netproc/), run via the custom driver custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd.s.</p>
-<p><strong>TDM:</strong> <code>calib/C89</code></p>
+<p>Starts from C89 (same TDM ref, region-wide CV trip gen calibration, C89 model-wide setup) with these changes: (1) new SFAC/CFAC (SFAC_C90/CFAC_C90); (2) the model-wide freeway/expressway freeflow speed factor calibFac_ff_spd_ExpwyFwy (0.90 in C88/C89, one shared factor for FT 12-15 and FT 20-42) is split in two: expressways (FT 12-15) calibFac_ff_spd_Expwy 0.92, freeways (FT 20-42: freeways, managed motorways, ramps) calibFac_ff_spd_Fwy 0.88 – implemented by custom copies of the network processing script and its python helper (custom-tdm-scripts/netproc/), run via the custom driver custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd.s; (3) Weber County trip production factors (from C89’s HBW/NHBW/NHBNW 1.10, HBOth/HBShp 0.95) now HBW 1.15, NHBW 1.15, NHBNW 1.10 (unchanged), HBOth 0.90, HBShp 0.90 – still based on comparing the model with the Household Travel Survey rates, kept targeted to avoid overfitting; (4) Weber County light-truck (LT) trip gen adjustment factor calibFac_LT_WE increased 50% (2.811 in C86-C89 -&gt; 4.217).</p>
+<p><strong>TDM:</strong> <code>calib/C89</code> (commit <code>537a9a3d</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
 <p><strong>General parameter changes vs C89:</strong></p>
 <ul>
-<li><code>calibFac_ff_spd_Expwy</code>: <code>0.95</code> <em>(new)</em></li>
+<li><code>calibFac_LT_WE</code>: <code>2.811</code> → <code>4.217</code></li>
+<li><code>calibFac_ff_spd_Expwy</code>: <code>0.92</code> <em>(new)</em></li>
 <li><code>calibFac_ff_spd_ExpwyFwy</code>: <code>0.9</code> <em>(removed)</em></li>
 <li><code>calibFac_ff_spd_Fwy</code>: <code>0.88</code> <em>(new)</em></li>
+<li><code>calibFac_tg_prod_WE_HBOth</code>: <code>0.95</code> → <code>0.9</code></li>
+<li><code>calibFac_tg_prod_WE_HBShp</code>: <code>0.95</code> → <code>0.9</code></li>
+<li><code>calibFac_tg_prod_WE_HBW</code>: <code>1.1</code> → <code>1.15</code></li>
+<li><code>calibFac_tg_prod_WE_NHBW</code>: <code>1.1</code> → <code>1.15</code></li>
+</ul>
+<p><strong>Control Center override changes:</strong></p>
+<ul>
+<li><code>CoresAvailable</code>: <code>12</code> → <code>8</code></li>
 </ul>
 <p><strong>Other config changes:</strong></p>
 <ul>
