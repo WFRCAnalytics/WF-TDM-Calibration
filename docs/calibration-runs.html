@@ -493,7 +493,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content table td:nth-child(3),
   #quarto-document-content table td:nth-child(4) { white-space: nowrap; }
 </style>
-<div id="495adfa3" class="cell" data-execution_count="1">
+<div id="d7d2f4a8" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -510,7 +510,7 @@ ul.task-list li input[type="checkbox"] {
 <td><a href="#c90">C90</a></td>
 <td>calib/C89</td>
 <td>8</td>
-<td></td>
+<td>94</td>
 <td>Starts from C89 (same TDM ref, region-wide CV trip gen calibration, C89 model-wide setup) with these changes: (1) new SFAC/CFAC (SFAC_C90/CFAC_C90); (2) the model-wide freeway/expressway freeflow speed factor calibFac…</td>
 </tr>
 <tr class="even">
@@ -818,11 +818,16 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <p><strong>Control Center override changes:</strong></p>
 <ul>
-<li><code>CoresAvailable</code>: <code>12</code> → <code>8</code></li>
+<li><code>CoresAvailable</code>: <code>12</code> → <code>16</code></li>
 </ul>
 <p><strong>Other config changes:</strong></p>
 <ul>
 <li><code>driver_script</code>: <code>../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen.s</code> → <code>../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd.s</code></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C89:</strong> SFAC on 30 links (30 set); CFAC on 64 links (64 removed); 94 links on 12 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>I-15 (Utah): 64 links, CFAC 1.1 → none</li>
+<li>I-15 (Box Elder): 30 links, SFAC none → 1.1</li>
 </ul>
 </section>
 <section id="c89" class="level2">
