@@ -1,0 +1,1275 @@
+{
+  "schema_version": 1,
+  "calib_run_id": "C92",
+  "run_id": "20261203-124052-0193",
+  "status": "success",
+  "execution_mode": "cli",
+  "started_at": "2026-12-03T12:40:52.527669+00:00",
+  "finished_at": "2026-12-03T16:37:03.226011+00:00",
+  "framework_commit": "beec5d4c24bb85c4adb8107bb5a1da0c6ee8eeb3",
+  "tdm": {
+    "requested_ref": "calib/C89",
+    "resolved_commit": "537a9a3d11ba286b66ae8a8840f7f59937b02e5a",
+    "resolved_tag": "calib/C89",
+    "branch": null,
+    "detached_head": true,
+    "dirty": false
+  },
+  "control_center": {
+    "baseline_file": "_ControlCenter - Base_2023.block",
+    "overrides": {
+      "UserName": "Bill Hereth",
+      "UserCompany": "WFRC",
+      "runId": "_",
+      "Run_vizTool": 0,
+      "MasterPrefix": "../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac",
+      "SpdFactor": "SFAC_C92",
+      "CapFactor": "CFAC_C92",
+      "CoresAvailable": 16
+    },
+    "rendered_path": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C92\\_ControlCenter.block",
+    "driver_script": "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics.s",
+    "driver_script_override": false,
+    "start_at_label": "STEP0",
+    "start_at_override": false
+  },
+  "scenario_folder": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C92",
+  "execution": {
+    "command": [
+      "cmd.exe",
+      "/c",
+      "M:\\GitHub\\WF-TDM-Calibration\\bin\\RunModel.bat",
+      "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C92\\_ControlCenter.block",
+      "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C92"
+    ],
+    "exit_code": 1,
+    "log_path": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C92\\logs\\orchestrator_invocation.log",
+    "status_source": "model_log",
+    "model_log": {
+      "outcome": "success",
+      "crashed_step": null,
+      "started_at": "2026-12-03,  05:41:02",
+      "finished_at": "2026-12-03,  09:27:05",
+      "run_time": "003:46:03",
+      "exit_code_mismatch": true
+    }
+  },
+  "outputs": {
+    "inventory_count": 919,
+    "inventory_total_bytes": 35558174223,
+    "curated": [
+      {
+        "relative_path": "0_InputProcessing/SE_File.dbf",
+        "size_bytes": 819526,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "68429ebd59fac8605c61f392dea1e1d0dae6d6b8de8dc99dc2ad583bf83ad1ca",
+        "repo_path": "runs/C92/SE_File.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/Joint_HHSize_Income_Worker.dbf",
+        "size_bytes": 1718622,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "a28fe620bd405f7be28492819b533d707424243ea3b230f28e4a35031769cb18",
+        "repo_path": "runs/C92/Joint_HHSize_Income_Worker.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/VO_HH1_IncLoHi_Worker_VehOwn.dbf",
+        "size_bytes": 490555,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "2a149f4cb9b2f3deead925421d47fd9d28f84527ae38344bd3be2b16900794a0",
+        "repo_path": "runs/C92/VO_HH1_IncLoHi_Worker_VehOwn.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/VO_HH2_IncLoHi_Worker_VehOwn.dbf",
+        "size_bytes": 492562,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "6a12ab6a834a6d513136c37d0861dc01187768f7b845d0179711819bce534bf9",
+        "repo_path": "runs/C92/VO_HH2_IncLoHi_Worker_VehOwn.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/VO_HH3_IncLoHi_Worker_VehOwn.dbf",
+        "size_bytes": 488192,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "880eda7e013203434df59fcde89d8187a64e53ce4e5b18df0cf64299d12a5037",
+        "repo_path": "runs/C92/VO_HH3_IncLoHi_Worker_VehOwn.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/VO_HH4_IncLoHi_Worker_VehOwn.dbf",
+        "size_bytes": 488645,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "9ab0a06e8ce4aff47457163b085e108f63bb225d009fbacb86d442acc9842a83",
+        "repo_path": "runs/C92/VO_HH4_IncLoHi_Worker_VehOwn.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/VO_HH5_IncLoHi_Worker_VehOwn.dbf",
+        "size_bytes": 486838,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "0a282f5f54a4c55726d297c733b8bb3c7064d467f542cb3046a34fb664df11ec",
+        "repo_path": "runs/C92/VO_HH5_IncLoHi_Worker_VehOwn.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/VO_HH6_IncLoHi_Worker_VehOwn.dbf",
+        "size_bytes": 487504,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "2ced573e0b79c3b1ba4f667099d1d61b2a979e208adb6fd658a63f2c58f0e257",
+        "repo_path": "runs/C92/VO_HH6_IncLoHi_Worker_VehOwn.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/VO_HHSize_VehOwn.dbf",
+        "size_bytes": 506255,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "026eafc5e0ea7fa1d002e995bb7d54476a737790df3250910a83997b6037ce44",
+        "repo_path": "runs/C92/VO_HHSize_VehOwn.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 9341134,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "6334ab983d1458eb027d4891fc3b62759737b28f8ab7f4873682b62fa6988518",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__HBW.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 3992962,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBShp"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "2aa8e270acbe9220c280c295a9bed4260c046163063d38d205136c9edaa6e4de",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__HBShp.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 9574015,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBOth"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "b282a1899219a3e9032fada60689344dec9be4847db34285c239857322c77fd6",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__HBOth.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 2012618,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBSch_Pr"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "fdd99997397ea715f0908aea47e37e8adb5bd1c51615a1ffb1353970b4e20934",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__HBSch_Pr.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 1681654,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBSch_Sc"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "27e2c7ffb7673f35fd72948d8eabb67acd5c9e78df64d4e66ce9cb9295ded907",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__HBSch_Sc.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 524033,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBC"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "da706695fe870ff7647bd2f49ad8951352d1d02ef201cee3db3bb2dc5a35829e",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__HBC.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 7873144,
+        "entry_type": "matrix",
+        "tabs": [
+          "NHBW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "1002a43d26a39ee9548d5216e9c15842286e9341c25abdc8f5488a7b9ee7dd21",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__NHBW.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 8171308,
+        "entry_type": "matrix",
+        "tabs": [
+          "NHBNW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "fb44ef293289026536a698697f39f79b4d4f4559b21adbf16e1d461f9a5310af",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__NHBNW.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 9054609,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_LT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "5628c5128ef9dc0ebc81ff95364b92c5f2388a30ee39799075e020dddf3de2b8",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_LT.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 5354817,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_MD"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "a5a3c24392530d297577d90456e6f94ed7496cdd0dcbf1bc759adfe8b1ad1313",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_MD.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 1696464,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_HV"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "dc271a8156f5075f8c3f01f85fb5f75b50d8db36b7334b258be6dfdba0328abf",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_HV.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 3577739,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_LT_D2D"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "fe95ea6b099836d391964d8bad4be1b0da32eee9e0483bc83045de669550985b",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_LT_D2D.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 4207185,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_LT_HnS"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "aa882e232c046bcb6af6d917f372f9fc17010d1dc94ccec73a8063405a03793c",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_LT_HnS.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 7108895,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_LT_Lcl"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "072e282286aae18f09410a34bbdc73d7efb1d7096331629847454ccc921d6084",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_LT_Lcl.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 4340517,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_LT_Reg"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "b7e8c3cd9036b234b2f6c091652a64c38b17b174d5a1553f178a7fed7216527d",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_LT_Reg.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 2224250,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_LT_LHl"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "e624927caab2ffc0ff3b0f31262f465b768e6210f1e0bf896d9937adb2948e94",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_LT_LHl.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 4866496,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_LT_Unk"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "0237b96a22d667d64b58a336d3e3fe2f30ce09f18eebdf2c2462b7ff6138a997",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_LT_Unk.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 980992,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_MD_D2D"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "429b6a2039208fe6b0258d9ada134c6a2de06616178a89c7867db8cd583eeda2",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_MD_D2D.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 2956426,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_MD_HnS"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "3aaaf1a85094b04e7f63b55a89c9d11ca18cb0b5d07459e4c728a0cd314f99f3",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_MD_HnS.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 4168487,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_MD_Lcl"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "2f931581ea18c84497f0426024bd3903de81ef2a70e78c6a1c098a8f69d0a8b2",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_MD_Lcl.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 1189055,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_MD_Reg"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "54c45edf7b63087ab2267f58576fd0325a7b839c0105f9ee59f986444894860d",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_MD_Reg.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 657292,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_MD_LHl"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "2a342b637071271a1d5ede705dbfdc8a07647009a67c2dfea15d301d514eba0a",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_MD_LHl.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 1148828,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_MD_Unk"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "2634408a0cdf537f646d5751961ad093d971b8aa130691f92c2178f9f5f29db3",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_MD_Unk.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 1017923,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_HV_D2D"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "5f0415a584e3d125a45c2ac3bcf4e3f412f12a1f7ec66c3c2bd3478e76b00fb1",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_HV_D2D.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 759356,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_HV_HnS"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "8967899ea89857b46ea65fee933e14e17e3eafa64181ff52fb13c9411d3cca9b",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_HV_HnS.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 1436307,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_HV_Lcl"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "449f41f4c174089b95998e71f8bae305e49dde7027862eac4fb6e8398b721267",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_HV_Lcl.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 686301,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_HV_Reg"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "1a7c2c1e915e0bfb229e11f38df9fb8578a12bc062fe606b821c720f2462fa80",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_HV_Reg.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 648267,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_HV_LHl"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "b9fd88830ef7c5cb3bf6a627e1f6fc86c459dad3d5cef05f0006d6caedaade25",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_HV_LHl.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 858910,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_HV_Unk"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "3ba7af14b08758a79c7e421043b01da8bc89258b35d1d1608b1eafde595005f5",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__II_HV_Unk.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 764829,
+        "entry_type": "matrix",
+        "tabs": [
+          "IX"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "7a1bcb25199c4615165461874223dd9f9855a7a6df9209a60dbe8a304a32b49b",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__IX.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 591063,
+        "entry_type": "matrix",
+        "tabs": [
+          "XI"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "4e0a368de0879a055a0809738657756aba06358ababb61e9d5a204b006318c82",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__XI.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 631372,
+        "entry_type": "matrix",
+        "tabs": [
+          "IX_MD"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "b59f90bbb9368c170c3c04d4507991511ee811cd1454c0a0d5858ede338cd03c",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__IX_MD.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 555136,
+        "entry_type": "matrix",
+        "tabs": [
+          "XI_MD"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "914895f8cca7e3093b802ce9032263085b2631e106b132c8c6bfba72586feedd",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__XI_MD.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 642814,
+        "entry_type": "matrix",
+        "tabs": [
+          "IX_HV"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "bff18f5b0f895360b0bc6e3ab963108cc8fb8b592b80b998ead10042e3d38b13",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__IX_HV.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 561855,
+        "entry_type": "matrix",
+        "tabs": [
+          "XI_HV"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "554ac9b850b06b36de757af1f6ee0c2114a4a91d73825d5f7a21d7ab65e9b4cb",
+        "repo_path": "runs/C92/PA_AllPurp_GRAVITY__XI_HV.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/pa_final.csv",
+        "size_bytes": 590920,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "959beb60c878fb6a922e1799f76a368d2da1d151407cb8b53f999c7b892de61e",
+        "repo_path": "runs/C92/pa_final.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 37273016,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "40ee0d063907ae35654e7e4229ea3c03bc239b23088bfb171b2161b4ba3ce40d",
+        "repo_path": "runs/C92/skm_DY_Dist__HBW.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 36656392,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBShp"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "1af38107a436ffb2c426d98bad8c1f6855fc1214d888ea9269314dbc04ef169c",
+        "repo_path": "runs/C92/skm_DY_Dist__HBShp.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 36629716,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBOth"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "3cfbccc2c758441f30bad62022a940dd80e02d61f28657449b312d4cb0167c72",
+        "repo_path": "runs/C92/skm_DY_Dist__HBOth.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 36631735,
+        "entry_type": "matrix",
+        "tabs": [
+          "NHBW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "09c0e9103a6fad5001f32f2d4ed728b3e603d030f7d1c274e3625f54ff9d643a",
+        "repo_path": "runs/C92/skm_DY_Dist__NHBW.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 36616579,
+        "entry_type": "matrix",
+        "tabs": [
+          "NHBNW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "092c7f62ee988e0c7bb13ffdd6db1eaaa37f0d7f674c041bb58b008b5b53dfbf",
+        "repo_path": "runs/C92/skm_DY_Dist__NHBNW.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 37256750,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBS"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "f2a44a0efc92e53e1cd2cc16dff3bdfeef8252093f69f1dcd414adf5cb1831b9",
+        "repo_path": "runs/C92/skm_DY_Dist__HBS.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 37334199,
+        "entry_type": "matrix",
+        "tabs": [
+          "LT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "990a74b3d0defa890b3644385bbe4a273664d02f51703e8d272fbc579419fc29",
+        "repo_path": "runs/C92/skm_DY_Dist__LT.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 37294449,
+        "entry_type": "matrix",
+        "tabs": [
+          "MD"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "07777cc2db90dd53afc3377aaff539d9f56457b38d1ac8c08341dc235a297aa3",
+        "repo_path": "runs/C92/skm_DY_Dist__MD.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 37341350,
+        "entry_type": "matrix",
+        "tabs": [
+          "HV"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "7b4a181e31ade831dd59ac47dc391b2ee8bea02f2196181d9de87bb6e4ca0f59",
+        "repo_path": "runs/C92/skm_DY_Dist__HV.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 1309731,
+        "entry_type": "matrix",
+        "tabs": [
+          "Ext"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "db6b3381d168162df07b6618334ba5f29fc49ec1d295448eb8d3b42441babea7",
+        "repo_path": "runs/C92/skm_DY_Dist__Ext.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40558566,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "c2f4f6b646c1fe36897e8189d02c710d999288a568f3804b71031fce51c079ab",
+        "repo_path": "runs/C92/skm_DY_GC__HBW.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40242591,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBShp"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "5a3b8cdfd457affc18b9eb7ba5dfb55d1809c66f4ce633ae5c2c17d77b76b56f",
+        "repo_path": "runs/C92/skm_DY_GC__HBShp.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40235315,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBOth"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "7af5de842f9975dc7ed1dee5e591678ddfb6095065e84bd5e7ce057e16e85f9d",
+        "repo_path": "runs/C92/skm_DY_GC__HBOth.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40246362,
+        "entry_type": "matrix",
+        "tabs": [
+          "NHBW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "1b5d4314b75597674b033163cc948edaf38620e7722123e966d5ccc384a65784",
+        "repo_path": "runs/C92/skm_DY_GC__NHBW.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40246469,
+        "entry_type": "matrix",
+        "tabs": [
+          "NHBNW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "edbabd1947c2e1f48e575ef539e86c3942f6e3542756ca1d8243141123b07dda",
+        "repo_path": "runs/C92/skm_DY_GC__NHBNW.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40889898,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBS"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "418ff072789a1a40b9f78ca3cac0dc4024ee7964b148b3f64eb281461f5dcc5e",
+        "repo_path": "runs/C92/skm_DY_GC__HBS.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40355923,
+        "entry_type": "matrix",
+        "tabs": [
+          "LT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "f987194a6768b18bac09b8bcad7d17b27893f2a61b0fadcb041d6f76041ab5fb",
+        "repo_path": "runs/C92/skm_DY_GC__LT.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40980888,
+        "entry_type": "matrix",
+        "tabs": [
+          "MD"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "bc4a80da7ab7a1803d568f568b3a0c8a2034d4b334f704d5a0ad3aa721a68d1a",
+        "repo_path": "runs/C92/skm_DY_GC__MD.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 41084780,
+        "entry_type": "matrix",
+        "tabs": [
+          "HV"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "96d81e3d8f77ba1b6c27fbf729c50006ccb2beaa8743f807b203eb874f0339ea",
+        "repo_path": "runs/C92/skm_DY_GC__HV.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 1340924,
+        "entry_type": "matrix",
+        "tabs": [
+          "Ext"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "d8844beaaa94de1a79c35d635efd65a16877b863a27fca750f839ed470cffa43",
+        "repo_path": "runs/C92/skm_DY_GC__Ext.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/SumToDistricts/DISTLRG_PA_Gravity_AllPurp.csv",
+        "size_bytes": 490998,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "c9e54080bdfcfb8b0a5f69244d45f99c8a74951e7f9daea73116dc1388745bfd",
+        "repo_path": "runs/C92/DISTLRG_PA_Gravity_AllPurp.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/TLF/TLF_Cost.csv",
+        "size_bytes": 216812,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "7463464b7f3af67d39934fd931b2de9003fde1e7965d6d18f666fa908a526043",
+        "repo_path": "runs/C92/TLF_Cost.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/TLF/TLF_Dist.csv",
+        "size_bytes": 108812,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "f5ff4ee494e0d25f7217e3ea6fb38eca1b6ce9cc220548db337e88c937492335",
+        "repo_path": "runs/C92/TLF_Dist.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "3_Distribute/TLF/TLF_Time.csv",
+        "size_bytes": 108812,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "787da2025b72101c5c971a2875095259810864732da0e841ea46346af38ab7df",
+        "repo_path": "runs/C92/TLF_Time.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "4_ModeChoice/1a_Skims/skm_d8_Ok.mtx",
+        "size_bytes": 2703730,
+        "entry_type": "matrix",
+        "tabs": [
+          "D8"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "63593ae3e8450bfc0b8857b215b103e594d29349860343954f39e345d1471ca7",
+        "repo_path": "runs/C92/skm_d8_Ok.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "4_ModeChoice/1a_Skims/skm_d8_Pk.mtx",
+        "size_bytes": 2922494,
+        "entry_type": "matrix",
+        "tabs": [
+          "D8"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "804c5f55196c8b231e7a400e8e082d709aef72b7cfd497212ce2ff98c82748a2",
+        "repo_path": "runs/C92/skm_d8_Pk.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "4_ModeChoice/1a_Skims/skm_w8_Ok.mtx",
+        "size_bytes": 1114738,
+        "entry_type": "matrix",
+        "tabs": [
+          "D8"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "70fb4a75b16a6475ca42b1c51642130c48f4a5eff5f37d5fa344f0d9da035346",
+        "repo_path": "runs/C92/skm_w8_Ok.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "4_ModeChoice/1a_Skims/skm_w8_Pk.mtx",
+        "size_bytes": 1311562,
+        "entry_type": "matrix",
+        "tabs": [
+          "D8"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "19ea57d851e35923f0e218e3c5145466643fd0fed11a75069ec37d46e7cb5ad1",
+        "repo_path": "runs/C92/skm_w8_Pk.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "4_ModeChoice/2_DetailedTripMatrices/AllTrips_Ok.mtx",
+        "size_bytes": 3656305,
+        "entry_type": "matrix",
+        "tabs": [
+          "wCRT",
+          "dCRT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "524b7494a0bae06c9579568117fadc80ac6571f191d75dfe4de5bcc2a3ceb481",
+        "repo_path": "runs/C92/AllTrips_Ok.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "4_ModeChoice/2_DetailedTripMatrices/AllTrips_Pk.mtx",
+        "size_bytes": 4384941,
+        "entry_type": "matrix",
+        "tabs": [
+          "wCRT",
+          "dCRT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "d549dee8c063359a721e9056541fceb0f2fa25df24d7c56b990a051de93bce48",
+        "repo_path": "runs/C92/AllTrips_Pk.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "4_ModeChoice/2_DetailedTripMatrices/IMZ_TripTotals.csv",
+        "size_bytes": 139,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "767ac161a707d3347a759b4b404f3a1f3121e7b537e5c601e1ab3b95e5ff7cde",
+        "repo_path": "runs/C92/IMZ_TripTotals.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "4_ModeChoice/3_TransitAssign/_transit_brding_summary_node.csv",
+        "size_bytes": 12321048,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "4ecd1c698ae743533d4bbc17e0b06227f55a1b9620b89ecab0b414ba1301b91d",
+        "repo_path": "runs/C92/_transit_brding_summary_node.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "4_ModeChoice/3_TransitAssign/_transit_rider_summary_link.csv",
+        "size_bytes": 21063995,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "d99d24286f307d3e0fadbde503596402d07370508181381b6871e5e09063487e",
+        "repo_path": "runs/C92/_transit_rider_summary_link.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "4_ModeChoice/4_Shares/_RegionShares_Ok.csv",
+        "size_bytes": 8518,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "a2fd68252678806a08504ddf08ff208f4ff560795a16c7102243438fba4866d6",
+        "repo_path": "runs/C92/_RegionShares_Ok.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "4_ModeChoice/4_Shares/_RegionShares_Pk.csv",
+        "size_bytes": 8514,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "95e5f1ff76493b0243b5ddb2b9a0baa3b7f11e905cd4d4c2ef7a7dcfdea8356c",
+        "repo_path": "runs/C92/_RegionShares_Pk.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "4_ModeChoice/5_DistrictSummary/DISTLRG_PA_AllPurp.csv",
+        "size_bytes": 121815,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "f4694b7a9131bf15555565945e429a10e38cfe50bb9d42b69e587a8d14ed2d0f",
+        "repo_path": "runs/C92/DISTLRG_PA_AllPurp.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "5_AssignHwy/2b_Shapefiles/_Summary.dbf",
+        "size_bytes": 6596378,
+        "entry_type": "datafile",
+        "columns": [
+          "A",
+          "B",
+          "SEGID",
+          "LINKID",
+          "STREET",
+          "DISTANCE",
+          "FT",
+          "FTCLASS",
+          "ATYPENAME",
+          "CO_NAME",
+          "LANES",
+          "FF_SPD",
+          "SFAC",
+          "CFAC",
+          "DY_VOL",
+          "DY_SPD",
+          "AM_CAP",
+          "MD_CAP",
+          "PM_CAP",
+          "EV_CAP",
+          "AM_VC",
+          "MD_VC",
+          "PM_VC",
+          "EV_VC"
+        ],
+        "sha256": "bd6be763d5dfa8eaefbe9fe034c9b56eaf1418e2ed48fdbecf771b5a08578105",
+        "repo_path": "runs/C92/_Summary_filtered.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "5_AssignHwy/4_Summaries/_Summary_Screenline.csv",
+        "size_bytes": 6859,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "f8fc31b95785f147954ca632d3f2138e72660f120c69e5ccc3e9c368154eb025",
+        "repo_path": "runs/C92/_Summary_Screenline.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "5_AssignHwy/4_Summaries/_Summary_SEGID.csv",
+        "size_bytes": 7969921,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "bd69e93acf51e3e1941dbd4fb8ab6e0da44994c3ce6062f7623f154be6c2d891",
+        "repo_path": "runs/C92/_Summary_SEGID.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "5_AssignHwy/4_Summaries/_Summary_SEGID_Detailed.csv",
+        "size_bytes": 49664981,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "143a6384318cfafee8c4cecdb362b0a069c59ab756bec0429c9a2fa1870ca908",
+        "repo_path": "runs/C92/_Summary_SEGID_Detailed.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "5_AssignHwy/5_FinalNetSkims/Skm_AM.mtx",
+        "size_bytes": 75767381,
+        "entry_type": "matrix",
+        "tabs": [
+          "GP_Dist",
+          "GP_IVT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "6ba6a9b3c13b671d6264c47cf4e0fb1ed41d0b3d22ea0970b19ad689360f5513",
+        "repo_path": "runs/C92/Skm_AM.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "5_AssignHwy/5_FinalNetSkims/Skm_EV.mtx",
+        "size_bytes": 75505476,
+        "entry_type": "matrix",
+        "tabs": [
+          "GP_Dist",
+          "GP_IVT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "5c04d0ae3bc1293645f43d5e70a9445c0a5b3b90f1d698f22d74b3bc7eefa209",
+        "repo_path": "runs/C92/Skm_EV.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "5_AssignHwy/5_FinalNetSkims/Skm_MD.mtx",
+        "size_bytes": 75735533,
+        "entry_type": "matrix",
+        "tabs": [
+          "GP_Dist",
+          "GP_IVT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "1cb08f6db1a149b991233fe2c111a6371c28e2270bbd392572f63af1be20f50d",
+        "repo_path": "runs/C92/Skm_MD.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "5_AssignHwy/5_FinalNetSkims/Skm_PM.mtx",
+        "size_bytes": 76632699,
+        "entry_type": "matrix",
+        "tabs": [
+          "GP_Dist",
+          "GP_IVT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "4f35af83386094f4fe913e3eaa1b5deb7b675e885c74ecca5cbaf9c8d59da224",
+        "repo_path": "runs/C92/Skm_PM.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/pa_HBW_0veh_hi.mtx",
+        "size_bytes": 907282,
+        "entry_type": "matrix",
+        "tabs": [
+          "trips"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "78bdfc3851d13f0fc50c354519f0e3bc38c1c9eaef5f6e33756a3a13a4a413a2",
+        "repo_path": "runs/C92/pa_HBW_0veh_hi.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/pa_HBW_0veh_lo.mtx",
+        "size_bytes": 833333,
+        "entry_type": "matrix",
+        "tabs": [
+          "trips"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "d39ed3c199de0fd6d08eb4b686196e63b4c247a9d331ed1d53c1cac7380fa26a",
+        "repo_path": "runs/C92/pa_HBW_0veh_lo.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/pa_HBW_1veh_hi.mtx",
+        "size_bytes": 4043667,
+        "entry_type": "matrix",
+        "tabs": [
+          "trips"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "7c9910606956bfc03e133e53322487f9cf3e7d3eb4769946b5f9f5d9b868a765",
+        "repo_path": "runs/C92/pa_HBW_1veh_hi.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/pa_HBW_1veh_lo.mtx",
+        "size_bytes": 3891826,
+        "entry_type": "matrix",
+        "tabs": [
+          "trips"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "e6fe00464b47d3a202aa42b48ce8154d38b695ae7c14e3f80aa3290f71171783",
+        "repo_path": "runs/C92/pa_HBW_1veh_lo.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/pa_HBW_2veh_hi_noXI.mtx",
+        "size_bytes": 8649054,
+        "entry_type": "matrix",
+        "tabs": [
+          "trips"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "1ad654a8c6e468c633f69358bedc27508ebc42041b683eb6047a858ecc79b494",
+        "repo_path": "runs/C92/pa_HBW_2veh_hi_noXI.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/pa_HBW_2veh_lo_noXI.mtx",
+        "size_bytes": 4143119,
+        "entry_type": "matrix",
+        "tabs": [
+          "trips"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "76975bf920a1b2b63a0aab3197de873019c04155e34bd2bbbe56a00e23543e0b",
+        "repo_path": "runs/C92/pa_HBW_2veh_lo_noXI.omx",
+        "committed": true
+      },
+      {
+        "relative_path": "Temp/5_AssignHwy/Screenline_Segment_Lookup.csv",
+        "size_bytes": 3337,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "7d3f68f138f5064a15e1d2a87e870b9b0c7d9441a3c60290d780626a097a1593",
+        "repo_path": "runs/C92/Screenline_Segment_Lookup.csv",
+        "committed": true
+      }
+    ]
+  },
+  "error": null,
+  "general_parameters": {
+    "overrides": {
+      "CALIB_MC": 0,
+      "calibFac_tg_prod_WE_HBW": 1.15,
+      "calibFac_tg_prod_WE_NHBW": 1.15,
+      "calibFac_tg_prod_WE_NHBNW": 1.1,
+      "calibFac_tg_prod_WE_HBOth": 0.9,
+      "calibFac_tg_prod_WE_HBShp": 0.9,
+      "OneWayBump_Spd": 1.0,
+      "OneWayBump_Cap": 1.0,
+      "calibFac_ff_spd_ArtColLoc": 0.94,
+      "calibFac_ff_spd_Expwy": 0.94,
+      "calibFac_ff_spd_Fwy": 0.9,
+      "calibFac_LT_BE": 1.847,
+      "calibFac_LT_WE": 4.217,
+      "calibFac_LT_DA": 1.703,
+      "calibFac_LT_SL": 1.606,
+      "calibFac_LT_UT": 1.606,
+      "calibFac_MD_BE": 0.762,
+      "calibFac_MD_WE": 0.752,
+      "calibFac_MD_DA": 2.61,
+      "calibFac_MD_SL": 0.96,
+      "calibFac_MD_UT": 1.2,
+      "calibFac_HV_BE": 3.021,
+      "calibFac_HV_WE": 2.114,
+      "calibFac_HV_DA": 0.856,
+      "calibFac_HV_SL": 3.121,
+      "calibFac_HV_UT": 0.826,
+      "calibFac_Ext_PL_3604": 1.87,
+      "calibFac_Ext_PL_3609": 1.15
+    }
+  }
+}
