@@ -50,7 +50,10 @@ config_paths = {
     "google_speeds_wfrc": r"data/4-assignhwy/google-api-speeds/WFRC/both_time_*_2023.csv",
     "ccs_lanes1": r"../data/2023 Station 301-431.xlsx",
     "ccs_lanes2": r"../data/2023 Station 501-733.xlsx",
-    "path_in_screenlines": r"data/4-assignhwy/Screenlines/CVM_Screenlines_V10b.shp",
+    # V10b plus the university cordons (4.xx) -- copy of custom-tdm-inputs/Screenlines/
+    # CVM_Screenlines_V10b_Univ.shp (built by custom-tdm-scripts/univ-cordons/). Runs
+    # without cordons in their Summary_Screenline.csv just show the 4.xx lines greyed out.
+    "path_in_screenlines": r"data/4-assignhwy/Screenlines/CVM_Screenlines_V10b_Univ.shp",
 }
 ```
 
@@ -2630,7 +2633,16 @@ mod_df_wide = vs.load_per_run(repo_root, _load_vmt_segid)
 # Pull FTCLASS early so we can use it to map the ratios to the target data
 # (a static network attribute -- not expected to vary by run, so this stays
 # a plain SEGID/FTCLASS lookup rather than per-run)
-ft_df = mod_df_wide[["SEGID", "FTCLASS"]].drop_duplicates()
+# FTCLASS can change between runs when the master network is edited (e.g.
+# 0092_000.8: Freeway through C91, Principal Arterial in C92), which would
+# give a SEGID two rows here and duplicate it in every merge below -- so keep
+# one per SEGID, from the latest run (calib_runs is in run order).
+_run_order = {r: i for i, r in enumerate(calib_runs)}
+ft_df = (
+    mod_df_wide.assign(_ord=mod_df_wide["calib_run"].map(_run_order))
+    .sort_values("_ord")
+    .drop_duplicates("SEGID", keep="last")[["SEGID", "FTCLASS"]]
+)
 
 # Load the ratio dataframe (as seen in image_46fa9a.png)
 ratio_df = pd.read_csv(config_paths['path_in_ccs_reclass_ratio'])
