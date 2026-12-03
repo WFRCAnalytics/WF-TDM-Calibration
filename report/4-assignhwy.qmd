@@ -4019,7 +4019,9 @@ screenlineSelectedSegs = screenline_seg_detail.filter(d =>
   d.vehType === screenlineVehicle
 )
 
-screenlineFtBreakdown = {
+// Shared with the College Cordons section below: segs = screenline_seg_detail
+// rows for one screenline/run/vehType -> one row per functional class + Total.
+screenlineBreakdownRows = segs => {
   const hasObs = d => d.Observed != null && Number.isFinite(d.Observed)
   const summarize = (label, segs) => {
     const counted = segs.filter(hasObs)
@@ -4031,20 +4033,53 @@ screenlineFtBreakdown = {
       "Segments": segs.length,
       "Counted": counted.length,
       "Observed": counted.length ? obs : null,
-      "Modeled (counted)": counted.length ? modCnt : null,
+      "Modeled (counted)": counted.length && label !== "Not in model network" ? modCnt : null,
       "% Diff": counted.length && obs > 0 && label !== "Not in model network" ? (modCnt - obs) / obs : null,
       "Modeled (uncounted)": modAll - modCnt,
       "Modeled (all)": modAll
     }
   }
-  const groups = d3.group(screenlineSelectedSegs, d => d.FTCLASS)
+  const groups = d3.group(segs, d => d.FTCLASS)
   const classes = Array.from(groups.keys()).sort((a, b) => {
     const ia = screenlineFtOrder.indexOf(a), ib = screenlineFtOrder.indexOf(b)
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || String(a).localeCompare(String(b))
   })
   const rows = classes.map(c => summarize(c, groups.get(c)))
-  if (rows.length) rows.push(summarize("Total", screenlineSelectedSegs))
+  if (rows.length) rows.push(summarize("Total", segs))
   return rows
+}
+
+// Shared too: the functional-class table and the collapsible segment list.
+screenlineBreakdownView = segs => {
+  const ftCols = ["Functional Class", "Segments", "Counted", "Observed", "Modeled (counted)", "% Diff", "Modeled (uncounted)", "Modeled (all)"]
+  const ftFmt = {
+    "Observed": screenlineFmtInt, "Modeled (counted)": screenlineFmtInt, "% Diff": screenlineFmtPct,
+    "Modeled (uncounted)": screenlineFmtInt, "Modeled (all)": screenlineFmtInt
+  }
+  const ftTable = screenlineHtmlTable(screenlineBreakdownRows(segs), ftCols, ftFmt, r => r["Functional Class"] === "Total")
+  const segRows = segs
+    .map(d => ({
+      "SEGID": d.SEGID,
+      "Street": d.STREET,
+      "Functional Class": d.FTCLASS,
+      "Observed": Number.isFinite(d.Observed) ? d.Observed : null,
+      "Modeled": d.Modeled,
+      "% Diff": Number.isFinite(d.Observed) && d.Observed > 0 && Number.isFinite(d.Modeled) ? (d.Modeled - d.Observed) / d.Observed : null
+    }))
+    .sort((a, b) => {
+      const ia = screenlineFtOrder.indexOf(a["Functional Class"]), ib = screenlineFtOrder.indexOf(b["Functional Class"])
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || b.Modeled - a.Modeled
+    })
+  const segTable = screenlineHtmlTable(
+    segRows,
+    ["SEGID", "Street", "Functional Class", "Observed", "Modeled", "% Diff"],
+    { "Observed": screenlineFmtInt, "Modeled": screenlineFmtInt, "% Diff": screenlineFmtPct }
+  )
+  return html`<div>
+    ${ftTable}
+    <p style="font-size:0.85em;color:#666;">Observed and Modeled (counted) both cover only segments with an HPMS volume, so % Diff compares the same segments. Modeled (uncounted) is modeled volume on crossing segments with no count. It is part of the screenline's modeled total but has no observed volume to compare against. <em>Not in model network</em> is a counted crossing segment with no segment in this run's model output. Its observed volume is in the screenline's observed total, with nothing modeled against it.</p>
+    <details><summary>Segments (${segRows.length})</summary>${segTable}</details>
+  </div>`
 }
 
 screenlineFmtInt = v => v == null ? "–" : Math.round(v).toLocaleString()
@@ -4054,7 +4089,7 @@ screenlineFmtPct = v => v == null ? "–" : `${v > 0 ? "+" : ""}${(v * 100).toFi
 // Inputs.table): text columns left-aligned, numbers right-aligned, an
 // optional bold total row.
 screenlineHtmlTable = (rows, cols, fmt, isTotal = () => false) => {
-  const num = c => c !== "Functional Class" && c !== "Street" && c !== "SEGID"
+  const num = c => !["Functional Class", "Street", "SEGID", "College", "Cordon"].includes(c)
   const cell = (tag, c, v, style = "") =>
     `<${tag} style="padding:3px 7px;text-align:${num(c) ? "right" : "left"};white-space:nowrap;${style}">${v}</${tag}>`
   const esc = v => String(v ?? "").replace(/[&<>]/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[ch]))
@@ -4078,35 +4113,9 @@ screenlineDetailView = {
   if (!screenlineSelectedSegs.length) {
     return html`<p><strong>Screenline ${screenlineSelected}</strong>: no crossing segments with ${globalCalibRun} model output.</p>`
   }
-  const ftCols = ["Functional Class", "Segments", "Counted", "Observed", "Modeled (counted)", "% Diff", "Modeled (uncounted)", "Modeled (all)"]
-  const ftFmt = {
-    "Observed": screenlineFmtInt, "Modeled (counted)": screenlineFmtInt, "% Diff": screenlineFmtPct,
-    "Modeled (uncounted)": screenlineFmtInt, "Modeled (all)": screenlineFmtInt
-  }
-  const ftTable = screenlineHtmlTable(screenlineFtBreakdown, ftCols, ftFmt, r => r["Functional Class"] === "Total")
-  const segRows = screenlineSelectedSegs
-    .map(d => ({
-      "SEGID": d.SEGID,
-      "Street": d.STREET,
-      "Functional Class": d.FTCLASS,
-      "Observed": Number.isFinite(d.Observed) ? d.Observed : null,
-      "Modeled": d.Modeled,
-      "% Diff": Number.isFinite(d.Observed) && d.Observed > 0 && Number.isFinite(d.Modeled) ? (d.Modeled - d.Observed) / d.Observed : null
-    }))
-    .sort((a, b) => {
-      const ia = screenlineFtOrder.indexOf(a["Functional Class"]), ib = screenlineFtOrder.indexOf(b["Functional Class"])
-      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || b.Modeled - a.Modeled
-    })
-  const segTable = screenlineHtmlTable(
-    segRows,
-    ["SEGID", "Street", "Functional Class", "Observed", "Modeled", "% Diff"],
-    { "Observed": screenlineFmtInt, "Modeled": screenlineFmtInt, "% Diff": screenlineFmtPct }
-  )
   return html`<div>
     <h5 style="margin-top:1rem;">Screenline ${screenlineSelected}${county ? ` (${county})` : ""}: ${globalCalibRun}, by functional class</h5>
-    ${ftTable}
-    <p style="font-size:0.85em;color:#666;">Observed and Modeled (counted) both cover only segments with an HPMS volume, so % Diff compares the same segments. Modeled (uncounted) is modeled volume on crossing segments with no count. It is part of the screenline's modeled total but has no observed volume to compare against. <em>Not in model network</em> is a counted crossing segment with no segment in this run's model output. Its observed volume is in the screenline's observed total, with nothing modeled against it.</p>
-    <details><summary>Segments (${segRows.length})</summary>${segTable}</details>
+    ${screenlineBreakdownView(screenlineSelectedSegs)}
   </div>`
 }
 
@@ -4114,6 +4123,184 @@ screenlineDetailView
 ```
 
 :::
+
+### College Cordons
+
+Each campus listed in `config/college_cordons.yaml` is ringed by a cordon screenline that crosses every road into and out of it, so the cordon total is the traffic entering plus leaving the campus. Observed and modeled are both average weekday volumes, compared on the counted segments only, as in the screenline breakdown above. Cordon totals are built from each run's own segment volumes, so they're available for every run, including runs made before the cordons were added to the screenline shapefile. The chart shows each campus by functional class, which shows whether a good total is hiding offsetting errors between road types. The run-by-run table tracks each cordon across calibration iterations.
+
+```{python}
+# College cordon screenlines (config/college_cordons.yaml) -- which 4.xx
+# screenlines ring which campus. The volumes themselves come from
+# screenline_seg_detail (Screenline Comparison, above).
+with open(repo_root / "config" / "college_cordons.yaml", encoding="utf-8-sig") as f:
+    _college_cordons_config = yaml.safe_load(f) or {}
+college_cordons_export = pd.DataFrame(
+    [
+        {
+            "ScreenlineID": normalize_screenline_id(c["screenline"]),
+            "label": c["label"],
+            "taz": ", ".join(str(t) for t in (c.get("taz") or [])),
+            "enrollment": c.get("enrollment"),
+        }
+        for c in _college_cordons_config.get("cordons", [])
+    ],
+    columns=["ScreenlineID", "label", "taz", "enrollment"],
+)
+ojs_define(college_cordons_py=college_cordons_export)
+```
+
+```{ojs}
+college_cordons = transpose(college_cordons_py)
+
+viewof collegeVehicle = Inputs.select(
+  new Map([["All Vehicles", "All"], ["Cars + Light CV", "PCLT"], ["Medium CV", "MD"], ["Heavy CV", "HV"], ["Medium + Heavy CV", "MDHV"]]),
+  {label: "Vehicle:", value: "All"}
+)
+
+// ScreenlineID -> calib_run -> segment rows, for the chosen vehicle type.
+collegeSegIndex = {
+  const ids = new Set(college_cordons.map(c => c.ScreenlineID))
+  return d3.group(
+    screenline_seg_detail.filter(d => d.vehType === collegeVehicle && ids.has(String(d.ScreenlineID))),
+    d => String(d.ScreenlineID),
+    d => d.calib_run
+  )
+}
+
+collegeSegs = (id, run) => collegeSegIndex.get(id)?.get(run) ?? []
+
+collegeSummary = college_cordons.map(c => {
+  const rows = screenlineBreakdownRows(collegeSegs(c.ScreenlineID, globalCalibRun))
+  return { ...c, rows, total: rows.length ? rows[rows.length - 1] : null }
+})
+
+collegeRunOrder = {
+  const num = id => { const m = /(\d+)/.exec(id); return m ? parseInt(m[1], 10) : -Infinity }
+  return [...calib_runs_ojs].sort((a, b) => num(a) - num(b))
+}
+```
+
+```{ojs}
+// Summary: one row per campus for the selected run.
+{
+  const rows = collegeSummary.map(c => ({
+    "College": c.label,
+    "Cordon": c.ScreenlineID,
+    "In-person enrollment": c.enrollment,
+    "Observed": c.total ? c.total["Observed"] : null,
+    "Modeled (counted)": c.total ? c.total["Modeled (counted)"] : null,
+    "% Diff": c.total ? c.total["% Diff"] : null,
+    "Modeled (uncounted)": c.total ? c.total["Modeled (uncounted)"] : null
+  }))
+  const obs = d3.sum(rows, d => d["Observed"]), mod = d3.sum(rows, d => d["Modeled (counted)"])
+  rows.push({
+    "College": "All college cordons", "Cordon": "", "In-person enrollment": d3.sum(rows, d => d["In-person enrollment"]),
+    "Observed": obs, "Modeled (counted)": mod, "% Diff": obs > 0 ? (mod - obs) / obs : null,
+    "Modeled (uncounted)": d3.sum(rows, d => d["Modeled (uncounted)"])
+  })
+  return html`<div>
+    <h5 style="margin-top:0.5rem;">${globalCalibRun}: cordon totals</h5>
+    ${screenlineHtmlTable(
+      rows,
+      ["College", "Cordon", "In-person enrollment", "Observed", "Modeled (counted)", "% Diff", "Modeled (uncounted)"],
+      {
+        "In-person enrollment": screenlineFmtInt, "Observed": screenlineFmtInt, "Modeled (counted)": screenlineFmtInt,
+        "% Diff": screenlineFmtPct, "Modeled (uncounted)": screenlineFmtInt
+      },
+      r => r["College"] === "All college cordons"
+    )}
+  </div>`
+}
+```
+
+```{ojs}
+// Small multiples: one barbell chart per campus, Observed -> Modeled by
+// functional class (counted segments), on a shared x scale.
+{
+  const panels = collegeSummary.map(c => ({
+    c,
+    rows: c.rows.filter(r => r["Functional Class"] !== "Total" && r["Observed"] != null)
+  }))
+  const xMax = d3.max(panels.flatMap(p => p.rows.flatMap(r => [r["Observed"], r["Modeled (counted)"] ?? 0]))) ?? 1
+  const tipText = r =>
+    `${r["Functional Class"]}\nObserved: ${screenlineFmtInt(r["Observed"])}\nModeled (counted): ${screenlineFmtInt(r["Modeled (counted)"])}\n% Diff: ${screenlineFmtPct(r["% Diff"])}\nCounted segments: ${r["Counted"]} of ${r["Segments"]}`
+  const chart = p => Plot.plot({
+    width: 400,
+    height: 34 * Math.max(p.rows.length, 1) + 46,
+    marginLeft: 135,
+    marginRight: 60,
+    x: { domain: [0, xMax * 1.05], label: "Avg weekday volume", grid: true, tickFormat: "~s" },
+    y: { domain: p.rows.map(r => r["Functional Class"]), label: null },
+    marks: [
+      Plot.link(p.rows.filter(r => r["Modeled (counted)"] != null), {
+        x1: "Observed", x2: "Modeled (counted)", y1: "Functional Class", y2: "Functional Class",
+        stroke: themeLinkGrey, strokeWidth: 3
+      }),
+      Plot.dot(p.rows, { x: "Observed", y: "Functional Class", r: 5, fill: themeTarget, stroke: "white", strokeWidth: 1.5 }),
+      Plot.dot(p.rows.filter(r => r["Modeled (counted)"] != null), {
+        x: "Modeled (counted)", y: "Functional Class", r: 5, fill: themeModel, stroke: "white", strokeWidth: 1.5
+      }),
+      Plot.text(p.rows, {
+        x: r => Math.max(r["Observed"], r["Modeled (counted)"] ?? 0), y: "Functional Class",
+        text: r => screenlineFmtPct(r["% Diff"]), dx: 10, textAnchor: "start", fill: "currentColor", fontSize: 11
+      }),
+      Plot.tip(p.rows, Plot.pointerY({ x: "Observed", y: "Functional Class", title: tipText }))
+    ]
+  })
+  const swatch = (color, label) =>
+    `<span style="display:inline-flex;align-items:center;margin-right:16px;"><span style="width:10px;height:10px;border-radius:50%;background:${color};margin-right:6px;"></span>${label}</span>`
+  const wrap = html`<div>
+    <h5 style="margin-top:1rem;">${globalCalibRun}: by functional class</h5>
+    <div style="font-size:0.85em;margin-bottom:6px;"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px 24px;"></div>
+  </div>`
+  wrap.children[1].innerHTML = swatch(themeTarget, "Observed") + swatch(themeModel, "Modeled (counted segments)")
+  const grid = wrap.lastElementChild
+  for (const p of panels) {
+    const t = p.c.total
+    const head = html`<div style="font-weight:600;font-size:0.9em;">${p.c.label} <span style="font-weight:400;color:#666;">(${p.c.ScreenlineID}) · total ${screenlineFmtPct(t ? t["% Diff"] : null)}</span></div>`
+    const cell = html`<div></div>`
+    cell.append(head, p.rows.length ? chart(p) : html`<p style="color:#666;font-size:0.85em;">No counted segments with ${globalCalibRun} output.</p>`)
+    grid.append(cell)
+  }
+  return wrap
+}
+```
+
+```{ojs}
+// Each cordon's total % difference by run (selected run in bold).
+{
+  const rows = college_cordons.map(c => {
+    const r = { "College": c.label }
+    for (const run of collegeRunOrder) {
+      const rows = screenlineBreakdownRows(collegeSegs(c.ScreenlineID, run))
+      r[run] = rows.length ? rows[rows.length - 1]["% Diff"] : null
+    }
+    return r
+  })
+  const fmt = Object.fromEntries(collegeRunOrder.map(run => [run, v => run === globalCalibRun ? `<strong>${screenlineFmtPct(v)}</strong>` : screenlineFmtPct(v)]))
+  return html`<div>
+    <h5 style="margin-top:1rem;">Cordon total % difference by run</h5>
+    ${screenlineHtmlTable(rows, ["College", ...collegeRunOrder], fmt)}
+  </div>`
+}
+```
+
+```{ojs}
+viewof collegeDetailPick = Inputs.select(
+  new Map(college_cordons.map(c => [`${c.label} (${c.ScreenlineID})`, c.ScreenlineID])),
+  {label: "Campus detail:"}
+)
+```
+
+```{ojs}
+{
+  const segs = collegeSegs(collegeDetailPick, globalCalibRun)
+  return segs.length
+    ? screenlineBreakdownView(segs)
+    : html`<p style="color:#666;"><em>No crossing segments with ${globalCalibRun} output.</em></p>`
+}
+```
 
 ## HOT Lane Validation
 ```{python}

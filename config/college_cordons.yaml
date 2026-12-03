@@ -1,0 +1,56 @@
+#========================================================================================
+# config/college_cordons.yaml
+#
+# Which screenlines are college/university cordons. Drives
+# report/4-assignhwy.qmd's College Cordons section: one row/chart panel per
+# entry below, using the same screenline outputs as the Screenline Comparison
+# section (Summary_SEGID.csv rolled up through Screenline_Segment_Lookup.csv).
+#
+# A repo-wide setting (not per-calibration-run, unlike calib-set-configs/*.yaml),
+# like config/parallel_corridors.yaml -- which screenline rings which campus is
+# a property of the screenline shapefile, not of any one model run.
+#
+# The cordons themselves (4.xx lines in
+# custom-tdm-inputs/Screenlines/CVM_Screenlines_V10b_Univ.shp) are built by
+# custom-tdm-scripts/univ-cordons/build_univ_cordons.py; its cordon_report.csv
+# is the source of the taz/enrollment values here. The report sums each run's
+# own segment volumes over the cordon's crossing segments, so every run gets
+# cordon results -- even runs made before the cordons existed.
+#
+# Fields per cordon:
+#   screenline  -- the cordon's ID2 in the screenline shapefile (required)
+#   label       -- display name (required)
+#   taz         -- campus TAZ(s) the cordon rings (optional, informational)
+#   enrollment  -- in-person enrollment, informational (optional); 2023,
+#                  headcount x (1 - College_Factors.csv Pct_Remove)
+#========================================================================================
+
+cordons:
+  - screenline: "4.01"
+    label: "Weber State Univ (Ogden)"
+    taz: [437]
+    enrollment: 16852
+  - screenline: "4.02"
+    label: "Weber State Univ (Davis)"
+    taz: [693]
+    enrollment: 2977
+  - screenline: "4.03"
+    label: "University of Utah"
+    taz: [1051]
+    enrollment: 32175
+  - screenline: "4.04"
+    label: "Westminster Univ"
+    taz: [1263]
+    enrollment: 1183
+  - screenline: "4.06"
+    label: "Brigham Young Univ"
+    taz: [2966]
+    enrollment: 33384
+  - screenline: "4.07"
+    label: "Utah Valley Univ (Main)"
+    taz: [2931]
+    enrollment: 25722
+  - screenline: "4.08"
+    label: "Utah Valley Univ (Geneva)"
+    taz: [2930]
+    enrollment: 1854
