@@ -7,9 +7,9 @@ FileName=M:\GitHub\WF-TDM-Calibration\custom-tdm-inputs\WFv1000_MasterNet_202604
 Visible=1
 ActiveLinkCalcGroup=0
 LinkCalcGroup1=
-LinkCalc1_1=FT_FRNTG23=2
-LinkCalcApply1=1
-LinkCalcCondition1=FT_2023=14 && FT27_36=3
+LinkCalc1_1=CFAC_FRNTG=0.95
+LinkCalcApply1=3
+LinkCalcCondition1=FT_2023=38
 FileName2=
 DistScale=0.000627363488813014
 DistScaleOption=3
@@ -170,7 +170,8 @@ LinkDrawOffset1=0
 ActiveSelectGroup=0
 SelectGroup1=
 Select1=
-LinkColor1_1=255,0,10,FT_2023<>FT_FRNTG23
+LinkColor1_1=255,0,10,CFAC_FRNTG>0
+LinkCalc1_2=SFAC_FRNTG=0.95
 
 [PLOT]
 ActiveSetUp=1
@@ -233,7 +234,7 @@ Set1Legend4Item1=0,0,0,0,0,0,
 
 [SAVEVIEWS]
 RestoreLastView=0
-ViewLast=405879.240052826,436320.480073965,4472876.09859329,4485401.23234536
+ViewLast=414922.265030333,434412.580170409,4514037.45683966,4522056.80177534
 
 [DYNASIM]
 DynaFieldIsSpeed=1
