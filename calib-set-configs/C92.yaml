@@ -35,6 +35,12 @@ control_center_overrides:
   MasterPrefix: "../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac"
   SpdFactor: "SFAC_C92"
   CapFactor: "CFAC_C92"
+  # Post-run (2026-12-03): C92 ran with the stock Screenline_shp (CVM_Screenlines_V10b.shp).
+  # Its screenline outputs only (Screenline_Segment_Lookup.csv, _Summary_Screenline.csv) were
+  # then regenerated with the university cordons by
+  # custom-tdm-scripts/univ-cordons/regen_screenline_outputs.py --run C92, as if run with
+  #   Screenline_shp: "../../../../custom-tdm-inputs/Screenlines/CVM_Screenlines_V10b_Univ.shp"
+  # The 21 original screenlines are unchanged; every other output is from the model run itself.
   # Starting at 8 from the outset (not 16, the baseline default) -- C75 and
   # C76 both crashed at 16 (F(105) across all DistributeIntrastep skim
   # workers, working theory: a resource leak accumulating across repeated
