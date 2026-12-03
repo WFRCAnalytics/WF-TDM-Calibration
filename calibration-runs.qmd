@@ -8,8 +8,8 @@ message: false
 What was changed or tested in each calibration run. This page is **generated at
 render time** from `calib-set-configs/*.yaml` (each run's description, TDM version, and
 parameter overrides, compared against the run before it), plus the hand-written notes in
-`calib-set-configs/_notes.txt` (which cover the earlier runs, including C50-C64 that no
-longer have a YAML). TDM code changes between runs come from each run's recorded TDM
+`calib-set-configs/_notes.txt` (which cover the earlier runs that
+no longer have a YAML). TDM code changes between runs come from each run's recorded TDM
 commit (`runs/<run>/run_info/`) and the pinned `tdm/` submodule's history.
 
 Parameter changes show `old → new` against the **previous run that has a YAML**. A

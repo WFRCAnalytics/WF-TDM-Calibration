@@ -533,7 +533,7 @@ ojs_define(nameGroup="ModeGroup")
 
 ## Mode Share
 
-The mode choice model was calibrated to target mode shares from the 2023 Utah Household Travel Survey and the 2024 Transit On-Board Survey. The results of this calibration effort are shown in @fig-mode-share. All mode shares were calibrated to within 5% of target data.
+The mode choice model was calibrated to target mode shares from the 2023 Utah Household Travel Survey and the 2024 Transit On-Board Survey. The results of this calibration effort are shown in @fig-mode-share.
 
 ```{ojs}
 html`<br/>`
@@ -772,7 +772,7 @@ html`<br/><br/>`
 
 ## Transit Trips and Boardings
 
-Each chart below is a dumbbell chart comparing Model to Target by mode for one category, with its data table directly beneath it -- the connecting line's length is the gap, and the percent label is the model's difference from target. "All" is the system-wide total across every mode. Transfer Ratio (model boardings per model trip) isn't a count, so it keeps its own 2-decimal scale rather than sharing an axis with the trip/boarding counts.
+Each chart below is a dumbbell chart comparing Model to Target by mode for one category, with its data table directly beneath it -- the connecting line's length is the gap, and the percent label is the model's difference from target. Transfer Ratio (model boardings per model trip) isn't a count, so it keeps its own 2-decimal scale rather than sharing an axis with the trip/boarding counts.
 
 ```{ojs}
 // reuses globalCalibRun (the shared header selector, _calib_run_selector.qmd)

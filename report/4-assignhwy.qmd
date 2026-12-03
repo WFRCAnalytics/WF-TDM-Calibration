@@ -2605,7 +2605,7 @@ filteredStations = daily_data
 
 ## Vehicle-Miles Traveled (VMT) Validation
 
-The validation results for the Highway Assignment portion of the model are shown in this section. The target data for 2023 volumes is taken from the Utah Department of Transportation (UDOT) [Average Annual Daily Traffic (AADT) History](https://drive.google.com/file/d/1rDXm0ObugGR1zXgWUuVbzWHNt-Xs1xru/view) and associated with their respective model segments. The traffic model data is taken from segment summary report for the 2023 base year model: `Summary_SEGID.csv`. Modeled VMT is average weekday, so it is divided by each segment's `FAC_WDAVG` to convert it to average annual daily VMT before comparison with the AADT-based targets. Model-vs-target daily Vehicle-Miles Traveled (VMT) is compared two ways below, sharing one set of controls: an aggregate chart by geography and roadway class, and a segment-level map.
+The validation results for the Highway Assignment portion of the model are shown in this section. The target data for 2023 volumes is taken from the Utah Department of Transportation (UDOT) [Average Annual Daily Traffic (AADT) History](https://drive.google.com/file/d/1rDXm0ObugGR1zXgWUuVbzWHNt-Xs1xru/view) and associated with their respective model segments. The traffic model data is taken from segment summary report for the 2023 base year model: `Summary_SEGID.csv`. Modeled VMT is average weekday, so it is divided by each segment's `FAC_WDAVG` to convert it to average annual daily VMT before comparison with the AADT-based targets.
 
 ```{ojs}
 import {Legend, Swatches} from "@d3/color-legend"

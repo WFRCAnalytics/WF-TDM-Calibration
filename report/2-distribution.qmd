@@ -49,10 +49,6 @@ tazv10_wf = tazv10[['TAZID', 'DISTLRG']]
 
 ## Trip Distribution
 
-The model used the 2012 Household Travel Survey to calibrate trip lengths for internal and external person trips. Trips were calibrated based on generalized cost trip length frequencies and validated to time and distance trip length frequencies and average trip lengths. The validation results are shown in @fig-ave-trip-length and @fig-trip-length-freq. Trip lengths by time and distance met the validation targets and aligned closely with target data.
-
-No target data was available for internal and external commercial vehicle calibration. CV trips were calibrated based on previous model estimation and validated relative to person work and other trip lengths.
-
 ```{python}
 # Pre-aggregated per run at cache-build time (see
 # report/preprocess/distribution.py's load_dist_gc_avg()/load_dist_gc_tlf())
@@ -263,7 +259,7 @@ Inputs.table(filtered_data)
 
 ```{python}
 Markdown(f"""
-The following trip length frequency charts have been updated to exclude intrazonal trips. The distance charts only include data beyond {intra_dist_min}, the time charts only include data beyond {intra_time_min}, and the general cost charts only include data beyond {intra_gc_min}. Please note that these values were calculated at a mark where the majority of the trip would not be intrazonal trips. Intrazonal trips were analyzed separately.
+The following trip length frequency charts exclude intrazonal trips. The distance charts only include data beyond {intra_dist_min}, and the general cost charts only include data beyond {intra_gc_min}. Please note that these values were calculated at a mark where the majority of the trip would not be intrazonal trips. Intrazonal trips were analyzed separately.
 """)
 ```
 
