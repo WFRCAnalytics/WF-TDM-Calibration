@@ -3645,15 +3645,34 @@ _sl_street = (
     sfac_cfac_export.assign(SEGID=lambda x: x["SEGID"].astype(str))
     .drop_duplicates("SEGID", keep="last")[["SEGID", "STREET"]]
 )
-screenline_seg_detail = (
+# Every crossing SEGID for every run/vehType (left join to the model, not
+# inner): a crossing segment can have an HPMS volume but no segment in that
+# run's Summary_SEGID.csv (e.g. 3050_000.6 at the BYU cordon). The observed
+# screenline total above still counts its volume, so it stays here too, as
+# "Not in model network" with no modeled volume, keeping this breakdown's
+# Total equal to the screenline's own observed/modeled numbers.
+_sl_base = (
     screenline_lookup_df.assign(SEGID=lambda x: x["SEGID"].astype(str))
-    .merge(_sl_seg_mod, on="SEGID", how="inner")
+    .merge(pd.DataFrame({"calib_run": mod_df_wide["calib_run"].unique()}), how="cross")
+    .merge(pd.DataFrame({"vehType": ["All", "PCLT", "MD", "HV", "MDHV"]}), how="cross")
+)
+screenline_seg_detail = (
+    _sl_base.merge(_sl_seg_mod, on=["SEGID", "calib_run", "vehType"], how="left")
     .merge(_sl_seg_obs, on=["SEGID", "vehType"], how="left")
     .merge(_sl_street, on="SEGID", how="left")
 )
+# Drop segments with neither model output nor a count (transit/placeholder
+# segments in the lookup) -- nothing to show for them.
+screenline_seg_detail = screenline_seg_detail[
+    screenline_seg_detail["Modeled"].notna() | screenline_seg_detail["Observed"].notna()
+]
 screenline_seg_detail["Modeled"] = screenline_seg_detail["Modeled"].round(0)
 screenline_seg_detail["Observed"] = screenline_seg_detail["Observed"].round(0)
-screenline_seg_detail["FTCLASS"] = screenline_seg_detail["FTCLASS"].fillna("Unknown")
+screenline_seg_detail["FTCLASS"] = np.where(
+    screenline_seg_detail["Modeled"].isna(),
+    "Not in model network",
+    screenline_seg_detail["FTCLASS"].fillna("Unknown"),
+)
 screenline_seg_detail["STREET"] = screenline_seg_detail["STREET"].fillna("")
 
 ojs_define(
@@ -4013,7 +4032,7 @@ screenlineFtBreakdown = {
       "Counted": counted.length,
       "Observed": counted.length ? obs : null,
       "Modeled (counted)": counted.length ? modCnt : null,
-      "% Diff": counted.length && obs > 0 ? (modCnt - obs) / obs : null,
+      "% Diff": counted.length && obs > 0 && label !== "Not in model network" ? (modCnt - obs) / obs : null,
       "Modeled (uncounted)": modAll - modCnt,
       "Modeled (all)": modAll
     }
@@ -4072,7 +4091,7 @@ screenlineDetailView = {
       "Functional Class": d.FTCLASS,
       "Observed": Number.isFinite(d.Observed) ? d.Observed : null,
       "Modeled": d.Modeled,
-      "% Diff": Number.isFinite(d.Observed) && d.Observed > 0 ? (d.Modeled - d.Observed) / d.Observed : null
+      "% Diff": Number.isFinite(d.Observed) && d.Observed > 0 && Number.isFinite(d.Modeled) ? (d.Modeled - d.Observed) / d.Observed : null
     }))
     .sort((a, b) => {
       const ia = screenlineFtOrder.indexOf(a["Functional Class"]), ib = screenlineFtOrder.indexOf(b["Functional Class"])
@@ -4086,7 +4105,7 @@ screenlineDetailView = {
   return html`<div>
     <h5 style="margin-top:1rem;">Screenline ${screenlineSelected}${county ? ` (${county})` : ""}: ${globalCalibRun}, by functional class</h5>
     ${ftTable}
-    <p style="font-size:0.85em;color:#666;">Observed and Modeled (counted) both cover only segments with an HPMS volume, so % Diff compares the same segments. Modeled (uncounted) is modeled volume on crossing segments with no count. It is part of the screenline's modeled total but has no observed volume to compare against.</p>
+    <p style="font-size:0.85em;color:#666;">Observed and Modeled (counted) both cover only segments with an HPMS volume, so % Diff compares the same segments. Modeled (uncounted) is modeled volume on crossing segments with no count. It is part of the screenline's modeled total but has no observed volume to compare against. <em>Not in model network</em> is a counted crossing segment with no segment in this run's model output. Its observed volume is in the screenline's observed total, with nothing modeled against it.</p>
     <details><summary>Segments (${segRows.length})</summary>${segTable}</details>
   </div>`
 }
