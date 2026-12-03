@@ -496,7 +496,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content table td:nth-child(3),
   #quarto-document-content table td:nth-child(4) { white-space: nowrap; }
 </style>
-<div id="5c2c35ce" class="cell" data-execution_count="1">
+<div id="490dbc6d" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -513,7 +513,7 @@ ul.task-list li input[type="checkbox"] {
 <td><a href="#c93">C93</a></td>
 <td>calib/C89</td>
 <td>0</td>
-<td></td>
+<td>276</td>
 <td>Same as C92 except the new master network WFv1000_MasterNet_20260430_frontage (frontage road edits) with per-link speed/capacity factors SFAC_FRNTG/CFAC_FRNTG and functional type field FT_FRNTG23 (was FT_2023), and th…</td>
 </tr>
 <tr class="even">
@@ -835,6 +835,14 @@ ul.task-list li input[type="checkbox"] {
 <li><code>FTfield</code>: <code>FT_FRNTG23</code> <em>(new)</em></li>
 <li><code>MasterPrefix</code>: <code>../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac</code> → <code>../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_frontage</code></li>
 <li><code>Screenline_shp</code>: <code>../../../../custom-tdm-inputs/Screenlines/CVM_Screenlines_V10b_Univ.shp</code> <em>(new)</em></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C92:</strong> SFAC on 276 links (118 set, 158 removed); CFAC on 276 links (118 set, 158 removed); 276 links on 31 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>Frontage (Salt Lake): 84 links, SFAC 0.9 → none; CFAC 0.9 → none</li>
+<li>HOV I-15 (Davis): 56 links, SFAC none → 0.95; CFAC none → 0.95</li>
+<li>I-15 (Davis): 56 links, SFAC none → 0.95; CFAC none → 0.95</li>
+<li>MVC (Salt Lake): 49 links, SFAC 0.9 → none; CFAC 0.9 → none</li>
+<li>Orchard D (Davis): 6 links, SFAC none → 0.75; CFAC none → 0.75</li>
 </ul>
 </section>
 <section id="c92" class="level2">
