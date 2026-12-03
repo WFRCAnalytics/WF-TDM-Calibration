@@ -3494,7 +3494,7 @@ html`<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/mapl
 
 ### Screenline Comparison
 
-Screenlines aggregate volumes across every facility crossing a corridor into one crossing total, smoothing out segment-level count noise for a bigger-picture check on the model's overall travel pattern by corridor. Modeled totals come straight from the TDM's own per-run `Summary_Screenline.csv` (built by summing `Summary_SEGID.csv` up to each `ScreenlineID` via a segment-to-screenline crosswalk, with the crosswalk built during the TDM's network prep). Observed totals use the **HPMS segment-level volumes** (2023 AADT on each HPMS segment) already built into the target for the VMT comparison above: each segment's AADT is converted to an average-weekday volume (× weekday factor) and split by vehicle type, then summed to screenline level via that same crosswalk. Only segments with an HPMS volume contribute to the observed total. Because the observed target is a daily value, the comparison is daily only (no period breakdown).
+Screenlines aggregate volumes across every facility crossing a corridor into one crossing total, smoothing out segment-level count noise for a bigger-picture check on the model's overall travel pattern by corridor. Modeled totals come straight from the TDM's own per-run `Summary_Screenline.csv` (built by summing `Summary_SEGID.csv` up to each `ScreenlineID` via a segment-to-screenline crosswalk, with the crosswalk built during the TDM's network prep). Observed totals use the **HPMS segment-level volumes** (2023 AADT on each HPMS segment) already built into the target for the VMT comparison above: each segment's AADT is converted to an average-weekday volume (× weekday factor) and split by vehicle type, then summed to screenline level via that same crosswalk. Only segments with an HPMS volume contribute to the observed total. Because the observed target is a daily value, the comparison is daily only (no period breakdown). On the **Interactive Mapping** tab, click a screenline to break it down by functional class for the selected run and vehicle type. The breakdown shows modeled volume on uncounted segments separately, so overloading on lower-class roads isn't hidden by the higher-volume facilities in the screenline total.
 
 ```{python}
 # ---------------------------------------------------------
@@ -3617,7 +3617,47 @@ gdf_screenlines["COUNTY_NAME"] = gdf_screenlines["COUNTY_NAME"].fillna("Other")
 gdf_screenline_points = gdf_screenlines.copy()
 gdf_screenline_points["geometry"] = gdf_screenline_points.geometry.representative_point()
 
+# Segment-level detail behind each screenline (for the map's click-to-select
+# breakdown by functional class): every crossing SEGID x calib_run x vehType,
+# with its modeled volume (and that run's FTCLASS, from Summary_SEGID.csv) and
+# its observed volume where it has an HPMS AADT (NaN otherwise). Kept per
+# segment so the page can total it either way -- all crossing segments (what
+# Summary_Screenline.csv sums) or only counted ones (what the observed side
+# covers) -- and show how much modeled volume sits on uncounted segments.
+_sl_seg_mod = mod_df_wide[
+    ["SEGID", "calib_run", "FTCLASS", "DY_Vol_PC", "DY_Vol_LT", "DY_Vol_MD", "DY_Vol_HV"]
+].copy()
+_sl_seg_mod["SEGID"] = _sl_seg_mod["SEGID"].astype(str)
+_sl_seg_mod["PCLT"] = _sl_seg_mod["DY_Vol_PC"] + _sl_seg_mod["DY_Vol_LT"]
+_sl_seg_mod["MD"] = _sl_seg_mod["DY_Vol_MD"]
+_sl_seg_mod["HV"] = _sl_seg_mod["DY_Vol_HV"]
+_sl_seg_mod["All"] = _sl_seg_mod[["PCLT", "MD", "HV"]].sum(axis=1)
+_sl_seg_mod["MDHV"] = _sl_seg_mod["MD"] + _sl_seg_mod["HV"]
+_sl_seg_mod = _sl_seg_mod.melt(
+    id_vars=["SEGID", "calib_run", "FTCLASS"],
+    value_vars=["All", "PCLT", "MD", "HV", "MDHV"],
+    var_name="vehType",
+    value_name="Modeled",
+)
+_sl_seg_obs = tgt_df[["SEGID", "vehType", "AWDT"]].rename(columns={"AWDT": "Observed"})
+_sl_seg_obs["SEGID"] = _sl_seg_obs["SEGID"].astype(str)
+_sl_street = (
+    sfac_cfac_export.assign(SEGID=lambda x: x["SEGID"].astype(str))
+    .drop_duplicates("SEGID", keep="last")[["SEGID", "STREET"]]
+)
+screenline_seg_detail = (
+    screenline_lookup_df.assign(SEGID=lambda x: x["SEGID"].astype(str))
+    .merge(_sl_seg_mod, on="SEGID", how="inner")
+    .merge(_sl_seg_obs, on=["SEGID", "vehType"], how="left")
+    .merge(_sl_street, on="SEGID", how="left")
+)
+screenline_seg_detail["Modeled"] = screenline_seg_detail["Modeled"].round(0)
+screenline_seg_detail["Observed"] = screenline_seg_detail["Observed"].round(0)
+screenline_seg_detail["FTCLASS"] = screenline_seg_detail["FTCLASS"].fillna("Unknown")
+screenline_seg_detail["STREET"] = screenline_seg_detail["STREET"].fillna("")
+
 ojs_define(
+    screenline_seg_detail_py=screenline_seg_detail,
     screenline_compare_py=screenline_compare,
     screenline_geo_py=gdf_screenlines.__geo_interface__,
     screenline_points_py=gdf_screenline_points.__geo_interface__,
@@ -3626,6 +3666,7 @@ ojs_define(
 
 ```{ojs}
 screenline_compare = transpose(screenline_compare_py)
+screenline_seg_detail = transpose(screenline_seg_detail_py)
 screenline_geo = screenline_geo_py
 screenline_points = screenline_points_py
 
@@ -3830,10 +3871,31 @@ screenlineMap = {
     if (pid != null) map.setFeatureState({ source: "screenline-points", id: pid }, { hover: true })
   }
 
+  // Click-to-select: writes the clicked screenline into the
+  // `mutable screenlineSelected` (read below by the functional-class
+  // breakdown) and highlights it with a casing layer underneath, so its
+  // percent-difference color stays visible. Read with `mutable` here so this
+  // cell doesn't re-run (and rebuild the map) on every click; the selection
+  // survives the map rebuilding when the run/vehicle/county filters change.
+  const selFilter = id => ["==", ["get", "_screenlineId"], id ?? "__none__"]
+  const setSelected = id => {
+    mutable screenlineSelected = id
+    if (!loaded) return
+    map.setFilter("screenlines-selected", selFilter(id))
+    map.setFilter("screenline-points-selected", selFilter(id))
+  }
+
   map.on("load", () => {
     loaded = true
 
     map.addSource("screenlines", { type: "geojson", data: lineFc })
+    map.addLayer({
+      id: "screenlines-selected",
+      type: "line",
+      source: "screenlines",
+      filter: selFilter(mutable screenlineSelected),
+      paint: { "line-color": "#00e5ff", "line-width": 14, "line-opacity": 0.55 }
+    })
     map.addLayer({
       id: "screenlines-line",
       type: "line",
@@ -3846,6 +3908,13 @@ screenlineMap = {
     })
 
     map.addSource("screenline-points", { type: "geojson", data: pointFc })
+    map.addLayer({
+      id: "screenline-points-selected",
+      type: "circle",
+      source: "screenline-points",
+      filter: selFilter(mutable screenlineSelected),
+      paint: { "circle-radius": 13, "circle-color": "#00e5ff", "circle-opacity": 0.55 }
+    })
     map.addLayer({
       id: "screenline-points-circle",
       type: "circle",
@@ -3870,6 +3939,9 @@ screenlineMap = {
         map.getCanvas().style.cursor = "pointer"
       })
       map.on("mouseleave", layerId, () => { resetStyles(); map.getCanvas().style.cursor = "" })
+      map.on("click", layerId, (e) => {
+        if (e.features.length) setSelected(e.features[0].properties._screenlineId)
+      })
     }
 
     const bounds = geojsonBounds(lineFc)
@@ -3905,6 +3977,121 @@ screenlineMap = {
 }
 
 screenlineMap
+```
+
+```{ojs}
+// Selected screenline (set by clicking the map above). Starts empty.
+mutable screenlineSelected = null
+```
+
+```{ojs}
+// Functional-class breakdown of the selected screenline, for the selected
+// run and vehicle type. "Modeled (counted)" sums only segments with an HPMS
+// volume -- the same segments behind "Observed", so the % difference is like
+// for like. "Modeled (uncounted)" is modeled volume on crossing segments with
+// no count: it's in the screenline's modeled total (Summary_Screenline.csv)
+// but has nothing to compare against, so a large share there can hide
+// overloading on lower-class roads.
+screenlineFtOrder = ["Freeway", "Expressway", "Principal Arterial", "Minor Arterial", "Collector", "Local"]
+
+screenlineSelectedSegs = screenline_seg_detail.filter(d =>
+  String(d.ScreenlineID) === screenlineSelected &&
+  d.calib_run === globalCalibRun &&
+  d.vehType === screenlineVehicle
+)
+
+screenlineFtBreakdown = {
+  const hasObs = d => d.Observed != null && Number.isFinite(d.Observed)
+  const summarize = (label, segs) => {
+    const counted = segs.filter(hasObs)
+    const obs = d3.sum(counted, d => d.Observed)
+    const modCnt = d3.sum(counted, d => d.Modeled)
+    const modAll = d3.sum(segs, d => d.Modeled)
+    return {
+      "Functional Class": label,
+      "Segments": segs.length,
+      "Counted": counted.length,
+      "Observed": counted.length ? obs : null,
+      "Modeled (counted)": counted.length ? modCnt : null,
+      "% Diff": counted.length && obs > 0 ? (modCnt - obs) / obs : null,
+      "Modeled (uncounted)": modAll - modCnt,
+      "Modeled (all)": modAll
+    }
+  }
+  const groups = d3.group(screenlineSelectedSegs, d => d.FTCLASS)
+  const classes = Array.from(groups.keys()).sort((a, b) => {
+    const ia = screenlineFtOrder.indexOf(a), ib = screenlineFtOrder.indexOf(b)
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || String(a).localeCompare(String(b))
+  })
+  const rows = classes.map(c => summarize(c, groups.get(c)))
+  if (rows.length) rows.push(summarize("Total", screenlineSelectedSegs))
+  return rows
+}
+
+screenlineFmtInt = v => v == null ? "–" : Math.round(v).toLocaleString()
+screenlineFmtPct = v => v == null ? "–" : `${v > 0 ? "+" : ""}${(v * 100).toFixed(1)}%`
+
+// Plain HTML table (no row checkboxes or fixed-height scroll, unlike
+// Inputs.table): text columns left-aligned, numbers right-aligned, an
+// optional bold total row.
+screenlineHtmlTable = (rows, cols, fmt, isTotal = () => false) => {
+  const num = c => c !== "Functional Class" && c !== "Street" && c !== "SEGID"
+  const cell = (tag, c, v, style = "") =>
+    `<${tag} style="padding:3px 7px;text-align:${num(c) ? "right" : "left"};white-space:nowrap;${style}">${v}</${tag}>`
+  const esc = v => String(v ?? "").replace(/[&<>]/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[ch]))
+  const head = cols.map(c => cell("th", c, esc(c), "border-bottom:2px solid #999;white-space:normal;vertical-align:bottom;min-width:4.5em;")).join("")
+  const body = rows.map(r => {
+    const tot = isTotal(r)
+    const style = tot ? "font-weight:600;border-top:1px solid #999;" : "border-top:1px solid #e5e5e5;"
+    return `<tr>${cols.map(c => cell("td", c, fmt[c] ? fmt[c](r[c]) : esc(r[c]), style)).join("")}</tr>`
+  }).join("")
+  const wrap = document.createElement("div")
+  wrap.style.overflowX = "auto"
+  wrap.innerHTML = `<table style="border-collapse:collapse;font-size:0.85em;font-variant-numeric:tabular-nums;"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`
+  return wrap
+}
+
+screenlineDetailView = {
+  if (screenlineSelected == null) {
+    return html`<p style="color:#666;"><em>Click a screenline on the map to see its volumes by functional class.</em></p>`
+  }
+  const county = screenline_compare.find(d => String(d.ScreenlineKey) === screenlineSelected)?.COUNTY_NAME ?? ""
+  if (!screenlineSelectedSegs.length) {
+    return html`<p><strong>Screenline ${screenlineSelected}</strong>: no crossing segments with ${globalCalibRun} model output.</p>`
+  }
+  const ftCols = ["Functional Class", "Segments", "Counted", "Observed", "Modeled (counted)", "% Diff", "Modeled (uncounted)", "Modeled (all)"]
+  const ftFmt = {
+    "Observed": screenlineFmtInt, "Modeled (counted)": screenlineFmtInt, "% Diff": screenlineFmtPct,
+    "Modeled (uncounted)": screenlineFmtInt, "Modeled (all)": screenlineFmtInt
+  }
+  const ftTable = screenlineHtmlTable(screenlineFtBreakdown, ftCols, ftFmt, r => r["Functional Class"] === "Total")
+  const segRows = screenlineSelectedSegs
+    .map(d => ({
+      "SEGID": d.SEGID,
+      "Street": d.STREET,
+      "Functional Class": d.FTCLASS,
+      "Observed": Number.isFinite(d.Observed) ? d.Observed : null,
+      "Modeled": d.Modeled,
+      "% Diff": Number.isFinite(d.Observed) && d.Observed > 0 ? (d.Modeled - d.Observed) / d.Observed : null
+    }))
+    .sort((a, b) => {
+      const ia = screenlineFtOrder.indexOf(a["Functional Class"]), ib = screenlineFtOrder.indexOf(b["Functional Class"])
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || b.Modeled - a.Modeled
+    })
+  const segTable = screenlineHtmlTable(
+    segRows,
+    ["SEGID", "Street", "Functional Class", "Observed", "Modeled", "% Diff"],
+    { "Observed": screenlineFmtInt, "Modeled": screenlineFmtInt, "% Diff": screenlineFmtPct }
+  )
+  return html`<div>
+    <h5 style="margin-top:1rem;">Screenline ${screenlineSelected}${county ? ` (${county})` : ""}: ${globalCalibRun}, by functional class</h5>
+    ${ftTable}
+    <p style="font-size:0.85em;color:#666;">Observed and Modeled (counted) both cover only segments with an HPMS volume, so % Diff compares the same segments. Modeled (uncounted) is modeled volume on crossing segments with no count. It is part of the screenline's modeled total but has no observed volume to compare against.</p>
+    <details><summary>Segments (${segRows.length})</summary>${segTable}</details>
+  </div>`
+}
+
+screenlineDetailView
 ```
 
 :::
