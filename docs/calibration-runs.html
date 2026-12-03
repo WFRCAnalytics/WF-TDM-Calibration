@@ -417,7 +417,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#c90" id="toc-c90" class="nav-link active" data-scroll-target="#c90">C90</a></li>
+  <li><a href="#c91" id="toc-c91" class="nav-link active" data-scroll-target="#c91">C91</a></li>
+  <li><a href="#c90" id="toc-c90" class="nav-link" data-scroll-target="#c90">C90</a></li>
   <li><a href="#c89" id="toc-c89" class="nav-link" data-scroll-target="#c89">C89</a></li>
   <li><a href="#c88" id="toc-c88" class="nav-link" data-scroll-target="#c88">C88</a></li>
   <li><a href="#c87" id="toc-c87" class="nav-link" data-scroll-target="#c87">C87</a></li>
@@ -493,7 +494,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content table td:nth-child(3),
   #quarto-document-content table td:nth-child(4) { white-space: nowrap; }
 </style>
-<div id="d7d2f4a8" class="cell" data-execution_count="1">
+<div id="291be49f" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -507,286 +508,293 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
+<td><a href="#c91">C91</a></td>
+<td>calib/C89</td>
+<td>3</td>
+<td>0</td>
+<td>Same as C90 (same TDM ref, network, SFAC_C90/CFAC_C90, split expressway/freeway driver, trip gen and truck factors) except all three model-wide freeflow speed calibration factors are raised to counter speeds running l…</td>
+</tr>
+<tr class="even">
 <td><a href="#c90">C90</a></td>
 <td>calib/C89</td>
 <td>8</td>
 <td>94</td>
 <td>Starts from C89 (same TDM ref, region-wide CV trip gen calibration, C89 model-wide setup) with these changes: (1) new SFAC/CFAC (SFAC_C90/CFAC_C90); (2) the model-wide freeway/expressway freeflow speed factor calibFac…</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c89">C89</a></td>
 <td>calib/C89 ⟳</td>
 <td>5</td>
 <td>0</td>
 <td>Starts from C88 (identical to C88 – same TDM ref, same SFAC/CFAC, region-wide CV trip gen calibration, and the C88 model-wide freeway speed adjustment calibFac_ff_spd_ExpwyFwy 0.90) except for a targeted Weber County…</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c88">C88</a></td>
 <td>calib/C85</td>
 <td>5</td>
 <td>0</td>
 <td>Starts from C86 (not C87 – the C87 county MD/HV tweaks are not carried forward): identical to C86 (region-wide CV trip gen calibration, same TDM ref, same SFAC/CFAC) except for a model-wide freeway speed adjustment,…</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c87">C87</a></td>
 <td>calib/C85</td>
 <td>4</td>
 <td>0</td>
 <td>Same as C86 (region-wide CV trip gen calibration) plus county-specific MD/HV calibFac adjustments from C86’s remaining VMT gaps vs.&nbsp;AADT-based county targets: Salt Lake HV x1.086, Davis HV x0.941, Utah MD and HV x0.94…</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c86">C86</a></td>
 <td>calib/C85</td>
 <td>15</td>
 <td>0</td>
 <td>Region-wide commercial vehicle trip generation calibration to county-wide VMT targets (AADT-based: modeled AWDT VMT / FAC_WDAVG), PC held constant. Scales every county’s calibFac_LT_* by 1.606, calibFac_MD_* by 1.044,…</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c85">C85</a></td>
 <td>calib/C85</td>
 <td>—</td>
 <td></td>
 <td>Remove one-way bump factors (OneWayBump_Spd and OneWayBump_Cap) that were added in C84 to try to fix a mode choice calibration issue, since they are no longer needed after the mode choice calibration was fixed in C84.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c84">C84</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C84, TDM moved a2c1d189 -&gt; bb06f236 (“Increase drive-to-CRT RUNFACTORS”)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c83">C83</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/sfac-cfac, TDM moved 8c6932ae -&gt; a2c1d189 (“refactor: Move hard-coded truck speed reduction to GeneralParameters.block”)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c82">C82</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/sfac-cfac, TDM moved 725a1bea -&gt; 8c6932ae (“feature: Add trip/facility-basis disclaimers for shared attribute codes”)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c81">C81</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/sfac-cfac, same TDM commit as C80 (725a1bea) - no model change</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c80">C80</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/sfac-cfac, same TDM commit as C79 (725a1bea) - no model change</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c79">C79</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/sfac-cfac, same TDM commit as C78 (725a1bea) - no model change</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c78">C78</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/sfac-cfac, same TDM commit as C77 (725a1bea) - no model change</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c77">C77</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/sfac-cfac, same TDM commit as C76 (725a1bea) - no model change</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c76">C76</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/sfac-cfac, same TDM commit as C75 (725a1bea) - no model change</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c75">C75</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/sfac-cfac, TDM moved ec681e00 -&gt; 725a1bea (“Merge pull request #192 from WFRCAnalytics/feature/185-viztool-update”)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c74">C74</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C74, TDM moved d9f36214 -&gt; ec681e00 (“Add next round of SFAC and CFAC tests”)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c73">C73</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C73, TDM moved a9190bff -&gt; d9f36214 (“Add first round of SFAC and CFAC tests”)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c72">C72</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C72, same TDM commit as C71 (a9190bff) - no model change</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c71">C71</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C71, resolved TDM commit not recorded</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c70">C70</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C70, resolved TDM commit not recorded</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c69">C69</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C69 – tag not fetched from the TDM remote yet, so resolved commit/model change unknown as of this writing</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c68">C68</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C68, same TDM commit as C67 (1ed76c0a) - no model change</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c67">C67</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C67, same TDM commit as C66 (1ed76c0a) - no model change</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c66">C66</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C66, TDM moved 9327763b -&gt; 1ed76c0a (“chore: Copy over calibrated mode choice constants”) – bakes C65’s calibrated MC constants directly into the model</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c65">C65</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C65, TDM moved 554f01ce -&gt; 9327763b (“chore: Prep mode choice constants for calibration”) – new TDM commit enabling mode-choice calibration keys</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c64">C64</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>start with C61</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c63">C63</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>Want to test some capacity adjustments rather than just freeflow speed adjustments</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c62">C62</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>6% high on freeway, 6% low on arterial</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c61">C61</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>Calibration iteration C61, base year 2023. Tests calibFac_ff_spd_ExpwyFwy</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c60">C60</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>condition to remedy: freeway volumes 10% high and non-freeways 7% low, also local bus boardings are low</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c59">C59</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>skip changes in C58 and start with base C57</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c58">C58</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>test: With fixed assignment code (uses truck calib facs now), use original CVM adjustments</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c57">C57</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C57, same TDM commit as C56 (e8c933f9) - no model change</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c56">C56</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C56, TDM moved 74c2be11 -&gt; e8c933f9 (“fix: Apply county truck cost calibration factors in assignment”)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c55">C55</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C55, same TDM commit as C54 (74c2be11) - no model change</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c54">C54</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C54, TDM moved 97d5ac7d -&gt; 74c2be11 (“feature: Add calibration factors for external volumes”)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c53">C53</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C53, same TDM commit as C52 (97d5ac7d) - no model change</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c52">C52</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C52, same TDM commit as C51 (97d5ac7d) - no model change</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c51">C51</a></td>
 <td></td>
 <td></td>
 <td></td>
 <td>model: tdm_ref calib/C51, TDM moved 24f1556e -&gt; 97d5ac7d (“Add county calibration factors for LT,MD,HV commercial vehicles”)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c50">C50</a></td>
 <td></td>
 <td></td>
@@ -800,6 +808,27 @@ ul.task-list li input[type="checkbox"] {
 <p>⟳ = the TDM code differs from the previous run (different commit, or a different tag when commits aren’t recorded). “Param changes” counts <code>general_parameter_overrides</code> that differ from the previous YAML. “SFAC/CFAC links changed” counts network links whose speed (SFAC) or capacity (CFAC) factor differs from the previous run’s – these are TDM-side input changes, so they don’t appear as YAML parameters (blank = no cached data for that run).</p>
 </div>
 </div>
+<section id="c91" class="level2">
+<h2 class="anchored" data-anchor-id="c91">C91</h2>
+<p>Same as C90 (same TDM ref, network, SFAC_C90/CFAC_C90, split expressway/freeway driver, trip gen and truck factors) except all three model-wide freeflow speed calibration factors are raised to counter speeds running low: expressways and freeways ~2% (x1.02, rounded to 2 decimals), keeping their ratio essentially unchanged; arterials/collectors/locals a little more (+4.4%) to make them more attractive relative to freeways – calibFac_ff_spd_ArtColLoc (FT 2-7) 0.90 (GeneralParameters.block default, not overridden in C90) -&gt; 0.94; calibFac_ff_spd_Expwy (FT 12-15) 0.92 -&gt; 0.94; calibFac_ff_spd_Fwy (FT 20-42) 0.88 -&gt; 0.90. Per-link SFAC/CFAC unchanged. Also, to save run time: vizTool off, and the driver is a copy of C90’s with TAZ-based metrics (STEP5_09) commented out.</p>
+<p><strong>TDM:</strong> <code>calib/C89</code> (commit <code>537a9a3d</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C90:</strong></p>
+<ul>
+<li><code>calibFac_ff_spd_ArtColLoc</code>: <code>0.94</code> <em>(new)</em></li>
+<li><code>calibFac_ff_spd_Expwy</code>: <code>0.92</code> → <code>0.94</code></li>
+<li><code>calibFac_ff_spd_Fwy</code>: <code>0.88</code> → <code>0.9</code></li>
+</ul>
+<p><strong>Control Center override changes:</strong></p>
+<ul>
+<li><code>Run_vizTool</code>: <code>1</code> → <code>0</code></li>
+</ul>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>driver_script</code>: <code>../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd.s</code> → <code>../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics.s</code></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C90:</strong> no changes.</p>
+</section>
 <section id="c90" class="level2">
 <h2 class="anchored" data-anchor-id="c90">C90</h2>
 <p>Starts from C89 (same TDM ref, region-wide CV trip gen calibration, C89 model-wide setup) with these changes: (1) new SFAC/CFAC (SFAC_C90/CFAC_C90); (2) the model-wide freeway/expressway freeflow speed factor calibFac_ff_spd_ExpwyFwy (0.90 in C88/C89, one shared factor for FT 12-15 and FT 20-42) is split in two: expressways (FT 12-15) calibFac_ff_spd_Expwy 0.92, freeways (FT 20-42: freeways, managed motorways, ramps) calibFac_ff_spd_Fwy 0.88 – implemented by custom copies of the network processing script and its python helper (custom-tdm-scripts/netproc/), run via the custom driver custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd.s; (3) Weber County trip production factors (from C89’s HBW/NHBW/NHBNW 1.10, HBOth/HBShp 0.95) now HBW 1.15, NHBW 1.15, NHBNW 1.10 (unchanged), HBOth 0.90, HBShp 0.90 – still based on comparing the model with the Household Travel Survey rates, kept targeted to avoid overfitting; (4) Weber County light-truck (LT) trip gen adjustment factor calibFac_LT_WE increased 50% (2.811 in C86-C89 -&gt; 4.217).</p>
