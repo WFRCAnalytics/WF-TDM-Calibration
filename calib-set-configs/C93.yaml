@@ -35,6 +35,9 @@ control_center_overrides:
   # "_sfac_cfac" suffix (commit a9190bff) without updating the baseline
   # Control Center block's MasterPrefix to match -- override it here rather
   # than editing tdm/.
+  # The frontage master network was removed from custom-tdm-inputs/ when C94 went back to
+  # the sfac_cfac network. To re-run C93, restore the version it ran with first:
+  #   git checkout c51e95b -- custom-tdm-inputs/WFv1000_MasterNet_20260430_frontage.net custom-tdm-inputs/WFv1000_MasterNet_20260430_frontage.VPR
   MasterPrefix: "../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_frontage"  # C93: new master network (frontage roads)
   FTfield: "FT_FRNTG23"  # C93: frontage-road functional types (baseline FT_2023)
   SpdFactor: "SFAC_FRNTG"
