@@ -198,7 +198,7 @@ ccs_pct_rmse_period:             # CCS %RMSE by period + peak / off-peak, per se
   watch: 0.45
   level: 2
   label: calibration check
-  min_n: 10
+  min_n: 15                      # %RMSE is unstable on few stations: 15, above the Practice Guide's suggested 10
   source: "FDOT areawide daily %RMSE (35% / 45%) applied to each period"
 
 ccs_volume_class:                # CCS daily volume by functional class + all stations
@@ -221,7 +221,7 @@ ccs_pct_rmse_band:               # CCS daily %RMSE by observed volume band + all
   watch: 0.45
   level: 1
   label: calibration check
-  min_n: 10
+  min_n: 15                      # %RMSE is unstable on few stations: 15, above the Practice Guide's suggested 10
   source: "FDOT areawide %RMSE (35% preferable / 45% acceptable)"
   by_group:
     "Under 5k": {good: 0.45, watch: 1.00, source: "FDOT %RMSE, under 5,000"}
@@ -255,7 +255,7 @@ ccs_pct_rmse:                    # CCS daily %RMSE by county
   watch: 0.45
   level: 2
   label: calibration check
-  min_n: 10
+  min_n: 15                      # %RMSE is unstable on few stations: 15, above the Practice Guide's suggested 10
   source: "FDOT areawide %RMSE (35% / 45%) applied per county"
 
 speeds:                          # average O-D speed by period vs Google 2023
