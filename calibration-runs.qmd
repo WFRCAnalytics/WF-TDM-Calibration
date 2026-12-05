@@ -25,6 +25,10 @@ generic "Calibration iteration Cnn" text show no summary.
   #quarto-document-content table th:nth-child(1),
   #quarto-document-content table td:nth-child(3),
   #quarto-document-content table td:nth-child(4) { white-space: nowrap; }
+  /* the earlier-tags table: tag, date, commit stay whole; text columns wrap */
+  #quarto-document-content .early-tags table td { white-space: normal; }
+  #quarto-document-content .early-tags table td:nth-child(-n+3) { white-space: nowrap; }
+  #quarto-document-content .early-tags table td:nth-child(5) { font-size: 0.82rem; }
 </style>
 ```
 
@@ -372,7 +376,7 @@ early = cf.early_tags(repo_root.resolve())
 early_cf = cf.build(repo_root.resolve(), [], list(zip(early["tag"], early["commit"])))
 
 
-def factor_changes(tag, limit=4):
+def factor_changes(tag, limit=3):
     if early_cf.empty:
         return ""
     ch = early_cf[(early_cf["calib_run"] == tag) & early_cf["changed"]]
@@ -387,7 +391,7 @@ for r in early.iloc[::-1].itertuples():
     commit = f"`{r.commit[:9]}`" if r.commit else "—"
     desc = r.description or f"*{r.note}*"
     lines.append(f"| {r.tag} | {r.date} | {commit} | {desc} | {factor_changes(r.tag) if r.commit else ''} |")
-print("\n".join(lines) + "\n\nC20 was never tagged. C23DC through C23DCmc4 are mode choice sub-iterations that branch off C23.\n")
+print("::: {.early-tags}\n\n" + "\n".join(lines) + "\n\n:::\n\nC20 was never tagged. C23DC through C23DCmc4 are mode choice sub-iterations that branch off C23.\n")
 ```
 
 ```{python}

@@ -509,8 +509,12 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content table th:nth-child(1),
   #quarto-document-content table td:nth-child(3),
   #quarto-document-content table td:nth-child(4) { white-space: nowrap; }
+  /* the earlier-tags table: tag, date, commit stay whole; text columns wrap */
+  #quarto-document-content .early-tags table td { white-space: normal; }
+  #quarto-document-content .early-tags table td:nth-child(-n+3) { white-space: nowrap; }
+  #quarto-document-content .early-tags table td:nth-child(5) { font-size: 0.82rem; }
 </style>
-<div id="71a1b05e" class="cell" data-execution_count="1">
+<div id="c61acb32" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -930,6 +934,7 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 <section id="earlier-calibration-tags" class="level2">
 <h2 class="anchored" data-anchor-id="earlier-calibration-tags">Earlier Calibration Tags</h2>
 <p>Calibration runs before C50, from before <code>tdmcalib</code>, so they have no YAML, run folder, or report data here. Dates, commits, and descriptions come from <code>data/early_calibration_tags.csv</code> (copied from the Development repo’s <code>_docs/readme_calibration.md</code>). The <code>C..</code> tags themselves were later deleted from the TDM repo, but the commits are still in its history. “Calibration factor changes” compares <code>GeneralParameters.block</code> at each commit with the previous tag’s. Those runs set their factors in that file directly. The <a href="./report/calibration-factors.html">Calibration Factors</a> page shows the full history.</p>
+<div class="early-tags">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 20%">
@@ -1079,7 +1084,7 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 <td>2026-03-28</td>
 <td><code>6b454177d</code></td>
 <td>Adjust transit share calibration factor and calibrate mode choice</td>
-<td><code>calibFac_timeofday_hv_am</code> <code>0.71</code> → <code>0.707</code>; <code>calibFac_timeofday_hv_ev</code> <code>1.12</code> → <code>1.124</code>; <code>calibFac_timeofday_hv_md</code> <code>0.944</code> → <code>0.941</code>; <code>calibFac_timeofday_hv_pm</code> <code>1.596</code> → <code>1.603</code> <em>+9 more</em></td>
+<td><code>calibFac_timeofday_hv_am</code> <code>0.71</code> → <code>0.707</code>; <code>calibFac_timeofday_hv_ev</code> <code>1.12</code> → <code>1.124</code>; <code>calibFac_timeofday_hv_md</code> <code>0.944</code> → <code>0.941</code> <em>+10 more</em></td>
 </tr>
 <tr class="even">
 <td>C30</td>
@@ -1226,7 +1231,7 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 <td>2026-02-16</td>
 <td><code>cd7377e6c</code></td>
 <td>Update mode choice calibration constants</td>
-<td><code>calibFac_timeofday_hv_am</code> <code>0.708</code> → <code>0.71</code>; <code>calibFac_timeofday_hv_ev</code> <code>1.124</code> → <code>1.12</code>; <code>calibFac_timeofday_hv_md</code> <code>0.941</code> → <code>0.944</code>; <code>calibFac_timeofday_hv_pm</code> <code>1.603</code> → <code>1.596</code> <em>+8 more</em></td>
+<td><code>calibFac_timeofday_hv_am</code> <code>0.708</code> → <code>0.71</code>; <code>calibFac_timeofday_hv_ev</code> <code>1.124</code> → <code>1.12</code>; <code>calibFac_timeofday_hv_md</code> <code>0.941</code> → <code>0.944</code> <em>+9 more</em></td>
 </tr>
 <tr class="odd">
 <td>C13</td>
@@ -1240,14 +1245,14 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 <td>2026-02-12</td>
 <td><code>8ca4241c2</code></td>
 <td>Make additional calibration adjustments</td>
-<td><code>calibFac_timeofday_hv_am</code> <code>0.694</code> → <code>0.708</code>; <code>calibFac_timeofday_hv_ev</code> <code>1.115</code> → <code>1.124</code>; <code>calibFac_timeofday_hv_md</code> <code>0.938</code> → <code>0.941</code>; <code>calibFac_timeofday_hv_pm</code> <code>1.664</code> → <code>1.603</code> <em>+8 more</em></td>
+<td><code>calibFac_timeofday_hv_am</code> <code>0.694</code> → <code>0.708</code>; <code>calibFac_timeofday_hv_ev</code> <code>1.115</code> → <code>1.124</code>; <code>calibFac_timeofday_hv_md</code> <code>0.938</code> → <code>0.941</code> <em>+9 more</em></td>
 </tr>
 <tr class="odd">
 <td>C11</td>
 <td>2026-02-12</td>
 <td><code>775b53ce8</code></td>
 <td>Make additional calibration adjustments</td>
-<td><code>calibFac_timeofday_hv_am</code> <code>1.0</code> → <code>0.694</code>; <code>calibFac_timeofday_hv_ev</code> <code>1.0</code> → <code>1.115</code>; <code>calibFac_timeofday_hv_md</code> <code>1.0</code> → <code>0.938</code>; <code>calibFac_timeofday_hv_pm</code> <code>1.0</code> → <code>1.664</code> <em>+8 more</em></td>
+<td><code>calibFac_timeofday_hv_am</code> <code>1.0</code> → <code>0.694</code>; <code>calibFac_timeofday_hv_ev</code> <code>1.0</code> → <code>1.115</code>; <code>calibFac_timeofday_hv_md</code> <code>1.0</code> → <code>0.938</code> <em>+9 more</em></td>
 </tr>
 <tr class="even">
 <td>C10</td>
@@ -1268,7 +1273,7 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 <td>2026-02-09</td>
 <td><code>aaf87d1c3</code></td>
 <td>Set LT, MD, HV calib factor = 0.5</td>
-<td><code>calibFac_timeofday_hv_am</code> (new) → <code>1.0</code>; <code>calibFac_timeofday_hv_ev</code> (new) → <code>1.0</code>; <code>calibFac_timeofday_hv_md</code> (new) → <code>1.0</code>; <code>calibFac_timeofday_hv_pm</code> (new) → <code>1.0</code> <em>+8 more</em></td>
+<td><code>calibFac_timeofday_hv_am</code> (new) → <code>1.0</code>; <code>calibFac_timeofday_hv_ev</code> (new) → <code>1.0</code>; <code>calibFac_timeofday_hv_md</code> (new) → <code>1.0</code> <em>+9 more</em></td>
 </tr>
 <tr class="odd">
 <td>C07</td>
@@ -1328,6 +1333,7 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 </tr>
 </tbody>
 </table>
+</div>
 <p>C20 was never tagged. C23DC through C23DCmc4 are mode choice sub-iterations that branch off C23.</p>
 </section>
 <section id="c94" class="level2">
