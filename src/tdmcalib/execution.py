@@ -34,6 +34,7 @@ from tdmcalib import postprocess as pp
 from tdmcalib import prep
 from tdmcalib import prn_log
 from tdmcalib import run_seed as seed
+from tdmcalib import scenarios as scen
 from tdmcalib import submodule as sub
 from tdmcalib.exceptions import ExecutionError
 
@@ -46,7 +47,7 @@ def generate_run_id() -> str:
 
 def _write_running_record(
     framework: dict, run_dir: Path, *, control_center_path: Path, driver_script_path: str,
-    command: list, log_path: Path, **build_kwargs,
+    command: list, log_path: Path, scenario: dict = None, **build_kwargs,
 ) -> None:
     """
     Writes a "running" run_info/ record before the model is invoked.
@@ -62,6 +63,8 @@ def _write_running_record(
         log_path=str(log_path),
         **build_kwargs,
     )
+    if scenario is not None:
+        running_metadata["scenario"] = scenario
     md.write(run_dir, running_metadata)
 
 
@@ -300,6 +303,78 @@ def _validate_overrides(
     return cc_local_layer
 
 
+class _Target:
+    """What one attempt runs and where it records results: a calibration run
+    (calib-set-configs/<id>.yaml -> runs/<id>/) or a scenario
+    (scenario-set-configs/<set>/<scenario>.yaml -> scenarios/<set>/<scenario>/,
+    see scenarios.py). Everything downstream -- render, stage, invoke,
+    curate, record -- is the same for both."""
+
+    def __init__(self, *, label, record_id, config, config_dir, run_dir, folder_key,
+                 archive_key, scenario=None):
+        self.label = label              # for messages: "C94" or "C94-validation/F2050"
+        self.record_id = record_id      # run_info calib_run_id: the run, or a scenario's base run
+        self.config = config            # calibration-run-shaped config
+        self.config_dir = config_dir    # relative paths in config resolve here
+        self.run_dir = run_dir          # results + run_info/
+        self.folder_key = folder_key    # Scenarios/<folder_key>/ in the TDM
+        self.archive_key = archive_key  # raw_archive_dir/<archive_key>/
+        self.scenario = scenario        # run_info "scenario" block, scenarios only
+
+    @property
+    def is_scenario(self):
+        return self.scenario is not None
+
+
+def _calib_target(repo_root: Path, calib_run_id: str) -> _Target:
+    return _Target(
+        label=calib_run_id, record_id=calib_run_id,
+        config=cfg.load_calibration_run(repo_root, calib_run_id),
+        config_dir=repo_root / "calib-set-configs",
+        run_dir=repo_root / "runs" / calib_run_id,
+        folder_key=calib_run_id, archive_key=calib_run_id,
+    )
+
+
+def _scenario_target(repo_root: Path, set_id: str, scenario_id: str) -> _Target:
+    r = scen.resolve(repo_root, set_id, scenario_id)
+    return _Target(
+        label=r["unit_id"], record_id=r["base_run"],
+        config=r["config"],
+        config_dir=scen.set_dir(repo_root, set_id),
+        run_dir=r["run_dir"],
+        folder_key=r["folder_name"],
+        archive_key=f"{scen.RESULTS_DIR}/{set_id}/{scenario_id}",
+        scenario=scen.record_block(r),
+    )
+
+
+def _latest_record(run_dir: Path):
+    run_id = md._latest_run_id(run_dir)
+    return md.read(run_dir, run_id=run_id) if run_id else None
+
+
+def _finish(repo_root, framework, target: _Target, run_metadata: dict) -> dict:
+    """Writes the attempt's record; on success, for a calibration run, builds
+    its report cache, re-renders the report, and publishes. Must run after
+    the first md.write(): the report's list_available_runs() only sees a run
+    once its record exists on disk, and caching must precede rendering.
+    Scenarios have no report loaders yet, so they stop at the record."""
+    if target.is_scenario:
+        run_metadata["scenario"] = target.scenario
+    md.write(target.run_dir, run_metadata)
+    if run_metadata["status"] == "success" and not target.is_scenario:
+        cid = target.record_id
+        run_metadata["preprocess"] = pp.build_report_cache(repo_root, cid)
+        run_metadata["postprocess"] = pp.render_validation(repo_root, framework)
+        run_metadata["git_publish"] = pp.publish_to_git(
+            repo_root, cid, framework,
+            render_status=run_metadata["postprocess"].get("status"),
+        )
+        md.write(target.run_dir, run_metadata)
+    return run_metadata
+
+
 def run(
     repo_root: Path, calib_run_id: str, force: bool = False, start_at_label: str = None,
     driver_script: str = None,
@@ -331,8 +406,27 @@ def run(
     it afterward -- the override is attempt-scoped and recorded on this
     attempt's own run_info/{run_id}.json (driver_script_override) instead.
     """
+    return _execute(repo_root, _calib_target(repo_root, calib_run_id), force, start_at_label, driver_script)
+
+
+def run_scenario(
+    repo_root: Path, set_id: str, scenario_id: str, force: bool = False,
+    start_at_label: str = None, driver_script: str = None,
+) -> dict:
+    """run() for one scenario of a scenario set (see scenarios.py): same
+    attempt, recorded under scenarios/<set>/<scenario>/run_info/ with a
+    "scenario" block. No report cache or publish yet."""
+    return _execute(
+        repo_root, _scenario_target(repo_root, set_id, scenario_id), force, start_at_label, driver_script
+    )
+
+
+def _execute(
+    repo_root: Path, target: _Target, force: bool, start_at_label: str, driver_script: str,
+) -> dict:
     framework = cfg.load_framework_config(repo_root)
-    calib_run = cfg.load_calibration_run(repo_root, calib_run_id)
+    calib_run = target.config
+    calib_run_id = target.record_id
     declared_start_at_label = calib_run["start_at_label"]
     start_at_override = start_at_label is not None
     effective_start_at_label = start_at_label if start_at_override else declared_start_at_label
@@ -341,15 +435,16 @@ def run(
     driver_script_override = driver_script is not None
     effective_driver_script = driver_script if driver_script_override else declared_driver_script
 
+    run_dir = target.run_dir
     if not force:
-        existing = md.latest_run(repo_root, calib_run_id)
+        existing = _latest_record(run_dir)
         if existing and existing["status"] == "success":
             return existing
 
     tdm_path = repo_root / framework["tdm_submodule_path"]
     requested_ref = calib_run["tdm_ref"]
     baseline_filename = calib_run["baseline_control_center"]
-    cr_dir = repo_root / "calib-set-configs"
+    cr_dir = target.config_dir
     overrides = cfg.resolved_control_center_overrides(calib_run, cr_dir)
     general_parameter_overrides = cfg.resolved_general_parameter_overrides(calib_run)
     output_spec = cfg.resolved_output_spec(framework, calib_run)
@@ -367,20 +462,22 @@ def run(
     )
     local_layer = framework.get("_local", {})
     cc_local_layer = _validate_overrides(
-        tdm_path, framework, calib_run_id, baseline, overrides, general_parameter_overrides,
+        tdm_path, framework, target.label, baseline, overrides, general_parameter_overrides,
         local_layer, repo_root,
     )
 
-    # --- prep script (hard failure stops this run before execution) ---
-    prep.run_prep_scripts(calib_run, cr_dir, calib_run_id)
+    # --- prep script (hard failure stops this run before execution; a
+    # scenario never declares one) ---
+    prep.run_prep_scripts(calib_run, cr_dir, target.label)
 
-    folder = run_folder_path(tdm_path, framework, calib_run_id)
+    folder = run_folder_path(tdm_path, framework, target.folder_key)
     folder.mkdir(parents=True, exist_ok=True)
 
     # --- seed from a prior calibration run's raw folder, if declared
     # (before this run's own Control Center/driver script are written, so
-    # they overwrite any stale copies rather than the other way around) ---
-    seeded_from = seed.seed(repo_root, calib_run_id, calib_run, folder)
+    # they overwrite any stale copies rather than the other way around).
+    # Scenarios don't inherit start_from_copy, so this is a no-op for them. ---
+    seeded_from = seed.seed(repo_root, target.label, calib_run, folder)
 
     # NOTE: ModelDir, not ParentDir -- see module docstring. TDM step scripts
     # throughout 2_ModelScripts/ reference '@ScenarioDir@' standalone (e.g.
@@ -396,7 +493,7 @@ def run(
     # expressions built from ModelDir/ScenarioDir in the baseline itself, so
     # they resolve correctly once ModelDir is.
     identity_fields = {
-        "ScenarioName": calib_run_id,
+        "ScenarioName": target.folder_key,
         "ScenarioDir": _windows_style(str(folder.resolve()), trailing_sep=True),
         "ModelDir": _windows_style(str(tdm_path.resolve()), trailing_sep=True),
     }
@@ -432,7 +529,6 @@ def run(
     # --- execute ---
     command = build_command(framework, repo_root, control_center_path, folder)
     log_path = folder / "logs" / "orchestrator_invocation.log"
-    run_dir = repo_root / "runs" / calib_run_id
 
     # Write a "running" record to run_info/ *before* invoking the model, not
     # after. invoke() below can run for hours (Cube Voyager); without this,
@@ -447,6 +543,7 @@ def run(
         driver_script_path=driver_script_path,
         command=command,
         log_path=log_path,
+        scenario=target.scenario,
         calib_run_id=calib_run_id,
         run_id=run_id,
         started_at=started_at,
@@ -491,7 +588,7 @@ def run(
     raw_archive = None
     if status == "success":
         status, error, curated, raw_archive = _curate_two_tier(
-            repo_root, framework, tdm_path, calib_run_id, general_parameter_overrides,
+            repo_root, framework, tdm_path, target.archive_key, general_parameter_overrides,
             folder, full_inventory, output_spec, run_dir, status, error,
         )
     else:
@@ -528,27 +625,7 @@ def run(
     )
     if raw_archive is not None:
         run_metadata["raw_archive"] = raw_archive
-    md.write(run_dir, run_metadata)
-
-    # --- cache this run's per-stage report data, then re-render the
-    # report/ Quarto project so it picks up this run (only on success --
-    # resolve_latest_run_outputs() only looks at successful runs anyway, so
-    # there's nothing new for a report to show otherwise). Must run after
-    # md.write() above: the report's own list_available_runs() only sees a
-    # run once its run_metadata.json actually exists on disk -- caching/
-    # rendering first would find this run missing. Caching must run before
-    # rendering, so the freshly-built cache exists by render time.
-    # Re-written into the same file afterward once known. ---
-    if status == "success":
-        run_metadata["preprocess"] = pp.build_report_cache(repo_root, calib_run_id)
-        run_metadata["postprocess"] = pp.render_validation(repo_root, framework)
-        run_metadata["git_publish"] = pp.publish_to_git(
-            repo_root, calib_run_id, framework,
-            render_status=run_metadata["postprocess"].get("status"),
-        )
-        md.write(run_dir, run_metadata)
-
-    return run_metadata
+    return _finish(repo_root, framework, target, run_metadata)
 
 
 def import_manual_run(repo_root: Path, calib_run_id: str, scenario_folder: Path = None) -> dict:
@@ -573,19 +650,31 @@ def import_manual_run(repo_root: Path, calib_run_id: str, scenario_folder: Path 
     run rather than guessing whether the raw folder changed since the last
     import.
     """
+    return _import(repo_root, _calib_target(repo_root, calib_run_id), scenario_folder)
+
+
+def import_manual_scenario(
+    repo_root: Path, set_id: str, scenario_id: str, scenario_folder: Path = None,
+) -> dict:
+    """import_manual_run() for one scenario. scenario_folder defaults to the
+    folder `scenario run` would use: Scenarios/<set>__<scenario>/."""
+    return _import(repo_root, _scenario_target(repo_root, set_id, scenario_id), scenario_folder)
+
+
+def _import(repo_root: Path, target: _Target, scenario_folder: Path = None) -> dict:
     framework = cfg.load_framework_config(repo_root)
-    calib_run = cfg.load_calibration_run(repo_root, calib_run_id)
+    calib_run = target.config
 
     tdm_path = repo_root / framework["tdm_submodule_path"]
     if scenario_folder is None:
-        scenario_folder = cfg.resolved_manual_run_folder(
-            tdm_path, framework, calib_run_id, calib_run
+        scenario_folder = (
+            run_folder_path(tdm_path, framework, target.folder_key) if target.is_scenario
+            else cfg.resolved_manual_run_folder(tdm_path, framework, target.label, calib_run)
         )
 
     requested_ref = calib_run["tdm_ref"]
     baseline_filename = calib_run["baseline_control_center"]
-    cr_dir = repo_root / "calib-set-configs"
-    overrides = cfg.resolved_control_center_overrides(calib_run, cr_dir)
+    overrides = cfg.resolved_control_center_overrides(calib_run, target.config_dir)
     general_parameter_overrides = cfg.resolved_general_parameter_overrides(calib_run)
     output_spec = cfg.resolved_output_spec(framework, calib_run)
 
@@ -594,19 +683,18 @@ def import_manual_run(repo_root: Path, calib_run_id: str, scenario_folder: Path 
     fw_commit = md.framework_commit(repo_root)
     version_state = sub.current_state(tdm_path, requested_ref)
 
-    local_layer = framework.get("_local", {})
     full_inventory = out.inventory(scenario_folder)
-    run_dir = repo_root / "runs" / calib_run_id
+    run_dir = target.run_dir
     # Same "latest attempt only" wipe as run() -- see its comment.
     _reset_run_outputs(run_dir)
     status, error, curated, raw_archive = _curate_two_tier(
-        repo_root, framework, tdm_path, calib_run_id, general_parameter_overrides,
+        repo_root, framework, tdm_path, target.archive_key, general_parameter_overrides,
         scenario_folder, full_inventory, output_spec, run_dir, "success", None,
     )
 
     run_metadata = md.build(
         schema_version=framework["run_metadata_schema_version"],
-        calib_run_id=calib_run_id,
+        calib_run_id=target.record_id,
         run_id=run_id,
         status=status,
         started_at=started_at,
@@ -625,21 +713,7 @@ def import_manual_run(repo_root: Path, calib_run_id: str, scenario_folder: Path 
     )
     if raw_archive is not None:
         run_metadata["raw_archive"] = raw_archive
-    md.write(run_dir, run_metadata)
-
-    # --- cache this run's per-stage report data, then re-render the
-    # report/ Quarto project so it picks up this run (only on success --
-    # same reasoning/ordering as run()) ---
-    if status == "success":
-        run_metadata["preprocess"] = pp.build_report_cache(repo_root, calib_run_id)
-        run_metadata["postprocess"] = pp.render_validation(repo_root, framework)
-        run_metadata["git_publish"] = pp.publish_to_git(
-            repo_root, calib_run_id, framework,
-            render_status=run_metadata["postprocess"].get("status"),
-        )
-        md.write(run_dir, run_metadata)
-
-    return run_metadata
+    return _finish(repo_root, framework, target, run_metadata)
 
 
 def import_manual_run_all(repo_root: Path, only: list = None) -> list:

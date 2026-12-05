@@ -17,6 +17,7 @@ from tdmcalib import config as cfg
 from tdmcalib import execution as ex
 from tdmcalib import metadata as md
 from tdmcalib import prep
+from tdmcalib import scenarios as scen
 from tdmcalib import submodule as sub
 from tdmcalib.exceptions import tdmcalibError
 from tdmcalib.paths import find_repo_root
@@ -103,39 +104,40 @@ def validate_config(ctx, calib_run_id):
     had_error = False
     for crid in calib_run_ids:
         try:
-            from tdmcalib import controlcenter as cc
-            from tdmcalib import general_parameters as gp
-
             calib_run = cfg.load_calibration_run(repo_root, crid)
-            baseline_filename = calib_run["baseline_control_center"]
-            baseline = cc.load_baseline(
-                tdm_path, framework["control_center_defaults_dir"], baseline_filename
-            )
-            cr_dir = repo_root / "calib-set-configs"
-            overrides = cfg.resolved_control_center_overrides(calib_run, cr_dir)
-            cc.validate_overrides(
-                baseline, overrides, f"calibration run '{crid}'.control_center_overrides"
-            )
-
-            general_parameter_overrides = cfg.resolved_general_parameter_overrides(calib_run)
-            if general_parameter_overrides:
-                gp_baseline = gp.load_baseline(
-                    tdm_path,
-                    framework["general_parameters_path"],
-                    cfg.resolved_custom_general_parameters_path(repo_root, framework),
-                )
-                cc.validate_overrides(
-                    gp_baseline,
-                    general_parameter_overrides,
-                    f"calibration run '{crid}'.general_parameter_overrides",
-                )
-
-            cfg.resolved_output_spec(framework, calib_run)
+            _check_overrides(repo_root, framework, tdm_path, calib_run,
+                             repo_root / "calib-set-configs", f"calibration run '{crid}'")
             click.echo(f"[OK]   {crid}")
         except tdmcalibError as e:
             click.echo(f"[FAIL] {crid}: {e}", err=True)
             had_error = True
     sys.exit(1 if had_error else 0)
+
+
+def _check_overrides(repo_root, framework, tdm_path, conf, config_dir, label):
+    """Raises if any Control Center / General Parameter override key in conf
+    (a calibration-run-shaped config) isn't in its baseline file, or if its
+    outputs block doesn't resolve. Shared by validate-config and scenario
+    validate."""
+    from tdmcalib import controlcenter as cc
+    from tdmcalib import general_parameters as gp
+
+    baseline = cc.load_baseline(
+        tdm_path, framework["control_center_defaults_dir"], conf["baseline_control_center"]
+    )
+    overrides = cfg.resolved_control_center_overrides(conf, config_dir)
+    cc.validate_overrides(baseline, overrides, f"{label}.control_center_overrides")
+    general_parameter_overrides = cfg.resolved_general_parameter_overrides(conf)
+    if general_parameter_overrides:
+        gp_baseline = gp.load_baseline(
+            tdm_path,
+            framework["general_parameters_path"],
+            cfg.resolved_custom_general_parameters_path(repo_root, framework),
+        )
+        cc.validate_overrides(
+            gp_baseline, general_parameter_overrides, f"{label}.general_parameter_overrides"
+        )
+    cfg.resolved_output_spec(framework, conf)
 
 
 @main.command("sync-tdm")
@@ -419,6 +421,165 @@ def status_cmd(calib_run_id):
         click.echo(f"{r['calib_run_id']}: {r['status']} (run {r['run_id']}, {r['started_at']})")
     if not runs:
         click.echo("No runs recorded yet.")
+
+
+# ---- scenario sets: forecast and sensitivity runs (see scenarios.py) ----
+
+@main.group("scenario")
+def scenario_grp():
+    """Forecast and sensitivity scenarios of a calibrated model:
+    scenario-set-configs/<set>/set.yaml names the base calibration run (or a
+    TDM release); each <scenario>.yaml declares only what it changes.
+    Results land in scenarios/<set>/<scenario>/."""
+
+
+def _scenario_ids(repo_root, set_id, only):
+    ids = scen.list_scenario_ids(repo_root, set_id)
+    if only:
+        wanted = only.split(",")
+        missing = [w for w in wanted if w not in ids]
+        if missing:
+            raise click.BadParameter(f"not in set '{set_id}': {', '.join(missing)}", param_hint="--only")
+        ids = [i for i in ids if i in wanted]
+    return ids
+
+
+@scenario_grp.command("validate")
+@click.option("--set", "set_id", default=None, help="Validate only this scenario set.")
+@click.pass_context
+def scenario_validate_cmd(ctx, set_id):
+    """Validate scenario sets and scenarios against their schemas, merge each
+    scenario onto its base run, and check every override key exists in its
+    baseline Control Center / General Parameters file (against the current
+    tdm/ checkout, as validate-config does)."""
+    repo_root = ctx.obj["repo_root"]
+    set_ids = [set_id] if set_id else scen.list_set_ids(repo_root)
+    if not set_ids:
+        click.echo(f"No scenario sets found under {scen.CONFIG_DIR}/.")
+        return
+    framework = cfg.load_framework_config(repo_root)
+    tdm_path = repo_root / framework["tdm_submodule_path"]
+    had_error = False
+    for sid in set_ids:
+        try:
+            scen.load_set(repo_root, sid)
+            scenario_ids = scen.list_scenario_ids(repo_root, sid)
+        except tdmcalibError as e:
+            click.echo(f"[FAIL] {sid}: {e}", err=True)
+            had_error = True
+            continue
+        if not scenario_ids:
+            click.echo(f"[OK]   {sid} (no scenarios yet)")
+        for sc_id in scenario_ids:
+            uid = scen.unit_id(sid, sc_id)
+            try:
+                r = scen.resolve(repo_root, sid, sc_id)
+                _check_overrides(repo_root, framework, tdm_path, r["config"],
+                                 scen.set_dir(repo_root, sid), f"scenario '{uid}'")
+                click.echo(f"[OK]   {uid}")
+            except tdmcalibError as e:
+                click.echo(f"[FAIL] {uid}: {e}", err=True)
+                had_error = True
+    sys.exit(1 if had_error else 0)
+
+
+@scenario_grp.command("run")
+@click.option("--set", "set_id", required=True)
+@click.option("--scenario", "scenario_id", required=True)
+@click.option("--force", is_flag=True, help="Run even if a successful run already exists.")
+@click.option("--start-at", "start_at_label", default=None,
+              help="Resume from this driver script label for this attempt only (see `run --start-at`).")
+@click.option("--driver-script", "driver_script", default=None,
+              help="Use this driver script for this attempt only (see `run --driver-script`).")
+@click.pass_context
+def scenario_run_cmd(ctx, set_id, scenario_id, force, start_at_label, driver_script):
+    """Run one scenario end to end: sync TDM to the set's model, render its
+    Control Center in Scenarios/<set>__<scenario>/, run the model, curate
+    outputs into scenarios/<set>/<scenario>/."""
+    repo_root = ctx.obj["repo_root"]
+    uid = scen.unit_id(set_id, scenario_id)
+    try:
+        result = ex.run_scenario(repo_root, set_id, scenario_id, force=force,
+                                 start_at_label=start_at_label, driver_script=driver_script)
+    except tdmcalibError as e:
+        click.echo(f"[FAIL] {uid}: {e}", err=True)
+        sys.exit(1)
+    click.echo(f"[{result['status'].upper()}] {uid} run {result['run_id']}")
+    if result["status"] != "success":
+        click.echo(f"  {result.get('error')}", err=True)
+        sys.exit(1)
+
+
+@scenario_grp.command("run-set")
+@click.option("--set", "set_id", required=True)
+@click.option("--only", "only", default=None, help="Comma-separated scenario IDs to run.")
+@click.option("--force", is_flag=True, help="Re-run even if a successful run already exists.")
+@click.pass_context
+def scenario_run_set_cmd(ctx, set_id, only, force):
+    """Run every scenario in a set sequentially. A failed scenario does not
+    stop the rest."""
+    repo_root = ctx.obj["repo_root"]
+    results = []
+    for sc_id in _scenario_ids(repo_root, set_id, only):
+        uid = scen.unit_id(set_id, sc_id)
+        try:
+            r = ex.run_scenario(repo_root, set_id, sc_id, force=force)
+            results.append((uid, r["status"], r.get("run_id"), r.get("error")))
+        except Exception as e:  # noqa: BLE001 -- one scenario's error shouldn't stop the rest
+            results.append((uid, "failed", None, str(e)))
+    for uid, status, run_id, error in results:
+        click.echo(f"[{status.upper():7s}] {uid}  run={run_id}")
+        if status != "success" and error:
+            click.echo(f"    {error}", err=True)
+    n_fail = sum(1 for r in results if r[1] != "success")
+    click.echo(f"\n{len(results) - n_fail} succeeded, {n_fail} failed.")
+    sys.exit(1 if n_fail else 0)
+
+
+@scenario_grp.command("import-manual-run")
+@click.option("--set", "set_id", required=True)
+@click.option("--scenario", "scenario_id", required=True)
+@click.option("--scenario-folder", "scenario_folder", default=None,
+              type=click.Path(exists=True, file_okay=False, path_type=Path),
+              help="Raw output folder (default: Scenarios/<set>__<scenario> in tdm/).")
+@click.pass_context
+def scenario_import_cmd(ctx, set_id, scenario_id, scenario_folder):
+    """Curate outputs for a scenario run outside the CLI, into
+    scenarios/<set>/<scenario>/. Does not touch the TDM submodule."""
+    repo_root = ctx.obj["repo_root"]
+    uid = scen.unit_id(set_id, scenario_id)
+    try:
+        result = ex.import_manual_scenario(repo_root, set_id, scenario_id, scenario_folder)
+    except tdmcalibError as e:
+        click.echo(f"[FAIL] {uid}: {e}", err=True)
+        sys.exit(1)
+    click.echo(f"[{result['status'].upper()}] {uid} run {result['run_id']} (manual)")
+    click.echo(f"  {len(result['outputs']['curated'])} file(s) curated to "
+               f"{scen.RESULTS_DIR}/{set_id}/{scenario_id}/")
+    if result["status"] != "success":
+        click.echo(f"  {result.get('error')}", err=True)
+        sys.exit(1)
+
+
+@scenario_grp.command("status")
+@click.option("--set", "set_id", default=None)
+@click.pass_context
+def scenario_status_cmd(ctx, set_id):
+    """Show the latest attempt's status for each scenario."""
+    repo_root = ctx.obj["repo_root"]
+    set_ids = [set_id] if set_id else scen.list_set_ids(repo_root)
+    shown = 0
+    for sid in set_ids:
+        for sc_id in scen.list_scenario_ids(repo_root, sid):
+            rec = ex._latest_record(scen.results_dir(repo_root, sid, sc_id))
+            uid = scen.unit_id(sid, sc_id)
+            if rec is None:
+                click.echo(f"{uid}: not run")
+            else:
+                click.echo(f"{uid}: {rec['status']} (run {rec['run_id']}, {rec['started_at']})")
+            shown += 1
+    if not shown:
+        click.echo("No scenarios declared yet.")
 
 
 if __name__ == "__main__":

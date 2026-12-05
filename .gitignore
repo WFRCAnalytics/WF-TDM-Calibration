@@ -41,6 +41,8 @@ report/**/*.quarto_ipynb
 # reads only that), a few small reference CSVs, and run_info/. See
 # config/framework.yaml's outputs.staging_dir/commit and report/README.md.
 runs/*/_staging/
+# Same for scenario results (scenarios/{set}/{scenario}/_staging/).
+scenarios/*/*/_staging/
 
 # Python package build/test artifacts
 *.egg-info/

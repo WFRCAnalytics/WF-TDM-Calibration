@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "scenario.schema.json",
+  "title": "Scenario",
+  "description": "scenario-set-configs/<set>/<scenario>.yaml: one forecast or sensitivity run of the set's model, declared only by what it changes.",
+  "type": "object",
+  "required": ["scenario_id", "kind"],
+  "additionalProperties": false,
+  "properties": {
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+      "description": "Matches the file name (e.g. F2050 for F2050.yaml)."
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["forecast", "sensitivity", "base"],
+      "description": "forecast: a future year. sensitivity: one deliberate change to test the model's response (Practice Guide 3.6). base: the set's model re-run unchanged, e.g. the release reproducing its adopted run."
+    },
+    "year": { "type": "integer", "description": "Model year (forecast scenarios)." },
+    "short_description": { "type": "string", "maxLength": 80 },
+    "description": { "type": "string" },
+    "compare_to": {
+      "type": "string",
+      "description": "Scenario in the same set this one is compared with (e.g. a sensitivity test's unchanged base). Defaults to the base calibration run."
+    },
+    "control_center_overrides": { "type": "object", "additionalProperties": true },
+    "general_parameter_overrides": { "type": "object", "additionalProperties": true },
+    "input_files": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "Relative paths resolve against the set's folder."
+    },
+    "driver_script": { "type": "string" },
+    "start_at_label": { "type": "string" },
+    "expected": {
+      "type": "array",
+      "description": "Sensitivity tests: the expected response, stated and committed before the run (Practice Guide 3.6 rule 1).",
+      "items": {
+        "type": "object",
+        "required": ["metric", "direction", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "metric": { "type": "string", "description": "e.g. vmt_region, transit_boardings, hbw_trips" },
+          "direction": { "type": "string", "enum": ["up", "down", "none"] },
+          "range": {
+            "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2,
+            "description": "Accepted [low, high] for the measure below."
+          },
+          "measure": {
+            "type": "string", "enum": ["pct_change", "elasticity"],
+            "description": "What range is expressed in. Default pct_change."
+          },
+          "source": { "type": "string" }
+        }
+      }
+    },
+    "outputs": { "type": "object" }
+  }
+}

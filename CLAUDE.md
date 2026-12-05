@@ -55,6 +55,8 @@ TDM version — nothing here should silently change which TDM commit is in use.
 | `tdm/`              | TDM submodule — read-only from this repo's perspective       |
 | `config/`           | `tdmcalib` framework settings (`framework.yaml`, `local.yaml` — gitignored, per-machine, copy from `local.example.yaml`), JSON schemas |
 | `calib-set-configs/` | One YAML per calibration run (`C50.yaml`, ...) — `tdm_ref`, `control_center_overrides`/`general_parameter_overrides`, `outputs.include` — see `README.md`'s tdmcalib section |
+| `scenario-set-configs/` | Forecast/sensitivity scenario sets: `<set>/set.yaml` (`base_run` or `release:`) + one `<scenario>.yaml` per scenario, declaring only what it changes (`src/tdmcalib/scenarios.py`) |
+| `scenarios/`        | Scenario results, `scenarios/{set}/{scenario}/` — same rules as `runs/` (`_staging/` gitignored, `run_info/` permanent) |
 | `runs/`             | One folder per calibration run (`runs/{calib_run_id}/`): committed report cache (`cache/*.parquet`), small reference CSVs (`outputs.commit`), and `run_info/{run_id}.json` — a permanent metadata record for every attempt, never deleted. Full curated outputs sit in `_staging/` (gitignored, local; only the latest attempt's are kept) |
 | `src/tdmcalib/`     | The orchestrator (installable as the `tdmcalib` CLI) — ported from the sibling `WF-TDM-Runs` repo's `tdmruns`, flattened for a single calibration-run axis instead of run_set/scenario nesting |
 
@@ -75,6 +77,7 @@ Installed at `.venv/Scripts/tdmcalib.exe`. Full definitions in `src/tdmcalib/cli
 | `check-release [--run <id>] [--tag <tag>]` | Verifies a TDM release tag ships a run's calibration: its `general_parameter_overrides` vs the tag's `GeneralParameters.block`, and its final mode choice constants (`runs/<id>/mc_constants.csv`) vs the tag's `MC_Constants_*` (`src/tdmcalib/releases.py`). No `--run`: every run whose YAML declares `release:`. Exits 1 on mismatch. |
 | `validate-config [--run <id>]` | Validates calibration run YAML against schema + Control Center override keys. |
 | `status [--run <id>]` | Shows latest known run status per calibration run. |
+| `scenario validate\|run\|run-set\|import-manual-run\|status --set <set> [--scenario <id>]` | Forecast/sensitivity scenarios (see `README.md`): same run/curate path as a calibration run, model folder `tdm/Scenarios/<set>__<scenario>/`, results in `scenarios/<set>/<scenario>/`. No report cache yet. |
 | `bin/`              | `RunModel.bat` — TDM-version-independent Cube Voyager entry point `tdmcalib` invokes |
 | `tests/`            | `pytest` suite for `src/tdmcalib/` |
 | `data/`             | Calibration targets, counts, survey data                     |

@@ -58,6 +58,8 @@ cp "F:\SHARED\Chris\large_files_calibration\v1000\UT_HTS_2023_Linked_Trips.csv" 
 | `tdm/`              | TDM submodule — **do not edit directly** (see below)         |
 | `config/`           | `tdmcalib` framework settings (`framework.yaml`, `local.yaml` — gitignored, copy from `local.example.yaml`), JSON schemas |
 | `calib-set-configs/` | One YAML per calibration run (`C50.yaml`, ...) — `tdm_ref`, `control_center_overrides`/`general_parameter_overrides`, `outputs.include` |
+| `scenario-set-configs/` | Forecast and sensitivity scenarios: one folder per scenario set (`set.yaml` names the base calibration run or a TDM release), one YAML per scenario declaring only what it changes |
+| `scenarios/`        | Scenario results, `scenarios/{set}/{scenario}/` — same layout as `runs/{calib_run_id}/` |
 | `runs/`             | `tdmcalib`'s curated, committed output, one folder per calibration run (`runs/{calib_run_id}/`) — curated files sit directly in that folder; `run_info/{run_id}.json` holds a permanent, never-deleted metadata record for every attempt |
 | `src/tdmcalib/`      | The orchestrator CLI itself |
 | `bin/`              | `RunModel.bat` — the Cube Voyager entry point `tdmcalib` invokes |
@@ -100,6 +102,28 @@ curate its outputs after the fact instead of `run`:
 ```bash
 tdmcalib import-manual-run --run C50
 ```
+
+### Forecast and sensitivity scenarios
+
+Forecast years and sensitivity tests run a calibrated model without becoming calibration
+runs. A scenario set lives in `scenario-set-configs/<set>/`: `set.yaml` names `base_run`
+(a calibration run, e.g. `C94`) or, once tagged, `release:` (a TDM release tag); each
+`<scenario>.yaml` has a `kind` (`forecast`, `sensitivity`, `base`) and only the overrides
+it changes. A scenario inherits the base run's `tdm_ref`, baseline Control Center, driver
+script and overrides (not with `release:`: the tag carries them); overrides merge base ->
+set -> scenario. Sensitivity tests state their `expected` response before they run.
+Schemas: `config/schemas/scenario_set.schema.json`, `scenario.schema.json`.
+
+```bash
+tdmcalib scenario validate                                   # schemas + merged override keys, every set (or --set S)
+tdmcalib scenario run --set C94-validation --scenario F2050  # runs in tdm/Scenarios/C94-validation__F2050/
+tdmcalib scenario run-set --set C94-validation               # every scenario in the set
+tdmcalib scenario import-manual-run --set S --scenario X     # curate a manually run scenario
+tdmcalib scenario status
+```
+
+Results go to `scenarios/<set>/<scenario>/` (staging gitignored, `run_info/` kept, as for
+`runs/`). Report pages for scenarios aren't built yet.
 
 Add a new calibration run by copying an existing `calib-set-configs/C5N.yaml` — no
 changes needed under `report/`, since every report covers all calibration runs
