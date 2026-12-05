@@ -360,6 +360,36 @@ if release_notes:
 print(out)
 ```
 
+## Earlier Calibration Tags
+
+Calibration runs before C50, from before `tdmcalib`, so they have no YAML, run folder, or report data here. Dates, commits, and descriptions come from `data/early_calibration_tags.csv` (copied from the Development repo's `_docs/readme_calibration.md`). The `C..` tags themselves were later deleted from the TDM repo, but the commits are still in its history. "Calibration factor changes" compares `GeneralParameters.block` at each commit with the previous tag's. Those runs set their factors in that file directly. The [Calibration Factors](report/calibration-factors.qmd) page shows the full history.
+
+```{python}
+#| output: asis
+from report.preprocess import calib_factors as cf
+
+early = cf.early_tags(repo_root.resolve())
+early_cf = cf.build(repo_root.resolve(), [], list(zip(early["tag"], early["commit"])))
+
+
+def factor_changes(tag, limit=4):
+    if early_cf.empty:
+        return ""
+    ch = early_cf[(early_cf["calib_run"] == tag) & early_cf["changed"]]
+    items = [f"`{r.param}` {fmt(r.prev_value) if r.prev_value == r.prev_value else '(new)'} → {fmt(r.value)}"
+             for r in ch.itertuples()]
+    more = f" *+{len(items) - limit} more*" if len(items) > limit else ""
+    return "; ".join(items[:limit]) + more
+
+
+lines = ["| Tag | Date | TDM commit | Description | Calibration factor changes |", "|---|---|---|---|---|"]
+for r in early.iloc[::-1].itertuples():
+    commit = f"`{r.commit[:9]}`" if r.commit else "—"
+    desc = r.description or f"*{r.note}*"
+    lines.append(f"| {r.tag} | {r.date} | {commit} | {desc} | {factor_changes(r.tag) if r.commit else ''} |")
+print("\n".join(lines) + "\n\nC20 was never tagged. C23DC through C23DCmc4 are mode choice sub-iterations that branch off C23.\n")
+```
+
 ```{python}
 #| output: asis
 def bullets(lines, limit=60):

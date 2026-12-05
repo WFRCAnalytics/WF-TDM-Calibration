@@ -24,18 +24,21 @@ from report.preprocess import calib_factors as cf
 
 repo_root = Path("..")
 calib_runs = vs.list_available_runs(repo_root)
-cf_df = cf.build(repo_root.resolve(), calib_runs)
+early = cf.early_tags(repo_root)  # C00.5-C49, before tdmcalib
+cf_df = cf.build(repo_root.resolve(), calib_runs, list(zip(early["tag"], early["commit"])))
 cf_df = cf_df.astype(object).where(cf_df.notna(), None)  # NaN -> null for OJS
 ```
 
 ```{python}
-ojs_define(cfData=cf_df, cfRuns=calib_runs)
+ojs_define(cfData=cf_df, cfRuns=calib_runs, cfEarly=early)
 ```
 
 {{< include _calib_run_selector.qmd >}}
 {{< include _chart_theme.qmd >}}
 
 The value of every calibration factor in each run. A run's value is its own override (`general_parameter_overrides` in `calib-set-configs/<run>.yaml`) when it sets one. Otherwise it's the default in effect for that run: the TDM's `GeneralParameters.block` at the TDM commit the run used, or `custom-tdm-scripts/CustomGeneralParameters.block` for parameters only the custom scripts read. Calibration-loop settings (`CALIB_MC`, tolerances, iteration counts) are on the [Run Log](../calibration-runs.qmd) instead.
+
+Runs before C50 had no YAML. Their factors were edited straight into `GeneralParameters.block`, so the history below reads them from that file at each calibration tag's commit (C00.5–C46, listed in `data/early_calibration_tags.csv` from the Development repo's calibration readme). C47–C49 have no recorded commit and are left out; see the [Run Log](../calibration-runs.qmd#earlier-calibration-tags).
 
 Two other kinds of adjustment live elsewhere:
 
@@ -54,6 +57,7 @@ sourceTag = s => s === "override"
 changeCell = d => {
   if (!d.prev_run) return htl.html`<span class="cf-muted">first run</span>`;
   if (!d.changed) return htl.html`<span class="cf-muted">same as ${d.prev_run}</span>`;
+  if (d.prev_value == null) return htl.html`<strong>new</strong> <span class="cf-muted">(not in ${d.prev_run})</span>`;
   const up = d.value != null && d.prev_value != null && d.value > d.prev_value;
   return htl.html`<strong>${up ? "↑" : "↓"} from ${fmtFactor(d.prev_value)}</strong> <span class="cf-muted">(${d.prev_run})</span>`;
 }
@@ -98,28 +102,59 @@ cfRun.length === 0 ? md`*No calibration factors found for ${globalCalibRun}.*` :
 
 ## History Across Runs
 
-Each factor that differs between runs, by run. **Bold with an arrow** marks a change from the previous run; grey values are defaults rather than overrides. The header's run is outlined. Scroll sideways for more runs.
+Each factor that differs between runs, by run. **Bold with an arrow** marks a change from the previous run; grey values are TDM or custom defaults rather than overrides. Grey italic headers are the calibration tags before C50, whose values come straight from the TDM file. The header's run is outlined. Each table opens at the latest runs; scroll left for earlier ones. Early tags appear only in families that existed before C50.
+
+```{ojs}
+//| echo: false
+viewof cfShowEarly = {
+  const box = htl.html`<input type="checkbox" checked>`;
+  const el = htl.html`<label class="cf-toggle">${box} Include calibration tags before C50 (C00.5–C46)</label>`;
+  el.value = true;
+  box.oninput = () => { el.value = box.checked; };
+  return el;
+}
+```
 
 ```{ojs}
 //| echo: false
 cfHistory = {
-  const runs = cfRuns.filter(r => cfRows.some(d => d.calib_run === r));
+  const earlyRows = transpose(cfEarly);
+  const earlyInfo = new Map(earlyRows.map(d => [d.tag, d]));
+  const earlyRuns = cfShowEarly ? earlyRows.map(d => d.tag).filter(r => cfRows.some(d => d.calib_run === r)) : [];
+  const tracked = cfRuns.filter(r => cfRows.some(d => d.calib_run === r));
+  const firstTracked = tracked[0];
+  const varies = d => cfShowEarly ? d.varies_all : d.varies;
   const byKey = new Map(cfRows.map(d => [`${d.param}|${d.calib_run}`, d]));
-  return htl.html`<div>${cfFamilies.map(fam => {
-    const params = [...new Set(cfRows.filter(d => d.family === fam && d.varies).map(d => d.param))].sort();
+  const out = htl.html`<div>${cfFamilies.map(fam => {
+    const params = [...new Set(cfRows.filter(d => d.family === fam && varies(d)).map(d => d.param))].sort();
     if (params.length === 0) return "";
+    // early tags only where this family existed before C50
+    const famEarly = earlyRuns.filter(r => params.some(p => byKey.get(`${p}|${r}`)?.value != null));
+    const runs = [...famEarly, ...tracked];
     return htl.html`<h3 class="cf-fam">${fam}</h3>
     <div class="cf-scroll"><table class="cf-hist"><thead><tr><th class="cf-sticky">Factor</th>
-      ${runs.map(r => htl.html`<th class=${r === globalCalibRun ? "cf-sel" : ""}>${r}</th>`)}</tr></thead>
+      ${runs.map(r => {
+        const e = earlyInfo.get(r);
+        const cls = [r === globalCalibRun ? "cf-sel" : "", e ? "cf-early" : "", r === firstTracked && famEarly.length ? "cf-split" : ""].join(" ");
+        return htl.html`<th class=${cls} title=${e ? `${r} · ${e.date} · ${e.commit.slice(0, 9)} · ${e.description}` : r}>${r}</th>`;
+      })}</tr></thead>
     <tbody>${params.map(p => htl.html`<tr><td class="cf-sticky"><code>${p}</code></td>
       ${runs.map(r => {
         const d = byKey.get(`${p}|${r}`);
-        if (!d || d.value == null) return htl.html`<td class=${"cf-muted" + (r === globalCalibRun ? " cf-sel" : "")}>–</td>`;
-        const cls = [d.source === "override" ? "" : "cf-default", d.changed ? "cf-chg" : "", r === globalCalibRun ? "cf-sel" : ""].join(" ");
+        const split = r === firstTracked && famEarly.length ? " cf-split" : "";
+        if (!d || d.value == null) return htl.html`<td class=${"cf-muted" + split + (r === globalCalibRun ? " cf-sel" : "")}>–</td>`;
+        const cls = [/default/.test(d.source) ? "cf-default" : "", d.changed ? "cf-chg" : "", r === globalCalibRun ? "cf-sel" : "", split].join(" ");
         const arrow = d.changed && d.prev_value != null ? (d.value > d.prev_value ? "↑" : "↓") : "";
         return htl.html`<td class=${cls} title=${`${r}: ${fmtFactor(d.value)} (${d.source || "n/a"})${d.changed ? `, was ${fmtFactor(d.prev_value)} in ${d.prev_run}` : ""}${d.comment ? ` · ${d.comment}` : ""}`}>${arrow}${fmtFactor(d.value)}</td>`;
       })}</tr>`)}</tbody></table></div>`;
   })}</div>`;
+  // open each table at its right end, so the latest runs show first
+  // (again once layout and fonts settle, which can widen the tables)
+  const toEnd = () => out.querySelectorAll(".cf-scroll").forEach(el => { el.scrollLeft = el.scrollWidth; });
+  requestAnimationFrame(toEnd);
+  setTimeout(toEnd, 400);
+  document.fonts?.ready.then(toEnd);
+  return out;
 }
 ```
 
@@ -142,6 +177,8 @@ cfHistory = {
 .cf-hist .cf-sticky { position: sticky; left: 0; background: #ffffff; text-align: left; z-index: 1; border-right: 1px solid #e7e7e7; }
 .cf-hist td.cf-default { color: #8a8580; }
 .cf-hist td.cf-chg { font-weight: 700; color: #0b0b0b; background: #fff7e0; }
+.cf-hist th.cf-early { font-style: italic; color: #8a8580; font-weight: 500; }
+.cf-hist .cf-split { border-left: 2px solid #6b6662; }
 .cf-hist .cf-sel { outline: 2px solid #0b0b0b; outline-offset: -2px; }
 </style>
 ```

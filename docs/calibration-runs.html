@@ -29,7 +29,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./report/cvm-update.html" rel="next">
+<link href="./report/calibration-factors.html" rel="next">
 <link href="./report/4-assignhwy.html" rel="prev">
 <link href="site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wfrc-brand\assets\logo\abbreviated\WFRC_logo_abbreviated_color_transparent.png" rel="icon" type="image/png">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
@@ -364,6 +364,12 @@ ul.task-list li input[type="checkbox"] {
       <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./report/scorecard.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Calibration Scorecard</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./report/0-hhdisag-autoown.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Household Disaggregation and Auto Ownership</span></a>
   </div>
@@ -402,6 +408,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./report/calibration-factors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Calibration Factors</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./report/cvm-update.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Commercial Vehicle Model Update</span></a>
   </div>
@@ -416,7 +428,9 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#c94" id="toc-c94" class="nav-link active" data-scroll-target="#c94">C94</a></li>
+  <li><a href="#releases" id="toc-releases" class="nav-link active" data-scroll-target="#releases">Releases</a></li>
+  <li><a href="#earlier-calibration-tags" id="toc-earlier-calibration-tags" class="nav-link" data-scroll-target="#earlier-calibration-tags">Earlier Calibration Tags</a></li>
+  <li><a href="#c94" id="toc-c94" class="nav-link" data-scroll-target="#c94">C94</a></li>
   <li><a href="#c93" id="toc-c93" class="nav-link" data-scroll-target="#c93">C93</a></li>
   <li><a href="#c92" id="toc-c92" class="nav-link" data-scroll-target="#c92">C92</a></li>
   <li><a href="#c91" id="toc-c91" class="nav-link" data-scroll-target="#c91">C91</a></li>
@@ -496,12 +510,13 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content table td:nth-child(3),
   #quarto-document-content table td:nth-child(4) { white-space: nowrap; }
 </style>
-<div id="139294a2" class="cell" data-execution_count="1">
+<div id="71a1b05e" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
 <th>Run</th>
+<th>Release</th>
 <th>TDM ref</th>
 <th>Param changes</th>
 <th>SFAC/CFAC links changed</th>
@@ -511,6 +526,7 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td><a href="#c94">C94</a></td>
+<td></td>
 <td>calib/C89</td>
 <td>2</td>
 <td>284</td>
@@ -518,6 +534,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td><a href="#c93">C93</a></td>
+<td></td>
 <td>calib/C89</td>
 <td>0</td>
 <td>276</td>
@@ -525,6 +542,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td><a href="#c92">C92</a></td>
+<td></td>
 <td>calib/C89</td>
 <td>2</td>
 <td>383</td>
@@ -532,6 +550,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td><a href="#c91">C91</a></td>
+<td></td>
 <td>calib/C89</td>
 <td>3</td>
 <td>0</td>
@@ -539,6 +558,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td><a href="#c90">C90</a></td>
+<td></td>
 <td>calib/C89</td>
 <td>8</td>
 <td>94</td>
@@ -546,6 +566,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td><a href="#c89">C89</a></td>
+<td></td>
 <td>calib/C89 ⟳</td>
 <td>5</td>
 <td>0</td>
@@ -553,6 +574,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td><a href="#c88">C88</a></td>
+<td></td>
 <td>calib/C85</td>
 <td>5</td>
 <td>0</td>
@@ -560,6 +582,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td><a href="#c87">C87</a></td>
+<td></td>
 <td>calib/C85</td>
 <td>4</td>
 <td>0</td>
@@ -567,6 +590,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td><a href="#c86">C86</a></td>
+<td></td>
 <td>calib/C85</td>
 <td>15</td>
 <td>0</td>
@@ -574,263 +598,738 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td><a href="#c85">C85</a></td>
-<td>calib/C85 ⟳</td>
-<td>3</td>
-<td>1614</td>
+<td></td>
+<td>calib/C85</td>
+<td>2</td>
+<td>0</td>
 <td>Remove one-way bump factors (OneWayBump_Spd and OneWayBump_Cap) that were added in C84 to try to fix a mode choice calibration issue, since they are no longer needed after the mode choice calibration was fixed in C84.</td>
 </tr>
 <tr class="odd">
 <td><a href="#c84">C84</a></td>
 <td></td>
-<td></td>
-<td></td>
-<td>model: tdm_ref calib/C84, TDM moved a2c1d189 -&gt; bb06f236 (“Increase drive-to-CRT RUNFACTORS”)</td>
+<td>calib/C84 ⟳</td>
+<td>0</td>
+<td>1614</td>
+<td>SFAC/CFAC round 12; drive-to-CRT runfactors up</td>
 </tr>
 <tr class="even">
 <td><a href="#c83">C83</a></td>
 <td></td>
+<td>calib/sfac-cfac</td>
+<td>0</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/sfac-cfac, TDM moved 8c6932ae -&gt; a2c1d189 (“refactor: Move hard-coded truck speed reduction to GeneralParameters.block”)</td>
+<td>SFAC/CFAC round 11</td>
 </tr>
 <tr class="odd">
 <td><a href="#c82">C82</a></td>
 <td></td>
+<td>calib/sfac-cfac</td>
+<td>0</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/sfac-cfac, TDM moved 725a1bea -&gt; 8c6932ae (“feature: Add trip/facility-basis disclaimers for shared attribute codes”)</td>
+<td>SFAC/CFAC round 10</td>
 </tr>
 <tr class="even">
 <td><a href="#c81">C81</a></td>
 <td></td>
+<td>calib/sfac-cfac</td>
+<td>0</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/sfac-cfac, same TDM commit as C80 (725a1bea) - no model change</td>
+<td>SFAC/CFAC round 9</td>
 </tr>
 <tr class="odd">
 <td><a href="#c80">C80</a></td>
 <td></td>
+<td>calib/sfac-cfac</td>
+<td>0</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/sfac-cfac, same TDM commit as C79 (725a1bea) - no model change</td>
+<td>SFAC/CFAC round 8</td>
 </tr>
 <tr class="even">
 <td><a href="#c79">C79</a></td>
 <td></td>
+<td>calib/sfac-cfac</td>
+<td>0</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/sfac-cfac, same TDM commit as C78 (725a1bea) - no model change</td>
+<td>SFAC/CFAC round 7</td>
 </tr>
 <tr class="odd">
 <td><a href="#c78">C78</a></td>
 <td></td>
+<td>calib/sfac-cfac</td>
+<td>0</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/sfac-cfac, same TDM commit as C77 (725a1bea) - no model change</td>
+<td>SFAC/CFAC round 6</td>
 </tr>
 <tr class="even">
 <td><a href="#c77">C77</a></td>
 <td></td>
+<td>calib/sfac-cfac</td>
+<td>0</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/sfac-cfac, same TDM commit as C76 (725a1bea) - no model change</td>
+<td>SFAC/CFAC round 5</td>
 </tr>
 <tr class="odd">
 <td><a href="#c76">C76</a></td>
 <td></td>
+<td>calib/sfac-cfac</td>
+<td>0</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/sfac-cfac, same TDM commit as C75 (725a1bea) - no model change</td>
+<td>SFAC/CFAC round 4</td>
 </tr>
 <tr class="even">
 <td><a href="#c75">C75</a></td>
 <td></td>
+<td>calib/sfac-cfac ⟳</td>
+<td>0</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/sfac-cfac, TDM moved ec681e00 -&gt; 725a1bea (“Merge pull request #192 from WFRCAnalytics/feature/185-viztool-update”)</td>
+<td>SFAC/CFAC round 3; network from this repo</td>
 </tr>
 <tr class="odd">
 <td><a href="#c74">C74</a></td>
 <td></td>
+<td>calib/C74 ⟳</td>
+<td>0</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C74, TDM moved d9f36214 -&gt; ec681e00 (“Add next round of SFAC and CFAC tests”)</td>
+<td>SFAC/CFAC round 2</td>
 </tr>
 <tr class="even">
 <td><a href="#c73">C73</a></td>
 <td></td>
+<td>calib/C73 ⟳</td>
+<td>0</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C73, TDM moved a9190bff -&gt; d9f36214 (“Add first round of SFAC and CFAC tests”)</td>
+<td>SFAC/CFAC round 1</td>
 </tr>
 <tr class="odd">
 <td><a href="#c72">C72</a></td>
 <td></td>
+<td>calib/C72 ⟳</td>
+<td>1</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C72, same TDM commit as C71 (a9190bff) - no model change</td>
+<td>No-SFAC/CFAC baseline; MC calibration off</td>
 </tr>
 <tr class="even">
 <td><a href="#c71">C71</a></td>
-<td>calib/C71</td>
-<td>—</td>
 <td></td>
-<td>model: tdm_ref calib/C71, resolved TDM commit not recorded</td>
+<td>calib/C71 ⟳</td>
+<td>46</td>
+<td></td>
+<td>MC calibration; factors moved into TDM</td>
 </tr>
 <tr class="odd">
 <td><a href="#c70">C70</a></td>
+<td>★ beta.2</td>
+<td>calib/C70 ⟳</td>
+<td>1</td>
 <td></td>
-<td></td>
-<td></td>
-<td>model: tdm_ref calib/C70, resolved TDM commit not recorded</td>
+<td>MC calibration from C69; transit share x1.23</td>
 </tr>
 <tr class="even">
 <td><a href="#c69">C69</a></td>
 <td></td>
+<td>calib/C69 ⟳</td>
+<td>1</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C69 – tag not fetched from the TDM remote yet, so resolved commit/model change unknown as of this writing</td>
+<td>MC calibration from C68; CRT runfactors up</td>
 </tr>
 <tr class="odd">
 <td><a href="#c68">C68</a></td>
 <td></td>
+<td>calib/C68 ⟳</td>
+<td>7</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C68, same TDM commit as C67 (1ed76c0a) - no model change</td>
+<td>Fine-tune MD/HV; I-84 Morgan ext up</td>
 </tr>
 <tr class="even">
 <td><a href="#c67">C67</a></td>
 <td></td>
+<td>calib/C67</td>
+<td>12</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C67, same TDM commit as C66 (1ed76c0a) - no model change</td>
+<td>Weber LT up; county MD/HV down</td>
 </tr>
 <tr class="odd">
 <td><a href="#c66">C66</a></td>
 <td></td>
+<td>calib/C66 ⟳</td>
+<td>16</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C66, TDM moved 9327763b -&gt; 1ed76c0a (“chore: Copy over calibrated mode choice constants”) – bakes C65’s calibrated MC constants directly into the model</td>
+<td>C65 MC constants in TDM; truck/ext tweaks</td>
 </tr>
 <tr class="even">
 <td><a href="#c65">C65</a></td>
 <td></td>
+<td>calib/C65 ⟳</td>
+<td>23</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C65, TDM moved 554f01ce -&gt; 9327763b (“chore: Prep mode choice constants for calibration”) – new TDM commit enabling mode-choice calibration keys</td>
+<td>MC calibration; Weber LT up; ext tweaks</td>
 </tr>
 <tr class="odd">
 <td><a href="#c64">C64</a></td>
 <td></td>
+<td>calib/C64</td>
+<td>8</td>
 <td></td>
-<td></td>
-<td>start with C61</td>
+<td>Starts from C61’s calibration factors (not C62/C63’s freeway capacity/speed changes) and adjusts truck-related factors: calibFac_Ext_PL_3604 raised 1.50-&gt;1.60 (I-15 Box Elder – still low on freeway for PC/LT trucks),…</td>
 </tr>
 <tr class="even">
 <td><a href="#c63">C63</a></td>
 <td></td>
+<td>calib/C63 ⟳</td>
+<td>7</td>
 <td></td>
-<td></td>
-<td>Want to test some capacity adjustments rather than just freeflow speed adjustments</td>
+<td>Tests new calibFac_cap_ArtColLoc TDM factor (0.95, 5%) (feature/cap-calib-factor, calib/C63 – mirrors the existing calibFac_ff_spd_* mechanism but for capacity/CAP1HR1LN) to test whether arterial/collector/local capa…</td>
 </tr>
 <tr class="odd">
 <td><a href="#c62">C62</a></td>
 <td></td>
+<td>calib/C62</td>
+<td>2</td>
 <td></td>
-<td></td>
-<td>6% high on freeway, 6% low on arterial</td>
+<td>Tests calibFac_ff_spd_ExpwyFwy (new TDM factor covering FT 12-15 expressways and FT 20-42 freeways/managed-motorways/ramps) at 0.95 – a 5% freeflow speed reduction – to see whether freeway/expressway free-flow speed…</td>
 </tr>
 <tr class="even">
 <td><a href="#c61">C61</a></td>
 <td></td>
+<td>calib/C61 ⟳</td>
+<td>2</td>
 <td></td>
-<td></td>
-<td>Calibration iteration C61, base year 2023. Tests calibFac_ff_spd_ExpwyFwy</td>
+<td>Tests calibFac_ff_spd_ExpwyFwy (new TDM factor covering FT 12-15 expressways and FT 20-42 freeways/managed-motorways/ramps) at 0.95 – a 5% freeflow speed reduction – to see whether freeway/expressway free-flow speed…</td>
 </tr>
 <tr class="odd">
 <td><a href="#c60">C60</a></td>
 <td></td>
+<td>calib/C60 ⟳</td>
+<td>1</td>
 <td></td>
-<td></td>
-<td>condition to remedy: freeway volumes 10% high and non-freeways 7% low, also local bus boardings are low</td>
+<td>Ramp penalty weight 2.5 to cut fwy volume</td>
 </tr>
 <tr class="even">
 <td><a href="#c59">C59</a></td>
 <td></td>
+<td>calib/C59 ⟳</td>
+<td>38</td>
 <td></td>
-<td></td>
-<td>skip changes in C58 and start with base C57</td>
+<td>From C57; arterial freeflow speed x0.90</td>
 </tr>
 <tr class="odd">
 <td><a href="#c58">C58</a></td>
 <td></td>
+<td>calib/C58</td>
+<td>37</td>
 <td></td>
-<td></td>
-<td>test: With fixed assignment code (uses truck calib facs now), use original CVM adjustments</td>
+<td>Test: reset CV/truck/ext factors (rejected)</td>
 </tr>
 <tr class="even">
 <td><a href="#c57">C57</a></td>
 <td></td>
+<td>calib/C57</td>
+<td>11</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C57, same TDM commit as C56 (e8c933f9) - no model change</td>
+<td>Lower ramp truck penalty; add I-80 Summit ext</td>
 </tr>
 <tr class="odd">
 <td><a href="#c56">C56</a></td>
 <td></td>
+<td>calib/C56 ⟳</td>
+<td>15</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C56, TDM moved 74c2be11 -&gt; e8c933f9 (“fix: Apply county truck cost calibration factors in assignment”)</td>
+<td>Truck cost factors now applied; retune MD/HV</td>
 </tr>
 <tr class="even">
 <td><a href="#c55">C55</a></td>
 <td></td>
+<td>calib/C55</td>
+<td>10</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C55, same TDM commit as C54 (74c2be11) - no model change</td>
+<td>Cut Davis MD/HV factors; add I-15 Juab ext</td>
 </tr>
 <tr class="odd">
 <td><a href="#c54">C54</a></td>
 <td></td>
+<td>calib/C54 ⟳</td>
+<td>6</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C54, TDM moved 97d5ac7d -&gt; 74c2be11 (“feature: Add calibration factors for external volumes”)</td>
+<td>First external station factors</td>
 </tr>
 <tr class="even">
 <td><a href="#c53">C53</a></td>
 <td></td>
+<td>calib/C53</td>
+<td>13</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C53, same TDM commit as C52 (97d5ac7d) - no model change</td>
+<td>Retune county LT/MD/HV CV factors</td>
 </tr>
 <tr class="odd">
 <td><a href="#c52">C52</a></td>
 <td></td>
+<td>calib/C52</td>
+<td>21</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C52, same TDM commit as C51 (97d5ac7d) - no model change</td>
+<td>First county CV and truck cost/ramp factors</td>
 </tr>
 <tr class="even">
 <td><a href="#c51">C51</a></td>
 <td></td>
+<td>calib/C51 ⟳</td>
+<td>0</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C51, TDM moved 24f1556e -&gt; 97d5ac7d (“Add county calibration factors for LT,MD,HV commercial vehicles”)</td>
+<td>TDM adds county CV factors (not yet set)</td>
 </tr>
 <tr class="odd">
 <td><a href="#c50">C50</a></td>
 <td></td>
+<td>calib/C50</td>
+<td>—</td>
 <td></td>
-<td></td>
-<td>model: tdm_ref calib/C50, TDM commit 24f1556e “feature: Updates for run automation” (same as calib/C50-start)</td>
+<td>Baseline: first automated tdmcalib run</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="cell-output cell-output-display cell-output-markdown">
-<p>⟳ = the TDM code differs from the previous run (different commit, or a different tag when commits aren’t recorded). “Param changes” counts <code>general_parameter_overrides</code> that differ from the previous YAML. “SFAC/CFAC links changed” counts network links whose speed (SFAC) or capacity (CFAC) factor differs from the previous run’s – these are TDM-side input changes, so they don’t appear as YAML parameters (blank = no cached data for that run).</p>
+<p>★ = the run a TDM release adopted (its YAML’s <code>release:</code>, checked against the tag by <code>tdmcalib check-release</code>) – see Releases below. ⟳ = the TDM code differs from the previous run (different commit, or a different tag when commits aren’t recorded). “Param changes” counts <code>general_parameter_overrides</code> that differ from the previous YAML. “SFAC/CFAC links changed” counts network links whose speed (SFAC) or capacity (CFAC) factor differs from the previous run’s – these are TDM-side input changes, so they don’t appear as YAML parameters (blank = no cached data for that run).</p>
 </div>
 </div>
+<section id="releases" class="level2">
+<h2 class="anchored" data-anchor-id="releases">Releases</h2>
+<p>Which calibration run each TDM release tag shipped. A run is marked with <code>release: &lt;tag&gt;</code> in its YAML – only the run the release adopted, not the runs leading up to it – and <code>tdmcalib check-release</code> verifies the mark by comparing the tag’s <code>GeneralParameters.block</code> and mode choice constants with that run’s overrides and final constants.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Release</th>
+<th>Tagged</th>
+<th>TDM commit</th>
+<th>Calibration run</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>v10.0.0-beta.1</code></td>
+<td>2026-03-31</td>
+<td><code>ab38e100</code></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><code>v10.0.0-beta.2</code></td>
+<td>2026-09-01</td>
+<td><code>2772f0b1</code></td>
+<td>★ <a href="#c70">C70</a></td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p>v10.0.0-beta.1 (TDM ab38e100, 2026-03-31): predates this repo – its mode choice<br>
+constants and parameters came from TDM-internal calibration rounds in March 2026<br>
+(v1000-calib branches), before C50. No calibration run here belongs to it.<br>
+v10.0.0-beta.2 (TDM 2772f0b1, 2026-09-01): ships C70 – all of C70’s<br>
+general_parameter_overrides and its calibrated mode choice constants (TDM 0e4261d7).<br>
+Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</code> verifies it.</p>
+</blockquote>
+</section>
+<section id="earlier-calibration-tags" class="level2">
+<h2 class="anchored" data-anchor-id="earlier-calibration-tags">Earlier Calibration Tags</h2>
+<p>Calibration runs before C50, from before <code>tdmcalib</code>, so they have no YAML, run folder, or report data here. Dates, commits, and descriptions come from <code>data/early_calibration_tags.csv</code> (copied from the Development repo’s <code>_docs/readme_calibration.md</code>). The <code>C..</code> tags themselves were later deleted from the TDM repo, but the commits are still in its history. “Calibration factor changes” compares <code>GeneralParameters.block</code> at each commit with the previous tag’s. Those runs set their factors in that file directly. The <a href="./report/calibration-factors.html">Calibration Factors</a> page shows the full history.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tag</th>
+<th>Date</th>
+<th>TDM commit</th>
+<th>Description</th>
+<th>Calibration factor changes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>C49</td>
+<td></td>
+<td>—</td>
+<td><em>No tag or commit recorded. Its report is in WF-TDM-Documentation (v10x/v1000/validation/qmd-C49).</em></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C48</td>
+<td></td>
+<td>—</td>
+<td><em>No tag or commit recorded. Its report is in WF-TDM-Documentation (v10x/v1000/validation/qmd-C48).</em></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C47</td>
+<td></td>
+<td>—</td>
+<td><em>No tag or commit recorded.</em></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C46</td>
+<td>2026-05-04</td>
+<td><code>7c1a9ae46</code></td>
+<td>Increase incentive slope to 0.03</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C45</td>
+<td>2026-05-02</td>
+<td><code>e2bb0269d</code></td>
+<td>Increase BRT RUNFAC to 2.0</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C44</td>
+<td>2026-05-02</td>
+<td><code>a8f020601</code></td>
+<td>Reduce penalty/benefit threshold to 15 min</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C43</td>
+<td>2026-05-02</td>
+<td><code>2c5bace99</code></td>
+<td>Remove seamless transfer</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C42</td>
+<td>2026-05-01</td>
+<td><code>ba133753b</code></td>
+<td>Set RunFac CRT to 1 and LRT to 1.25</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C41</td>
+<td>2026-05-01</td>
+<td><code>778f56f38</code></td>
+<td>Use transit distance instead of CRT distance in penalty/incentive</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C40</td>
+<td>2026-05-01</td>
+<td><code>de64709ee</code></td>
+<td>Add distance on CRT penalty/incentive</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C39</td>
+<td>2026-04-30</td>
+<td><code>c6847560b</code></td>
+<td>Increase CRT runfactor to 1.5 and calibrate mode choice</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C38</td>
+<td>2026-04-30</td>
+<td><code>a3a72878a</code></td>
+<td>Reduce max transfers to 2 and calibrate mode choice</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C37</td>
+<td>2026-04-30</td>
+<td><code>725f1bc54</code></td>
+<td>Calibrate mode choice</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C36</td>
+<td>2026-04-29</td>
+<td><code>bb9141eee</code></td>
+<td>Collapse transit modes to only drive and walk segmentation (no modes)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C35</td>
+<td>2026-04-27</td>
+<td><code>ba43944a2</code></td>
+<td>Create single transit segmentation using CRT</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C34</td>
+<td>2026-04-20</td>
+<td><code>7fb686342</code></td>
+<td>Fix documentation variables</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C33</td>
+<td>2026-03-31</td>
+<td><code>ab38e1000</code></td>
+<td>Update mode choice constants</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C32</td>
+<td>2026-03-30</td>
+<td><code>2eba8eab3</code></td>
+<td>Update mode choice constants</td>
+<td><code>calibFac_mc_transit_share</code> <code>1.15</code> → <code>1.17</code></td>
+</tr>
+<tr class="odd">
+<td>C31</td>
+<td>2026-03-28</td>
+<td><code>6b454177d</code></td>
+<td>Adjust transit share calibration factor and calibrate mode choice</td>
+<td><code>calibFac_timeofday_hv_am</code> <code>0.71</code> → <code>0.707</code>; <code>calibFac_timeofday_hv_ev</code> <code>1.12</code> → <code>1.124</code>; <code>calibFac_timeofday_hv_md</code> <code>0.944</code> → <code>0.941</code>; <code>calibFac_timeofday_hv_pm</code> <code>1.596</code> → <code>1.603</code> <em>+9 more</em></td>
+</tr>
+<tr class="even">
+<td>C30</td>
+<td>2026-03-26</td>
+<td><code>9dfa6ae8c</code></td>
+<td>Update mode choice constants</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C29</td>
+<td>2026-03-26</td>
+<td><code>9ae22cdf1</code></td>
+<td>Adjust transit share calibration factor again</td>
+<td><code>calibFac_mc_transit_share</code> <code>1.09</code> → <code>1.19</code></td>
+</tr>
+<tr class="even">
+<td>C28</td>
+<td>2026-03-25</td>
+<td><code>5ca429605</code></td>
+<td>Add mode choice IVT equivalents analysis</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C27</td>
+<td>2026-03-20</td>
+<td><code>b3b02c697</code></td>
+<td>Update with calibrated worker lookup</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C26</td>
+<td>2026-03-18</td>
+<td><code>6f2ec4788</code></td>
+<td>Fix documentation hhdisag</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C25</td>
+<td>2026-03-13</td>
+<td><code>e1400a700</code></td>
+<td>Calibrate mode choice - round 2</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C24</td>
+<td>2026-03-13</td>
+<td><code>5639bdd57</code></td>
+<td>Calibrate mode choice</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C23DCmc4</td>
+<td>2026-03-12</td>
+<td><code>dca3a2e0e</code></td>
+<td>Reset mode choice constants to zero</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C23DCmc3</td>
+<td>2026-03-10</td>
+<td><code>8b36ef07b</code></td>
+<td>Calibrate mode choice - round 2</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C23DCmc2</td>
+<td>2026-03-09</td>
+<td><code>a6b63b952</code></td>
+<td>Calibrate mode choice</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C23DCmc</td>
+<td>2026-03-09</td>
+<td><code>08bb6aaa1</code></td>
+<td>Calibrate mode choice</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C23DC</td>
+<td>2026-03-06</td>
+<td><code>d088df45c</code></td>
+<td>Delete extra comment</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C23</td>
+<td>2026-03-06</td>
+<td><code>0fe82031e</code></td>
+<td>Clean up after mode choice calibration</td>
+<td><code>calibFac_mc_transit_share</code> <code>1.06</code> → <code>1.09</code></td>
+</tr>
+<tr class="odd">
+<td>C22</td>
+<td>2026-02-20</td>
+<td><code>6aaab081b</code></td>
+<td>Fix error in mode choice</td>
+<td><code>calibFac_mc_transit_share</code> <code>1.05</code> → <code>1.06</code></td>
+</tr>
+<tr class="even">
+<td>C21</td>
+<td>2026-02-23</td>
+<td><code>ec21f3418</code></td>
+<td>Change truck to CV</td>
+<td><code>calibFac_mc_transit_share</code> <code>1.06</code> → <code>1.05</code></td>
+</tr>
+<tr class="odd">
+<td>C19</td>
+<td>2026-02-18</td>
+<td><code>ed6ae2947</code></td>
+<td>Adjust mode choice transit share target and calibrate</td>
+<td><code>calibFac_mc_transit_share</code> <code>1.02</code> → <code>1.06</code></td>
+</tr>
+<tr class="even">
+<td>C18</td>
+<td>2026-02-18</td>
+<td><code>2992200fc</code></td>
+<td>Set CRT runfactors for cor, lrt, brt to 1.5</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C17</td>
+<td>2026-02-17</td>
+<td><code>966892be6</code></td>
+<td>Set CRT runfactors for cor, lrt, brt to 2.0</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C16</td>
+<td>2026-02-17</td>
+<td><code>5f4649645</code></td>
+<td>Set dCRT runfactor to 2.7 and calibrate</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C15</td>
+<td>2026-02-16</td>
+<td><code>27a0a3495</code></td>
+<td>Set dCRT runfactor to 3 and calibrate</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C14</td>
+<td>2026-02-16</td>
+<td><code>cd7377e6c</code></td>
+<td>Update mode choice calibration constants</td>
+<td><code>calibFac_timeofday_hv_am</code> <code>0.708</code> → <code>0.71</code>; <code>calibFac_timeofday_hv_ev</code> <code>1.124</code> → <code>1.12</code>; <code>calibFac_timeofday_hv_md</code> <code>0.941</code> → <code>0.944</code>; <code>calibFac_timeofday_hv_pm</code> <code>1.603</code> → <code>1.596</code> <em>+8 more</em></td>
+</tr>
+<tr class="odd">
+<td>C13</td>
+<td>2026-02-12</td>
+<td><code>aee228db5</code></td>
+<td>Adjust freeflow speeds based on UDOT study</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C12</td>
+<td>2026-02-12</td>
+<td><code>8ca4241c2</code></td>
+<td>Make additional calibration adjustments</td>
+<td><code>calibFac_timeofday_hv_am</code> <code>0.694</code> → <code>0.708</code>; <code>calibFac_timeofday_hv_ev</code> <code>1.115</code> → <code>1.124</code>; <code>calibFac_timeofday_hv_md</code> <code>0.938</code> → <code>0.941</code>; <code>calibFac_timeofday_hv_pm</code> <code>1.664</code> → <code>1.603</code> <em>+8 more</em></td>
+</tr>
+<tr class="odd">
+<td>C11</td>
+<td>2026-02-12</td>
+<td><code>775b53ce8</code></td>
+<td>Make additional calibration adjustments</td>
+<td><code>calibFac_timeofday_hv_am</code> <code>1.0</code> → <code>0.694</code>; <code>calibFac_timeofday_hv_ev</code> <code>1.0</code> → <code>1.115</code>; <code>calibFac_timeofday_hv_md</code> <code>1.0</code> → <code>0.938</code>; <code>calibFac_timeofday_hv_pm</code> <code>1.0</code> → <code>1.664</code> <em>+8 more</em></td>
+</tr>
+<tr class="even">
+<td>C10</td>
+<td>2026-02-11</td>
+<td><code>9d6c0fb7c</code></td>
+<td>Adjust LT, MD, HV County-Level</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C09</td>
+<td>2026-02-10</td>
+<td><code>122030479</code></td>
+<td>Update validation qmds</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C08</td>
+<td>2026-02-09</td>
+<td><code>aaf87d1c3</code></td>
+<td>Set LT, MD, HV calib factor = 0.5</td>
+<td><code>calibFac_timeofday_hv_am</code> (new) → <code>1.0</code>; <code>calibFac_timeofday_hv_ev</code> (new) → <code>1.0</code>; <code>calibFac_timeofday_hv_md</code> (new) → <code>1.0</code>; <code>calibFac_timeofday_hv_pm</code> (new) → <code>1.0</code> <em>+8 more</em></td>
+</tr>
+<tr class="odd">
+<td>C07</td>
+<td>2026-02-05</td>
+<td><code>22d238e47</code></td>
+<td>Update commercial vehicle time-of-day factors</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C06</td>
+<td>2026-02-05</td>
+<td><code>16ae97453</code></td>
+<td>Calibrate mode choice</td>
+<td><code>calibFac_mc_transit_share</code> (new) → <code>1.02</code></td>
+</tr>
+<tr class="odd">
+<td>C05</td>
+<td>2026-02-03</td>
+<td><code>51332b0bd</code></td>
+<td>Add county-level adjustments for truck trips</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C04</td>
+<td>2026-02-02</td>
+<td><code>a294c10f9</code></td>
+<td>Calibrate friction factors</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C03</td>
+<td>2026-01-23</td>
+<td><code>700f95ac8</code></td>
+<td>Calibrate mode choice</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C02</td>
+<td>2026-01-19</td>
+<td><code>ac4605006</code></td>
+<td>Update vizTool with telecommute and commercial vehicle model</td>
+<td><code>calibFac_tg_telecom</code> <code>1.0</code> → <code>1.12</code></td>
+</tr>
+<tr class="odd">
+<td>C01</td>
+<td>2026-01-07</td>
+<td><code>e015f3915</code></td>
+<td>Merge branch ‘v1000-calib’ into v1000</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>C00.5</td>
+<td>2026-01-05</td>
+<td><code>6bd5e268b</code></td>
+<td>Make adjustments to Special Trip and Trip Gen SAZ and Truck Model</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>C20 was never tagged. C23DC through C23DCmc4 are mode choice sub-iterations that branch off C23.</p>
+</section>
 <section id="c94" class="level2">
 <h2 class="anchored" data-anchor-id="c94">C94</h2>
 <p>Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly, 4.217 -&gt; 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -&gt; 1.90.</p>
@@ -1031,6 +1530,17 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="c85">C85</h2>
 <p>Remove one-way bump factors (OneWayBump_Spd and OneWayBump_Cap) that were added in C84 to try to fix a mode choice calibration issue, since they are no longer needed after the mode choice calibration was fixed in C84.</p>
 <p><strong>TDM:</strong> <code>calib/C85</code> (commit <code>bb06f236</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C84:</strong></p>
+<ul>
+<li><code>OneWayBump_Cap</code>: <code>1.0</code> <em>(new)</em></li>
+<li><code>OneWayBump_Spd</code>: <code>1.0</code> <em>(new)</em></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C84:</strong> no changes.</p>
+</section>
+<section id="c84" class="level2">
+<h2 class="anchored" data-anchor-id="c84">C84</h2>
+<p><strong>TDM:</strong> <code>calib/C84</code> (commit <code>bb06f236</code>)</p>
 <p>TDM changes since the previous run:</p>
 <ul>
 <li>bb06f236 Increase drive-to-CRT RUNFACTORS</li>
@@ -1043,17 +1553,7 @@ ul.task-list li input[type="checkbox"] {
 <li>5dbc6290 fix: Add linkid, direction, and distance to transit links</li>
 <li><em>… and more</em></li>
 </ul>
-<p><strong>General parameter changes vs C71:</strong></p>
-<ul>
-<li><code>CALIB_MC</code>: <code>1</code> → <code>0</code></li>
-<li><code>OneWayBump_Cap</code>: <code>1.0</code> <em>(new)</em></li>
-<li><code>OneWayBump_Spd</code>: <code>1.0</code> <em>(new)</em></li>
-</ul>
-<p><strong>Control Center override changes:</strong></p>
-<ul>
-<li><code>CoresAvailable</code>: <code>12</code> <em>(new)</em></li>
-<li><code>MasterPrefix</code>: <code>../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac</code> <em>(new)</em></li>
-</ul>
+<p>No general-parameter changes vs C83.</p>
 <p><strong>SFAC/CFAC (network speed/capacity factors) vs C71:</strong> SFAC on 1600 links (1126 set, 412 removed, 62 value changed); CFAC on 1005 links (981 set, 14 removed, 10 value changed); 1614 links on 234 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
 <ul>
 <li>I-15 (Utah): 183 links, SFAC none → 1.1; CFAC none → 1.1</li>
@@ -1064,94 +1564,133 @@ ul.task-list li input[type="checkbox"] {
 <li>I-80 (Salt Lake): 73 links, SFAC none → 1.1; CFAC none → 1.1</li>
 <li><em>… and 45 more street/county group(s)</em></li>
 </ul>
-</section>
-<section id="c84" class="level2">
-<h2 class="anchored" data-anchor-id="c84">C84</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C84, TDM moved a2c1d189 -&gt; bb06f236 ("Increase drive-to-CRT RUNFACTORS")
 yaml: CapFactor CFAC_C83-&gt;CFAC_C84; SpdFactor SFAC_C83-&gt;SFAC_C84</code></pre>
 </section>
 <section id="c83" class="level2">
 <h2 class="anchored" data-anchor-id="c83">C83</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p>No general-parameter changes vs C82.</p>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, TDM moved 8c6932ae -&gt; a2c1d189 ("refactor: Move hard-coded truck speed reduction to GeneralParameters.block")
 yaml: CapFactor CFAC_C82-&gt;CFAC_C83; SpdFactor SFAC_C82-&gt;SFAC_C83</code></pre>
 </section>
 <section id="c82" class="level2">
 <h2 class="anchored" data-anchor-id="c82">C82</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p>No general-parameter changes vs C81.</p>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, TDM moved 725a1bea -&gt; 8c6932ae ("feature: Add trip/facility-basis disclaimers for shared attribute codes")
 yaml: CapFactor CFAC_C81-&gt;CFAC_C82; SpdFactor SFAC_C81-&gt;SFAC_C82</code></pre>
 </section>
 <section id="c81" class="level2">
 <h2 class="anchored" data-anchor-id="c81">C81</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p>No general-parameter changes vs C80.</p>
+<p><strong>Control Center override changes:</strong></p>
+<ul>
+<li><code>CoresAvailable</code>: <code>8</code> → <code>12</code></li>
+</ul>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>start_at_label</code>: <code>STEP3</code> → <code>STEP0</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, same TDM commit as C80 (725a1bea) - no model change
 yaml: CapFactor CFAC_C80-&gt;CFAC_C81; CoresAvailable 8-&gt;12; SpdFactor SFAC_C80-&gt;SFAC_C81; start_at_label STEP3-&gt;STEP0</code></pre>
 </section>
 <section id="c80" class="level2">
 <h2 class="anchored" data-anchor-id="c80">C80</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p>No general-parameter changes vs C79.</p>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>start_at_label</code>: <code>STEP0</code> → <code>STEP3</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, same TDM commit as C79 (725a1bea) - no model change
 yaml: CapFactor CFAC_C79-&gt;CFAC_C80; SpdFactor SFAC_C79-&gt;SFAC_C80; start_at_label STEP0-&gt;STEP3</code></pre>
 </section>
 <section id="c79" class="level2">
 <h2 class="anchored" data-anchor-id="c79">C79</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p>No general-parameter changes vs C78.</p>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, same TDM commit as C78 (725a1bea) - no model change
 yaml: CapFactor CFAC_C78-&gt;CFAC_C79; SpdFactor SFAC_C78-&gt;SFAC_C79</code></pre>
 </section>
 <section id="c78" class="level2">
 <h2 class="anchored" data-anchor-id="c78">C78</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p>No general-parameter changes vs C77.</p>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, same TDM commit as C77 (725a1bea) - no model change
 yaml: CapFactor CFAC_C77-&gt;CFAC_C78; SpdFactor SFAC_C77-&gt;SFAC_C78</code></pre>
 </section>
 <section id="c77" class="level2">
 <h2 class="anchored" data-anchor-id="c77">C77</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p>No general-parameter changes vs C76.</p>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, same TDM commit as C76 (725a1bea) - no model change
 yaml: CapFactor CFAC_C76-&gt;CFAC_C77; SpdFactor SFAC_C76-&gt;SFAC_C77</code></pre>
 </section>
 <section id="c76" class="level2">
 <h2 class="anchored" data-anchor-id="c76">C76</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p>No general-parameter changes vs C75.</p>
+<p><strong>Control Center override changes:</strong></p>
+<ul>
+<li><code>CoresAvailable</code>: <code>8</code> <em>(new)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, same TDM commit as C75 (725a1bea) - no model change
 yaml: CapFactor CFAC_C75-&gt;CFAC_C76; CoresAvailable (unset)-&gt;8; SpdFactor SFAC_C75-&gt;SFAC_C76</code></pre>
 </section>
 <section id="c75" class="level2">
 <h2 class="anchored" data-anchor-id="c75">C75</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p>No general-parameter changes vs C74.</p>
+<p><strong>Control Center override changes:</strong></p>
+<ul>
+<li><code>MasterPrefix</code>: <code>WFv1000_MasterNet_20260430_sfac_cfac</code> → <code>../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, TDM moved ec681e00 -&gt; 725a1bea ("Merge pull request #192 from WFRCAnalytics/feature/185-viztool-update")
 yaml: CapFactor CFAC_C74-&gt;CFAC_C75; MasterPrefix WFv1000_MasterNet_20260430_sfac_cfac-&gt;../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac; SpdFactor SFAC_C74-&gt;SFAC_C75</code></pre>
 </section>
 <section id="c74" class="level2">
 <h2 class="anchored" data-anchor-id="c74">C74</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C74</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p>No general-parameter changes vs C73.</p>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C74, TDM moved d9f36214 -&gt; ec681e00 ("Add next round of SFAC and CFAC tests")
 yaml: CapFactor CFAC_C73-&gt;CFAC_C74; SpdFactor SFAC_C73-&gt;SFAC_C74</code></pre>
 </section>
 <section id="c73" class="level2">
 <h2 class="anchored" data-anchor-id="c73">C73</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C73</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p>No general-parameter changes vs C72.</p>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C73, TDM moved a9190bff -&gt; d9f36214 ("Add first round of SFAC and CFAC tests")
 yaml: CapFactor (unset)-&gt;CFAC_C73; SpdFactor (unset)-&gt;SFAC_C73</code></pre>
 </section>
 <section id="c72" class="level2">
 <h2 class="anchored" data-anchor-id="c72">C72</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C72</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>General parameter changes vs C71:</strong></p>
+<ul>
+<li><code>CALIB_MC</code>: <code>1</code> → <code>0</code></li>
+</ul>
+<p><strong>Control Center override changes:</strong></p>
+<ul>
+<li><code>MasterPrefix</code>: <code>WFv1000_MasterNet_20260430_sfac_cfac</code> <em>(new)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C72, same TDM commit as C71 (a9190bff) - no model change
 yaml: CALIB_MC 1-&gt;0 ("calibrating mode choice"); MasterPrefix (unset)-&gt;WFv1000_MasterNet_20260430_sfac_cfac</code></pre>
@@ -1159,28 +1698,131 @@ yaml: CALIB_MC 1-&gt;0 ("calibrating mode choice"); MasterPrefix (unset)-&gt;WFv
 <section id="c71" class="level2">
 <h2 class="anchored" data-anchor-id="c71">C71</h2>
 <p><strong>TDM:</strong> <code>calib/C71</code> (commit <code>c363899f</code>)</p>
-<p>First YAML in the log: 1 general-parameter override(s) set. See the notes below (if any) for what changed relative to earlier runs.</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>c363899f fix: Add ECOEDPASS value for BYU TAZ and remove dead fare override</li>
+<li>94587a89 Merge pull request #161 from WFRCAnalytics/fix/160-tokens</li>
+<li>2e731889 fix: Define variables needed to run .block files</li>
+<li>2772f0b1 Merge pull request #157 from WFRCAnalytics/fix/156-viztool-files</li>
+<li>bb8a9088 fix: Add attribute-templates, cards, and measure to folder setup</li>
+<li>0982cb75 Merge pull request #155 from WFRCAnalytics/fix/154-hbsch-summary-problem</li>
+<li>fa9ee00c fix: Fix math errors in 14_TripsByMode.s</li>
+<li>2d5e546e Merge pull request #153 from WFRCAnalytics/feat/132-viztool-fixups-94-networks</li>
+<li><em>… and more</em></li>
+</ul>
+<p><strong>General parameter changes vs C70:</strong></p>
+<ul>
+<li><code>DA_FwyTruckCostFac</code>: <code>1.3</code> <em>(removed)</em></li>
+<li><code>DA_NonFwyTruckCostFac</code>: <code>0.75</code> <em>(removed)</em></li>
+<li><code>DA_RampTruckPenAdd</code>: <code>1.42</code> <em>(removed)</em></li>
+<li><code>SL_FwyTruckCostFac</code>: <code>1.15</code> <em>(removed)</em></li>
+<li><code>SL_NonFwyTruckCostFac</code>: <code>0.95</code> <em>(removed)</em></li>
+<li><code>SL_RampTruckPenAdd</code>: <code>0.65</code> <em>(removed)</em></li>
+<li><code>WE_NonFwyTruckCostFac</code>: <code>1.25</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3604</code>: <code>1.15</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3606</code>: <code>1.1</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3609</code>: <code>1.2</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3612</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3614</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3620</code>: <code>1.23</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3628</code>: <code>1.1</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3604</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3606</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3609</code>: <code>1.2</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3612</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3614</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3620</code>: <code>1.23</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3628</code>: <code>1.11</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3604</code>: <code>1.82</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3606</code>: <code>1.2</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3609</code>: <code>1.1</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3612</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3614</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3620</code>: <code>1.23</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3628</code>: <code>1.11</code> <em>(removed)</em></li>
+<li><code>calibFac_HV_BE</code>: <code>3.0</code> <em>(removed)</em></li>
+<li><code>calibFac_HV_DA</code>: <code>0.85</code> <em>(removed)</em></li>
+<li><code>calibFac_HV_SL</code>: <code>3.1</code> <em>(removed)</em></li>
+<li><code>calibFac_HV_UT</code>: <code>0.82</code> <em>(removed)</em></li>
+<li><code>calibFac_HV_WE</code>: <code>2.1</code> <em>(removed)</em></li>
+<li><code>calibFac_LT_BE</code>: <code>1.15</code> <em>(removed)</em></li>
+<li><code>calibFac_LT_DA</code>: <code>1.06</code> <em>(removed)</em></li>
+<li><code>calibFac_LT_SL</code>: <code>1.0</code> <em>(removed)</em></li>
+<li><code>calibFac_LT_UT</code>: <code>1.0</code> <em>(removed)</em></li>
+<li><code>calibFac_LT_WE</code>: <code>1.75</code> <em>(removed)</em></li>
+<li><code>calibFac_MD_BE</code>: <code>0.73</code> <em>(removed)</em></li>
+<li><code>calibFac_MD_DA</code>: <code>2.5</code> <em>(removed)</em></li>
+<li><code>calibFac_MD_SL</code>: <code>0.92</code> <em>(removed)</em></li>
+<li><code>calibFac_MD_UT</code>: <code>1.15</code> <em>(removed)</em></li>
+<li><code>calibFac_MD_WE</code>: <code>0.72</code> <em>(removed)</em></li>
+<li><code>calibFac_ff_spd_ArtColLoc</code>: <code>0.9</code> <em>(removed)</em></li>
+<li><code>calibFac_ff_spd_ExpwyFwy</code>: <code>0.95</code> <em>(removed)</em></li>
+<li><code>calibFac_mc_transit_share</code>: <code>1.23</code> <em>(removed)</em></li>
+</ul>
+<p><strong>Control Center override changes:</strong></p>
+<ul>
+<li><code>Run_vizTool</code>: <code>0</code> → <code>1</code></li>
+<li><code>keyOutputPrfx</code>: <code>_</code> <em>(removed)</em></li>
+</ul>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>baseline_control_center</code>: <code>_ControlCenter - BY_2023.block</code> → <code>_ControlCenter - Base_2023.block</code></li>
+<li><code>start_at_label</code>: <code>STEP4_11</code> → <code>STEP0</code></li>
+<li><code>start_from_copy</code>: <code>C69</code> → <code>None</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C71, resolved TDM commit not recorded
 yaml: DA_FwyTruckCostFac 1.3-&gt;(removed); DA_NonFwyTruckCostFac 0.75-&gt;(removed); DA_RampTruckPenAdd 1.42-&gt;(removed); SL_FwyTruckCostFac 1.15-&gt;(removed); SL_NonFwyTruckCostFac 0.95-&gt;(removed); SL_RampTruckPenAdd 0.65-&gt;(removed); WE_NonFwyTruckCostFac 1.25-&gt;(removed); calibFac_Ext_HV_3604 1.15-&gt;(removed); calibFac_Ext_HV_3606 1.1-&gt;(removed); calibFac_Ext_HV_3609 1.2-&gt;(removed); calibFac_Ext_HV_3612 1.05-&gt;(removed); calibFac_Ext_HV_3614 1.05-&gt;(removed); calibFac_Ext_HV_3620 1.23-&gt;(removed); calibFac_Ext_HV_3628 1.1-&gt;(removed); calibFac_Ext_MD_3604 1.05-&gt;(removed); calibFac_Ext_MD_3606 1.05-&gt;(removed); calibFac_Ext_MD_3609 1.2-&gt;(removed); calibFac_Ext_MD_3612 1.05-&gt;(removed); calibFac_Ext_MD_3614 1.05-&gt;(removed); calibFac_Ext_MD_3620 1.23-&gt;(removed); calibFac_Ext_MD_3628 1.11-&gt;(removed); calibFac_Ext_PL_3604 1.82-&gt;(removed); calibFac_Ext_PL_3606 1.2-&gt;(removed); calibFac_Ext_PL_3609 1.1-&gt;(removed); calibFac_Ext_PL_3612 1.05-&gt;(removed); calibFac_Ext_PL_3614 1.05-&gt;(removed); calibFac_Ext_PL_3620 1.23-&gt;(removed); calibFac_Ext_PL_3628 1.11-&gt;(removed); calibFac_HV_BE 3.0-&gt;(removed); calibFac_HV_DA 0.85-&gt;(removed); calibFac_HV_SL 3.1-&gt;(removed); calibFac_HV_UT 0.82-&gt;(removed); calibFac_HV_WE 2.1-&gt;(removed); calibFac_LT_BE 1.15-&gt;(removed); calibFac_LT_DA 1.06-&gt;(removed); calibFac_LT_SL 1.0-&gt;(removed); calibFac_LT_UT 1.0-&gt;(removed); calibFac_LT_WE 1.75-&gt;(removed); calibFac_MD_BE 0.73-&gt;(removed); calibFac_MD_DA 2.5-&gt;(removed); calibFac_MD_SL 0.92-&gt;(removed); calibFac_MD_UT 1.15-&gt;(removed); calibFac_MD_WE 0.72-&gt;(removed); calibFac_ff_spd_ArtColLoc 0.9-&gt;(removed); calibFac_ff_spd_ExpwyFwy 0.95-&gt;(removed); calibFac_mc_transit_share 1.23-&gt;(removed); Run_vizTool 0-&gt;1; keyOutputPrfx _-&gt;(removed); runId (unset)-&gt;_; start_at_label STEP4_11-&gt;STEP0; start_from_copy C69-&gt;None</code></pre>
 </section>
 <section id="c70" class="level2">
 <h2 class="anchored" data-anchor-id="c70">C70</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>★ Adopted by TDM release <code>v10.0.0-beta.2</code></strong> (verified by <code>tdmcalib check-release</code>).</p>
+<p><strong>TDM:</strong> <code>calib/C70</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>General parameter changes vs C69:</strong></p>
+<ul>
+<li><code>calibFac_mc_transit_share</code>: <code>1.23</code> <em>(new)</em></li>
+</ul>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>start_at_label</code>: <code>STEP4_05</code> → <code>STEP4_11</code></li>
+<li><code>start_from_copy</code>: <code>C68</code> → <code>C69</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C70, resolved TDM commit not recorded
 yaml: calibFac_mc_transit_share (unset)-&gt;1.23 ("need about 4% increase in transit trips"); start_at_label STEP4_05-&gt;STEP4_11; start_from_copy C68-&gt;C69</code></pre>
 </section>
 <section id="c69" class="level2">
 <h2 class="anchored" data-anchor-id="c69">C69</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C69</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>General parameter changes vs C68:</strong></p>
+<ul>
+<li><code>CALIB_MC</code>: <code>1</code> <em>(new)</em></li>
+</ul>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>start_at_label</code>: <code>STEP0</code> → <code>STEP4_05</code></li>
+<li><code>start_from_copy</code>: <code>None</code> → <code>C68</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C69 -- tag not fetched from the TDM remote yet, so resolved commit/model change unknown as of this writing
 yaml: general_parameter_overrides commented "# same as C68" -- LT/MD/HV/truck-cost/ramp-penalty/Ext factors all unchanged from C68 -- plus a new MC_CALIB: 1. CAUTION: likely a typo -- GeneralParameters.block's real key is CALIB_MC (as used in C65), not MC_CALIB, so this override will fail tdmcalib's key validation as currently written. Also declares start_from_copy: C69 (self-referential -- seeds this run's own working folder from C69's own most recent successful run) + start_at_label STEP4_05, to redo mode-choice-onward without rerunning steps 1-4.05 -- but no runs/C69 folder or successful C69 attempt exists yet, so start_from_copy has no source to copy from as currently configured</code></pre>
 </section>
 <section id="c68" class="level2">
 <h2 class="anchored" data-anchor-id="c68">C68</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C68</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>General parameter changes vs C67:</strong></p>
+<ul>
+<li><code>calibFac_Ext_PL_3609</code>: <code>1.0</code> → <code>1.1</code></li>
+<li><code>calibFac_HV_DA</code>: <code>1.1</code> → <code>0.85</code></li>
+<li><code>calibFac_HV_SL</code>: <code>2.9</code> → <code>3.1</code></li>
+<li><code>calibFac_HV_UT</code>: <code>0.85</code> → <code>0.82</code></li>
+<li><code>calibFac_HV_WE</code>: <code>2.2</code> → <code>2.1</code></li>
+<li><code>calibFac_MD_SL</code>: <code>0.87</code> → <code>0.92</code></li>
+<li><code>calibFac_MD_WE</code>: <code>0.75</code> → <code>0.72</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C68, same TDM commit as C67 (1ed76c0a) - no model change
 yaml: MD_WE 0.75-&gt;0.72 ("a little less"), MD_SL 0.87-&gt;0.92 ("a little more"); HV_WE 2.20-&gt;2.10 ("a little less"), HV_DA 1.10-&gt;0.85 ("way less HV"), HV_SL 2.90-&gt;3.10 ("a little more"), HV_UT 0.85-&gt;0.82 ("a little less"); Ext_PL_3609 (I-84 Morgan) un-locked, 1.00-&gt;1.10 ("Low VMT in Weber suggest need more externals")
@@ -1188,21 +1830,90 @@ note: first run attempt crashed (no resolved model completion report in _RunTime
 </section>
 <section id="c67" class="level2">
 <h2 class="anchored" data-anchor-id="c67">C67</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C67</code> (commit <code>1ed76c0a</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C66:</strong></p>
+<ul>
+<li><code>DA_RampTruckPenAdd</code>: <code>1.35</code> → <code>1.42</code></li>
+<li><code>calibFac_HV_BE</code>: <code>2.93</code> → <code>3.0</code></li>
+<li><code>calibFac_HV_DA</code>: <code>1.25</code> → <code>1.1</code></li>
+<li><code>calibFac_HV_SL</code>: <code>3.0</code> → <code>2.9</code></li>
+<li><code>calibFac_HV_UT</code>: <code>0.89</code> → <code>0.85</code></li>
+<li><code>calibFac_HV_WE</code>: <code>2.27</code> → <code>2.2</code></li>
+<li><code>calibFac_LT_WE</code>: <code>1.5</code> → <code>1.75</code></li>
+<li><code>calibFac_MD_BE</code>: <code>0.75</code> → <code>0.73</code></li>
+<li><code>calibFac_MD_DA</code>: <code>3.0</code> → <code>2.5</code></li>
+<li><code>calibFac_MD_SL</code>: <code>0.97</code> → <code>0.87</code></li>
+<li><code>calibFac_MD_UT</code>: <code>1.2</code> → <code>1.15</code></li>
+<li><code>calibFac_MD_WE</code>: <code>0.9</code> → <code>0.75</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C67, same TDM commit as C66 (1ed76c0a) - no model change
 yaml: LT_WE 1.50-&gt;1.75 ("Weber needs more volume", third straight bump); MD_BE 0.75-&gt;0.73, MD_WE 0.90-&gt;0.75 (direction reversed: "Weber needs a little less MD volume"), MD_DA 3.00-&gt;2.50, MD_SL 0.97-&gt;0.87, MD_UT 1.20-&gt;1.15 (all "a little less MD"); HV_BE 2.93-&gt;3.00, HV_WE 2.27-&gt;2.20, HV_DA 1.25-&gt;1.10 ("Davis needs less HV"), HV_SL 3.00-&gt;2.90, HV_UT 0.89-&gt;0.85; DA_RampTruckPenAdd 1.35-&gt;1.42; all Ext_* factors unchanged (still locked in)</code></pre>
 </section>
 <section id="c66" class="level2">
 <h2 class="anchored" data-anchor-id="c66">C66</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C66</code> (commit <code>1ed76c0a</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>1ed76c0a chore: Copy over calibrated mode choice constants</li>
+</ul>
+<p><strong>General parameter changes vs C65:</strong></p>
+<ul>
+<li><code>CALIB_MC</code>: <code>1</code> <em>(removed)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBC_PK</code>: <code>20</code> <em>(removed)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBO_OK</code>: <code>20</code> <em>(removed)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBO_PK</code>: <code>20</code> <em>(removed)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBW_OK</code>: <code>20</code> <em>(removed)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBW_PK</code>: <code>20</code> <em>(removed)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_NHB_OK</code>: <code>20</code> <em>(removed)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_NHB_PK</code>: <code>20</code> <em>(removed)</em></li>
+<li><code>DA_RampTruckPenAdd</code>: <code>1.5</code> → <code>1.35</code></li>
+<li><code>SL_FwyTruckCostFac</code>: <code>1.25</code> → <code>1.15</code></li>
+<li><code>SL_RampTruckPenAdd</code>: <code>0.75</code> → <code>0.65</code></li>
+<li><code>calibFac_Ext_MD_3628</code>: <code>1.15</code> → <code>1.11</code></li>
+<li><code>calibFac_Ext_PL_3604</code>: <code>1.6</code> → <code>1.82</code></li>
+<li><code>calibFac_Ext_PL_3628</code>: <code>1.25</code> → <code>1.11</code></li>
+<li><code>calibFac_LT_WE</code>: <code>1.3</code> → <code>1.5</code></li>
+<li><code>calibFac_mc_transit_share</code>: <code>1.23</code> <em>(removed)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C66, TDM moved 9327763b -&gt; 1ed76c0a ("chore: Copy over calibrated mode choice constants") -- bakes C65's calibrated MC constants directly into the model
 yaml: dropped calibFac_mc_transit_share/CALIB_MC/CALIB_MC_BREAK_ITER_* now that the MC constants are baked into TDM (no more MC calibration loop needed); LT_WE 1.30-&gt;1.50 (still "Weber needs more volume"); DA_RampTruckPenAdd 1.50-&gt;1.35; SL_FwyTruckCostFac 1.25-&gt;1.15 ("went too far move down"); SL_RampTruckPenAdd 0.75-&gt;0.65; Ext_PL_3604 1.60-&gt;1.82 ("still low on FWY for PC/LT trucks CCS #613 is south of Brigham City, so have to add desired difference to external"); Ext_3606/3609/3612/3614/3620 all marked "LOCKED IN" at their C65 values; Ext_PL_3628 1.25-&gt;1.11, Ext_MD_3628 1.15-&gt;1.11 ("CCS #638. REDUCE!!")</code></pre>
 </section>
 <section id="c65" class="level2">
 <h2 class="anchored" data-anchor-id="c65">C65</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C65</code> (commit <code>9327763b</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>9327763b chore: Prep mode choice constants for calibration</li>
+</ul>
+<p><strong>General parameter changes vs C64:</strong></p>
+<ul>
+<li><code>CALIB_MC</code>: <code>1</code> <em>(new)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBC_PK</code>: <code>20</code> <em>(new)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBO_OK</code>: <code>20</code> <em>(new)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBO_PK</code>: <code>20</code> <em>(new)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBW_OK</code>: <code>20</code> <em>(new)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_HBW_PK</code>: <code>20</code> <em>(new)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_NHB_OK</code>: <code>20</code> <em>(new)</em></li>
+<li><code>CALIB_MC_BREAK_ITER_NHB_PK</code>: <code>20</code> <em>(new)</em></li>
+<li><code>DA_RampTruckPenAdd</code>: <code>1.25</code> → <code>1.5</code></li>
+<li><code>SL_FwyTruckCostFac</code>: <code>1.1</code> → <code>1.25</code></li>
+<li><code>SL_RampTruckPenAdd</code>: <code>0.55</code> → <code>0.75</code></li>
+<li><code>calibFac_Ext_HV_3606</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_HV_3620</code>: <code>1.1</code> → <code>1.23</code></li>
+<li><code>calibFac_Ext_MD_3606</code>: <code>1.05</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_MD_3620</code>: <code>1.1</code> → <code>1.23</code></li>
+<li><code>calibFac_Ext_PL_3606</code>: <code>1.2</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_PL_3609</code>: <code>1.2</code> → <code>1.0</code></li>
+<li><code>calibFac_Ext_PL_3620</code>: <code>1.1</code> → <code>1.23</code></li>
+<li><code>calibFac_Ext_PL_3628</code>: <code>1.2</code> → <code>1.25</code></li>
+<li><code>calibFac_HV_DA</code>: <code>1.5</code> → <code>1.25</code></li>
+<li><code>calibFac_LT_WE</code>: <code>1.15</code> → <code>1.3</code></li>
+<li><code>calibFac_MD_WE</code>: <code>0.67</code> → <code>0.9</code></li>
+<li><code>calibFac_mc_transit_share</code>: <code>1.23</code> <em>(new)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C65, TDM moved 554f01ce -&gt; 9327763b ("chore: Prep mode choice constants for calibration") -- new TDM commit enabling mode-choice calibration keys
 yaml: LT_WE 1.15-&gt;1.30 ("Weber needs more volume"); SL_RampTruckPenAdd 0.55-&gt;0.75 (further step in fixing previous wrong-direction adjustment); added Ext_PL_3606 (US-91 Logan) at 1.20 ("Model showing 25,000 and CCS showing 30,000"); Ext_PL_3609 (I-84 Morgan) reduced to 1.00 ("Reduce to 1.0 and LOCK IN. LENGTH DATA SAYS 18000 daily but model is around 28"); Ext_3612 (Tooele) "LOCKED IN. LINES UP WELL WITH CCS"; added Ext_3614 (I-80 Summit) "LOCKED IN. GOOD FOR SEPT WEEKDAY VOLUMES"; Ext_3620 (Provo Canyon) and Ext_3628 (I-15 Juab) both bumped up a bit; first use of mode-choice calibration -- new calibFac_mc_transit_share: 1.23 ("need about 4% increase in transit trips") plus CALIB_MC: 1 and CALIB_MC_BREAK_ITER_* (all set to 20) to actually turn on the TDM's new MC calibration loop
@@ -1210,7 +1921,24 @@ note: first run attempt crashed mid-model; second attempt succeeded</code></pre>
 </section>
 <section id="c64" class="level2">
 <h2 class="anchored" data-anchor-id="c64">C64</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p>Starts from C61’s calibration factors (not C62/C63’s freeway capacity/speed changes) and adjusts truck-related factors: calibFac_Ext_PL_3604 raised 1.50-&gt;1.60 (I-15 Box Elder – still low on freeway for PC/LT trucks), WE_NonFwyTruckCostFac added at 1.25 (to avoid heavy truck cut-through in Weber urban areas), SL_RampTruckPenAdd raised 0.25-&gt;0.55 (to get trucks off freeways, fixing a previous wrong-direction adjustment), and calibFac_MD_SL raised to 0.97 (to get more medium trucks in Salt Lake County).</p>
+<p><strong>TDM:</strong> <code>calib/C64</code> (commit <code>2b26822b</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C63:</strong></p>
+<ul>
+<li><code>SL_RampTruckPenAdd</code>: <code>0.25</code> → <code>0.55</code></li>
+<li><code>WE_NonFwyTruckCostFac</code>: <code>1.25</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_PL_3604</code>: <code>1.5</code> → <code>1.6</code></li>
+<li><code>calibFac_MD_SL</code>: <code>0.87</code> → <code>0.97</code></li>
+<li><code>calibFac_cap_ArtColLoc</code>: <code>0.95</code> <em>(removed)</em></li>
+<li><code>calibFac_cap_ExpwyFwy</code>: <code>1.0</code> <em>(removed)</em></li>
+<li><code>calibFac_ff_spd_ArtColLoc</code>: <code>1.0</code> → <code>0.9</code></li>
+<li><code>calibFac_ff_spd_ExpwyFwy</code>: <code>1.0</code> → <code>0.95</code></li>
+</ul>
+<p><strong>Control Center override changes:</strong></p>
+<ul>
+<li><code>Run_vizTool</code>: <code>0</code> <em>(new)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>start with C61 
 calibFac_Ext_PL_3604: 1.50-&gt;1.60 # I-15 Box Elder - Still low on FWY for PC/LT trucks
@@ -1220,14 +1948,37 @@ calibFac_MD_SL: 0.97 # to get more medium trucks in Salt Lake County</code></pre
 </section>
 <section id="c63" class="level2">
 <h2 class="anchored" data-anchor-id="c63">C63</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p>Tests new calibFac_cap_ArtColLoc TDM factor (0.95, 5%) (feature/cap-calib-factor, calib/C63 – mirrors the existing calibFac_ff_spd_* mechanism but for capacity/CAP1HR1LN) to test whether arterial/collector/local capacity, not just free-flow speed, needs to come down to better validate congested PM peak travel times. calibFac_cap_ExpwyFwy left at 1.0 – no freeway/expressway capacity test this run, ArtColLoc only. 5% chosen as a conservative first test of this brand-new lever: arterial/collector/local links use much lower BPR exponents (3-4) than expressway/freeway (6-8), so the same % cut produces a much smaller delay response there, following the same conservative-first approach as calibFac_ff_spd_ExpwyFwy (0.95 in C61 before 0.9 in C62). Speed factors (calibFac_ff_spd_ArtColLoc/ExpwyFwy) reset to 1.0 so this run isolates the capacity effect rather than confounding it with the speed reduction carried in C62. Otherwise carries forward C62’s calibration factors unchanged.</p>
+<p><strong>TDM:</strong> <code>calib/C63</code> (commit <code>2b26822b</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>2b26822b Merge branch ‘feature/cap-calib-factor’ into feature/118-beta.2-calibration-validation</li>
+<li>9509585e feat: Add capacity calibration factor for arterials/collectors/locals and expressways/freeways</li>
+</ul>
+<p><strong>General parameter changes vs C62:</strong></p>
+<ul>
+<li><code>CALIB_MC</code>: <code>1.0</code> <em>(removed)</em></li>
+<li><code>RampPenWeight</code>: <code>2.5</code> <em>(removed)</em></li>
+<li><code>calibFac_cap_ArtColLoc</code>: <code>0.95</code> <em>(new)</em></li>
+<li><code>calibFac_cap_ExpwyFwy</code>: <code>1.0</code> <em>(new)</em></li>
+<li><code>calibFac_ff_spd_ArtColLoc</code>: <code>0.9</code> → <code>1.0</code></li>
+<li><code>calibFac_ff_spd_ExpwyFwy</code>: <code>0.9</code> → <code>1.0</code></li>
+<li><code>calibFac_mc_transit_share</code>: <code>1.23</code> <em>(removed)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>    Want to test some capacity adjustments rather than just freeflow speed adjustments
     Testing a 5% reduction in capacity of FT 2-7</code></pre>
 </section>
 <section id="c62" class="level2">
 <h2 class="anchored" data-anchor-id="c62">C62</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p>Tests calibFac_ff_spd_ExpwyFwy (new TDM factor covering FT 12-15 expressways and FT 20-42 freeways/managed-motorways/ramps) at 0.95 – a 5% freeflow speed reduction – to see whether freeway/expressway free-flow speed being too high is contributing to freeway volumes running high (per C60’s “freeway volumes 10% high, non-freeways 7% low” finding).</p>
+<p><strong>TDM:</strong> <code>calib/C62</code> (commit <code>8b6b3388</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C61:</strong></p>
+<ul>
+<li><code>calibFac_ff_spd_ExpwyFwy</code>: <code>0.95</code> → <code>0.9</code></li>
+<li><code>calibFac_mc_transit_share</code>: <code>1.23</code> <em>(new)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>    6% high on freeway, 6% low on arterial
     4% low on Mocd choice
@@ -1236,7 +1987,17 @@ calibFac_MD_SL: 0.97 # to get more medium trucks in Salt Lake County</code></pre
 </section>
 <section id="c61" class="level2">
 <h2 class="anchored" data-anchor-id="c61">C61</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p>Tests calibFac_ff_spd_ExpwyFwy (new TDM factor covering FT 12-15 expressways and FT 20-42 freeways/managed-motorways/ramps) at 0.95 – a 5% freeflow speed reduction – to see whether freeway/expressway free-flow speed being too high is contributing to freeway volumes running high (per C60’s “freeway volumes 10% high, non-freeways 7% low” finding).</p>
+<p><strong>TDM:</strong> <code>calib/C61</code> (commit <code>8b6b3388</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>8b6b3388 feat: Add freeflow speed calibration factor for expressways/freeways</li>
+</ul>
+<p><strong>General parameter changes vs C60:</strong></p>
+<ul>
+<li><code>CALIB_MC</code>: <code>1.0</code> <em>(new)</em></li>
+<li><code>calibFac_ff_spd_ExpwyFwy</code>: <code>0.95</code> <em>(new)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>  Calibration iteration C61, base year 2023. Tests calibFac_ff_spd_ExpwyFwy
   (new TDM factor covering FT 12-15 expressways and FT 20-42
@@ -1247,7 +2008,15 @@ calibFac_MD_SL: 0.97 # to get more medium trucks in Salt Lake County</code></pre
 </section>
 <section id="c60" class="level2">
 <h2 class="anchored" data-anchor-id="c60">C60</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C60</code> (commit <code>13f69cd0</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>13f69cd0 feat: Add freeflow speed calibration factor for arterials/collectors/locals</li>
+</ul>
+<p><strong>General parameter changes vs C59:</strong></p>
+<ul>
+<li><code>RampPenWeight</code>: <code>2.5</code> <em>(new)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>condition to remedy: freeway volumes 10% high and non-freeways 7% low, also local bus boardings are low
 yaml: adjusted RampPenWeight: 2.50 from 2.00 to get traffic from freeways onto arterials
@@ -1255,7 +2024,53 @@ weight for mode choice calibrations, since this may run in under 5 hours without
 </section>
 <section id="c59" class="level2">
 <h2 class="anchored" data-anchor-id="c59">C59</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C59</code> (commit <code>554f01ce</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>554f01ce Add freeflow speed calibration factor for arterials/collectors/locals</li>
+<li>5a90265c fix: Replace hard-coded CO_FIPS with variable</li>
+</ul>
+<p><strong>General parameter changes vs C58:</strong></p>
+<ul>
+<li><code>DA_FwyTruckCostFac</code>: <code>1.3</code> <em>(new)</em></li>
+<li><code>DA_NonFwyTruckCostFac</code>: <code>0.75</code> <em>(new)</em></li>
+<li><code>DA_RampTruckPenAdd</code>: <code>1.25</code> <em>(new)</em></li>
+<li><code>SL_FwyTruckCostFac</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>SL_NonFwyTruckCostFac</code>: <code>0.95</code> <em>(new)</em></li>
+<li><code>SL_RampTruckPenAdd</code>: <code>0.25</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_HV_3604</code>: <code>1.15</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_HV_3609</code>: <code>1.2</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_HV_3612</code>: <code>1.05</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_HV_3614</code>: <code>1.05</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_HV_3620</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_HV_3628</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_MD_3604</code>: <code>1.05</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_MD_3609</code>: <code>1.2</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_MD_3612</code>: <code>1.05</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_MD_3614</code>: <code>1.05</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_MD_3620</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_MD_3628</code>: <code>1.15</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_PL_3604</code>: <code>1.5</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_PL_3609</code>: <code>1.2</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_PL_3612</code>: <code>1.05</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_PL_3614</code>: <code>1.05</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_PL_3620</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_PL_3628</code>: <code>1.2</code> <em>(new)</em></li>
+<li><code>calibFac_HV_BE</code>: <code>1.0</code> → <code>2.93</code></li>
+<li><code>calibFac_HV_DA</code>: <code>1.0</code> → <code>1.5</code></li>
+<li><code>calibFac_HV_SL</code>: <code>1.0</code> → <code>3.0</code></li>
+<li><code>calibFac_HV_UT</code>: <code>1.0</code> → <code>0.89</code></li>
+<li><code>calibFac_HV_WE</code>: <code>1.0</code> → <code>2.27</code></li>
+<li><code>calibFac_LT_BE</code>: <code>1.0</code> → <code>1.15</code></li>
+<li><code>calibFac_LT_DA</code>: <code>1.0</code> → <code>1.06</code></li>
+<li><code>calibFac_LT_WE</code>: <code>1.0</code> → <code>1.15</code></li>
+<li><code>calibFac_MD_BE</code>: <code>1.0</code> → <code>0.75</code></li>
+<li><code>calibFac_MD_DA</code>: <code>1.0</code> → <code>3.0</code></li>
+<li><code>calibFac_MD_SL</code>: <code>1.0</code> → <code>0.87</code></li>
+<li><code>calibFac_MD_UT</code>: <code>1.0</code> → <code>1.2</code></li>
+<li><code>calibFac_MD_WE</code>: <code>1.0</code> → <code>0.67</code></li>
+<li><code>calibFac_ff_spd_ArtColLoc</code>: <code>0.9</code> <em>(new)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>skip changes in C58 and start with base C57
 condition to remedy: low calibration speeds across all time periods with a cluster on the shortest trips being faster in model than observed
@@ -1267,7 +2082,48 @@ result: now freeflow speeds are under 5% high in AM, PM, and EV. MD speeds are 7
 </section>
 <section id="c58" class="level2">
 <h2 class="anchored" data-anchor-id="c58">C58</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C58</code> (commit <code>e8c933f9</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C57:</strong></p>
+<ul>
+<li><code>DA_FwyTruckCostFac</code>: <code>1.3</code> <em>(removed)</em></li>
+<li><code>DA_NonFwyTruckCostFac</code>: <code>0.75</code> <em>(removed)</em></li>
+<li><code>DA_RampTruckPenAdd</code>: <code>1.25</code> <em>(removed)</em></li>
+<li><code>SL_FwyTruckCostFac</code>: <code>1.1</code> <em>(removed)</em></li>
+<li><code>SL_NonFwyTruckCostFac</code>: <code>0.95</code> <em>(removed)</em></li>
+<li><code>SL_RampTruckPenAdd</code>: <code>0.25</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3604</code>: <code>1.15</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3609</code>: <code>1.2</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3612</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3614</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3620</code>: <code>1.1</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_HV_3628</code>: <code>1.1</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3604</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3609</code>: <code>1.2</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3612</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3614</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3620</code>: <code>1.1</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_MD_3628</code>: <code>1.15</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3604</code>: <code>1.5</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3609</code>: <code>1.2</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3612</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3614</code>: <code>1.05</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3620</code>: <code>1.1</code> <em>(removed)</em></li>
+<li><code>calibFac_Ext_PL_3628</code>: <code>1.2</code> <em>(removed)</em></li>
+<li><code>calibFac_HV_BE</code>: <code>2.93</code> → <code>1.0</code></li>
+<li><code>calibFac_HV_DA</code>: <code>1.5</code> → <code>1.0</code></li>
+<li><code>calibFac_HV_SL</code>: <code>3.0</code> → <code>1.0</code></li>
+<li><code>calibFac_HV_UT</code>: <code>0.89</code> → <code>1.0</code></li>
+<li><code>calibFac_HV_WE</code>: <code>2.27</code> → <code>1.0</code></li>
+<li><code>calibFac_LT_BE</code>: <code>1.15</code> → <code>1.0</code></li>
+<li><code>calibFac_LT_DA</code>: <code>1.06</code> → <code>1.0</code></li>
+<li><code>calibFac_LT_WE</code>: <code>1.15</code> → <code>1.0</code></li>
+<li><code>calibFac_MD_BE</code>: <code>0.75</code> → <code>1.0</code></li>
+<li><code>calibFac_MD_DA</code>: <code>3.0</code> → <code>1.0</code></li>
+<li><code>calibFac_MD_SL</code>: <code>0.87</code> → <code>1.0</code></li>
+<li><code>calibFac_MD_UT</code>: <code>1.2</code> → <code>1.0</code></li>
+<li><code>calibFac_MD_WE</code>: <code>0.67</code> → <code>1.0</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>test: With fixed assignment code (uses truck calib facs now), use original CVM adjustments
 model: tdm_ref calib/C58, same TDM commit as C57 (e8c933f9 fix: Apply county truck cost calibration factors in assignment) - no model change
@@ -1276,49 +2132,172 @@ results: not a better change</code></pre>
 </section>
 <section id="c57" class="level2">
 <h2 class="anchored" data-anchor-id="c57">C57</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C57</code> (commit <code>e8c933f9</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C56:</strong></p>
+<ul>
+<li><code>DA_RampTruckPenAdd</code>: <code>1.7</code> → <code>1.25</code></li>
+<li><code>SL_RampTruckPenAdd</code>: <code>0.45</code> → <code>0.25</code></li>
+<li><code>calibFac_Ext_HV_3612</code>: <code>1.1</code> → <code>1.05</code></li>
+<li><code>calibFac_Ext_HV_3614</code>: <code>1.05</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_HV_3628</code>: <code>1.15</code> → <code>1.1</code></li>
+<li><code>calibFac_Ext_MD_3612</code>: <code>1.1</code> → <code>1.05</code></li>
+<li><code>calibFac_Ext_MD_3614</code>: <code>1.05</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_MD_3628</code>: <code>1.25</code> → <code>1.15</code></li>
+<li><code>calibFac_Ext_PL_3612</code>: <code>1.1</code> → <code>1.05</code></li>
+<li><code>calibFac_Ext_PL_3614</code>: <code>1.05</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_PL_3628</code>: <code>1.25</code> → <code>1.2</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C57, same TDM commit as C56 (e8c933f9) - no model change
 yaml: DA_RampTruckPenAdd 1.70-&gt;1.25, SL_RampTruckPenAdd 0.45-&gt;0.25; Ext_3612 (Tooele) PL/MD/HV 1.10-&gt;1.05; added new Ext_3614 (I-80 Summit) factors; Ext_3628 (I-15 Juab) MD/HV retuned 1.25/1.15 -&gt; 1.15/1.10</code></pre>
 </section>
 <section id="c56" class="level2">
 <h2 class="anchored" data-anchor-id="c56">C56</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C56</code> (commit <code>e8c933f9</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>e8c933f9 fix: Apply county truck cost calibration factors in assignment</li>
+</ul>
+<p><strong>General parameter changes vs C55:</strong></p>
+<ul>
+<li><code>calibFac_Ext_HV_3604</code>: <code>1.1</code> → <code>1.15</code></li>
+<li><code>calibFac_Ext_HV_3609</code>: <code>1.2</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_HV_3620</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_MD_3604</code>: <code>1.0</code> → <code>1.05</code></li>
+<li><code>calibFac_Ext_MD_3609</code>: <code>1.2</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_MD_3620</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_MD_3628</code>: <code>1.15</code> → <code>1.25</code></li>
+<li><code>calibFac_Ext_PL_3604</code>: <code>1.25</code> → <code>1.5</code></li>
+<li><code>calibFac_Ext_PL_3609</code>: <code>1.2</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_PL_3620</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_PL_3628</code>: <code>1.15</code> → <code>1.25</code></li>
+<li><code>calibFac_HV_DA</code>: <code>2.5</code> → <code>1.5</code></li>
+<li><code>calibFac_HV_SL</code>: <code>4.05</code> → <code>3.0</code></li>
+<li><code>calibFac_MD_DA</code>: <code>0.9</code> → <code>3.0</code></li>
+<li><code>calibFac_MD_UT</code>: <code>1.06</code> → <code>1.2</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C56, TDM moved 74c2be11 -&gt; e8c933f9 ("fix: Apply county truck cost calibration factors in assignment")
 yaml: MD_DA 0.90-&gt;3.00, MD_UT 1.06-&gt;1.20, HV_DA 2.50-&gt;1.50, HV_SL 4.05-&gt;3.00 (re-tuned now that truck cost calib factors actually apply in assignment per the TDM fix); DA_FwyTruckCostFac reverted to C51 values per that same fix; added new Ext_* stations 3609 (I-84 Morgan/Summit) and 3620 (Provo Canyon); Ext_3604/3612/3628 retuned</code></pre>
 </section>
 <section id="c55" class="level2">
 <h2 class="anchored" data-anchor-id="c55">C55</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C55</code> (commit <code>74c2be11</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C54:</strong></p>
+<ul>
+<li><code>calibFac_Ext_HV_3628</code>: <code>1.15</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_MD_3604</code>: <code>1.1</code> → <code>1.0</code></li>
+<li><code>calibFac_Ext_MD_3628</code>: <code>1.15</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_PL_3604</code>: <code>1.1</code> → <code>1.25</code></li>
+<li><code>calibFac_Ext_PL_3628</code>: <code>1.15</code> <em>(new)</em></li>
+<li><code>calibFac_HV_DA</code>: <code>6.02</code> → <code>2.5</code></li>
+<li><code>calibFac_LT_BE</code>: <code>1.49</code> → <code>1.15</code></li>
+<li><code>calibFac_LT_UT</code>: <code>0.89</code> → <code>1.0</code></li>
+<li><code>calibFac_LT_WE</code>: <code>1.22</code> → <code>1.15</code></li>
+<li><code>calibFac_MD_DA</code>: <code>5.08</code> → <code>0.9</code></li>
+</ul>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>start_at_label</code>: <code>STEP3</code> → <code>STEP0</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C55, same TDM commit as C54 (74c2be11) - no model change
 yaml: start_at_label STEP3 -&gt; STEP0; retuned per inline comments -- LT_BE 1.49-&gt;1.15, LT_WE 1.22-&gt;1.15 ("will leave some to external adjustment instead"); LT_UT 0.89-&gt;1.00 ("already high, but don't believe HPMS VMT target; CCS too low"); MD_DA 5.08-&gt;0.90 and HV_DA 6.02-&gt;2.50 ("reduce freeway factor to reduce over-prediction ... in C54"); Ext_PL_3604 1.10-&gt;1.25 ("under-predicted in C54"), Ext_MD_3604 1.10-&gt;1.00 ("revert to maintain Box Elder/Weber balance"); added new Ext_*_3628 (I-15 Juab) factors</code></pre>
 </section>
 <section id="c54" class="level2">
 <h2 class="anchored" data-anchor-id="c54">C54</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C54</code> (commit <code>74c2be11</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>74c2be11 feature: Add calibration factors for external volumes</li>
+</ul>
+<p><strong>General parameter changes vs C53:</strong></p>
+<ul>
+<li><code>calibFac_Ext_HV_3604</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_HV_3612</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_MD_3604</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_MD_3612</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_PL_3604</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>calibFac_Ext_PL_3612</code>: <code>1.1</code> <em>(new)</em></li>
+</ul>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>start_at_label</code>: <code>STEP0</code> → <code>STEP3</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C54, TDM moved 97d5ac7d -&gt; 74c2be11 ("feature: Add calibration factors for external volumes")
 yaml: start_at_label STEP0 -&gt; STEP3; added first calibFac_Ext_* factors (3604 Box Elder, 3612 Tooele) enabled by the new external-volume calib feature</code></pre>
 </section>
 <section id="c53" class="level2">
 <h2 class="anchored" data-anchor-id="c53">C53</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C53</code> (commit <code>97d5ac7d</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C52:</strong></p>
+<ul>
+<li><code>calibFac_HV_BE</code>: <code>2.52</code> → <code>2.93</code></li>
+<li><code>calibFac_HV_DA</code>: <code>6.85</code> → <code>6.02</code></li>
+<li><code>calibFac_HV_SL</code>: <code>3.88</code> → <code>4.05</code></li>
+<li><code>calibFac_HV_WE</code>: <code>2.28</code> → <code>2.27</code></li>
+<li><code>calibFac_LT_BE</code>: <code>1.2</code> → <code>1.49</code></li>
+<li><code>calibFac_LT_DA</code>: <code>1.05</code> → <code>1.06</code></li>
+<li><code>calibFac_LT_UT</code>: <code>0.95</code> → <code>0.89</code></li>
+<li><code>calibFac_LT_WE</code>: <code>1.08</code> → <code>1.22</code></li>
+<li><code>calibFac_MD_BE</code>: <code>0.78</code> → <code>0.75</code></li>
+<li><code>calibFac_MD_DA</code>: <code>7.5</code> → <code>5.08</code></li>
+<li><code>calibFac_MD_SL</code>: <code>0.86</code> → <code>0.87</code></li>
+<li><code>calibFac_MD_UT</code>: <code>1.04</code> → <code>1.06</code></li>
+<li><code>calibFac_MD_WE</code>: <code>0.77</code> → <code>0.67</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C53, same TDM commit as C52 (97d5ac7d) - no model change
 yaml: retuned calibFac_LT/MD/HV_* (e.g. LT_BE 1.20-&gt;1.49, MD_DA 7.50-&gt;5.08, HV_DA 6.85-&gt;6.02, HV_SL 3.88-&gt;4.05); no truck cost/ramp penalty changes</code></pre>
 </section>
 <section id="c52" class="level2">
 <h2 class="anchored" data-anchor-id="c52">C52</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C52</code> (commit <code>97d5ac7d</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C51:</strong></p>
+<ul>
+<li><code>DA_FwyTruckCostFac</code>: <code>1.3</code> <em>(new)</em></li>
+<li><code>DA_NonFwyTruckCostFac</code>: <code>0.75</code> <em>(new)</em></li>
+<li><code>DA_RampTruckPenAdd</code>: <code>1.7</code> <em>(new)</em></li>
+<li><code>SL_FwyTruckCostFac</code>: <code>1.1</code> <em>(new)</em></li>
+<li><code>SL_NonFwyTruckCostFac</code>: <code>0.95</code> <em>(new)</em></li>
+<li><code>SL_RampTruckPenAdd</code>: <code>0.45</code> <em>(new)</em></li>
+<li><code>calibFac_HV_BE</code>: <code>2.52</code> <em>(new)</em></li>
+<li><code>calibFac_HV_DA</code>: <code>6.85</code> <em>(new)</em></li>
+<li><code>calibFac_HV_SL</code>: <code>3.88</code> <em>(new)</em></li>
+<li><code>calibFac_HV_UT</code>: <code>0.89</code> <em>(new)</em></li>
+<li><code>calibFac_HV_WE</code>: <code>2.28</code> <em>(new)</em></li>
+<li><code>calibFac_LT_BE</code>: <code>1.2</code> <em>(new)</em></li>
+<li><code>calibFac_LT_DA</code>: <code>1.05</code> <em>(new)</em></li>
+<li><code>calibFac_LT_SL</code>: <code>1.0</code> <em>(new)</em></li>
+<li><code>calibFac_LT_UT</code>: <code>0.95</code> <em>(new)</em></li>
+<li><code>calibFac_LT_WE</code>: <code>1.08</code> <em>(new)</em></li>
+<li><code>calibFac_MD_BE</code>: <code>0.78</code> <em>(new)</em></li>
+<li><code>calibFac_MD_DA</code>: <code>7.5</code> <em>(new)</em></li>
+<li><code>calibFac_MD_SL</code>: <code>0.86</code> <em>(new)</em></li>
+<li><code>calibFac_MD_UT</code>: <code>1.04</code> <em>(new)</em></li>
+<li><code>calibFac_MD_WE</code>: <code>0.77</code> <em>(new)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C52, same TDM commit as C51 (97d5ac7d) - no model change
 yaml: first use of general_parameter_overrides -- initial calibFac_LT/MD/HV_* by county plus DA_/SL_ truck cost and ramp penalty factors</code></pre>
 </section>
 <section id="c51" class="level2">
 <h2 class="anchored" data-anchor-id="c51">C51</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C51</code> (commit <code>97d5ac7d</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>97d5ac7d Add county calibration factors for LT,MD,HV commercial vehicles</li>
+</ul>
+<p>No general-parameter changes vs C50.</p>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>start_at_label</code>: <code>STEP6</code> → <code>STEP0</code></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C51, TDM moved 24f1556e -&gt; 97d5ac7d ("Add county calibration factors for LT,MD,HV commercial vehicles")
        calibration factors added here, but would have been better to put at 1.0 in model and then put as overrides in yaml
@@ -1326,7 +2305,8 @@ yaml: start_at_label STEP6 -&gt; STEP0; still no general_parameter_overrides set
 </section>
 <section id="c50" class="level2">
 <h2 class="anchored" data-anchor-id="c50">C50</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C50</code> (commit <code>24f1556e</code>)</p>
+<p>First YAML in the log: 0 general-parameter override(s) set. See the notes below (if any) for what changed relative to earlier runs.</p>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C50, TDM commit 24f1556e "feature: Updates for run automation" (same as calib/C50-start)
 yaml: no general_parameter_overrides yet -- just baseline control_center_overrides (UserName/UserCompany/keyOutputPrfx); start_at_label STEP6</code></pre>
@@ -1755,8 +2735,8 @@ yaml: no general_parameter_overrides yet -- just baseline control_center_overrid
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./report/cvm-update.html" class="pagination-link" aria-label="Commercial Vehicle Model Update">
-        <span class="nav-page-text">Commercial Vehicle Model Update</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./report/calibration-factors.html" class="pagination-link" aria-label="Calibration Factors">
+        <span class="nav-page-text">Calibration Factors</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

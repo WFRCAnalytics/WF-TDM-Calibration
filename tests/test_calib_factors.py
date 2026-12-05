@@ -44,3 +44,11 @@ def test_family(param, fam):
 def test_loop_settings_excluded():
     assert cf.LOOP_SETTING.match("CALIB_MC") and cf.LOOP_SETTING.match("NUM_CALIB_ITER")
     assert not cf.LOOP_SETTING.match("calibFac_HV_BE")
+
+
+def test_early_tags_file_reads_with_blank_commits():
+    from pathlib import Path
+    et = cf.early_tags(Path(__file__).resolve().parents[1])
+    assert list(et.columns) == ["tag", "date", "commit", "description", "note"]
+    assert et["tag"].iloc[0] == "C00.5" and len(et.loc[et["tag"] == "C46", "commit"].iloc[0]) == 40
+    assert et.loc[et["tag"] == "C48", "commit"].iloc[0] == ""   # no recorded commit

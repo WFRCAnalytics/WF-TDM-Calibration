@@ -169,7 +169,13 @@ comment, else the comment paragraph directly above it, so a comment written
 there shows up on the page. Calibration-loop settings (`CALIB_*`,
 `NUM_CALIB_*`) are left to the Run Log. Families are the regex list `FAMILIES`
 at the top of the module; a new kind of factor lands in "Other calibration
-factors" until it gets its own entry. The page reads YAML and git directly and
+factors" until it gets its own entry. Calibration tags before C50
+(`data/early_calibration_tags.csv`, from the Development repo's
+`_docs/readme_calibration.md`; the `C..` tags were since deleted, the commits
+weren't) are read from `GeneralParameters.block` at their commits. Before
+`tdmcalib`, factors were edited in that file directly, so there its value is
+the calibrated value. The Run Log's "Earlier Calibration Tags" table uses the
+same data. The page reads YAML and git directly and
 has no cache, so it needs no rebuild, only a re-render.
 
 ## Adding a new calibration run

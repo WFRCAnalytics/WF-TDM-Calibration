@@ -7,11 +7,18 @@ GeneralParameters.block at the commit the run used (read via git, like
 `tdmcalib check-release` reads a release tag), or, for parameters only
 custom-tdm-scripts/ read, the repo's CustomGeneralParameters.block.
 
-build(repo_root, runs) -> DataFrame, one row per run x parameter:
-  calib_run, family, family_order, param, value, default, source
-  ("override" / "TDM default" / "custom default"), comment (the YAML line's
-  own comment, for overrides), prev_run, prev_value, changed (value differs
-  from the previous run in `runs`), varies (value not the same in every run).
+Calibration tags before tdmcalib (C00.5-C46, data/early_calibration_tags.csv)
+had no YAML: their factors were edited straight into GeneralParameters.block,
+so for them the file's value at the tag's commit *is* the calibrated value
+(source "in TDM file").
+
+build(repo_root, runs, early=None) -> DataFrame, one row per run x parameter:
+  calib_run, era ("early" / "tracked"), family, family_order, param, value,
+  default, source ("override" / "TDM default" / "custom default" /
+  "in TDM file"), comment (the YAML line's own comment, for overrides),
+  prev_run, prev_value, changed (value differs from the previous run, early
+  tags first), varies (value not the same in every tracked run), varies_all
+  (not the same across early tags and tracked runs together).
 """
 
 import re
@@ -26,6 +33,7 @@ from tdmcalib import metadata as md
 
 FRAMEWORK_YAML = Path("config/framework.yaml")
 CONFIG_DIR = Path("calib-set-configs")
+EARLY_TAGS_CSV = Path("data/early_calibration_tags.csv")
 
 # (family, regex on the parameter name) -- first match wins
 FAMILIES = [
@@ -97,7 +105,18 @@ def overrides_with_comments(yaml_path: Path):
     return over, comments
 
 
-def build(repo_root: Path, runs: list) -> pd.DataFrame:
+def early_tags(repo_root: Path) -> pd.DataFrame:
+    """data/early_calibration_tags.csv: tag, date, commit, description, note
+    (commit blank where none was recorded)."""
+    path = repo_root / EARLY_TAGS_CSV
+    if not path.is_file():
+        return pd.DataFrame(columns=["tag", "date", "commit", "description", "note"])
+    return pd.read_csv(path, comment="#", dtype=str, keep_default_na=False)
+
+
+def build(repo_root: Path, runs: list, early=None) -> pd.DataFrame:
+    """`early`: [(tag, commit)] for calibration tags before tdmcalib, oldest
+    first; their values come from GeneralParameters.block at the commit."""
     framework = yaml.safe_load((repo_root / FRAMEWORK_YAML).read_text(encoding="utf-8"))
     gp_path = framework["general_parameters_path"]
     custom = {}
@@ -114,7 +133,8 @@ def build(repo_root: Path, runs: list) -> pd.DataFrame:
             tdm_defaults[commit] = mcc.parse_assignments(text) if text else {}
         return tdm_defaults[commit]
 
-    per_run = {}
+    early = [(t, c) for t, c in (early or []) if c]
+    per_run = {t: (defaults_at(c), {}, {}) for t, c in early}
     for run in runs:
         yp = repo_root / CONFIG_DIR / f"{run}.yaml"
         over, comments = overrides_with_comments(yp) if yp.is_file() else ({}, {})
@@ -128,27 +148,39 @@ def build(repo_root: Path, runs: list) -> pd.DataFrame:
         params |= {k for k, v in over.items() if _numeric(v) is not None}
     params = sorted(p for p in params if not LOOP_SETTING.match(p))
 
+    early_names = {t for t, _ in early}
+    order = [t for t, _ in early] + list(runs)
     rows = []
-    for run in runs:
+    for run in order:
         defaults, over, comments = per_run[run]
+        is_early = run in early_names
         for p in params:
             o = _numeric(over.get(p)) if p in over else None
-            if p in defaults:
+            over_source = None
+            if is_early:  # no YAML: the file's value is the calibrated value
+                default, dsource = np.nan, None
+                if p in defaults:
+                    o, over_source = defaults[p], "in TDM file"
+            elif p in defaults:
                 default, dsource = defaults[p], "TDM default"
             elif p in custom:
                 default, dsource = custom[p], "custom default"
             else:
                 default, dsource = np.nan, None
-            value, source = (o, "override") if o is not None else (default, dsource)
-            fam, order = family(p)
-            rows.append({"calib_run": run, "family": fam, "family_order": order, "param": p,
+            if o is not None:
+                value, source = o, (over_source if is_early else "override")
+            else:
+                value, source = default, dsource
+            fam, forder = family(p)
+            rows.append({"calib_run": run, "era": "early" if is_early else "tracked",
+                         "family": fam, "family_order": forder, "param": p,
                          "value": value, "default": default, "source": source or "",
-                         "comment": comments.get(p, "") if o is not None else ""})
+                         "comment": comments.get(p, "") if o is not None and not is_early else ""})
     df = pd.DataFrame(rows)
     if df.empty:
-        return df.assign(prev_run=None, prev_value=np.nan, changed=False, varies=False)
+        return df.assign(prev_run=None, prev_value=np.nan, changed=False, varies=False, varies_all=False)
 
-    rank = {r: i for i, r in enumerate(runs)}
+    rank = {r: i for i, r in enumerate(order)}
     df = df.assign(_rank=df["calib_run"].map(rank)).sort_values(["param", "_rank"])
     g = df.groupby("param", sort=False)
     df["prev_run"] = g["calib_run"].shift()
@@ -156,5 +188,8 @@ def build(repo_root: Path, runs: list) -> pd.DataFrame:
     both = df["value"].notna() & df["prev_value"].notna()
     df["changed"] = both & ~np.isclose(df["value"].fillna(0), df["prev_value"].fillna(0), rtol=0, atol=1e-9)
     df["changed"] |= df["prev_run"].notna() & (df["value"].isna() != df["prev_value"].isna())
-    df["varies"] = g["value"].transform(lambda s: s.dropna().round(9).nunique() > 1)
-    return df.drop(columns="_rank").sort_values(["family_order", "param", "calib_run"]).reset_index(drop=True)
+    nvals = lambda s: s.dropna().round(9).nunique() > 1
+    df["varies_all"] = g["value"].transform(nvals)
+    tracked = df["value"].where(df["era"] == "tracked")
+    df["varies"] = tracked.groupby(df["param"]).transform(nvals)
+    return df.sort_values(["family_order", "param", "_rank"]).drop(columns="_rank").reset_index(drop=True)
