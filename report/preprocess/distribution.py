@@ -490,3 +490,69 @@ def load_mod_distrib_hbw_sum(calib_run: str, outputs_dir: Path, repo_root: Path)
         .groupby(["veh_inc", "p_DistLrg", "a_DistLrg"], as_index=False)
         .agg(total_trips=("trips", "sum"))
     )
+
+# Internal person and truck trip purposes -- the headline set the
+# Distribution page's Average Trip Length chart and report/scorecard.qmd use.
+INTERNAL_TRIP_PURPOSES = ["HBW", "HBShp", "HBOth", "HBSch_Pr", "HBSch_Sc", "NHBW", "NHBNW", "LT", "MD", "HV"]
+
+
+def hts_internal_trips(repo_root: Path) -> pd.DataFrame:
+    """HTS 2023 linked trips with both ends in the WF model area, purpose
+    PURP (HBSch split into HBSch_Pr / HBSch_Sc), positive weight, and an
+    is_intra flag (same production and attraction TAZ). Moved from
+    report/2-distribution.qmd so report/scorecard.qmd uses the same trips."""
+    hts_trips = pd.read_csv(repo_root / HTS_TRIPS_CSV, low_memory=False)
+    hts_trips = hts_trips[(hts_trips['pSUBAREAID'] == 1) & (hts_trips['aSUBAREAID'] == 1)]
+    hts_trips['PURP'] = np.where(
+        hts_trips['PURP7_t'] == 'HBSch',
+        np.where(
+            hts_trips['HBSch_lev'] == 'primary',
+            'HBSch_Pr',
+            np.where(
+                hts_trips['HBSch_lev'] == 'secondary',
+                'HBSch_Sc',
+                pd.NA
+            )
+        ),
+        hts_trips['PURP7_t']
+    )
+    hts_trips = hts_trips[~hts_trips['PURP'].isna()]
+    hts_trips = hts_trips[hts_trips['trip_weight'] > 0]
+    hts_trips = hts_trips[['linked_trip_id', 'PURP', 'pCO_TAZID_USTMv4', 'aCO_TAZID_USTMv4', 'trip_weight']]
+    hts_trips['is_intra'] = (hts_trips['pCO_TAZID_USTMv4'] == hts_trips['aCO_TAZID_USTMv4'])
+    return hts_trips
+
+
+def hts_intrazonal_shares(hts_trips: pd.DataFrame) -> pd.DataFrame:
+    """Weighted percent of HTS trips that are intrazonal, by purpose:
+    PURP, pct_intrazonal (0-100), records (unweighted trip count)."""
+    obs_intra = (
+        hts_trips
+        .assign(intra_wt=lambda x: np.where(x['is_intra'], x['trip_weight'], 0))
+        .groupby('PURP', as_index=False)
+        .agg(total_trips_wt=('trip_weight', 'sum'), intra_trips_wt=('intra_wt', 'sum'),
+             records=('trip_weight', 'size'))
+    )
+    obs_intra['pct_intrazonal'] = 100 * obs_intra['intra_trips_wt'] / obs_intra['total_trips_wt']
+    return obs_intra[['PURP', 'pct_intrazonal', 'records']]
+
+
+def tlf_coincidence(tlf: pd.DataFrame, tlf_type: str = "Dist") -> pd.DataFrame:
+    """Trip-length frequency coincidence ratio per run x purpose (FHWA 2010
+    manual 6.2.2): sum over bins of min(model share, target share) / sum of
+    max(...). 1.0 = identical distributions. tlf: the dist_gc_tlf cache
+    (TRIPPURP, BIN, freq, TLFTYPE, freqSource freqMod/freqTgt, calib_run);
+    each source is renormalized to sum to 1 first."""
+    t = tlf[tlf["TLFTYPE"] == tlf_type]
+    w = t.pivot_table(index=["calib_run", "TRIPPURP", "BIN"], columns="freqSource", values="freq",
+                      aggfunc="sum").fillna(0.0).reset_index()
+    if not {"freqMod", "freqTgt"} <= set(w.columns):
+        return pd.DataFrame(columns=["calib_run", "TRIPPURP", "coincidence"])
+    g = w.groupby(["calib_run", "TRIPPURP"])
+    w["m"] = w["freqMod"] / g["freqMod"].transform("sum")
+    w["t"] = w["freqTgt"] / g["freqTgt"].transform("sum")
+    w["lo"] = np.minimum(w["m"], w["t"])
+    w["hi"] = np.maximum(w["m"], w["t"])
+    out = w.groupby(["calib_run", "TRIPPURP"], as_index=False)[["lo", "hi"]].sum()
+    out["coincidence"] = out["lo"] / out["hi"]
+    return out[["calib_run", "TRIPPURP", "coincidence"]].dropna()

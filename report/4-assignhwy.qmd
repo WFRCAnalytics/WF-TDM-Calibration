@@ -16,6 +16,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 import contextily as ctx
 import _validation_scripts as vs
+import sys
+sys.path.insert(0, "..")  # repo root, for report.preprocess (shared with report/scorecard.qmd)
+from report.preprocess import assignhwy as ah
 import math
 import os
 import openpyxl
@@ -305,81 +308,11 @@ df_bridge = df_bridge[~df_bridge["SITE"].isin(["-816", "-302"])]
 ```{python}
 # | label: ccs-process-observed
 
-# --- 1. Load & Clean Raw Data ---
-
-# The supplement file adds hourly classification counts for newly-added CCS
-# stations. It carries a trailing "N rows selected." footer line (a
-# database-export artifact, not data) that pandas silently mis-parses into a
-# bogus row (SITE=32, every other column NaN) rather than raising -- drop it
-# by requiring a real (negative) SITE code, then restore the int dtypes that
-# row's NaNs upcast to float. A few sites (e.g. -0677) are re-exported in
-# both files with identical rows, so dedupe on the full key before
-# aggregating to avoid double-counting them.
-df_obs_supplement = pd.read_csv(config_paths["path_in_ccs_counts_supplement"])
-df_obs_supplement = df_obs_supplement[df_obs_supplement["SITE"] < 0].astype(
-    {"HOUR": "int64", "LENGTH_BIN": "int64", "COUNT": "int64"}
-)
-df_obs_raw = pd.concat(
-    [pd.read_csv(config_paths["path_in_ccs_counts"]), df_obs_supplement], ignore_index=True
-).drop_duplicates(subset=["SITE", "DATE_ONLY", "HOUR", "LENGTH_BIN"])
-
-df_obs_clean = (
-    df_obs_raw
-    .assign(
-        SITE=lambda x: x["SITE"].astype(str),
-        DATE_ONLY=lambda x: pd.to_datetime(x["DATE_ONLY"]),
-    )
-    # Filter: Tue(1), Wed(2), Thu(3)
-    .loc[lambda x: x["DATE_ONLY"].dt.dayofweek.isin([1, 2, 3])]
-    .assign(
-        PERIOD=lambda x: np.select(
-            [
-                (x.HOUR >= 6) & (x.HOUR < 9),
-                (x.HOUR >= 9) & (x.HOUR < 15),
-                (x.HOUR >= 15) & (x.HOUR < 18),
-            ],
-            ["AM", "MD", "PM"],
-            default="EV",
-        )
-    )
-)
-
-# --- 2. Apply Vehicle Splits ---
-# Load splits (rows=Class, cols=Components)
-splits = (
-    pd.read_csv(config_paths["path_in_ccs_split_factors"])
-    .set_index("Length Bin")[["LT", "MD", "HV"]]
-    .div(100)
-    .fillna(0)
-)
-
-# Merge splits and calculate weighted counts
-df_obs_split = df_obs_clean.merge(
-    splits, left_on="LENGTH_DEF", right_index=True, how="left"
-)
-for col in ["LT", "MD", "HV"]:
-    df_obs_split[col] = df_obs_split["COUNT"] * df_obs_split[col]
-
-# --- 3. Aggregation Pipeline ---
-df_obs_tidy = (
-    df_obs_split
-    # A. Sum Hourly -> Daily Total (per Site/Date/Period)
-    .groupby(["SITE", "DATE_ONLY", "PERIOD"])[["LT", "MD", "HV"]]
-    .sum()
-    .reset_index()
-    # B. Mean Daily -> Average Volume (per Site/Period)
-    .groupby(["SITE", "PERIOD"])[["LT", "MD", "HV"]]
-    .mean()
-    .reset_index()
-    # C. Melt -> Tidy Format
-    .melt(id_vars=["SITE", "PERIOD"], var_name="TYPE_RAW", value_name="TARGET")
-    .assign(
-        VEHICLE_TYPE=lambda x: x["TYPE_RAW"].map(
-            {"LT": "Auto", "MD": "SUT", "HV": "CUT"}
-        )
-    )
-    .drop(columns=["TYPE_RAW"])
-)
+# Observed CCS volume per matched segment x period x vehicle type (Tue-Thu
+# mean daily, LT/MD/HV split by length bin; sites sharing a segment summed).
+# Shared with report/scorecard.qmd -- see report/preprocess/assignhwy.py's
+# ccs_period_targets() for the cleaning/split details.
+df_obs_by_segment = ah.ccs_period_targets(repo_root, df_bridge)
 ```
 
 ```{python}
@@ -392,60 +325,9 @@ df_mod_tidy = vs.load_cached_per_run(repo_root, "mod_tidy")
 ```{python}
 # | label: ccs-merge
 
-# --- 1. Map Target to Bridge ---
-# df_bridge comes from the earlier 'ccs-bridge' chunk
-df_merged_obs = df_obs_tidy.merge(
-    df_bridge,
-    on="SITE",
-    how="inner",
-)
-
-# --- 2. AGGREGATION: Sum Target by Segment ---
-# This step combines multiple sites (e.g., -675, -676) into one record per segment
-df_obs_by_segment = (
-    df_merged_obs.groupby(["MATCHED_SEGID", "COUNTY_NAME", "PERIOD", "VEHICLE_TYPE"])
-    .agg(
-        {
-            "TARGET": "sum",
-            "SITE": lambda x: ",".join(
-                sorted(x.unique())
-            ),  # Create string list e.g. "-675,-676"
-        }
-    )
-    .reset_index()
-)
-
-# --- 6. Final Join: Model + Target (at Segment Level) ---
-df_final = pd.merge(
-    df_obs_by_segment,
-    df_mod_tidy,
-    left_on=["MATCHED_SEGID", "PERIOD", "VEHICLE_TYPE"],
-    right_on=["SEGID", "PERIOD", "VEHICLE_TYPE"],
-    how="inner",
-)
-
-# Select and Order Columns for Dashboard
-df_final = df_final[
-    [
-        "SITE",
-        "MATCHED_SEGID",
-        "FTCLASS",
-        "ATYPENAME",
-        "COUNTY_NAME",
-        "PERIOD",
-        "VEHICLE_TYPE",
-        "TARGET",
-        "MODELED",
-        "calib_run",
-    ]
-].copy()
-
-# Add Calc Columns for CSV export
-df_final["DIFF"] = df_final["MODELED"] - df_final["TARGET"]
-# Handle division by zero for CSV readability
-df_final["PCT_DIFF"] = np.where(
-    df_final["TARGET"] > 0, df_final["DIFF"] / df_final["TARGET"], 0
-).round(3)
+# Model + target at segment x period x vehicle type, with DIFF / PCT_DIFF --
+# see report/preprocess/assignhwy.py's ccs_segment_compare().
+df_final = ah.ccs_segment_compare(df_obs_by_segment, df_mod_tidy)
 ```
 
 ```{python}
@@ -2619,13 +2501,8 @@ import {Legend, Swatches} from "@d3/color-legend"
 #    Station Level Daily Volume sections above, which already used this
 #    load_per_run() pattern)
 # ---------------------------------------------------------
-def _load_vmt_segid(calib_run, outputs_dir):
-    df = pd.read_csv(vs.find_one(outputs_dir, "*Summary_SEGID.csv"))
-    if "DY_Vol" not in df.columns:
-        df["DY_Vol"] = df["DY_Vol_PC"] + df["DY_Vol_LT"] + df["DY_Vol_MD"] + df["DY_Vol_HV"]
-    return df
-
-mod_df_wide = vs.load_per_run(repo_root, _load_vmt_segid)
+# See report/preprocess/assignhwy.py's load_segid_summary.
+mod_df_wide = vs.load_cached_per_run(repo_root, "segid_summary")
 
 # ---------------------------------------------------------
 # 1. PREP FTCLASS & RATIOS FIRST
@@ -2849,126 +2726,17 @@ ojs_define(
 
 fips_map = {3: 'Box Elder', 11: 'Davis', 35: 'Salt Lake', 49: 'Utah', 57: 'Weber'}
 
-# 1. Modeled VMT per segment (using the segment summary's own DY_VMT_*
-#    columns directly, rather than approximating VMT as volume x distance)
-mod_vmt_df = mod_df_wide.copy()
-
-# 1a. Convert modeled average weekday VMT (AWDT-based) to average annual daily
-#     VMT (AADT-based) so it's comparable to the HPMS VMT targets, which are
-#     AADT x length. Segment-level: AADT VMT = AWDT VMT / FAC_WDAVG (FAC_WDAVG
-#     = AWDT / AADT, per the segment shapefile). Segments with a missing or
-#     non-positive factor are left unadjusted (factor = 1.0) rather than
-#     dropped; the count is printed so it's visible.
+# Modeled AWDT VMT -> AADT VMT per segment (/ FAC_WDAVG), HPMS functional-
+# class overrides (US-89), rollups to County x FTCLASS/FTGROUP x vehType plus
+# 'All Roadways' and Region (CO_FIPS 99), joined to the targets with
+# vmtDiff / vmtDiffPct. Shared with report/scorecard.qmd -- see
+# report/preprocess/assignhwy.py's vmt_compare().
 _fac_wdavg = segShp[['SEGID', 'FAC_WDAVG']].copy()
 _fac_wdavg['SEGID'] = _fac_wdavg['SEGID'].astype(str)
 _fac_wdavg = _fac_wdavg.drop_duplicates('SEGID').set_index('SEGID')['FAC_WDAVG']
-_fac = mod_vmt_df['SEGID'].astype(str).map(_fac_wdavg)
-_bad_fac = _fac.isna() | (_fac <= 0)
-print(f"VMT AWDT->AADT: {int(_bad_fac.sum())} of {len(_fac)} segment rows lack a usable "
-      f"FAC_WDAVG (left unadjusted, share of DY_VMT: "
-      f"{mod_vmt_df.loc[_bad_fac, 'DY_VMT'].sum() / mod_vmt_df['DY_VMT'].sum():.2%})")
-_fac = _fac.where(~_bad_fac, 1.0)
-for _c in ['DY_VMT', 'DY_VMT_PC', 'DY_VMT_LT', 'DY_VMT_MD', 'DY_VMT_HV']:
-    mod_vmt_df[_c] = mod_vmt_df[_c] / _fac
-
-# 1b. HPMS functional-class overrides (VMT validation only). The TDM codes some
-#     routes as Freeway (FT >= 30) that HPMS -- and so the VMT targets -- list as
-#     Principal Arterial (e.g. US-89 in Davis County). Reclassify those segments
-#     here so they're compared against the matching target class. Applies to this
-#     VMT rollup only; the network's own FT/FTCLASS is untouched. Routes are
-#     matched on the SEGID route prefix (SEGID = "<route>_<milepost>...").
-#     Each entry: route prefix -> {from TDM FTCLASS: to HPMS FTCLASS}.
-HPMS_FTCLASS_OVERRIDES = {
-    '0089': {'Freeway': 'Principal Arterial'},  # US-89
-}
-_route = mod_vmt_df['SEGID'].astype(str).str.split('_').str[0]
-for _rt, _remap in HPMS_FTCLASS_OVERRIDES.items():
-    _hit = (_route == _rt) & mod_vmt_df['FTCLASS'].isin(list(_remap))
-    print(f"HPMS FTCLASS override, route {_rt}: {int(_hit.sum())} segment rows reclassified "
-          f"({mod_vmt_df.loc[_hit, 'DY_VMT'].sum():,.0f} AADT-VMT)")
-    mod_vmt_df.loc[_hit, 'FTCLASS'] = mod_vmt_df.loc[_hit, 'FTCLASS'].map(_remap)
-
-mod_vmt_df['PCLT'] = mod_vmt_df['DY_VMT_PC'] + mod_vmt_df['DY_VMT_LT']
-mod_vmt_df['MD'] = mod_vmt_df['DY_VMT_MD']
-mod_vmt_df['HV'] = mod_vmt_df['DY_VMT_HV']
-mod_vmt_df['MDHV'] = mod_vmt_df['MD'] + mod_vmt_df['HV']
-mod_vmt_df['All'] = mod_vmt_df['DY_VMT']
-mod_vmt_df['FTGROUP'] = np.where(mod_vmt_df['FTCLASS'] == 'Freeway', 'Freeway', 'NonFreeway')
-mod_vmt_df['County'] = mod_vmt_df['CO_FIPS'].map(fips_map)
-
-mod_vmt_long = mod_vmt_df.melt(
-    id_vars=['SEGID', 'CO_FIPS', 'County', 'FTCLASS', 'FTGROUP', 'calib_run'],
-    value_vars=['All', 'PCLT', 'MD', 'HV', 'MDHV'],
-    var_name='vehType',
-    value_name='VMT_Mod',
-)
-
-
-def _rollup(df, class_col, group_cols, value_col):
-    out = df.groupby(group_cols + [class_col, 'vehType'], as_index=False)[value_col].sum()
-    return out.rename(columns={class_col: 'FTCLASS'})
-
-
-# 2. Roll modeled VMT up to (County, FTCLASS/FTGROUP) x vehType, then add an
-#    "All Roadways" total (sum across facility types) and a Region total
-#    (sum across counties) -- mirroring the CO_FIPS=99 / FTCLASS='All
-#    Roadways' rollups the table/chart below expect.
-sum_class = _rollup(mod_vmt_long, 'FTCLASS', ['CO_FIPS', 'County', 'calib_run'], 'VMT_Mod')
-sum_class['ClassLevel'] = 'FTCLASS'
-sum_group = _rollup(mod_vmt_long, 'FTGROUP', ['CO_FIPS', 'County', 'calib_run'], 'VMT_Mod')
-sum_group['ClassLevel'] = 'FTGROUP'
-sum_vmt_df = pd.concat([sum_class, sum_group], ignore_index=True)
-
-sum_allroads = sum_vmt_df[sum_vmt_df['ClassLevel'] == 'FTCLASS'].groupby(
-    ['CO_FIPS', 'County', 'vehType', 'calib_run'], as_index=False
-)['VMT_Mod'].sum()
-sum_allroads['FTCLASS'] = 'All Roadways'
-sum_allroads['ClassLevel'] = 'FTCLASS'
-sum_vmt_df = pd.concat([sum_vmt_df, sum_allroads], ignore_index=True)
-
-sum_region = sum_vmt_df.groupby(['FTCLASS', 'vehType', 'ClassLevel', 'calib_run'], as_index=False)['VMT_Mod'].sum()
-sum_region['CO_FIPS'] = 99
-sum_region['County'] = 'Region'
-sum_vmt_df = pd.concat([sum_vmt_df, sum_region], ignore_index=True)
-
-# 3. Same rollup shape for the targets (which have no calib_run axis --
-#    every run is compared against the same fixed targets)
-vmt_targets_df = pd.read_csv(config_paths['path_in_vmt_targets']).rename(
-    columns={'Super District': 'County', 'Facility Type': 'FTCLASS'}
-)
-vmt_targets_df['All'] = vmt_targets_df['PC/LT VMT'] + vmt_targets_df['MD VMT'] + vmt_targets_df['HV VMT']
-vmt_targets_df = vmt_targets_df.rename(columns={'PC/LT VMT': 'PCLT', 'MD VMT': 'MD', 'HV VMT': 'HV'})
-vmt_targets_df['MDHV'] = vmt_targets_df['MD'] + vmt_targets_df['HV']
-vmt_targets_df['FTGROUP'] = np.where(vmt_targets_df['FTCLASS'] == 'Freeway', 'Freeway', 'NonFreeway')
-
-targets_long = vmt_targets_df.melt(
-    id_vars=['County', 'FTCLASS', 'FTGROUP'],
-    value_vars=['All', 'PCLT', 'MD', 'HV', 'MDHV'],
-    var_name='vehType',
-    value_name='VMT_Target',
-)
-
-t_class = _rollup(targets_long, 'FTCLASS', ['County'], 'VMT_Target')
-t_class['ClassLevel'] = 'FTCLASS'
-t_group = _rollup(targets_long, 'FTGROUP', ['County'], 'VMT_Target')
-t_group['ClassLevel'] = 'FTGROUP'
-targets_rollup = pd.concat([t_class, t_group], ignore_index=True)
-
-t_allroads = targets_rollup[targets_rollup['ClassLevel'] == 'FTCLASS'].groupby(
-    ['County', 'vehType'], as_index=False
-)['VMT_Target'].sum()
-t_allroads['FTCLASS'] = 'All Roadways'
-t_allroads['ClassLevel'] = 'FTCLASS'
-targets_rollup = pd.concat([targets_rollup, t_allroads], ignore_index=True)
-
-t_region = targets_rollup.groupby(['FTCLASS', 'vehType', 'ClassLevel'], as_index=False)['VMT_Target'].sum()
-t_region['County'] = 'Region'
-targets_rollup = pd.concat([targets_rollup, t_region], ignore_index=True)
-
-# 4. Join modeled to targets and compute differences
-sum_all_df = sum_vmt_df.merge(targets_rollup, on=['County', 'FTCLASS', 'vehType', 'ClassLevel'], how='left')
-sum_all_df['vmtDiff'] = sum_all_df['VMT_Mod'] - sum_all_df['VMT_Target']
-sum_all_df['vmtDiffPct'] = sum_all_df['vmtDiff'] / sum_all_df['VMT_Target']
+sum_all_df, _vmt_notes = ah.vmt_compare(mod_df_wide, _fac_wdavg, config_paths['path_in_vmt_targets'])
+for _note in _vmt_notes:
+    print(_note)
 ```
 
 ```{python}
@@ -3518,20 +3286,12 @@ def normalize_screenline_id(value):
         return text
 
 
-def _load_screenline_model(calib_run, outputs_dir):
-    return pd.read_csv(vs.find_one(outputs_dir, "*Summary_Screenline.csv"))
-
-
-def _load_screenline_lookup(calib_run, outputs_dir):
-    return pd.read_csv(
-        vs.find_one(outputs_dir, "Screenline_Segment_Lookup.csv"), dtype={"SEGID": str}
-    )
-
-
-screenline_model_df = vs.load_per_run(repo_root, _load_screenline_model)
+# See report/preprocess/assignhwy.py's load_screenline_model/_lookup.
+screenline_model_df = vs.load_cached_per_run(repo_root, "screenline_model")
 screenline_model_df["ScreenlineID"] = screenline_model_df["ScreenlineID"].map(normalize_screenline_id)
 
-screenline_lookup_df = vs.load_per_run(repo_root, _load_screenline_lookup)
+screenline_lookup_df = vs.load_cached_per_run(repo_root, "screenline_lookup")
+screenline_lookup_df["SEGID"] = screenline_lookup_df["SEGID"].astype(str)
 screenline_lookup_df["ScreenlineID"] = screenline_lookup_df["ScreenlineID"].map(normalize_screenline_id)
 screenline_lookup_df = screenline_lookup_df[["SEGID", "ScreenlineID"]].drop_duplicates()
 
@@ -4925,27 +4685,10 @@ xx = vs.load_cached_per_run(repo_root, "xx")
 ```
 
 ```{python}
-obdTme = xx.melt(id_vars=('O_TAZID','D_TAZID','calib_run'),var_name='Period',value_vars=('obsAM','obsMD','obsPM','obsEV'), value_name='tmeObs')
-obdTme['Period'] = obdTme['Period'].str[3:]
-
-modTme = xx.melt(id_vars=('O_TAZID','D_TAZID','calib_run'),var_name='Period',value_vars=('modAM','modMD','modPM','modEV'), value_name='tmeMod')
-modTme['Period'] = modTme['Period'].str[3:]
-
-dfTme = pd.DataFrame.merge(obdTme, modTme, on=('O_TAZID','D_TAZID','Period','calib_run'))
-
-# Speed (mph) for the region-wide summary dumbbell -- each source's own
-# distance over its own time, so Model speed reflects the model's own
-# path, not the Google route (see report/preprocess/assignhwy.py's load_xx).
-obdDist = xx.melt(id_vars=('O_TAZID','D_TAZID','calib_run'),var_name='Period',value_vars=('obsDistAM','obsDistMD','obsDistPM','obsDistEV'), value_name='distObs')
-obdDist['Period'] = obdDist['Period'].str[7:]
-
-modDist = xx.melt(id_vars=('O_TAZID','D_TAZID','calib_run'),var_name='Period',value_vars=('modDistAM','modDistMD','modDistPM','modDistEV'), value_name='distMod')
-modDist['Period'] = modDist['Period'].str[7:]
-
-dfDist = pd.DataFrame.merge(obdDist, modDist, on=('O_TAZID','D_TAZID','Period','calib_run'))
-dfTme = pd.DataFrame.merge(dfTme, dfDist, on=('O_TAZID','D_TAZID','Period','calib_run'))
-dfTme['spdObs'] = dfTme['distObs'] / (dfTme['tmeObs'] / 60)
-dfTme['spdMod'] = dfTme['distMod'] / (dfTme['tmeMod'] / 60)
+# One row per O-D x Period: observed/modeled time, distance and speed (mph)
+# -- each source's own distance over its own time. Shared with
+# report/scorecard.qmd -- see report/preprocess/assignhwy.py's xx_speeds().
+dfTme = ah.xx_speeds(xx)
 
 # --------------------------------------------------------- #
 # NEW: Map Origin TAZ to County for the toggle

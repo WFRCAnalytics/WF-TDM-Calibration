@@ -1,0 +1,221 @@
+# Calibration Scorecard checks and tolerances (report/scorecard.qmd,
+# report/preprocess/scorecard.py). Data, not code: edit here and re-render.
+# Committed before results are judged against them, so git history is the
+# record of every target and tolerance change (Practice Guide 2.3, rules 1-2).
+#
+# What belongs here: a check is on the scorecard if it is
+#   1. Level 1 in the Practice Guide's 3.2 "Levels by topic" table (so the
+#      Validation Headline is complete), or
+#   2. a calibration target actively tuned against (e.g. CCS by county, which
+#      SFAC/CFAC rounds work on; mode share by period, which the MC constants
+#      differ by).
+# Other Level 2 / 3 detail stays on the step pages. `level` itself is copied
+# from the Practice Guide table, never chosen here.
+#
+# Per check:
+#   measure   pct_diff  |model - target| / target            (0.05 = 5%)
+#             share_pts |model share - target share| in percentage points
+#             value     the check's own value, lower is better (e.g. %RMSE)
+#             value_min the check's own value, higher is better (e.g. coincidence ratio)
+#   good / watch   "good" within `good`, "watch" within `watch`, else "off".
+#                  Good = the preferred target, Watch = the acceptable limit.
+#   by_group  overrides good / watch (and source) for specific groups
+#   level     1 = Validation Report body, 2 = appendix / interactive view
+#             (Practice Guide 3.2, "Levels by topic")
+#   label     Practice Guide 3.1 comparison label. Every check here is a
+#             "calibration check": its observed data were used to adjust the
+#             model (the Google speeds included -- they informed the freeway and
+#             express speed factors). No independent validation exists yet.
+#   min_n     smallest group that gets a status (Practice Guide 3.2 rule 3);
+#             smaller groups show their value marked "n too small"
+#   not_rated groups (or periods) whose target data aren't trusted: value shown,
+#             status "not rated", with the reason given here
+#   notes     groups (or periods) with an open question: still rated, the note shows
+#             beside the row (e.g. a gap under investigation)
+#   source    where good / watch come from:
+#             FHWA 1997 = Model Validation and Reasonableness Checking Manual (Feb 1997)
+#             FHWA 2010 = Travel Model Validation and Reasonableness Checking
+#                         Manual, 2nd ed. -- reports these as examples, "not
+#                         standards"; it sets no criteria at all for trip
+#                         generation, auto ownership, mode choice or time of day
+#             FDOT      = FSUTMS-Cube Framework Phase II Model Calibration and
+#                         Validation Standards (2008), Tables 2.9 / 2.11, as
+#                         quoted in FHWA 2010 Table 9.2 and FDOT's Project
+#                         Traffic Forecasting Handbook 4.4
+#             WFRC judgment = no published value; set by WFRC
+
+# ---- Households and auto ownership ---------------------------------------
+households_by_vehicles:          # region share by vehicles owned vs ACS 2023
+  measure: share_pts
+  good: 2
+  watch: 5
+  level: 1
+  label: calibration check
+  source: WFRC judgment
+
+households_by_vehicles_county:   # each county's share by vehicles owned vs ACS 2023
+  measure: share_pts
+  good: 3
+  watch: 5
+  level: 1
+  label: calibration check
+  source: WFRC judgment
+
+# ---- Trip generation -----------------------------------------------------
+trip_rates:                      # trips per household by purpose vs HTS 2023
+  measure: pct_diff
+  good: 0.10
+  watch: 0.15
+  level: 1
+  label: calibration check
+  source: WFRC judgment (survey sample per purpose doesn't support tighter)
+  by_group:
+    All: {good: 0.05, watch: 0.10}
+
+trip_rates_county:               # each county's trips per household, all purposes, vs HTS 2023
+  measure: pct_diff
+  good: 0.10
+  watch: 0.15
+  level: 1
+  label: calibration check
+  min_n: 200                     # unweighted HTS households in the county
+  source: "WFRC judgment: no tighter than the survey's own 95% CI (about +/-3-7% for Salt Lake, Utah, Davis, Weber; +/-16% for Box Elder, hence min_n)"
+
+# ---- Trip distribution ---------------------------------------------------
+avg_trip_length:
+  measure: pct_diff
+  good: 0.05
+  watch: 0.10
+  level: 1
+  label: calibration check
+  source: "FHWA 2010 6.2.4 (within 5%); watch: WFRC judgment"
+
+tlf_coincidence:                 # trip-length frequency coincidence ratio vs HTS 2023
+  measure: value_min
+  good: 0.70
+  watch: 0.60
+  level: 1
+  label: calibration check
+  source: "FHWA 2010 6.2.4 (at least 70%); watch: WFRC judgment"
+
+intrazonal_share:                # percent of trips intrazonal vs HTS 2023
+  measure: share_pts
+  good: 3
+  watch: 5
+  level: 2                       # Practice Guide 3.2: intrazonal share is Level 2
+  label: calibration check
+  min_n: 50                      # unweighted HTS trips (Practice Guide 3.2 rule 3)
+  notes:
+    HBC: "Under investigation: the 2023 HTS college sample is thin, and a large campus may plausibly keep ~8% of its trips in its own zone"
+  source: "FHWA 2010 6.2.4 (within 3 points); watch: WFRC judgment"
+
+# ---- Mode choice and transit ---------------------------------------------
+mode_share_purpose:              # region mode share by purpose (daily) vs HTS 2023 + OBS 2024
+  measure: share_pts
+  good: 2
+  watch: 4
+  level: 1
+  label: calibration check
+  source: WFRC judgment (FHWA 2010 sets no mode choice criteria)
+  by_group:
+    Transit: {good: 0.5, watch: 1}
+    Non-Motorized: {good: 0.5, watch: 1}
+
+mode_share:                      # region mode share by period
+  measure: share_pts
+  good: 2
+  watch: 4
+  level: 2
+  label: calibration check
+  source: WFRC judgment
+  by_group:
+    Transit: {good: 0.5, watch: 1}
+    Non-Motorized: {good: 0.5, watch: 1}
+
+transit_trips_boardings:         # linked trips and boardings by mode vs OBS 2024
+  measure: pct_diff
+  good: 0.10
+  watch: 0.20
+  level: 1
+  label: calibration check
+  source: WFRC judgment (FHWA 2010 reports examples only)
+  by_group:
+    Linked trips (all transit): {good: 0.05, watch: 0.10}
+    "Boardings: Local Bus": {good: 0.15, watch: 0.25}
+    "Boardings: Express Bus": {good: 0.15, watch: 0.25}
+
+# ---- Highway assignment --------------------------------------------------
+vmt:                             # VMT by county + Region vs HPMS
+  measure: pct_diff
+  good: 0.10
+  watch: 0.15
+  level: 1
+  label: calibration check
+  source: WFRC judgment (tighter than FDOT's +/-15 / 25% for VMT by facility or area type)
+  by_group:
+    Region: {good: 0.02, watch: 0.05, source: "FDOT areawide VMT (+/-2% preferable, 5% acceptable); FHWA 1997 within 5%"}
+
+ccs_volume_class:                # CCS daily volume by functional class + all stations
+  measure: pct_diff
+  good: 0.10
+  watch: 0.15
+  level: 1
+  label: calibration check
+  min_n: 10
+  source: "FDOT volume-over-count, divided / undivided arterials (+/-10% / 15%)"
+  by_group:
+    All stations: {good: 0.02, watch: 0.05, source: "FDOT areawide (+/-2% / 5%)"}
+    Freeway: {good: 0.06, watch: 0.07, source: "FDOT freeways (+/-6% / 7%); FHWA 1997 7%, MDOT 6%"}
+    Expressway: {good: 0.06, watch: 0.07, source: "FDOT freeways/expressways (+/-6% / 7%)"}
+    Collector: {good: 0.20, watch: 0.25, source: "FDOT collectors (+/-20% / 25%)"}
+
+ccs_pct_rmse_band:               # CCS daily %RMSE by observed volume band + all stations
+  measure: value
+  good: 0.35
+  watch: 0.45
+  level: 1
+  label: calibration check
+  min_n: 10
+  source: "FDOT areawide %RMSE (35% preferable / 45% acceptable)"
+  by_group:
+    "Under 5k": {good: 0.45, watch: 1.00, source: "FDOT %RMSE, under 5,000"}
+    "5k to 10k": {good: 0.35, watch: 0.45, source: "FDOT %RMSE, 5,000-9,999"}
+    "10k to 25k": {good: 0.25, watch: 0.30, source: "FDOT %RMSE, 10,000-29,999 groups combined"}
+    "25k to 50k": {good: 0.15, watch: 0.25, source: "FDOT %RMSE, 30,000-49,999"}
+    "50k and over": {good: 0.10, watch: 0.20, source: "FDOT %RMSE, 50,000 and over"}
+
+tod_share:                       # share of daily CCS volume by period
+  measure: share_pts
+  good: 2
+  watch: 4
+  level: 1
+  label: calibration check
+  source: WFRC judgment (FHWA 2010 8.4 sets no time-of-day criteria)
+
+ccs_volume:                      # CCS daily volume by county
+  measure: pct_diff
+  good: 0.10
+  watch: 0.15
+  level: 2
+  label: calibration check
+  min_n: 10
+  source: WFRC judgment
+  by_group:
+    Region: {good: 0.02, watch: 0.05, source: "FDOT areawide (+/-2% / 5%)"}
+
+ccs_pct_rmse:                    # CCS daily %RMSE by county
+  measure: value
+  good: 0.35
+  watch: 0.45
+  level: 2
+  label: calibration check
+  min_n: 10
+  source: "FDOT areawide %RMSE (35% / 45%) applied per county"
+
+speeds:                          # average O-D speed by period vs Google 2023
+  measure: pct_diff
+  good: 0.10
+  watch: 0.15
+  level: 1
+  label: calibration check
+  source: WFRC judgment (no published criterion)

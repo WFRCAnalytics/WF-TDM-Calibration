@@ -6,7 +6,9 @@ kernel/OJS runtime -- not a separate document). Requires the including page
 to have already defined a Python `calib_runs` list (every report page's
 config cell already does: `calib_runs = vs.list_available_runs(repo_root)`),
 plus `vs` and `repo_root`, before this include point. Each option shows the
-run's optional `short_description` (calib-set-configs/<id>.yaml) after its ID.
+run's optional `short_description` (calib-set-configs/<id>.yaml) after its ID,
+and a run a TDM release adopted (its YAML's `release:`, e.g. C70 -> beta.2)
+gets a star and the release name first.
 
 Produces `globalCalibRun` (an OJS value, via `viewof`) -- every chart/table
 on the page should filter by this instead of defining its own per-section
@@ -33,6 +35,8 @@ restructuring the navbar/sidebar, or `website.sidebar` not being docked.
 ojs_define(calib_runs_ojs=calib_runs)
 # optional short_description per run, shown next to its ID in the dropdown
 ojs_define(calib_run_desc_ojs=vs.run_short_descriptions(repo_root, calib_runs))
+# runs a TDM release adopted -> short release name ("beta.2"), starred in the dropdown
+ojs_define(calib_run_release_ojs={r: vs.release_label(t) for r, t in vs.run_releases(repo_root, calib_runs).items()})
 ```
 
 ```{ojs}
@@ -57,10 +61,15 @@ viewof globalCalibRun = {
   const stored = window.localStorage.getItem("tdmcalib:selectedRun");
   const initial = options.includes(stored) ? stored : latestRun;
   const desc = calib_run_desc_ojs ?? {};
+  const release = calib_run_release_ojs ?? {};
+  const label = id => {
+    const parts = [release[id] ? `★ ${release[id]}` : null, desc[id]].filter(Boolean);
+    return parts.length ? `${id} — ${parts.join(" · ")}` : id;
+  };
   const input = Inputs.select(options, {
     label: "Calibration Run:",
     value: initial,
-    format: id => desc[id] ? `${id} — ${desc[id]}` : id,
+    format: label,
   });
   const selectEl = input.querySelector("select");
   input.classList.add("calib-run-bar");
@@ -68,7 +77,7 @@ viewof globalCalibRun = {
   // which cuts off a run's short_description. Size the <select> to its
   // longest option instead (capped by styles.css's max-width).
   if (selectEl) {
-    const longest = d3.max(options, id => (desc[id] ? `${id} — ${desc[id]}` : id).length);
+    const longest = d3.max(options, id => label(id).length);
     selectEl.style.width = `calc(${longest}ch + 2.5rem)`;
     selectEl.style.flex = "0 0 auto";
     input.style.setProperty("--input-width", "auto");

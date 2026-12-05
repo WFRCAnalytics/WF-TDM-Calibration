@@ -20,6 +20,8 @@ from IPython.display import Markdown
 import sys
 sys.path.insert(0, ".")
 import _validation_scripts as vs
+sys.path.insert(0, "..")  # repo root, for report.preprocess (shared with report/scorecard.qmd)
+from report.preprocess import hhdisag as hhp
 
 # repo root, and every calibration run with at least one successful tdmcalib
 # run to load and compare -- no single "calib_run" (see report/README.md)
@@ -692,12 +694,17 @@ viewof hh_summary_table = Inputs.table(hh_agg_facet, {
 # P2-A: DATA LOADING (shared reference data -- not run-specific)
 # ==============================================================================
 
-df_taz_shp    = gpd.read_file(config_paths["taz_shp"]).to_crs(PROJECT_CRS)
-df_taz_shp["TAZID"] = df_taz_shp["TAZID"].astype(int)
-df_acs_tract  = gpd.read_file(config_paths["acs_tract"], ignore_geometry=True)
-df_acs_bg     = gpd.read_file(config_paths["acs_bg"]).to_crs(PROJECT_CRS)
-df_places     = gpd.read_file(config_paths["census_places"]).to_crs(PROJECT_CRS)
-df_counties   = gpd.read_file(config_paths["census_counties"]).to_crs(PROJECT_CRS)
+# ACS B08201 (tract, spread to block groups by B11001 household weights),
+# Census places/counties, and centroid tagging of TAZs and block groups to
+# district / City / County -- see report/preprocess/hhdisag.py's
+# vehown_geography() (shared with report/scorecard.qmd).
+_geo = hhp.vehown_geography(repo_root)
+df_acs_tagged     = _geo["acs_tagged"]
+taz_mapped        = _geo["taz_mapped"]
+bg_mapped         = _geo["bg_mapped"]
+df_taz_bounds     = _geo["taz_bounds"]
+df_places_clean   = _geo["places_clean"]
+df_counties_clean = _geo["counties_clean"]
 ```
 
 ```{python}
@@ -713,62 +720,7 @@ df_mod_final = vs.load_cached_per_run(repo_root, "vehown")
 # P2-C: PROCESSING ACS CENSUS DATA
 # ==============================================================================
 
-acs_var_map = {
-    "1_0":  ["B08201_008E"],
-    "1_1":  ["B08201_009E"],
-    "1_2":  ["B08201_010E"],
-    "1_3+": ["B08201_011E", "B08201_012E"],
-    "2_0":  ["B08201_014E"],
-    "2_1":  ["B08201_015E"],
-    "2_2":  ["B08201_016E"],
-    "2_3+": ["B08201_017E", "B08201_018E"],
-    "3_0":  ["B08201_020E"],
-    "3_1":  ["B08201_021E"],
-    "3_2":  ["B08201_022E"],
-    "3_3+": ["B08201_023E", "B08201_024E"],
-    "4+_0": ["B08201_026E"],
-    "4+_1": ["B08201_027E"],
-    "4+_2": ["B08201_028E"],
-    "4+_3+":["B08201_029E", "B08201_030E"],
-}
-
-df_tract_processed = df_acs_tract[["GEOID"]].copy()
-df_tract_processed.rename(columns={"GEOID": "TRACT_GEOID"}, inplace=True)
-for new_col, acs_cols in acs_var_map.items():
-    df_tract_processed[new_col] = df_acs_tract[acs_cols].clip(lower=0).fillna(0).sum(axis=1)
-
-df_acs_bg["TRACT_GEOID"] = df_acs_bg["GEOID"].str[:11]
-tract_hh_sums = (df_acs_bg.groupby("TRACT_GEOID")["Total_HHE"]
-                 .sum().reset_index(name="Tract_Total_HH"))
-df_bg_weights = df_acs_bg[["GEOID", "TRACT_GEOID", "Total_HHE", "geometry"]].merge(
-    tract_hh_sums, on="TRACT_GEOID", how="left")
-df_bg_weights["Weight"] = np.where(
-    df_bg_weights["Tract_Total_HH"] > 0,
-    df_bg_weights["Total_HHE"] / df_bg_weights["Tract_Total_HH"],
-    0)
-
-df_bg_disagg = df_bg_weights.merge(df_tract_processed, on="TRACT_GEOID", how="left")
-
-cat_cols = list(acs_var_map.keys())
-_missing_tracts = df_bg_disagg[df_bg_disagg[cat_cols[0]].isna()]["TRACT_GEOID"].unique()
-if len(_missing_tracts) > 0:
-    print(f"WARNING: {len(_missing_tracts)} Tracts unmatched — affected BGs will have zero disaggregated counts.")
-df_bg_disagg[cat_cols] = df_bg_disagg[cat_cols].fillna(0)
-
-df_bg_disagg[cat_cols] = df_bg_disagg[cat_cols].mul(df_bg_disagg["Weight"], axis=0)
-
-df_acs_long = (
-    df_bg_disagg
-    .melt(id_vars=["GEOID", "geometry"], value_vars=cat_cols,
-          var_name="Category", value_name="Households")
-    .assign(
-        HHSize=lambda df: df["Category"].str.split("_").str[0],
-        VehOwn=lambda df: df["Category"].str.split("_").str[1],
-    )
-    .drop(columns=["Category"])
-)
-
-df_acs_final = gpd.GeoDataFrame(df_acs_long, geometry="geometry", crs=PROJECT_CRS)
+# Done in P2-A above (report/preprocess/hhdisag.py's vehown_geography()).
 ```
 
 ```{python}
@@ -776,52 +728,8 @@ df_acs_final = gpd.GeoDataFrame(df_acs_long, geometry="geometry", crs=PROJECT_CR
 # P2-D: SPATIAL ASSIGNMENT (CITY, COUNTY, ALL DISTRICT LEVELS)
 # ==============================================================================
 
-df_places_clean   = df_places[["NAME",  "geometry"]].rename(columns={"NAME": "City"})
-df_counties_clean = df_counties[["NAME", "geometry"]].rename(columns={"NAME": "County"})
-
-df_taz_bounds = df_taz_shp[[
-    "TAZID",
-    "DISTSUPER", "DSUP_NAME",
-    "DISTLRG",   "DLRG_NAME",
-    "DISTMED",   "DMED_NAME",
-    "DISTSML",   "DSML_NAME",
-    "geometry",
-]]
-
-taz_pts = df_taz_bounds.copy()
-taz_pts["geometry"] = taz_pts.centroid
-
-taz_mapped = gpd.sjoin(taz_pts, df_places_clean,    how="left", predicate="intersects").drop(columns=["index_right"])
-taz_mapped = taz_mapped.drop_duplicates(subset=["TAZID"], keep="first")
-taz_mapped = gpd.sjoin(taz_mapped, df_counties_clean, how="left", predicate="intersects").drop(columns=["index_right"])
-taz_mapped = taz_mapped.drop_duplicates(subset=["TAZID"], keep="first")
-
-df_mod_tagged = df_mod_final.merge(
-    taz_mapped[["TAZID", "City", "County"]], on="TAZID", how="left")
-
-bg_pts = df_acs_bg[["GEOID", "geometry"]].copy()
-bg_pts["geometry"] = bg_pts.centroid
-
-bg_mapped = gpd.sjoin(bg_pts, df_taz_bounds,      how="left", predicate="intersects").drop(columns=["index_right"])
-bg_mapped = bg_mapped.drop_duplicates(subset=["GEOID"], keep="first")
-bg_mapped = gpd.sjoin(bg_mapped, df_places_clean,    how="left", predicate="intersects").drop(columns=["index_right"])
-bg_mapped = bg_mapped.drop_duplicates(subset=["GEOID"], keep="first")
-bg_mapped = gpd.sjoin(bg_mapped, df_counties_clean,  how="left", predicate="intersects").drop(columns=["index_right"])
-bg_mapped = bg_mapped.drop_duplicates(subset=["GEOID"], keep="first")
-
-df_acs_tagged = df_acs_final.merge(
-    bg_mapped[[
-        "GEOID", "TAZID",
-        "DISTSUPER", "DSUP_NAME",
-        "DISTLRG",   "DLRG_NAME",
-        "DISTMED",   "DMED_NAME",
-        "DISTSML",   "DSML_NAME",
-        "City", "County",
-    ]],
-    on="GEOID", how="left")
-
-df_mod_tagged = pd.DataFrame(df_mod_tagged)
-df_acs_tagged = pd.DataFrame(df_acs_tagged.drop(columns=["geometry"]))
+# Block groups / TAZs were tagged in P2-A; tag the model's TAZs here.
+df_mod_tagged = hhp.tag_model_vehown(df_mod_final, taz_mapped)
 ```
 
 ```{python}
@@ -829,27 +737,7 @@ df_acs_tagged = pd.DataFrame(df_acs_tagged.drop(columns=["geometry"]))
 # P2-D-HTS: HTS VEHICLE OWNERSHIP DATA
 # ==============================================================================
 
-df_hts_p2 = df_hts_hh[df_hts_hh["hSUBAREAID_USTMv4"] == 1].copy()
-
-df_hts_p2["HHSize"] = np.where(df_hts_p2["hhsize_6cat"] >= 4, "4+",
-                                df_hts_p2["hhsize_6cat"].astype(str))
-df_hts_p2["VehOwn"] = np.where(df_hts_p2["num_vehicles_4cat"] >= 3, "3+",
-                                df_hts_p2["num_vehicles_4cat"].astype(str))
-
-df_hts_p2["GEOID"] = df_hts_p2["home_bg_2020"].astype(str)
-df_hts_p2 = df_hts_p2.merge(
-    bg_mapped[[
-        "GEOID",
-        "DISTSUPER", "DSUP_NAME",
-        "DISTLRG",   "DLRG_NAME",
-        "DISTMED",   "DMED_NAME",
-        "DISTSML",   "DSML_NAME",
-        "City", "County",
-    ]].drop_duplicates(subset=["GEOID"]),
-    on="GEOID", how="left"
-)
-
-df_hts_tagged = df_hts_p2.copy()
+df_hts_tagged = hhp.hts_vehown(df_hts_hh, bg_mapped)
 ```
 
 ```{python}
@@ -858,29 +746,8 @@ df_hts_tagged = df_hts_p2.copy()
 # ==============================================================================
 
 def summarize_validation(geo_cols):
-    group_cols = geo_cols + ["HHSize", "VehOwn"]
-    # df_mod_tagged carries multiple calibration runs' rows (see P2-B/P2-D) --
-    # keep calib_run in its own groupby so runs don't get summed together;
-    # ACS/HTS aren't run-specific, so calib_run just rides along on the
-    # mod_agg side of the merge below (repeated across each run, correctly).
-    mod_agg = (df_mod_tagged.groupby(group_cols + ["calib_run"])["Households"]
-               .sum().reset_index().rename(columns={"Households": "Model_HH"}))
-    acs_agg = (df_acs_tagged.groupby(group_cols)["Households"]
-               .sum().reset_index().rename(columns={"Households": "ACS_HH"}))
-    hts_agg = (df_hts_tagged.groupby(group_cols)["hh_weight"]
-               .sum().reset_index().rename(columns={"hh_weight": "HTS_HH"}))
-
-    df_merged = pd.merge(mod_agg, acs_agg, on=group_cols, how="outer")
-    df_merged = pd.merge(df_merged, hts_agg, on=group_cols, how="outer")
-    df_merged = df_merged.fillna({"Model_HH": 0, "ACS_HH": 0, "HTS_HH": 0})
-
-    df_merged["Diff"]         = df_merged["Model_HH"] - df_merged["ACS_HH"]
-    df_merged["Pct_Diff"]     = np.where(
-        df_merged["ACS_HH"] > 0, df_merged["Diff"] / df_merged["ACS_HH"], 0)
-    df_merged["Diff_HTS"]     = df_merged["Model_HH"] - df_merged["HTS_HH"]
-    df_merged["Pct_Diff_HTS"] = np.where(
-        df_merged["HTS_HH"] > 0, df_merged["Diff_HTS"] / df_merged["HTS_HH"], 0)
-    return df_merged
+    # see report/preprocess/hhdisag.py's summarize_vehown()
+    return hhp.summarize_vehown(df_mod_tagged, df_acs_tagged, df_hts_tagged, geo_cols)
 
 df_val_county = summarize_validation(["County"])
 df_val_super  = summarize_validation(["DISTSUPER", "DSUP_NAME"])

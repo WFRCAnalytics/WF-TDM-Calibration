@@ -1,5 +1,6 @@
 import glob
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +31,17 @@ def resolve_latest_run_outputs(repo_root: Path, calib_run: str) -> Path:
     )
 
 
+def resolve_run_inputs(repo_root: Path, calib_run: str) -> Path:
+    """Where this run's full curated outputs (the report cache's input) live:
+    runs/{calib_run}/_staging/ (gitignored, local -- see config/framework.yaml's
+    outputs.staging_dir), falling back to runs/{calib_run}/ itself for a run
+    curated before staging existed. Only report/preprocess/ should read raw
+    outputs; report pages read the committed cache (load_cached_per_run())."""
+    run_dir = resolve_latest_run_outputs(repo_root, calib_run)
+    staging = run_dir / "_staging"
+    return staging if staging.is_dir() else run_dir
+
+
 def find_one(outputs_dir: Path, pattern: str) -> str:
     """Resolves a single curated output file matching a glob pattern inside
     outputs_dir -- for filenames that may or may not carry a Cube-generated
@@ -47,25 +59,44 @@ def find_one(outputs_dir: Path, pattern: str) -> str:
     return str(matches[0])
 
 
-def run_short_descriptions(repo_root: Path, calib_runs: list) -> dict:
-    """{calib_run_id: short_description} for every run whose
-    calib-set-configs/<id>.yaml declares the optional top-level
-    short_description (see config/schemas/calibration_run.schema.json) --
-    shown next to the run ID in report/_calib_run_selector.qmd. Read with a
-    plain line match rather than a YAML parser so the report kernel needs no
-    extra dependency; runs without one are simply left out."""
+def _top_level_values(repo_root: Path, calib_runs: list, key: str) -> dict:
+    """{calib_run_id: value} for every run whose calib-set-configs/<id>.yaml
+    declares the optional top-level scalar `key`. Read with a plain line
+    match rather than a YAML parser so the report kernel needs no extra
+    dependency; runs without one are simply left out."""
     out = {}
     for run in calib_runs:
         path = repo_root / "calib-set-configs" / f"{run}.yaml"
         if not path.is_file():
             continue
         for line in path.read_text(encoding="utf-8").splitlines():
-            if line.startswith("short_description:"):
+            if line.startswith(f"{key}:"):
                 value = line.split(":", 1)[1].split(" #", 1)[0].strip().strip("'\"")
                 if value:
                     out[run] = value
                 break
     return out
+
+
+def run_short_descriptions(repo_root: Path, calib_runs: list) -> dict:
+    """{calib_run_id: short_description} (see
+    config/schemas/calibration_run.schema.json) -- shown next to the run ID
+    in report/_calib_run_selector.qmd."""
+    return _top_level_values(repo_root, calib_runs, "short_description")
+
+
+def run_releases(repo_root: Path, calib_runs: list) -> dict:
+    """{calib_run_id: TDM release tag} for runs whose YAML declares
+    `release:` -- the run a release adopted (verified by `tdmcalib
+    check-release`). Starred in the run selector and the Calibration Run Log."""
+    return _top_level_values(repo_root, calib_runs, "release")
+
+
+def release_label(tag: str) -> str:
+    """Short display form of a release tag: 'v10.0.0-beta.2' -> 'beta.2'
+    (a pre-release suffix is what tells releases of one version apart);
+    a plain 'v11.0.0' stays as is."""
+    return re.sub(r"^v\d+(?:\.\d+)*-", "", tag)
 
 
 def list_available_runs(repo_root: Path) -> list:
@@ -144,8 +175,9 @@ def load_cached_per_run(repo_root: Path, name: str):
     postprocess.build_report_cache()), not on every render. Tags each
     result with a 'calib_run' column and concatenates, same contract as
     load_per_run(). Raises if every available run's cache for `name` is
-    missing -- run `python -m report.preprocess.build_cache --run <id>`
-    (from the repo root) to (re)build it."""
+    missing -- run `tdmcalib rebuild-cache --run <id>` to (re)build it.
+    The cache is committed (runs/{calib_run}/cache/), so a fresh clone can
+    render every page without any run's raw outputs."""
     import pandas as pd
 
     frames = []

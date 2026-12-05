@@ -1,0 +1,449 @@
+"""Calibration Scorecard: headline model-vs-target checks for every model
+step, for every calibration run -- report/scorecard.qmd renders it.
+
+Every comparison here calls the same functions the step's own report page
+uses (hhdisag.summarize_vehown, tripgen.hts_trip_rates,
+distribution.hts_intrazonal_shares, modechoice.mode_share_compare,
+assignhwy.vmt_compare / ccs_* / region_speed_summary) or reads a cache that
+already holds both sides (dist_gc_avg, dist_gc_tlf, boardings), so the
+scorecard can't drift from the pages. Tolerances, Practice Guide levels and
+labels, minimum group sizes and sources are data:
+data/scorecard_tolerances.yaml.
+
+build(repo_root, bq_client) -> (scorecard DataFrame, notes). One row per
+calib_run x check x group x period:
+  stage, stage_order, indicator_key, indicator, group, group_order, period,
+  unit, model, target, diff (model - target), measure, score (the value the
+  tolerance judges: signed pct diff, signed share points, or the value
+  itself), status (good / watch / off / small n / not rated / n/a), level (1 / 2),
+  label, source, note (open question from the YAML's `notes`), n
+  (observations behind the group, where counted), page
+  (report page with the detail), model_trips / target_trips (mode shares).
+"""
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yaml
+
+from report import _validation_scripts as vs
+from report.preprocess import assignhwy as ah
+from report.preprocess import distribution as dp
+from report.preprocess import hhdisag as hhp
+from report.preprocess import modechoice as mcp
+from report.preprocess import tripgen as tgp
+
+TOLERANCES_YAML = Path("data/scorecard_tolerances.yaml")
+COUNTY_ORDER = ["Box Elder", "Weber", "Davis", "Salt Lake", "Utah"]
+VOLUME_BANDS = [  # (label, lower bound inclusive) -- Practice Guide 3.2 rule 4
+    ("Under 5k", 0), ("5k to 10k", 5_000), ("10k to 25k", 10_000),
+    ("25k to 50k", 25_000), ("50k and over", 50_000),
+]
+FT_ORDER = ["Freeway", "Expressway", "Principal Arterial", "Minor Arterial", "Collector"]
+PERIOD_ORDER = ["AM", "MD", "PM", "EV"]
+
+COLUMNS = ["calib_run", "stage", "stage_order", "indicator_key", "indicator", "group", "group_order",
+           "period", "unit", "model", "target", "diff", "measure", "score", "status",
+           "level", "label", "source", "note", "n", "page", "model_trips", "target_trips"]
+
+
+def load_tolerances(repo_root: Path) -> dict:
+    return yaml.safe_load((repo_root / TOLERANCES_YAML).read_text(encoding="utf-8"))
+
+
+def limits(key: str, group: str, tolerances: dict) -> dict:
+    """good / watch / source for one check's group (by_group overrides)."""
+    tol = tolerances[key]
+    return {"good": tol["good"], "watch": tol["watch"], "source": tol.get("source", ""),
+            **(tol.get("by_group") or {}).get(group, {})}
+
+
+def not_rated_reason(key: str, group: str, period: str, tolerances: dict):
+    """The reason a group isn't rated (its target data aren't trusted), or
+    None. `not_rated` in the YAML maps a group or period value to the reason;
+    the row keeps its numbers but gets status "not rated"."""
+    reasons = tolerances[key].get("not_rated") or {}
+    return reasons.get(group) or reasons.get(period)
+
+
+def judge(key: str, group: str, model, target, tolerances: dict, n=None):
+    """(measure, score, status) for one row. score is signed (pct diff or
+    share points) except for `value` / `value_min` measures. status compares
+    |score| (or the value) against the group's good / watch limits; a group
+    with fewer than the check's min_n observations is "small n"."""
+    tol = tolerances[key]
+    lim = limits(key, group, tolerances)
+    measure = tol["measure"]
+    if measure == "pct_diff":
+        score = (model - target) / target if target else np.nan
+    elif measure == "share_pts":
+        score = (model - target) * 100
+    else:
+        score = model
+    if score is None or not np.isfinite(score):
+        return measure, np.nan, "n/a"
+    min_n = tol.get("min_n")
+    if min_n and n is not None and np.isfinite(n) and n < min_n:
+        return measure, score, "small n"
+    if measure == "value_min":
+        status = "good" if score >= lim["good"] else "watch" if score >= lim["watch"] else "off"
+    else:
+        size = abs(score) if measure != "value" else score
+        status = "good" if size <= lim["good"] else "watch" if size <= lim["watch"] else "off"
+    return measure, score, status
+
+
+def _rows(df, key, stage, stage_order, indicator, unit, page, tolerances, period="", group_order=None):
+    """df: calib_run, group, model, target (+ optional period / n / *_trips)."""
+    tol = tolerances[key]
+    out = []
+    for r in df.to_dict("records"):
+        n = r.get("n", np.nan)
+        measure, score, status = judge(key, r["group"], r["model"], r["target"], tolerances, n)
+        source = limits(key, r["group"], tolerances)["source"]
+        excused = not_rated_reason(key, r["group"], r.get("period", period), tolerances)
+        if excused and status != "n/a":
+            status, source = "not rated", excused
+        notes = tol.get("notes") or {}
+        note = notes.get(r["group"]) or notes.get(r.get("period", period)) or ""
+        out.append({
+            "calib_run": r["calib_run"], "stage": stage, "stage_order": stage_order,
+            "indicator_key": key, "indicator": indicator, "group": r["group"],
+            "group_order": (group_order or {}).get(r["group"], 99),
+            "period": r.get("period", period), "unit": unit,
+            "model": r["model"], "target": r["target"], "diff": r["model"] - r["target"],
+            "measure": measure, "score": score, "status": status,
+            "level": tol.get("level", 2), "label": tol.get("label", ""),
+            "source": source, "note": note, "n": n, "page": page,
+            "model_trips": r.get("model_trips", np.nan), "target_trips": r.get("target_trips", np.nan),
+        })
+    return out
+
+
+def _order(names):
+    return {n: i for i, n in enumerate(names)}
+
+
+# ---- 0: households by vehicles owned (share of households) -----------------
+_VEH_ORDER = ["0 vehicles", "1 vehicle", "2 vehicles", "3+ vehicles"]
+
+
+def _veh_label(v):
+    return "1 vehicle" if str(v) == "1" else f"{v} vehicles"
+
+
+def households_by_vehicles(repo_root, tol):
+    geo = hhp.vehown_geography(repo_root)
+    mod = hhp.tag_model_vehown(vs.load_cached_per_run(repo_root, "vehown"), geo["taz_mapped"])
+    val = hhp.summarize_vehown(mod, geo["acs_tagged"], None, ["County"])
+    region, county = [], []
+    for run, v in val.groupby("calib_run"):
+        # region = the counties this run's model actually covers
+        hh = v.groupby("County")["Model_HH"].sum()
+        v = v[v["County"].isin(hh[hh > 0].index)]
+        by = v.groupby("VehOwn")[["Model_HH", "ACS_HH"]].sum()
+        for veh, r in (by / by.sum()).iterrows():
+            region.append({"calib_run": run, "group": _veh_label(veh), "model": r["Model_HH"], "target": r["ACS_HH"]})
+        for cty, c in v.groupby("County"):
+            byc = c.groupby("VehOwn")[["Model_HH", "ACS_HH"]].sum()
+            for veh, r in (byc / byc.sum()).iterrows():
+                county.append({"calib_run": run, "group": _veh_label(veh), "period": cty,
+                               "model": r["Model_HH"], "target": r["ACS_HH"]})
+    order = _order(_VEH_ORDER)
+    county_df = pd.DataFrame(county)
+    if len(county_df):  # counties in north-to-south order within each vehicle group
+        county_df["period"] = pd.Categorical(county_df["period"], [c for c in COUNTY_ORDER if c in set(county_df["period"])] +
+                                             sorted(set(county_df["period"]) - set(COUNTY_ORDER)), ordered=True)
+        county_df = county_df.sort_values(["calib_run", "group", "period"])
+        county_df["period"] = county_df["period"].astype(str)
+    return (_rows(pd.DataFrame(region), "households_by_vehicles", "Households & Auto Ownership", 0,
+                  "Households by vehicles owned (share, region) vs ACS 2023", "share",
+                  "0-hhdisag-autoown.html", tol, group_order=order)
+            + _rows(county_df, "households_by_vehicles_county", "Households & Auto Ownership", 0,
+                    "Households by vehicles owned (share, by county) vs ACS 2023", "share",
+                    "0-hhdisag-autoown.html", tol, group_order=order))
+
+
+# ---- 1: trip production rates (trips per household) -----------------------
+def hts_households_by_county(repo_root: Path) -> pd.Series:
+    """Unweighted HTS 2023 households in the model area by 3-digit county FIPS
+    -- the sample behind each county's trip-rate target."""
+    hh = pd.read_csv(repo_root / hhp.HTS_HH_CSV,
+                     usecols=["hh_id", "home_county", "hSUBAREAID_USTMv4", "hh_weight"], low_memory=False)
+    hh = hh[(hh["hSUBAREAID_USTMv4"] == 1) & (hh["hh_weight"] > 0)]
+    return hh.groupby(hh["home_county"] % 1000).size()  # 3-digit county FIPS, like the model's CO_FIPS
+
+
+def trip_rates(repo_root, tol, client):
+    """Region trips per household by purpose (+ 'All'), and each county's
+    trips per household over all purposes, vs HTS 2023."""
+    counties = client.query("SELECT CO_FIPS, CO_NAME FROM `wfrc-modeling-data.prd_boundary.county_geo`").to_dataframe()
+    counties["County"] = counties["CO_NAME"].str.title()
+    hts = tgp.hts_trip_rates(client, counties)
+    hts = hts[hts["Data Source"] == "HTS 2023"]
+    target = hts[hts["County"] == "Region"].set_index("Purpose")["Trips per Household"]
+    target["All"] = target.sum()
+    mod_all = vs.load_cached_per_run(repo_root, "modeled_tripgen")
+    mod = mod_all[mod_all["CO_FIPS"].isna()]  # the preprocessed Region row
+    rows = []
+    for run, m in mod.groupby("calib_run"):
+        rates = m.set_index("Purpose")["Trips per Household"]
+        rates["All"] = rates.sum()
+        for purp in rates.index.intersection(target.index):
+            rows.append({"calib_run": run, "group": purp, "model": rates[purp], "target": target[purp]})
+    order = ["All", "HBW", "HBShp", "HBOth", "HBSch", "NHBW", "NHBNW", "IX"]
+    out = _rows(pd.DataFrame(rows), "trip_rates", "Trip Generation", 1,
+                "Trip productions per household by purpose (region) vs HTS 2023", "trips/HH",
+                "1-tripgen.html", tol, group_order=_order(order))
+
+    # county, all purposes: sum the purposes both sides have for that county
+    names = counties.set_index("CO_FIPS")["County"]
+    n_hh = hts_households_by_county(repo_root)
+    hts_cty = hts[hts["County"] != "Region"]
+    cty_rows = []
+    mod_cty = mod_all[mod_all["CO_FIPS"].notna()].assign(County=lambda d: d["CO_FIPS"].astype(int).map(names))
+    for (run, county, fips), m in mod_cty.groupby(["calib_run", "County", "CO_FIPS"]):
+        t = hts_cty[hts_cty["County"] == county].set_index("Purpose")["Trips per Household"]
+        r = m.set_index("Purpose")["Trips per Household"]
+        purposes = r.index.intersection(t.index)
+        if len(purposes) == 0:
+            continue
+        cty_rows.append({"calib_run": run, "group": county, "model": r[purposes].sum(),
+                         "target": t[purposes].sum(), "n": n_hh.get(int(fips) % 1000, np.nan)})
+    out += _rows(pd.DataFrame(cty_rows), "trip_rates_county", "Trip Generation", 1,
+                 "Trip productions per household, all purposes, by county vs HTS 2023", "trips/HH",
+                 "1-tripgen.html", tol, group_order=_order(COUNTY_ORDER))
+    return out
+
+
+# ---- 2: trip length, trip-length distribution, intrazonal share ------------
+def avg_trip_length(repo_root, tol):
+    d = vs.load_cached_per_run(repo_root, "dist_gc_avg")
+    d = d[(d["Variable"] == "Dist") & d["Purpose"].isin(dp.INTERNAL_TRIP_PURPOSES)]
+    w = d.pivot_table(index=["calib_run", "Purpose"], columns="DataSource", values="AVG_TRIP_LEN").reset_index()
+    w = w.rename(columns={"Purpose": "group", "Model": "model", "Target": "target"}).dropna(subset=["model", "target"])
+    return _rows(w, "avg_trip_length", "Trip Distribution", 2,
+                 "Average trip length by purpose (miles) vs target", "miles",
+                 "2-distribution.html", tol, group_order=_order(dp.INTERNAL_TRIP_PURPOSES))
+
+
+def tlf_coincidence(repo_root, tol):
+    c = dp.tlf_coincidence(vs.load_cached_per_run(repo_root, "dist_gc_tlf"), "Dist")
+    c = c[c["TRIPPURP"].isin(dp.INTERNAL_TRIP_PURPOSES)]
+    d = c.rename(columns={"TRIPPURP": "group", "coincidence": "model"}).assign(target=np.nan)
+    return _rows(d, "tlf_coincidence", "Trip Distribution", 2,
+                 "Trip-length distribution coincidence ratio by purpose (distance) vs target", "ratio",
+                 "2-distribution.html", tol, group_order=_order(dp.INTERNAL_TRIP_PURPOSES))
+
+
+def intrazonal_share(repo_root, tol):
+    obs = dp.hts_intrazonal_shares(dp.hts_internal_trips(repo_root)).set_index("PURP")
+    mod = vs.load_cached_per_run(repo_root, "mod_intra")
+    mod = mod[mod["PURP"].isin(obs.index)]
+    d = pd.DataFrame({"calib_run": mod["calib_run"], "group": mod["PURP"],
+                      "model": mod["pct_intrazonal"] / 100,
+                      "target": mod["PURP"].map(obs["pct_intrazonal"]) / 100,
+                      "n": mod["PURP"].map(obs["records"])})  # unweighted HTS trips behind the target
+    return _rows(d, "intrazonal_share", "Trip Distribution", 2,
+                 "Intrazonal share of trips by purpose vs HTS 2023", "share",
+                 "2-distribution.html", tol, group_order=_order(dp.INTERNAL_TRIP_PURPOSES + ["HBC"]))
+
+
+# ---- 3: mode shares, transit trips & boardings -----------------------------
+_MODE_ROWS = [  # (group label, ModeGroup level key, Mode)
+    ("Non-Motorized", "mnm", "Non-Motorized"),
+    ("Drive Alone", "dasr", "Drive Alone"),
+    ("Shared Ride", "dasr", "Shared Ride"),
+    ("Transit", "at", "Transit"),
+]
+_PURPOSE_ORDER = ["All", "HBW", "HBO", "NHB", "HBC"]
+
+
+def _mode_share_rows(comp):
+    """Share of ALL trips in each (run, Period, TripPurpose): every level's
+    trips over the Motorized/Non-Motorized level's total (the only level
+    whose rows cover every trip)."""
+    totals = comp[comp["ModeGroup"] == mcp.CONFIG_HIERARCHY["mnm"]].groupby(
+        ["calib_run", "Period", "TripPurpose"])[["TripsModel", "TripsObserved"]].sum()
+    rows = []
+    for label, level, mode in _MODE_ROWS:
+        sub = comp[(comp["ModeGroup"] == mcp.CONFIG_HIERARCHY[level]) & (comp["Mode"] == mode)]
+        for r in sub.to_dict("records"):
+            tot = totals.loc[(r["calib_run"], r["Period"], r["TripPurpose"])]
+            if not (tot["TripsModel"] > 0 and tot["TripsObserved"] > 0):
+                continue  # no trips in this purpose x period on one side
+            rows.append({"calib_run": r["calib_run"], "group": label, "Period": r["Period"],
+                         "TripPurpose": r["TripPurpose"],
+                         "model": r["TripsModel"] / tot["TripsModel"], "target": r["TripsObserved"] / tot["TripsObserved"],
+                         "model_trips": r["TripsModel"], "target_trips": r["TripsObserved"]})
+    return pd.DataFrame(rows)
+
+
+def mode_shares(repo_root, tol):
+    comp = mcp.mode_share_compare(vs.load_cached_per_run(repo_root, "tdm_agg"), mcp.observed_mode_trips(repo_root))
+    s = _mode_share_rows(comp)
+    order = _order([r[0] for r in _MODE_ROWS])
+    by_purpose = s[s["Period"] == "DY"].copy()
+    by_purpose["period"] = pd.Categorical(by_purpose["TripPurpose"], _PURPOSE_ORDER, ordered=True)
+    by_purpose = by_purpose.sort_values(["calib_run", "group", "period"])
+    by_purpose["period"] = by_purpose["period"].astype(str)
+    by_period = s[s["TripPurpose"] == "All"].rename(columns={"Period": "period"})
+    return (_rows(by_purpose, "mode_share_purpose", "Mode Choice", 3,
+                  "Mode share of all trips by purpose (daily) vs HTS 2023 + transit OBS 2024", "share",
+                  "3-modechoice.html", tol, group_order=order)
+            + _rows(by_period, "mode_share", "Mode Choice", 3,
+                    "Mode share of all trips by period vs HTS 2023 + transit OBS 2024", "share",
+                    "3-modechoice.html", tol, group_order=order))
+
+
+def transit(repo_root, tol):
+    b = vs.load_cached_per_run(repo_root, "boardings")
+    trips = b[(b["Title"] == "Trips by Hierarchical Mode") & (b["Mode"] == "All")].assign(group="Linked trips (all transit)")
+    boards = b[(b["Title"] == "Boardings by Mode Surveyed") & (b["Mode"] != "Core Bus")].copy()
+    boards["group"] = np.where(boards["Mode"] == "All", "Boardings (all transit)", "Boardings: " + boards["Mode"])
+    d = pd.concat([trips, boards])[["calib_run", "group", "Model", "Target"]].rename(columns={"Model": "model", "Target": "target"})
+    order = ["Linked trips (all transit)", "Boardings (all transit)"] + [
+        f"Boardings: {m}" for m in ["Local Bus", "Express Bus", "BRT", "LRT", "CRT"]]
+    return _rows(d, "transit_trips_boardings", "Mode Choice", 3,
+                 "Transit linked trips and boardings by mode vs OBS 2024", "trips",
+                 "3-modechoice.html", tol, group_order=_order(order))
+
+
+# ---- 4: VMT, CCS volumes / %RMSE / time of day, speeds ---------------------
+def vmt(repo_root, tol):
+    seg = ah._build_seg_shp(repo_root)[["SEGID", "FAC_WDAVG"]]
+    seg["SEGID"] = seg["SEGID"].astype(str)
+    fac = seg.drop_duplicates("SEGID").set_index("SEGID")["FAC_WDAVG"]
+    out, _ = ah.vmt_compare(vs.load_cached_per_run(repo_root, "segid_summary"), fac,
+                            repo_root / "report" / ah.PATH_IN_VMT_TARGETS)
+    out = out[(out["FTCLASS"] == "All Roadways") & (out["vehType"] == "All") & (out["ClassLevel"] == "FTCLASS")]
+    d = out.rename(columns={"County": "group", "VMT_Mod": "model", "VMT_Target": "target"}).dropna(subset=["target"])
+    return _rows(d, "vmt", "Highway Assignment", 4,
+                 "VMT by county, all roadways and vehicles (AADT basis) vs HPMS", "VMT",
+                 "4-assignhwy.html", tol, group_order=_order(COUNTY_ORDER + ["Region"]))
+
+
+def _volume_band(v):
+    label = VOLUME_BANDS[0][0]
+    for name, lo in VOLUME_BANDS:
+        if v >= lo:
+            label = name
+    return label
+
+
+def ccs(repo_root, tol):
+    bridge = ah._build_bridge(repo_root, override_615=False)  # same matching as the page's CCS table
+    seg = ah.ccs_segment_compare(ah.ccs_period_targets(repo_root, bridge), vs.load_cached_per_run(repo_root, "mod_tidy"))
+    # daily, all vehicles: one row per counted segment
+    daily = seg.groupby(["calib_run", "MATCHED_SEGID", "COUNTY_NAME", "FTCLASS"], as_index=False, dropna=False)[
+        ["TARGET", "MODELED"]].sum()
+    daily["BAND"] = daily["TARGET"].map(_volume_band)
+
+    def summary(df, by, group=None):
+        s = ah.ccs_summary(df, ["calib_run"] + ([by] if by else []))
+        s = s.rename(columns={by: "group"}) if by else s.assign(group=group)
+        return s.rename(columns={"Segments": "n"})
+
+    rows = []
+    # Level 1: functional class + all stations (volume), volume band + all stations (%RMSE)
+    cls = pd.concat([summary(daily, "FTCLASS"), summary(daily, None, group="All stations")], ignore_index=True)
+    rows += _rows(cls.rename(columns={"Mod_Total": "model", "Tgt_Total": "target"}), "ccs_volume_class",
+                  "Highway Assignment", 4, "CCS count-station daily volume by functional class vs counts", "vehicles",
+                  "4-assignhwy.html", tol, group_order=_order(FT_ORDER + ["All stations"]))
+    band = pd.concat([summary(daily, "BAND"), summary(daily, None, group="All stations")], ignore_index=True)
+    rows += _rows(band.assign(model=band["Percent_RMSE"], target=np.nan), "ccs_pct_rmse_band",
+                  "Highway Assignment", 4, "CCS count-station %RMSE by observed daily volume band", "%RMSE",
+                  "4-assignhwy.html", tol, group_order=_order([b[0] for b in VOLUME_BANDS] + ["All stations"]))
+    # Level 1: time of day -- each period's share of daily volume over all stations
+    per = seg.groupby(["calib_run", "PERIOD"], as_index=False)[["TARGET", "MODELED"]].sum()
+    day = per.groupby("calib_run")[["TARGET", "MODELED"]].transform("sum")
+    tod = pd.DataFrame({"calib_run": per["calib_run"], "group": per["PERIOD"],
+                        "model": per["MODELED"] / day["MODELED"], "target": per["TARGET"] / day["TARGET"]})
+    rows += _rows(tod, "tod_share", "Highway Assignment", 4,
+                  "Share of daily count-station volume by period vs counts", "share",
+                  "4-assignhwy.html", tol, group_order=_order(PERIOD_ORDER))
+    # Level 2: county (volume and %RMSE)
+    cty = pd.concat([summary(daily[daily["COUNTY_NAME"].isin(COUNTY_ORDER)], "COUNTY_NAME"),
+                     summary(daily, None, group="Region")], ignore_index=True)
+    order = _order(COUNTY_ORDER + ["Region"])
+    rows += _rows(cty.rename(columns={"Mod_Total": "model", "Tgt_Total": "target"}), "ccs_volume",
+                  "Highway Assignment", 4, "CCS count-station daily volume by county vs counts", "vehicles",
+                  "4-assignhwy.html", tol, group_order=order)
+    rows += _rows(cty.assign(model=cty["Percent_RMSE"], target=np.nan), "ccs_pct_rmse",
+                  "Highway Assignment", 4, "CCS count-station %RMSE by county (daily, per segment)", "%RMSE",
+                  "4-assignhwy.html", tol, group_order=order)
+    return rows
+
+
+def speeds(repo_root, tol):
+    s = ah.region_speed_summary(ah.xx_speeds(vs.load_cached_per_run(repo_root, "xx")))
+    s = s.rename(columns={"Period": "group", "modMean": "model", "obsMean": "target"})
+    s["group"] = s["group"].replace({"ALL": "All day"})
+    return _rows(s, "speeds", "Highway Assignment", 4,
+                 "Average O-D travel speed by period (mph) vs Google 2023", "mph",
+                 "4-assignhwy.html", tol, group_order=_order(PERIOD_ORDER + ["All day"]))
+
+
+def build(repo_root: Path, bq_client=None):
+    """All checks for every available run. A failing check (missing cache, no
+    BigQuery client) is skipped with a note, not fatal."""
+    tol = load_tolerances(repo_root)
+
+    def need_client():
+        raise RuntimeError("no BigQuery client")
+
+    steps = [
+        ("Households by vehicles owned", lambda: households_by_vehicles(repo_root, tol)),
+        ("Trip production rates", lambda: trip_rates(repo_root, tol, bq_client) if bq_client is not None else need_client()),
+        ("Average trip length", lambda: avg_trip_length(repo_root, tol)),
+        ("Trip-length coincidence ratio", lambda: tlf_coincidence(repo_root, tol)),
+        ("Intrazonal share", lambda: intrazonal_share(repo_root, tol)),
+        ("Mode shares", lambda: mode_shares(repo_root, tol)),
+        ("Transit trips and boardings", lambda: transit(repo_root, tol)),
+        ("VMT by county", lambda: vmt(repo_root, tol)),
+        ("Count-station volumes", lambda: ccs(repo_root, tol)),
+        ("Speeds by period", lambda: speeds(repo_root, tol)),
+    ]
+    rows, notes = [], []
+    for name, fn in steps:
+        try:
+            rows += fn()
+        except Exception as e:  # keep the rest of the scorecard
+            notes.append(f"{name}: skipped ({type(e).__name__}: {e})")
+    return pd.DataFrame(rows, columns=COLUMNS), notes
+
+
+ROW_KEY = ["indicator_key", "group", "period"]
+
+
+def with_previous(df: pd.DataFrame, run_order: list, tolerances: dict, deadband: float = 0.1) -> pd.DataFrame:
+    """Add prev_run / prev_score / prev_status: the same check row in the
+    closest earlier run (in run_order) that has it, and `trend` -- "better",
+    "worse" or "same" by how far the score sits from zero (for `value`
+    measures, the value itself, lower better; for `value_min`, higher
+    better), "new" when no earlier run has the row. A change smaller than
+    `deadband` x the row's `good` tolerance is "same", so rounding-level
+    wiggles don't read as progress or slippage."""
+    rank = {r: i for i, r in enumerate(run_order)}
+    out = df.assign(_rank=df["calib_run"].map(rank)).sort_values("_rank", kind="stable")
+    g = out.groupby(ROW_KEY, sort=False, dropna=False)
+    out["prev_run"] = g["calib_run"].shift()
+    out["prev_score"] = g["score"].shift()
+    out["prev_status"] = g["status"].shift()
+    measure = out["measure"].to_numpy()
+    # "badness": larger = further from target
+    size = np.where(measure == "value", out["score"],
+                    np.where(measure == "value_min", -out["score"], out["score"].abs()))
+    prev_size = np.where(measure == "value", out["prev_score"],
+                         np.where(measure == "value_min", -out["prev_score"], out["prev_score"].abs()))
+    band = deadband * np.array([abs(limits(k, gr, tolerances)["good"])
+                                for k, gr in zip(out["indicator_key"], out["group"])], dtype=float)
+    size = size.astype(float)
+    prev_size = prev_size.astype(float)
+    with np.errstate(invalid="ignore"):
+        trend = np.where(out["prev_run"].isna() | np.isnan(prev_size) | np.isnan(size), "new",
+                         np.where(np.abs(size - prev_size) < band, "same",
+                                  np.where(size < prev_size, "better", "worse")))
+    out["trend"] = trend
+    return out.drop(columns="_rank").sort_index()

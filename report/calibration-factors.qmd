@@ -1,0 +1,147 @@
+---
+title: Calibration Factors
+execute:
+    echo: false
+    message: false
+    warning: false
+---
+
+```{python}
+#| include: false
+# Effective calibration factor values per run: the run's own
+# general_parameter_overrides value, else the default in effect for it (the
+# TDM's GeneralParameters.block at the commit the run used, read via git, or
+# custom-tdm-scripts/CustomGeneralParameters.block for custom parameters).
+# See report/preprocess/calib_factors.py.
+import sys
+from pathlib import Path
+
+sys.path.insert(0, ".")
+import _validation_scripts as vs
+
+sys.path.insert(0, "..")  # repo root, for report.preprocess
+from report.preprocess import calib_factors as cf
+
+repo_root = Path("..")
+calib_runs = vs.list_available_runs(repo_root)
+cf_df = cf.build(repo_root.resolve(), calib_runs)
+cf_df = cf_df.astype(object).where(cf_df.notna(), None)  # NaN -> null for OJS
+```
+
+```{python}
+ojs_define(cfData=cf_df, cfRuns=calib_runs)
+```
+
+{{< include _calib_run_selector.qmd >}}
+{{< include _chart_theme.qmd >}}
+
+The value of every calibration factor in each run. A run's value is its own override (`general_parameter_overrides` in `calib-set-configs/<run>.yaml`) when it sets one. Otherwise it's the default in effect for that run: the TDM's `GeneralParameters.block` at the TDM commit the run used, or `custom-tdm-scripts/CustomGeneralParameters.block` for parameters only the custom scripts read. Calibration-loop settings (`CALIB_MC`, tolerances, iteration counts) are on the [Run Log](../calibration-runs.qmd) instead.
+
+Two other kinds of adjustment live elsewhere:
+
+- Mode choice constants: [Mode Choice](3-modechoice.qmd), constants section.
+- Link speed and capacity factors (SFAC/CFAC) on the master network: listed per run on the [Run Log](../calibration-runs.qmd).
+
+```{ojs}
+//| echo: false
+cfRows = { try { return transpose(cfData) } catch (e) { return [] } }
+cfRun = cfRows.filter(d => d.calib_run === globalCalibRun && d.value != null)
+cfFamilies = [...new Set(d3.sort(cfRows, d => d.family_order).map(d => d.family))]
+fmtFactor = v => v == null ? "–" : d3.format(".4~f")(v)
+sourceTag = s => s === "override"
+  ? htl.html`<span class="cf-src cf-src-over">override</span>`
+  : s ? htl.html`<span class="cf-src">${s}</span>` : htl.html`<span class="cf-muted">not in this TDM version</span>`
+changeCell = d => {
+  if (!d.prev_run) return htl.html`<span class="cf-muted">first run</span>`;
+  if (!d.changed) return htl.html`<span class="cf-muted">same as ${d.prev_run}</span>`;
+  const up = d.value != null && d.prev_value != null && d.value > d.prev_value;
+  return htl.html`<strong>${up ? "↑" : "↓"} from ${fmtFactor(d.prev_value)}</strong> <span class="cf-muted">(${d.prev_run})</span>`;
+}
+```
+
+## Factors in the Selected Run
+
+```{ojs}
+//| echo: false
+viewof cfOnlyVarying = {
+  // a plain labeled checkbox: Inputs.toggle's fixed label width clips this label
+  const box = htl.html`<input type="checkbox" checked>`;
+  const el = htl.html`<label class="cf-toggle">${box} Only factors that differ between runs</label>`;
+  el.value = true;
+  box.oninput = () => { el.value = box.checked; };  // the input event bubbles to el
+  return el;
+}
+```
+
+```{ojs}
+//| echo: false
+cfConstantCount = new Set(cfRun.filter(d => !d.varies).map(d => d.param)).size
+cfRun.length === 0 ? md`*No calibration factors found for ${globalCalibRun}.*` : htl.html`<div>
+  ${cfFamilies.map(fam => {
+    const rows = d3.sort(cfRun.filter(d => d.family === fam && (!cfOnlyVarying || d.varies)), d => d.param);
+    if (rows.length === 0) return "";
+    return htl.html`<h3 class="cf-fam">${fam}</h3>
+    <table class="cf-table"><thead><tr>
+      <th>Factor</th><th class="num">${globalCalibRun}</th><th>Set by</th><th class="num">Default</th><th>Since previous run</th><th>Note</th>
+    </tr></thead><tbody>${rows.map((d, i) => htl.html`<tr class=${d.changed ? "cf-changed" : ""}>
+      <td><code>${d.param}</code></td>
+      <td class="num">${fmtFactor(d.value)}</td>
+      <td>${sourceTag(d.source)}</td>
+      <td class="num">${fmtFactor(d.default)}</td>
+      <td>${changeCell(d)}</td>
+      <td class="cf-note">${d.comment && i > 0 && rows[i - 1].comment === d.comment
+        ? htl.html`<span class="cf-muted">same note as above</span>` : (d.comment ?? "")}</td></tr>`)}</tbody></table>`;
+  })}
+  ${cfOnlyVarying && cfConstantCount ? htl.html`<p class="cf-muted">${cfConstantCount} more factors have the same value in every run. Turn off the toggle to list them.</p>` : ""}
+</div>`
+```
+
+## History Across Runs
+
+Each factor that differs between runs, by run. **Bold with an arrow** marks a change from the previous run; grey values are defaults rather than overrides. The header's run is outlined. Scroll sideways for more runs.
+
+```{ojs}
+//| echo: false
+cfHistory = {
+  const runs = cfRuns.filter(r => cfRows.some(d => d.calib_run === r));
+  const byKey = new Map(cfRows.map(d => [`${d.param}|${d.calib_run}`, d]));
+  return htl.html`<div>${cfFamilies.map(fam => {
+    const params = [...new Set(cfRows.filter(d => d.family === fam && d.varies).map(d => d.param))].sort();
+    if (params.length === 0) return "";
+    return htl.html`<h3 class="cf-fam">${fam}</h3>
+    <div class="cf-scroll"><table class="cf-hist"><thead><tr><th class="cf-sticky">Factor</th>
+      ${runs.map(r => htl.html`<th class=${r === globalCalibRun ? "cf-sel" : ""}>${r}</th>`)}</tr></thead>
+    <tbody>${params.map(p => htl.html`<tr><td class="cf-sticky"><code>${p}</code></td>
+      ${runs.map(r => {
+        const d = byKey.get(`${p}|${r}`);
+        if (!d || d.value == null) return htl.html`<td class=${"cf-muted" + (r === globalCalibRun ? " cf-sel" : "")}>–</td>`;
+        const cls = [d.source === "override" ? "" : "cf-default", d.changed ? "cf-chg" : "", r === globalCalibRun ? "cf-sel" : ""].join(" ");
+        const arrow = d.changed && d.prev_value != null ? (d.value > d.prev_value ? "↑" : "↓") : "";
+        return htl.html`<td class=${cls} title=${`${r}: ${fmtFactor(d.value)} (${d.source || "n/a"})${d.changed ? `, was ${fmtFactor(d.prev_value)} in ${d.prev_run}` : ""}${d.comment ? ` · ${d.comment}` : ""}`}>${arrow}${fmtFactor(d.value)}</td>`;
+      })}</tr>`)}</tbody></table></div>`;
+  })}</div>`;
+}
+```
+
+```{=html}
+<style>
+.cf-fam { font-size: 1.05rem; margin-top: 1.4rem; }
+.cf-toggle { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; }
+.cf-table { border-collapse: collapse; font-size: 0.88rem; margin-bottom: 0.5rem; }
+.cf-table th, .cf-table td { padding: 3px 10px; border-bottom: 1px solid #e7e7e7; text-align: left; vertical-align: top; }
+.cf-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.cf-table tr.cf-changed td { background: #fff7e0; }
+.cf-note { color: #4a4643; font-size: 0.82rem; max-width: 26rem; }
+.cf-muted { color: #6b6662; font-size: 0.85rem; }
+.cf-src { font-size: 0.8rem; color: #6b6662; }
+.cf-src-over { color: #0b0b0b; font-weight: 600; }
+.cf-scroll { overflow-x: auto; max-width: 100%; border: 1px solid #e7e7e7; }
+.cf-hist { border-collapse: separate; border-spacing: 0; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.cf-hist th, .cf-hist td { padding: 2px 7px; border-bottom: 1px solid #efefef; text-align: right; white-space: nowrap; }
+.cf-hist th { font-weight: 600; background: #fafafa; }
+.cf-hist .cf-sticky { position: sticky; left: 0; background: #ffffff; text-align: left; z-index: 1; border-right: 1px solid #e7e7e7; }
+.cf-hist td.cf-default { color: #8a8580; }
+.cf-hist td.cf-chg { font-weight: 700; color: #0b0b0b; background: #fff7e0; }
+.cf-hist .cf-sel { outline: 2px solid #0b0b0b; outline-offset: -2px; }
+</style>
+```

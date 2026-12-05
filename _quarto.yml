@@ -50,12 +50,14 @@ website:
       - index.qmd
       - section: "Reports"
         contents:
+          - report/scorecard.qmd
           - report/0-hhdisag-autoown.qmd
           - report/1-tripgen.qmd
           - report/2-distribution.qmd
           - report/3-modechoice.qmd
           - report/4-assignhwy.qmd
       - calibration-runs.qmd
+      - report/calibration-factors.qmd
       - report/cvm-update.qmd
   navbar:
     # keep the header (and its Calibration Run selector) on screen while

@@ -192,18 +192,15 @@ print(obs_station_stats[cols_to_show])
 # ------------------------------------------------------------------------------
 # B. ANALYZE MODELED DATA (one calibration run at a time)
 # ------------------------------------------------------------------------------
+# See report/preprocess/modelresults.py's load_crt_rider_links (already
+# filtered to Mode 11/12 walk, 80 drive, centroid A < 10000).
+_crt_links = vs.load_cached_per_run(repo_root, "crt_rider_links")
 for _calib_run in calib_runs:
-    _outputs_dir = vs.resolve_latest_run_outputs(repo_root, _calib_run)
-    _in_rider_summary = vs.find_one(_outputs_dir, "*transit_rider_summary_link.csv")
-    print(f"\nLoading Modeled Data ({_calib_run}) from: {_in_rider_summary}")
-    df_model_debug = pd.read_csv(_in_rider_summary)
+    df_model_debug = _crt_links[_crt_links["calib_run"] == _calib_run]
+    print(f"\nModeled Data ({_calib_run}): {len(df_model_debug)} access links")
 
-    # Filter: Mode 11/12 (Walk), 80 (Drive); Centroid (A<10000) -> Station (B in map)
-    model_crt_debug = df_model_debug[
-        (df_model_debug["Mode"].isin([11, 12, 80]))
-        & (df_model_debug["A"] < 10000)
-        & (df_model_debug["B"].isin(station_map.keys()))
-    ].copy()
+    # Centroid -> Station (B in map)
+    model_crt_debug = df_model_debug[df_model_debug["B"].isin(station_map.keys())].copy()
 
     # Map Columns
     model_crt_debug["Station"] = model_crt_debug["B"].map(station_map)

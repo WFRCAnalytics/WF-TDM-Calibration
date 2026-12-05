@@ -36,12 +36,15 @@ uses:
   `report/hidden_runs.txt` are skipped, so a run can stay on disk and in git without
   showing up in any report; remove its line and re-render to bring it back.
 - `resolve_latest_run_outputs(repo_root, calib_run)` — that run's
-  `runs/<calib_run>/` folder (a flat, curated set of model output, sibling of
+  `runs/<calib_run>/` folder, if its latest attempt succeeded (sibling of
   that run's `run_info/` attempt history — see `src/tdmcalib/outputs.py`).
+- `resolve_run_inputs(repo_root, calib_run)` — where that run's full curated outputs
+  live: `runs/<calib_run>/_staging/` (local, gitignored). Only `report/preprocess/`
+  reads from here; report pages read the committed cache.
 - `load_per_run(repo_root, load_fn)` — calls `load_fn(calib_run, outputs_dir)` for
   every available run, tags each result with a `calib_run` column, and concatenates
-  into one DataFrame. This is the pattern every stage report uses to build its modeled
-  side; observed/reference data (HTS, counts, etc.) is loaded once and is *not* tagged
+  into one DataFrame. Report pages no longer use it directly (they read the cache via
+  `load_cached_per_run()`); observed/reference data (HTS, counts, etc.) is loaded once and is *not* tagged
   with `calib_run` — it rides along on the modeled side of a merge rather than being a
   merge key, so it's legitimately duplicated across every run's rows without
   corruption.
@@ -70,9 +73,20 @@ of the render's critical path:
   data-loading logic extracted from the matching `.qmd`'s old `_load_*` functions —
   `load_fn(calib_run, outputs_dir, repo_root) -> DataFrame`.
 - `report/preprocess/build_cache.py` — `python -m report.preprocess.build_cache --run C50`
-  builds every registered dataset for one calibration run, writing
-  `runs/<calib_run_id>/cache/<name>.parquet` (gitignored — a disposable build accelerator,
-  always reproducible from `runs/<calib_run_id>/`, never a source of truth).
+  (or `tdmcalib rebuild-cache --run C50`) builds every registered dataset for one
+  calibration run, writing `runs/<calib_run_id>/cache/<name>.parquet`. It reads the run's
+  full curated outputs from `runs/<calib_run_id>/_staging/` (via
+  `_validation_scripts.resolve_run_inputs()`).
+- **The cache is what's committed, not the raw outputs.** `_staging/` (skims, trip tables,
+  large summaries — ~1.25 GB per run) is gitignored and stays on the machine that curated
+  the run, plus a copy under `config/local.yaml`'s `raw_archive_dir` if set. The committed
+  cache is a few MB per run, and every report page reads only that, so a fresh clone
+  renders every page without any raw outputs. The flip side: a new or changed loader can
+  only be applied to a past run where its staging folder (or archive copy) still exists —
+  `tdmcalib rebuild-cache --run <id>` restores it from the archive automatically when the
+  local copy is gone. A small set of human-readable reference CSVs (`config/framework.yaml`'s
+  `outputs.commit`: RegionShares, TLF, district summaries, screenlines, `mc_*.csv`) is also
+  committed in `runs/<calib_run_id>/` for quick diffs between runs.
 - `tdmcalib.postprocess.build_report_cache()` shells out to that CLI automatically, right
   after a run's outputs are curated and **before** the report re-renders (so the fresh
   cache exists by render time) — see `src/tdmcalib/execution.py`. Failure is recorded on
@@ -102,6 +116,61 @@ those two modules (`report/preprocess/distribution.py`,
 loader that needs it recomputing it independently rather than restructuring
 `build_cache.py`'s flat loader registry into a dependency graph -- same tradeoff as
 `report/preprocess/modechoice.py`'s `_load_observed_data()`.
+
+## Calibration Scorecard
+
+`scorecard.qmd` (first under Reports) gathers the headline model-vs-target checks from
+every step:
+
+- households by vehicles owned;
+- trip production rates;
+- average trip length;
+- mode share by period, plus transit trips and boardings;
+- VMT, CCS volume and %RMSE by county;
+- speeds by period.
+
+It rates each check Good / Watch / Off for the selected run and shows each check's
+history across runs. The numbers come from `preprocess/scorecard.py`, which calls the
+same `preprocess/` functions the step pages call (`hhdisag.summarize_vehown`,
+`tripgen.hts_trip_rates`, `modechoice.mode_share_compare`,
+`assignhwy.vmt_compare` / `ccs_*`, ...), so the two can't drift. When a step page
+changes how it compares model to target, change the shared function, not the page.
+
+The tolerances are data, in `data/scorecard_tolerances.yaml`. Each check also carries:
+
+- its Practice Guide level (1 = Validation Report body, 2 = appendix);
+- its comparison label (all are "calibration check" today);
+- a minimum group size (smaller groups show "n too small" instead of a status);
+- the source of its tolerance: FHWA 1997 / 2010 manual, FDOT 2008 standards, or WFRC judgment where nothing is published.
+
+**What goes on the scorecard:** every Level 1 check in the Practice Guide's
+3.2 table, plus any Level 2 check that is an active calibration target (e.g.
+CCS by county for SFAC/CFAC, mode share by period for the MC constants).
+Other detail stays on the step pages. Each check's level is copied from the
+guide's table, not chosen per check.
+
+The page's **Validation Headline** section lists only the Level 1 checks, one line each. It is
+labeled a draft unless the selected run is a release's adopted run (`release:` in its YAML).
+Commit tolerance changes before judging results against them; git history is the change log
+the Practice Guide (2.3) asks for. To add a check, write a function in `scorecard.py`, add it
+to `build()`, and give it an entry in the YAML. Trip rates need BigQuery; without credentials that check is skipped, and the page
+says so.
+
+## Calibration Factors
+
+`report/calibration-factors.qmd` lists every calibration factor's effective
+value per run (`report/preprocess/calib_factors.py`). A run's value is its own
+`general_parameter_overrides` entry when its YAML sets one. Otherwise it is the
+default in effect for that run: the TDM's `GeneralParameters.block` at the
+commit the run used (`metadata.source_commit`, read via git, never the
+checked-out `tdm/`), or `custom-tdm-scripts/CustomGeneralParameters.block` for
+custom-only parameters. The Note column is the override line's own YAML
+comment, else the comment paragraph directly above it, so a comment written
+there shows up on the page. Calibration-loop settings (`CALIB_*`,
+`NUM_CALIB_*`) are left to the Run Log. Families are the regex list `FAMILIES`
+at the top of the module; a new kind of factor lands in "Other calibration
+factors" until it gets its own entry. The page reads YAML and git directly and
+has no cache, so it needs no rebuild, only a re-render.
 
 ## Adding a new calibration run
 

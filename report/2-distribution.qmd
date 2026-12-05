@@ -18,6 +18,8 @@ from pathlib import Path
 
 sys.path.insert(0, ".")
 import _validation_scripts as vs
+sys.path.insert(0, "..")  # repo root, for report.preprocess (shared with report/scorecard.qmd)
+from report.preprocess import distribution as dp
 
 repo_root = Path("..")
 calib_runs = vs.list_available_runs(repo_root)
@@ -66,7 +68,8 @@ dfObsModelMerge = vs.load_cached_per_run(repo_root, "dist_gc_tlf")
 ### Average Trip Length
 
 ```{python}
-internalTripPurposes = ['HBW','HBShp','HBOth','HBSch_Pr','HBSch_Sc','NHBW','NHBNW','LT','MD','HV']
+# shared with report/scorecard.qmd (report/preprocess/distribution.py)
+internalTripPurposes = list(dp.INTERNAL_TRIP_PURPOSES)
 # II_MD_Adj/II_HV_Adj excluded -- no longer modeled (the raw model output
 # has never had these tabs; only the static observed/target comparison file
 # does -- see config/framework.yaml's PA_AllPurp_GRAVITY.MTX tabs comment).
@@ -576,47 +579,10 @@ Plot.plot({
 # ------------------------------------------------ #
 # Calcualte Observed Intrazonal Trip Percentages   #
 # ------------------------------------------------ #
-# read in hts trip table, filter to WF model area, calculate purpose
-hts_trips = pd.read_csv(config_paths["hts_trips_path"], low_memory=False)
-hts_trips = hts_trips[(hts_trips['pSUBAREAID']==1) & (hts_trips['aSUBAREAID']==1)]
-hts_trips['PURP'] = np.where(
-    hts_trips['PURP7_t'] == 'HBSch',
-    np.where(
-        hts_trips['HBSch_lev'] == 'primary',
-        'HBSch_Pr',
-        np.where(
-            hts_trips['HBSch_lev'] == 'secondary',
-            'HBSch_Sc',
-            pd.NA
-        )
-    ),
-    hts_trips['PURP7_t']
-)
-
-# filter out na and select columns
-hts_trips = hts_trips[~hts_trips['PURP'].isna()]
-hts_trips = hts_trips[hts_trips['trip_weight'] > 0]
-hts_trips = hts_trips[['linked_trip_id','PURP','pCO_TAZID_USTMv4','aCO_TAZID_USTMv4','trip_weight']]
-
-# flag intrazonal trips
-hts_trips['is_intra'] = (hts_trips['pCO_TAZID_USTMv4'] == hts_trips['aCO_TAZID_USTMv4'])
-
-# weighted totals by purpose
-obs_intra = (
-    hts_trips
-        .assign(
-            intra_wt = lambda x: np.where(x['is_intra'], x['trip_weight'], 0)
-        )
-        .groupby('PURP', as_index=False)
-        .agg(
-            total_trips_wt=('trip_weight', 'sum'),
-            intra_trips_wt=('intra_wt', 'sum')
-        )
-)
-
-# percent intrazonal
-obs_intra['pct_intrazonal'] = (100 * obs_intra['intra_trips_wt'] / obs_intra['total_trips_wt'])
-obs_intra = obs_intra[['PURP','pct_intrazonal']]
+# HTS 2023 trips inside the model area, and their weighted intrazonal share by
+# purpose -- report/preprocess/distribution.py (shared with report/scorecard.qmd)
+hts_trips = dp.hts_internal_trips(repo_root)
+obs_intra = dp.hts_intrazonal_shares(hts_trips)[['PURP','pct_intrazonal']]
 ```
 
 

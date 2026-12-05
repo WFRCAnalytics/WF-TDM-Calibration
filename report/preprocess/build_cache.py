@@ -13,6 +13,7 @@ locally without a full `tdmcalib run`:
 """
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -35,6 +36,7 @@ LOADERS = {
     "mc_const_iter": modechoice.load_mc_const_iter,
     "mc_convergence": modechoice.load_mc_convergence,
     "crt_model": modelresults.load_crt_model,
+    "crt_rider_links": modelresults.load_crt_rider_links,
     "dist_gc_avg": distribution.load_dist_gc_avg,
     "dist_gc_tlf": distribution.load_dist_gc_tlf,
     "mod_intra": distribution.load_mod_intra,
@@ -47,6 +49,9 @@ LOADERS = {
     "sfac_cfac": assignhwy.load_sfac_cfac,
     "seg_detail": assignhwy.load_seg_detail,
     "xx": assignhwy.load_xx,
+    "segid_summary": assignhwy.load_segid_summary,
+    "screenline_model": assignhwy.load_screenline_model,
+    "screenline_lookup": assignhwy.load_screenline_lookup,
 }
 
 # name -> loader(repo_root) -> DataFrame. Calib_run-INdependent -- built once
@@ -56,6 +61,21 @@ LOADERS = {
 GLOBAL_LOADERS = {
     "ccs_base": assignhwy.load_ccs_base,
 }
+
+
+def _write_parquet(df, path: Path) -> None:
+    """Write to a temp file beside `path`, then os.replace() it in. On
+    Windows another process that has read the old file can keep it
+    memory-mapped, so truncating it in place fails ("[Errno 22] Invalid
+    argument" / "user-mapped section open") while a rename over it works.
+    The temp name carries the pid so two concurrent builds (each rewrites
+    runs/_global/cache) don't write the same temp file."""
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    try:
+        df.to_parquet(tmp, index=False)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def build(repo_root: Path, calib_run_id: str, only: list = None) -> dict:
@@ -68,7 +88,7 @@ def build(repo_root: Path, calib_run_id: str, only: list = None) -> dict:
     so one bad/changed dataset doesn't stop the others from building.
     `only` limits the per-run side to those dataset names (e.g. the mc_*
     datasets after `tdmcalib collect-mc-constants`)."""
-    outputs_dir = vs.resolve_latest_run_outputs(repo_root, calib_run_id)
+    outputs_dir = vs.resolve_run_inputs(repo_root, calib_run_id)
     cache_dir = repo_root / "runs" / calib_run_id / "cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
 
@@ -78,7 +98,7 @@ def build(repo_root: Path, calib_run_id: str, only: list = None) -> dict:
             continue
         try:
             df = load_fn(calib_run_id, outputs_dir, repo_root)
-            df.to_parquet(cache_dir / f"{name}.parquet", index=False)
+            _write_parquet(df, cache_dir / f"{name}.parquet")
             results[name] = "ok"
         except Exception as e:  # noqa: BLE001 -- one dataset's failure shouldn't stop the rest
             results[name] = f"failed: {e}"
@@ -97,7 +117,7 @@ def build_global(repo_root: Path) -> dict:
     for name, load_fn in GLOBAL_LOADERS.items():
         try:
             df = load_fn(repo_root)
-            df.to_parquet(cache_dir / f"{name}.parquet", index=False)
+            _write_parquet(df, cache_dir / f"{name}.parquet")
             results[name] = "ok"
         except Exception as e:  # noqa: BLE001 -- one dataset's failure shouldn't stop the rest
             results[name] = f"failed: {e}"

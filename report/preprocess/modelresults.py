@@ -58,3 +58,12 @@ def load_crt_model(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.Dat
     return df_model_plot[
         ["Stop_Name", "access_dist", "access_time", "boarding_weight", "Ac_Mode2_Model"]
     ]
+
+
+def load_crt_rider_links(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.DataFrame:
+    """Access links into stations from transit_rider_summary_link.csv
+    (Mode 11/12 walk, 80 drive; centroid A < 10000) -- the only rows
+    7-modelresults.qmd's CRT debug cell uses, instead of the ~20 MB file."""
+    df = pd.read_csv(vs.find_one(outputs_dir, "*transit_rider_summary_link.csv"))
+    df = df[df["Mode"].isin([11, 12, 80]) & (df["A"] < 10000)]
+    return df[["A", "B", "Mode", "FromSkim_CRT"]].reset_index(drop=True)

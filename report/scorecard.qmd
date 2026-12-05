@@ -1,0 +1,430 @@
+---
+title: Calibration Scorecard
+execute:
+    echo: false
+    message: false
+    warning: false
+---
+
+```{python}
+#| include: false
+# Headline model-vs-target indicators for every model step, for every
+# calibration run. The numbers come from report/preprocess/scorecard.py,
+# which calls the same functions the step pages use, so the scorecard and the
+# pages can't disagree. Tolerances: data/scorecard_tolerances.yaml.
+import sys
+from pathlib import Path
+
+
+sys.path.insert(0, ".")
+import _validation_scripts as vs
+
+sys.path.insert(0, "..")  # repo root, for report.preprocess
+from report.preprocess import scorecard as sc
+
+repo_root = Path("..")
+calib_runs = vs.list_available_runs(repo_root)
+
+# The trip-rate targets (HTS 2023) come from BigQuery, as on the Trip
+# Generation page. Without credentials the trip-rate rows are skipped (noted
+# on the page) and everything else still renders.
+try:
+    sys.path.insert(0, "../../Resources/2-Python/global-functions")
+    import BigQuery
+    bq_client = BigQuery.getBigQueryClient_Confidential2023UtahHTS()
+except Exception:  # noqa: BLE001
+    bq_client = None
+
+sc_tol = sc.load_tolerances(repo_root.resolve())
+sc_df, sc_notes = sc.build(repo_root.resolve(), bq_client)
+sc_df = sc.with_previous(sc_df, calib_runs, sc_tol)
+sc_df = sc_df.astype(object).where(sc_df.notna(), None)  # NaN -> null for OJS
+```
+
+```{python}
+ojs_define(scData=sc_df, scRunOrder=calib_runs, scTol=sc_tol, scNotes=sc_notes,
+           scReleases=vs.run_releases(repo_root, calib_runs))
+```
+
+{{< include _calib_run_selector.qmd >}}
+{{< include _chart_theme.qmd >}}
+
+One page with the headline model-vs-target checks from every model step, for the calibration run picked in the header, and how each check has moved across runs. Each check is rated against a tolerance:
+
+- **✓ Good** is within the tolerance.
+- **▲ Watch** is past it but inside a wider band.
+- **✕ Off** is beyond that band.
+- **· n too small** means the group has too few observations (count stations or survey records) to rate. Its value is shown without a status.
+- **○ not rated** means the target data for that group aren't trusted (e.g. the 2023 survey's college trips). Hover the status for the reason.
+
+Percent differences are (model − target) ÷ target. Share differences are model share minus target share, in percentage points. Each check is **Level 1** (the body of the Validation Report) or **Level 2** (its appendix), following the Practice Guide. The tolerances, levels, minimum group sizes and the source of each tolerance are in `data/scorecard_tolerances.yaml`. Each check's table links to its step page for the detail.
+
+```{ojs}
+//| echo: false
+scRows = { try { return transpose(scData) } catch (e) { return [] } }
+scRun = scRows.filter(d => d.calib_run === globalCalibRun)
+scRunsWithData = scRunOrder.filter(r => scRows.some(d => d.calib_run === r))
+
+statusInfo = ({
+  good:  {glyph: "✓", label: "Good",  fill: "#0aac23", ink: "#ffffff"},
+  watch: {glyph: "▲", label: "Watch", fill: "#fbb315", ink: "#0b0b0b"},
+  off:   {glyph: "✕", label: "Off",   fill: "#dc3c3d", ink: "#ffffff"},
+  "small n": {glyph: "·", label: "n too small", fill: "#d8d7d6", ink: "#0b0b0b"},
+  "not rated": {glyph: "○", label: "not rated", fill: "#d8d7d6", ink: "#0b0b0b"},
+  "n/a": {glyph: "–", label: "n/a",   fill: "#d8d7d6", ink: "#0b0b0b"}
+})
+statusOrder = ["good", "watch", "off", "small n", "not rated", "n/a"]
+
+shortIndicator = ({
+  households_by_vehicles: "Households",
+  households_by_vehicles_county: "Households (county)",
+  trip_rates: "Trip rate",
+  trip_rates_county: "Trip rate (county)",
+  avg_trip_length: "Trip length",
+  tlf_coincidence: "Length coincidence",
+  intrazonal_share: "Intrazonal",
+  mode_share_purpose: "Mode share (purpose)",
+  mode_share: "Mode share (period)",
+  transit_trips_boardings: "Transit",
+  vmt: "VMT",
+  ccs_volume_class: "CCS volume (class)",
+  ccs_pct_rmse_band: "CCS %RMSE (band)",
+  tod_share: "Time of day",
+  ccs_volume: "CCS volume (county)",
+  ccs_pct_rmse: "CCS %RMSE (county)",
+  speeds: "Speed"
+})
+
+// good / watch / source for one check's group -- scorecard.py's limits()
+limitsFor = (key, group) => {
+  const t = scTol[key] ?? {};
+  return {good: t.good, watch: t.watch, source: t.source, ...((t.by_group ?? {})[group] ?? {})};
+}
+fmtLimit = (measure, v) => v == null ? "–"
+  : measure === "pct_diff" ? `±${d3.format(".0f")(v * 100)}%`
+  : measure === "share_pts" ? `±${v} pts`
+  : measure === "value" ? `≤ ${d3.format(".0f")(v * 100)}%`
+  : `≥ ${d3.format(".0f")(v * 100)}%`
+tolText = (key, group) => {
+  const t = scTol[key], l = limitsFor(key, group);
+  return `Good ${fmtLimit(t.measure, l.good)}, Watch ${fmtLimit(t.measure, l.watch)}`;
+}
+// how far past its Good limit a row sits (0 = on target) -- for "furthest from target"
+badness = d => {
+  const l = limitsFor(d.indicator_key, d.group);
+  if (d.score == null || !l.good) return -1;
+  return d.measure === "value_min" ? (l.good - d.score) / l.good
+    : d.measure === "value" ? d.score / l.good : Math.abs(d.score) / l.good;
+}
+statusRank = ({off: 3, watch: 2, good: 1, "small n": 0, "not rated": 0, "n/a": -1})
+
+fmtValue = (unit, v) => v == null ? "–"
+  : (unit === "share" || unit === "%RMSE") ? d3.format(".1%")(v)
+  : unit === "ratio" ? d3.format(".1%")(v)
+  : (unit === "trips/HH" || unit === "miles") ? d3.format(".2f")(v)
+  : unit === "mph" ? d3.format(".1f")(v)
+  : d3.format(",.0f")(v)
+
+fmtScore = (measure, s) => s == null ? "–"
+  : measure === "pct_diff" ? d3.format("+.1%")(s)
+  : measure === "share_pts" ? `${d3.format("+.1f")(s)} pts`
+  : d3.format(".1%")(s)
+
+rowLabel = d => [d.group, d.period].filter(Boolean).join(" · ")
+
+statusBadge = (s, title) => {
+  const i = statusInfo[s] ?? statusInfo["n/a"];
+  return htl.html`<span class="sc-status" title=${title ?? ""}><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${i.label}</span>`;
+}
+levelTag = level => htl.html`<span class="sc-level sc-level-${level}">Level ${level}</span>`
+
+trendCell = d => {
+  if (d.trend === "new" || !d.prev_run) return htl.html`<span class="sc-muted">first run</span>`;
+  const prev = statusInfo[d.prev_status]?.label ?? d.prev_status;
+  const arrow = {better: "↑ better", worse: "↓ worse", same: "= same"}[d.trend];
+  return htl.html`<span class="sc-trend sc-${d.trend}">${arrow}</span> <span class="sc-muted">vs ${d.prev_run} (${prev}, ${fmtScore(d.measure, d.prev_score)})</span>`;
+}
+
+stageTable = stage => {
+  const rows = scRun.filter(d => d.stage === stage);
+  if (rows.length === 0) return htl.html`<p class="sc-muted"><em>No ${stage.toLowerCase()} indicators for ${globalCalibRun}.</em></p>`;
+  const indicators = d3.groups(rows, d => d.indicator_key);
+  return htl.html`<table class="sc-table">
+    <thead><tr><th>Check</th><th class="num">Model</th><th class="num">Target</th><th class="num">Difference</th><th>Status</th><th>Since previous run</th></tr></thead>
+    <tbody>${indicators.flatMap(([key, rs]) => [
+      htl.html`<tr class="sc-ind"><td colspan="6">${levelTag(rs[0].level)} ${rs[0].indicator} <a href="${rs[0].page}">details →</a>
+        <div class="sc-tol">${tolText(key, null)}${(scTol[key]?.by_group) ? " (some groups differ; hover a status)" : ""} · ${scTol[key]?.source ?? ""}</div></td></tr>`,
+      ...d3.sort(rs, d => d.group_order, d => d.period).map(d => htl.html`<tr>
+        <td>${rowLabel(d)}${d.n != null ? htl.html` <span class="sc-muted">(n = ${d3.format(",")(d.n)})</span>` : ""}${d.note ? htl.html`<div class="sc-note">${d.note}</div>` : ""}</td>
+        <td class="num">${fmtValue(d.unit, d.model)}</td>
+        <td class="num">${d.measure.startsWith("value") ? "–" : fmtValue(d.unit, d.target)}</td>
+        <td class="num">${fmtScore(d.measure, d.score)}</td>
+        <td>${statusBadge(d.status, `${tolText(d.indicator_key, d.group)} · ${limitsFor(d.indicator_key, d.group).source ?? ""}`)}</td>
+        <td>${trendCell(d)}</td></tr>`)
+    ])}</tbody></table>`;
+}
+
+// Status of every check in this step, across every run with results; the
+// header's run is outlined. Each cell carries the status glyph as well as its
+// color, and hovering shows the numbers.
+stageHistory = stage => {
+  const rows = scRows.filter(d => d.stage === stage);
+  if (rows.length === 0) return htl.html``;
+  const label = d => `${shortIndicator[d.indicator_key] ?? d.indicator_key} · ${rowLabel(d)}`;
+  // indicators in the order scorecard.py lists them, then groups in their own order
+  const keyOrder = [...new Set(rows.map(d => d.indicator_key))];
+  const yDomain = d3.sort(d3.groups(rows, label),
+    ([, rs]) => keyOrder.indexOf(rs[0].indicator_key), ([, rs]) => rs[0].group_order,
+    ([, rs]) => rs[0].period, ([k]) => k).map(([k]) => k);
+  const runs = scRunsWithData;
+  const cell = 16;
+  return Plot.plot({
+    width: 240 + runs.length * cell,
+    height: 60 + yDomain.length * cell,
+    marginLeft: 230, marginTop: 50, marginBottom: 10,
+    x: {domain: runs, axis: "top", tickRotate: -90, label: null, tickSize: 0},
+    y: {domain: yDomain, label: null, tickSize: 0},
+    color: {domain: statusOrder, range: statusOrder.map(s => statusInfo[s].fill)},
+    marks: [
+      Plot.cell(rows, {x: "calib_run", y: label, fill: "status", inset: 1, rx: 2}),
+      Plot.text(rows, {x: "calib_run", y: label, text: d => statusInfo[d.status]?.glyph,
+        fill: d => statusInfo[d.status]?.ink, fontSize: 9}),
+      Plot.cell([globalCalibRun].filter(r => runs.includes(r)).flatMap(r => yDomain.map(y => ({r, y}))),
+        {x: "r", y: "y", fill: null, stroke: "#0b0b0b", strokeWidth: 1.5}),
+      Plot.tip(rows, Plot.pointer({x: "calib_run", y: label, channels: {
+        Model: d => fmtValue(d.unit, d.model),
+        Target: d => d.measure.startsWith("value") ? "–" : fmtValue(d.unit, d.target),
+        Difference: d => fmtScore(d.measure, d.score),
+        Status: d => statusInfo[d.status]?.label}, format: {x: true, y: true, fill: false}}))
+    ]
+  });
+}
+```
+
+## Summary
+
+```{ojs}
+//| echo: false
+scCounts = statusOrder.map(s => ({status: s, n: scRun.filter(d => d.status === s).length}))
+scTrendCounts = ({
+  better: scRun.filter(d => d.trend === "better").length,
+  worse: scRun.filter(d => d.trend === "worse").length,
+  same: scRun.filter(d => d.trend === "same").length
+})
+scPrevRun = scRun.find(d => d.prev_run)?.prev_run
+scRun.length === 0
+  ? md`*No scorecard results for ${globalCalibRun}.*`
+  : htl.html`<div class="sc-tiles">
+      ${scCounts.filter(c => c.status !== "n/a" || c.n > 0).map(c => htl.html`<div class="sc-tile">
+        <div class="sc-tile-n">${c.n}</div><div>${statusBadge(c.status)}</div></div>`)}
+      ${scPrevRun ? htl.html`<div class="sc-tile sc-tile-wide">
+        <div>Since ${scPrevRun}:</div>
+        <div><span class="sc-trend sc-better">↑ ${scTrendCounts.better} better</span>,
+        <span class="sc-trend sc-worse">↓ ${scTrendCounts.worse} worse</span>,
+        ${scTrendCounts.same} about the same</div></div>` : ""}
+    </div>`
+```
+
+```{ojs}
+//| echo: false
+scFlagged = d3.sort(scRun.filter(d => d.status === "off" || d.status === "watch"),
+  d => d.status === "off" ? 0 : 1, d => d.stage_order, d => d.group_order)
+scFlagged.length === 0 ? md`` : htl.html`<p><strong>Checks outside tolerance for ${globalCalibRun}:</strong></p>
+<ul class="sc-flagged">${scFlagged.map(d => htl.html`<li>${statusBadge(d.status)} ${d.stage}: ${shortIndicator[d.indicator_key]} · ${rowLabel(d)}: ${fmtScore(d.measure, d.score)}${d.note ? htl.html` <span class="sc-note-inline">(${d.note})</span>` : ""}</li>`)}</ul>`
+```
+
+```{ojs}
+//| echo: false
+scNotes.length === 0 ? md`` : htl.html`<div class="sc-banner sc-banner-note">Some checks could not be computed: ${scNotes.join("; ")}</div>`
+```
+
+## Validation Headline
+
+The Level 1 checks for the selected run, one line per check: what would go in the body of the Validation Report (report section 4, "Calibration checks by model stage") if this run were adopted by a release. The per-step sections below have every group, Level 1 and Level 2.
+
+```{ojs}
+//| echo: false
+scRelease = scReleases?.[globalCalibRun]
+scRelease
+  ? htl.html`<div class="sc-banner sc-banner-release"><strong>Validation headline for TDM ${scRelease}</strong>: ${globalCalibRun} is the run this release adopted.</div>`
+  : htl.html`<div class="sc-banner sc-banner-draft"><strong>Draft.</strong> ${globalCalibRun} is a calibration run, not the adopted run of a TDM release. Only a release's adopted run moves into the Validation Report (Practice Guide 3.5)${Object.keys(scReleases ?? {}).length ? `; adopted runs: ${Object.entries(scReleases).map(([r, t]) => `${r} (${t})`).join(", ")}` : ""}.</div>`
+```
+
+```{ojs}
+//| echo: false
+scHeadline = d3.groups(scRun.filter(d => d.level === 1), d => d.indicator_key).map(([key, rs]) => {
+  const counts = Object.fromEntries(statusOrder.map(s => [s, rs.filter(d => d.status === s).length]));
+  const rated = rs.filter(d => d.status === "good" || d.status === "watch" || d.status === "off");
+  const worst = d3.greatest(rated, (a, b) => d3.ascending(statusRank[a.status], statusRank[b.status]) || d3.ascending(badness(a), badness(b)));
+  return {key, stage: rs[0].stage, stage_order: rs[0].stage_order, indicator: rs[0].indicator, page: rs[0].page, counts, worst};
+})
+scRun.length === 0 ? md`` : htl.html`<table class="sc-table sc-headline">
+  <thead><tr><th>Step</th><th>Check</th><th>Groups</th><th>Furthest from target</th><th>Tolerance</th></tr></thead>
+  <tbody>${d3.sort(scHeadline, d => d.stage_order).map((h, i, all) => htl.html`<tr>
+    <td>${i === 0 || all[i - 1].stage !== h.stage ? h.stage : ""}</td>
+    <td>${h.indicator} <a href="${h.page}">→</a></td>
+    <td class="sc-counts">${["good", "watch", "off", "small n", "not rated"].filter(s => h.counts[s] > 0).map(s =>
+      htl.html`<span class="sc-count">${statusBadge(s)}&nbsp;${h.counts[s]}</span>`)}</td>
+    <td>${h.worst ? htl.html`${rowLabel(h.worst)}: ${fmtScore(h.worst.measure, h.worst.score)}` : htl.html`<span class="sc-muted">–</span>`}</td>
+    <td class="sc-muted">${tolText(h.key, null)}${scTol[h.key]?.by_group ? " (varies by group)" : ""}</td></tr>`)}
+  </tbody></table>`
+```
+
+Every check here is a **calibration check**: its observed data (counts, surveys, the Google speeds) were used to adjust the model, so agreement shows fit, not independent accuracy (Practice Guide 3.1). **No independent validation exists yet.** Candidates: another count year, held-out count stations, UDOT probe speeds, UTA route-level ridership.
+
+Level 1 items in the Practice Guide not on the scorecard yet: screenlines, commercial vehicles by class, transit access-mode shares, and speeds by facility class (the Google origin-destination speeds carry no facility class).
+
+## Households and Auto Ownership
+
+```{ojs}
+//| echo: false
+stageTable("Households & Auto Ownership")
+```
+
+```{ojs}
+//| echo: false
+stageHistory("Households & Auto Ownership")
+```
+
+## Trip Generation
+
+```{ojs}
+//| echo: false
+stageTable("Trip Generation")
+```
+
+```{ojs}
+//| echo: false
+stageHistory("Trip Generation")
+```
+
+## Trip Distribution
+
+```{ojs}
+//| echo: false
+stageTable("Trip Distribution")
+```
+
+```{ojs}
+//| echo: false
+stageHistory("Trip Distribution")
+```
+
+## Mode Choice
+
+```{ojs}
+//| echo: false
+stageTable("Mode Choice")
+```
+
+```{ojs}
+//| echo: false
+stageHistory("Mode Choice")
+```
+
+## Highway Assignment
+
+```{ojs}
+//| echo: false
+stageTable("Highway Assignment")
+```
+
+```{ojs}
+//| echo: false
+stageHistory("Highway Assignment")
+```
+
+## Trend by Check
+
+Pick a check to see its difference across runs, one panel per county, purpose, mode or period. The green band is the **Good** tolerance and the amber band is **Watch**. The header's run is ringed.
+
+```{ojs}
+//| echo: false
+scKeys = [...new Set(d3.sort(scRows, d => d.stage_order).map(d => d.indicator_key))]
+viewof scTrendKey = Inputs.select(scKeys, {
+  label: "Check:",
+  format: k => `${shortIndicator[k] ?? k}: ${scRows.find(d => d.indicator_key === k).indicator}`
+})
+```
+
+```{ojs}
+//| echo: false
+scTrendPanels = {
+  const rows = scRows.filter(d => d.indicator_key === scTrendKey && d.score != null);
+  const tol = scTol[scTrendKey];
+  const runs = scRunsWithData;
+  const panels = d3.sort(d3.groups(rows, rowLabel), ([, rs]) => d3.min(rs, d => d.group_order), ([k]) => k);
+  const pct = tol.measure !== "share_pts";
+  const tickFormat = tol.measure === "share_pts" ? (v => `${d3.format("+.0f")(v)}`) : tol.measure.startsWith("value") ? d3.format(".0%") : d3.format("+.0%");
+  return htl.html`<div class="sc-panels">${panels.map(([name, rs]) => {
+    const group = rs[0].group;
+    const lim = {good: tol.good, watch: tol.watch, ...((tol.by_group ?? {})[group] ?? {})};
+    const extent = tol.measure === "value_min"
+      ? d3.extent([...rs.map(d => d.score), lim.watch * 0.9, 1])
+      : d3.extent([...rs.map(d => d.score), lim.watch * 1.2, tol.measure === "value" ? 0 : -lim.watch * 1.2]);
+    const bands = tol.measure === "value_min"
+      ? [{y1: lim.good, y2: 1, f: "#0aac23"}, {y1: lim.watch, y2: lim.good, f: "#fbb315"}]
+      : tol.measure === "value"
+      ? [{y1: 0, y2: lim.good, f: "#0aac23"}, {y1: lim.good, y2: lim.watch, f: "#fbb315"}]
+      : [{y1: -lim.good, y2: lim.good, f: "#0aac23"}, {y1: lim.good, y2: lim.watch, f: "#fbb315"}, {y1: -lim.watch, y2: -lim.good, f: "#fbb315"}];
+    const sel = rs.filter(d => d.calib_run === globalCalibRun);
+    return htl.html`<div class="sc-panel"><div class="sc-panel-title">${name}</div>${Plot.plot({
+      width: 320, height: 170, marginLeft: 44, marginBottom: 34,
+      x: {domain: runs, tickRotate: -90, label: null, tickFormat: (r, i) => runs.length > 20 && i % 3 ? "" : r},
+      y: {domain: extent, nice: true, tickFormat, label: tol.measure === "share_pts" ? "pts" : null, grid: true},
+      marks: [
+        Plot.rectY(bands, {x1: () => runs[0], x2: () => runs.at(-1), y1: "y1", y2: "y2", fill: "f", fillOpacity: 0.14}),
+        Plot.ruleY([0], {stroke: "#c2c2c2"}),
+        Plot.line(rs, {x: "calib_run", y: "score", stroke: themeModel, strokeWidth: 2}),
+        Plot.dot(rs, {x: "calib_run", y: "score", fill: themeModel, r: 2.5}),
+        Plot.dot(sel, {x: "calib_run", y: "score", r: 6, stroke: "#0b0b0b", strokeWidth: 1.5}),
+        Plot.tip(rs, Plot.pointerX({x: "calib_run", y: "score", channels: {
+          Model: d => fmtValue(d.unit, d.model),
+          Target: d => d.measure.startsWith("value") ? "–" : fmtValue(d.unit, d.target),
+          Difference: d => fmtScore(d.measure, d.score),
+          Status: d => statusInfo[d.status]?.label}, format: {y: false}}))
+      ]
+    })}</div>`;
+  })}</div>`;
+}
+```
+
+```{=html}
+<style>
+.sc-table { border-collapse: collapse; font-size: 0.9rem; margin-bottom: 1rem; }
+.sc-table th, .sc-table td { padding: 3px 10px; border-bottom: 1px solid #e7e7e7; text-align: left; vertical-align: middle; }
+.sc-table th.num, .sc-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.sc-table tr.sc-ind td { background: #f4f3f2; font-weight: 600; padding-top: 6px; }
+.sc-table tr.sc-ind a { font-weight: 400; font-size: 0.85rem; margin-left: 0.5rem; }
+.sc-status { white-space: nowrap; }
+.sc-dot { display: inline-block; width: 1.25em; height: 1.25em; line-height: 1.25em; border-radius: 50%;
+          text-align: center; font-size: 0.75em; margin-right: 0.35em; vertical-align: 0.1em; }
+.sc-muted { color: #6b6662; font-size: 0.85rem; }
+.sc-trend { white-space: nowrap; font-weight: 600; }
+.sc-better { color: #006c10; }
+.sc-worse { color: #b42318; }
+.sc-same { color: #4a4643; }
+.sc-tiles { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.5rem 0 1rem; }
+.sc-tile { border: 1px solid rgba(11,11,11,0.10); border-radius: 6px; padding: 0.5rem 1rem; min-width: 7rem; }
+.sc-tile-n { font-size: 1.8rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.sc-tile-wide { display: flex; flex-direction: column; justify-content: center; }
+.sc-flagged { list-style: none; padding-left: 0; }
+.sc-flagged li { margin: 0.15rem 0; }
+.sc-panels { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.sc-panel-title { font-weight: 600; font-size: 0.9rem; }
+.sc-note { font-size: 0.8rem; color: #6b6662; font-style: italic; max-width: 22rem; }
+.sc-note-inline { font-size: 0.85rem; color: #6b6662; font-style: italic; }
+.sc-tol { font-weight: 400; font-size: 0.8rem; color: #6b6662; }
+.sc-level { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 0 0.4em; border-radius: 3px;
+            border: 1px solid #c2c2c2; margin-right: 0.35em; vertical-align: 0.1em; }
+.sc-level-1 { background: #0b0b0b; color: #ffffff; border-color: #0b0b0b; }
+.sc-level-2 { background: #ffffff; color: #4a4643; }
+.sc-banner { border-left: 4px solid #7f7a76; background: #f4f3f2; padding: 0.5rem 0.9rem; margin: 0.5rem 0 1rem; border-radius: 3px; }
+.sc-banner-draft { border-left-color: #fbb315; }
+.sc-banner-release { border-left-color: #0aac23; }
+.sc-headline { width: 100%; }
+.sc-headline td:nth-child(2) { min-width: 20rem; }
+.sc-headline td:nth-child(5) { min-width: 9rem; }
+.sc-count { margin-right: 0.6rem; white-space: nowrap; display: inline-block; }
+</style>
+```

@@ -648,3 +648,95 @@ def load_mc_convergence(calib_run, outputs_dir, repo_root):
         if c != "metric":
             df[c] = pd.to_numeric(df[c], errors="coerce")
     return df[MC_CONV_COLS]
+
+
+# ---------------------------------------------------------------------------
+# Mode share comparison shared by report/3-modechoice.qmd and
+# report/scorecard.qmd: HTS 2023 (auto / non-motorized) + OBS 2024 (transit)
+# observed trips vs every run's cached tdm_agg.
+# ---------------------------------------------------------------------------
+
+HTS_TRIPS_CSV = Path("data/UT_HTS_2023_Linked_Trips.csv")
+HTS_HH_CSV = Path("data/UT_HTS_2023_Households.csv")
+
+CONFIG_HTS = {
+    "col_map": {
+        "unique_id": "id",
+        "PURP5_t": "purpose",
+        "depart_per": "period",
+        "num_vehicles_4cat": "veh_own",
+        "model_trip_mode_WFv10": "mode_raw",
+        "trip_weight": "weight",
+        "pSUBAREAID": "prod_area",
+        "aSUBAREAID": "attr_area",
+    },
+    "filters": "prod_area == 1 and attr_area == 1 and mode_raw != 'school_bus'",
+    # HTS raw modes -> hierarchy groups [MnM, AT, DASR, Occ, Transit, Access]
+    "mode_hierarchy_map": {
+        "bike": ["Non-Motorized", "", "", "", "", ""],
+        "walk": ["Non-Motorized", "", "", "", "", ""],
+        "auto-sov": ["Motorized", "Auto", "Drive Alone", "", "", ""],
+        "auto-occ2": ["Motorized", "Auto", "Shared Ride", "Shared Ride 2 Occupants", "", ""],
+        "auto-occ3p": ["Motorized", "Auto", "Shared Ride", "Shared Ride 3+ Occupants", "", ""],
+        "transit": ["Motorized", "Transit", "", "", "", ""],
+    },
+}
+
+
+def observed_mode_trips(repo_root: Path) -> pd.DataFrame:
+    """Observed trips by period x purpose x mode hierarchy: HTS 2023 for
+    auto / non-motorized (its transit rows dropped) plus OBS 2024 for all
+    transit (summary + mode/access detail rows) -- column TripsObserved.
+    Same for every calibration run."""
+    hts = pd.read_csv(repo_root / HTS_TRIPS_CSV, low_memory=False)
+    hh = pd.read_csv(repo_root / HTS_HH_CSV, low_memory=False)
+    hts = hts.merge(hh[["hh_id", "num_vehicles_4cat"]], on="hh_id", how="left")
+    hts = hts.rename(columns=CONFIG_HTS["col_map"]).query(CONFIG_HTS["filters"])
+    hts["period"] = hts["period"].astype(str).replace({"AM": "PK", "PM": "PK", "MD": "OK", "EV": "OK"})
+    hts["purpose"] = hts["purpose"].replace({"HBSch": "HBO"})
+    hts.loc[hts["purpose"] == "HBC", "period"] = "PK"  # HBC is peak-only in the model
+    hts["mode_raw"] = hts["mode_raw"].replace({"walk-to-transit": "transit", "drive-to-transit": "transit"})
+    mode_map = CONFIG_HTS["mode_hierarchy_map"]
+    for i, col in enumerate(HIER_COLS):
+        hts[col] = hts["mode_raw"].map(lambda x, i=i: mode_map.get(x, [""] * 6)[i])
+    # hybrid: transit comes from OBS, not HTS
+    hts = hts[hts[CONFIG_HIERARCHY["at"]] != "Transit"]
+    hts_agg = hts.groupby(["period", "purpose"] + HIER_COLS, as_index=False)["weight"].sum()
+    hts_agg = hts_agg.rename(columns={"weight": CONFIG_OUTPUT["trips_obs"]})
+
+    _, obs_agg = _load_observed_data(repo_root)
+    return pd.concat([hts_agg, obs_agg], ignore_index=True).fillna("")
+
+
+def mode_share_compare(tdm_agg: pd.DataFrame, observed: pd.DataFrame) -> pd.DataFrame:
+    """Model (cache tdm_agg, any number of runs) vs observed trips at every
+    hierarchy level: one row per ModeGroup x Mode x Period (PK/OK/DY) x
+    TripPurpose (incl. 'All') x calib_run with TripsModel, TripsObserved,
+    AllModel/AllObs (the level's totals), Model / Target shares, and
+    Difference (share points)."""
+    tm, to = CONFIG_OUTPUT["trips_model"], CONFIG_OUTPUT["trips_obs"]
+    comp = pd.merge(tdm_agg, observed, on=["period", "purpose"] + HIER_COLS, how="outer").fillna(0)
+    frames = []
+    for col in CONFIG_HIERARCHY.values():
+        # only rows that belong to this level (OBS detail rows have a blank
+        # high-level column, and vice versa) -- prevents double counting
+        sub = comp[comp[col] != ""].copy()
+        view = sub.groupby([col, "period", "purpose", "calib_run"], as_index=False)[[tm, to]].sum()
+        dy = view.groupby([col, "purpose", "calib_run"], as_index=False).sum(numeric_only=True)
+        dy["period"] = "DY"
+        view = pd.concat([view, dy])
+        allp = view.groupby([col, "period", "calib_run"], as_index=False).sum(numeric_only=True)
+        allp["purpose"] = "All"
+        view = pd.concat([view, allp])
+        totals = view.groupby(["period", "purpose", "calib_run"], as_index=False).sum(numeric_only=True)
+        totals = totals.rename(columns={tm: "AllModel", to: "AllObs"})
+        view = view.merge(totals, on=["period", "purpose", "calib_run"], how="left")
+        view[CONFIG_OUTPUT["share_model"]] = view[tm] / view["AllModel"].replace(0, np.nan)
+        view[CONFIG_OUTPUT["share_obs"]] = view[to] / view["AllObs"].replace(0, np.nan)
+        view[CONFIG_OUTPUT["mode_group"]] = col
+        view = view.rename(columns={col: CONFIG_OUTPUT["mode_detail"]})
+        frames.append(view)
+    out = pd.concat(frames, ignore_index=True).rename(columns={"period": "Period", "purpose": "TripPurpose"})
+    out = out.rename(columns={CONFIG_OUTPUT["share_model"]: "Model", CONFIG_OUTPUT["share_obs"]: "Target"})
+    out["Difference"] = out["Model"] - out["Target"]
+    return out

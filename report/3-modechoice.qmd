@@ -20,6 +20,8 @@ from pathlib import Path
 
 sys.path.insert(0, ".")
 import _validation_scripts as vs
+sys.path.insert(0, "..")  # repo root, for report.preprocess (shared with report/scorecard.qmd)
+from report.preprocess import modechoice as mcp
 
 repo_root = Path("..")
 calib_runs = vs.list_available_runs(repo_root)
@@ -198,51 +200,12 @@ config_tdm_map = {
 # PHASE 2: DATA LOADING AND STANDARDIZATION PIPELINE
 # ==============================================================================
 
-# 2a. Load and Process HTS (Household Travel Survey)
-# --------------------------------------------------
-df_hts = pd.read_csv(config_paths["hts_trips"], low_memory=False)
-df_hh = pd.read_csv(config_paths["hts_hh"], low_memory=False)
-
-# Merge Household Variables (Vehicles)
-df_hts = df_hts.merge(df_hh[["hh_id", "num_vehicles_4cat"]], on="hh_id", how="left")
-
-# Standardize Columns
-df_hts = df_hts.rename(columns=config_hts["col_map"])
-
-# Filters
-# Apply the SQL-style query defined in config
-df_hts = df_hts.query(config_hts["filters"])
-
-# Standardize Period & Purpose
-df_hts["period"] = (
-    df_hts["period"]
-    .astype(str)
-    .replace({"AM": "PK", "PM": "PK", "MD": "OK", "EV": "OK"})
-)
-df_hts["purpose"] = df_hts["purpose"].replace({"HBSch": "HBO"})
-df_hts.loc[df_hts["purpose"] == "HBC", "period"] = "PK"  # Force HBC to Peak
-
-# Standardize Modes for Hierarchy Mapping
-df_hts["mode_raw"] = df_hts["mode_raw"].replace(
-    {"walk-to-transit": "transit", "drive-to-transit": "transit"}
-)
-
-# Apply Hierarchy Mapping
+# 2a. HTS (Household Travel Survey) -- auto / non-motorized observed trips.
+# Built together with OBS's transit rows in 2c below by
+# report/preprocess/modechoice.py's observed_mode_trips() (shared with
+# report/scorecard.qmd): HTS 2023 trips within the model area, AM/PM -> PK,
+# MD/EV -> OK, HBSch -> HBO, HBC forced to PK, HTS transit rows dropped.
 hier_cols = list(config_hierarchy.values())
-mode_map = config_hts["mode_hierarchy_map"]
-
-# Iteratively assign hierarchy columns
-for i, col_name in enumerate(hier_cols):
-    df_hts[col_name] = df_hts["mode_raw"].map(lambda x: mode_map.get(x, [""] * 6)[i])
-
-# HYBRID APPROACH: Drop 'Transit' from HTS
-# We will rely on OBS for all transit data
-df_hts = df_hts[df_hts[config_hierarchy["at"]] != "Transit"]
-
-# Group HTS (now only Auto/Non-Motorized)
-grp_cols = ["period", "purpose"] + hier_cols
-df_hts_agg = df_hts.groupby(grp_cols, as_index=False)["weight"].sum()
-df_hts_agg.rename(columns={"weight": config_output["trips_obs"]}, inplace=True)
 ```
 
 ```{python}
@@ -312,9 +275,9 @@ df_obs_agg.rename(columns={"weight": config_output["trips_obs"]}, inplace=True)
 ```
 
 ```{python}
-# 2c. Combine Observed Datasets (Hybrid)
+# 2c. Combine Observed Datasets (Hybrid): HTS auto/non-motorized + OBS transit
 # --------------------------------------------------
-df_observed_final = pd.concat([df_hts_agg, df_obs_agg], ignore_index=True).fillna("")
+df_observed_final = mcp.observed_mode_trips(repo_root)
 ```
 
 ```{python}
@@ -333,97 +296,11 @@ df_tdm_agg = vs.load_cached_per_run(repo_root, "tdm_agg")
 # PHASE 4: MERGE AND CALCULATE
 # ==============================================================================
 
-# calib_run isn't a merge key -- rides along on df_tdm_agg's side, repeating
-# df_observed_final (not run-specific) across each run, same pattern as elsewhere
-merge_cols = ["period", "purpose"] + hier_cols
-df_comp = pd.merge(df_tdm_agg, df_observed_final, on=merge_cols, how="outer").fillna(0)
-
-# Prepare Data for Dashboard (Charts)
-chart_data_frames = []
-
-for grp_key, grp_col_name in config_hierarchy.items():
-    # 0. CRITICAL FIX: Filter for valid hierarchy categories ONLY
-    # This prevents double counting. For example, when calculating 'Motorized' shares,
-    # we must exclude the 'Detail' rows from OBS which have ModeGroup=""
-    df_subset = df_comp[df_comp[grp_col_name] != ""].copy()
-
-    # 1. Base Aggregation (calib_run kept in every groupby below so runs
-    #    don't get summed together -- df_comp carries multiple runs' worth
-    #    of modeled data, see PHASE 3/4 above)
-    grp_cols = [grp_col_name, "period", "purpose", "calib_run"]
-    df_view = df_subset.groupby(grp_cols, as_index=False)[
-        [config_output["trips_model"], config_output["trips_obs"]]
-    ].sum()
-
-    # 2. Add 'Daily' totals
-    df_dy = df_view.groupby([grp_col_name, "purpose", "calib_run"], as_index=False).sum(numeric_only=True)
-    df_dy["period"] = "DY"
-    df_view = pd.concat([df_view, df_dy])
-
-    # 3. Add 'All Purposes' totals
-    df_all = df_view.groupby([grp_col_name, "period", "calib_run"], as_index=False).sum(numeric_only=True)
-    df_all["purpose"] = "All"
-    df_view = pd.concat([df_view, df_all])
-
-    # 4. Calculate Percentages
-    # Now that blank rows are removed, this sum represents the True All for this hierarchy level
-    df_totals = df_view.groupby(["period", "purpose", "calib_run"], as_index=False).sum(numeric_only=True)
-    df_totals = df_totals.rename(
-        columns={
-            config_output["trips_model"]: "AllModel",
-            config_output["trips_obs"]: "AllObs",
-        }
-    )
-
-    df_view = df_view.merge(df_totals, on=["period", "purpose", "calib_run"], how="left")
-
-    df_view[config_output["share_model"]] = df_view[
-        config_output["trips_model"]
-    ] / df_view["AllModel"].replace(0, np.nan)
-    df_view[config_output["share_obs"]] = df_view[config_output["trips_obs"]] / df_view[
-        "AllObs"
-    ].replace(0, np.nan)
-
-    # Formatting
-    df_view[config_output["mode_group"]] = grp_col_name
-    df_view.rename(columns={grp_col_name: config_output["mode_detail"]}, inplace=True)
-
-    # We don't need to filter != "" here anymore because we did it at step 0,
-    # but keeping it doesn't hurt.
-    chart_data_frames.append(df_view)
-
-# Combine and Finalize
-df_long = pd.concat(chart_data_frames, ignore_index=True)
-
-# OJS HANDSHAKE:
-df_long = df_long.rename(
-    columns={
-        "period": "Period",
-        "purpose": "TripPurpose",
-        config_output["mode_detail"]: "Mode",
-    }
-)
-
-
-# Select columns using the config names
-final_cols = [
-    "Period",
-    "TripPurpose",
-    config_output["mode_group"],  # Preserves 'ModeGroup'
-    "Mode",
-    config_output["share_model"],
-    config_output["share_obs"],
-]
-df_final = df_long.copy()
-
-df_final.rename(
-    columns={
-        config_output["share_model"]: "Model",
-        config_output["share_obs"]: "Target",
-    },
-    inplace=True,
-)
-df_final["Difference"] = df_final["Model"] - df_final["Target"]
+# Model vs observed trips and shares at every hierarchy level (PK/OK/DY,
+# each purpose plus 'All'); Difference is in share points. calib_run rides
+# along on df_tdm_agg's side. See report/preprocess/modechoice.py's
+# mode_share_compare() (shared with report/scorecard.qmd).
+df_final = mcp.mode_share_compare(df_tdm_agg, df_observed_final)
 
 # Melt for OJS
 df_final_melt = pd.melt(
