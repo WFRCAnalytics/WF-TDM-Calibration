@@ -258,6 +258,14 @@ ccs_pct_rmse:                    # CCS daily %RMSE by county
   min_n: 15                      # %RMSE is unstable on few stations: 15, above the Practice Guide's suggested 10
   source: "FDOT areawide %RMSE (35% / 45%) applied per county"
 
+asgn_rgap:                       # final highway assignment relative gap by period, last iteration
+  measure: value
+  good: 0.0001
+  watch: 0.001
+  level: 1                       # emissions use these volumes and speeds (40 CFR 93.122(b)(1)(iv), (b)(2))
+  label: model check
+  source: "The TDM's final-assignment relative gap target (0.0001; the model asks 0.00001 of EV); watch: WFRC judgment"
+
 speeds:                          # average O-D speed by period vs Google 2023
   measure: pct_diff
   good: 0.10

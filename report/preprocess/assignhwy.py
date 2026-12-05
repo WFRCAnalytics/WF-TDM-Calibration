@@ -722,3 +722,32 @@ def region_speed_summary(speeds: pd.DataFrame) -> pd.DataFrame:
     out = pd.concat([per, allp], ignore_index=True).rename(columns={"spdObs": "obsMean", "spdMod": "modMean"})
     out["diffPct"] = (out["modMean"] - out["obsMean"]) / out["obsMean"]
     return out
+
+
+# ---- final assignment convergence ------------------------------------------
+ASGN_CONV_FILE = "_Stats - Final Assign.csv"
+ASGN_CONV_COLS = ["calib_run", "period", "iter", "step", "rgap", "rgap_target"]
+
+
+def load_asgn_convergence(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.DataFrame:
+    """Final highway assignment (5_AssignHwy), one row per period x
+    equilibrium iteration: step size (Cube's LAMBDA; 0 = the assignment
+    stopped improving), relative gap, and the model's own relative gap
+    target. Shows whether the volumes and speeds emissions use came from a
+    converged assignment (40 CFR 93.122(b)(1)(iv), (b)(2)). Empty for runs
+    curated before this file was."""
+    path = Path(outputs_dir) / ASGN_CONV_FILE
+    if not path.is_file():
+        return pd.DataFrame(columns=ASGN_CONV_COLS)
+    df = pd.read_csv(path, skipinitialspace=True, index_col=False)
+    df.columns = [c.strip() for c in df.columns]
+    df = df.dropna(subset=["ITERATION"])
+    out = pd.DataFrame({
+        "calib_run": calib_run,
+        "period": df["PERIOD"].astype(str).str.strip(),
+        "iter": pd.to_numeric(df["ITERATION"], errors="coerce").astype(int),
+        "step": pd.to_numeric(df["LAMBDA"], errors="coerce"),
+        "rgap": pd.to_numeric(df["RGAP"], errors="coerce"),
+        "rgap_target": pd.to_numeric(df["RGAPCUTOFF"], errors="coerce"),
+    })
+    return out[ASGN_CONV_COLS].reset_index(drop=True)

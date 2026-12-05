@@ -53,6 +53,7 @@ LOADERS = {
     "segid_summary": assignhwy.load_segid_summary,
     "screenline_model": assignhwy.load_screenline_model,
     "screenline_lookup": assignhwy.load_screenline_lookup,
+    "asgn_convergence": assignhwy.load_asgn_convergence,
 }
 
 # name -> loader(repo_root) -> DataFrame. Calib_run-INdependent -- built once

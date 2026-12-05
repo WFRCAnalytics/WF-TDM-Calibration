@@ -33,9 +33,9 @@
 
 - cite: "(b)(1)(iv)"
   need: Capacity-sensitive assignment, with emissions based on peak and off-peak volumes and speeds from the final assignment
-  how: Equilibrium highway assignment for the AM, midday, PM, and evening periods. Speeds come from the final assigned volumes.
+  how: Equilibrium highway assignment for the AM, midday, PM, and evening periods. Speeds come from the final assigned volumes. The final assignment's relative gap by period is on the scorecard.
   status: met
-  checks: [speeds]
+  checks: [asgn_rgap, speeds]
 
 - cite: "(b)(1)(v)"
   need: Travel times used to distribute trips (and split modes, where transit matters) reasonably agree with times from the final assignment
@@ -53,7 +53,7 @@
   need: Speeds and delays estimated by good practice, sensitive to the volume on each roadway segment
   how: Volume-delay functions by facility type in every period's assignment. Modeled origin-destination speeds checked against Google 2023 travel times.
   status: met
-  checks: [speeds]
+  checks: [asgn_rgap, speeds]
 
 - cite: "(b)(3)"
   need: HPMS VMT is the primary VMT measure; model VMT may be reconciled to HPMS in the base year, and the factors applied to forecasts

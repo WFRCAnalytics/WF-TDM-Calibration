@@ -114,6 +114,7 @@ outputs:
     - "TLF_*.csv"
     - "DISTLRG_*.csv"
     - "_Stats - Distrib*.csv"
+    - "_Stats - Final Assign.csv"
   include:
     - datafile: "0_InputProcessing/SE_File.dbf"
     - datafile: "1_HHDisag_AutoOwn/Joint_HHSize_Income_Worker.dbf"
@@ -135,6 +136,11 @@ outputs:
     # assignment's. Small, so also committed (see `commit` above).
     - datafile: "3_Distribute/_Stats - Distrib Trip Table.csv"
     - datafile: "3_Distribute/_Stats - Distrib Loaded Net.csv"
+    # Final highway assignment convergence, per period x equilibrium
+    # iteration (relative gap vs the model's target, step size). The volumes
+    # and speeds emissions use come from this assignment (40 CFR
+    # 93.122(b)(1)(iv)). Small, so also committed.
+    - datafile: "5_AssignHwy/0_ConvergeReports/_Stats - Final Assign.csv"
     - datafile: "4_ModeChoice/5_DistrictSummary/DISTLRG_PA_AllPurp.csv"
     - datafile: "4_ModeChoice/2_DetailedTripMatrices/IMZ_TripTotals.csv"
     - datafile: "4_ModeChoice/3_TransitAssign/_transit_brding_summary_node.csv"

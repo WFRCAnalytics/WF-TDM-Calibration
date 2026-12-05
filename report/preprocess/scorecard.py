@@ -117,7 +117,7 @@ def _rows(df, key, stage, stage_order, indicator, unit, page, tolerances, period
         if excused and status != "n/a":
             status, source = "not rated", excused
         notes = tol.get("notes") or {}
-        note = notes.get(r["group"]) or notes.get(r.get("period", period)) or ""
+        note = notes.get(r["group"]) or notes.get(r.get("period", period)) or r.get("note") or ""
         out.append({
             "calib_run": r["calib_run"], "stage": stage, "stage_order": stage_order,
             "indicator_key": key, "indicator": indicator, "group": r["group"],
@@ -438,6 +438,27 @@ def feedback(repo_root, tol):
     return rows
 
 
+def assignment_convergence(repo_root, tol):
+    """Final highway assignment's relative gap by period, last iteration --
+    the volumes and speeds emissions use (40 CFR 93.122(b)(1)(iv), (b)(2)).
+    An assignment whose step size reached 0 short of the model's own target
+    stopped improving; the note says so."""
+    ac = vs.load_cached_per_run(repo_root, "asgn_convergence")
+    if ac.empty:
+        return []
+    last = ac[ac["iter"] == ac.groupby(["calib_run", "period"])["iter"].transform("max")].copy()
+    stalled = (last["step"] == 0) & (last["rgap"] > last["rgap_target"])
+    last["note"] = np.where(
+        stalled,
+        "Stopped improving after " + last["iter"].astype(str) + " iterations (step size 0), short of the model's target of "
+        + last["rgap_target"].map(lambda v: f"{v:.5f}".rstrip("0")),
+        "")
+    last = last.assign(group=last["period"], model=last["rgap"], target=np.nan)
+    return _rows(last, "asgn_rgap", "Highway Assignment", 4,
+                 "Final assignment relative gap by period, last iteration", "gap",
+                 "4-assignhwy.html", tol, group_order=_order(PERIOD_ORDER))
+
+
 def speeds(repo_root, tol):
     s = ah.region_speed_summary(ah.xx_speeds(vs.load_cached_per_run(repo_root, "xx")))
     s = s.rename(columns={"Period": "group", "modMean": "model", "obsMean": "target"})
@@ -467,6 +488,7 @@ def build(repo_root: Path, bq_client=None):
         ("VMT by county and functional class", lambda: vmt(repo_root, tol)),
         ("Count-station volumes", lambda: ccs(repo_root, tol)),
         ("Speeds by period", lambda: speeds(repo_root, tol)),
+        ("Final assignment convergence", lambda: assignment_convergence(repo_root, tol)),
     ]
     rows, notes = [], []
     for name, fn in steps:
