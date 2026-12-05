@@ -1,0 +1,126 @@
+#========================================================================================
+# calib-set-configs/C95.yaml
+#
+# This run declares no outputs section of its own -- it uses
+# config/framework.yaml's default outputs.include/max_file_size_mb, which is
+# built from tdm/2_ModelScripts/_Python/pp_ValidationDocumentation.py's own
+# copy_files list (the TDM's existing, working post-processing step, which
+# normally copies these same raw files into WF-TDM-Documentation -- this
+# repo's own pipeline never runs that script itself, see
+# config/framework.yaml's scenario_folder_template comment, but its
+# copy_files list is still the best record of where the TDM actually writes
+# each file within a run's working folder).
+#========================================================================================
+calib_run_id: C95
+author: ""
+short_description: "C94 + mode choice calibration + county IX shares"
+description: >
+  Calibration iteration C95, base year 2023. C94 with mode choice calibration turned on
+  (CALIB_MC: 1) and the county IX production shares (Share_IX_Wrk_* / Share_IX_NWk_*)
+  moved toward the 2023 Household Travel Survey's distribution of IX trips by county.
+  C94 compared in person trips (IX_P x IX_VehOcc 1.54): Box Elder +224%, Weber +54%,
+  Utah +18%, Salt Lake +5%, Davis -14%. Each county's shares are multiplied by its
+  survey/model share ratio (Davis 1.40, Salt Lake 1.14, Utah 1.02, Weber 0.78); Box Elder
+  by 0.5 instead of 0.37, since its survey sample is under 200 households. The region IX
+  total is unchanged: IX productions are scaled to the external stations' IX volume.
+  Everything else as C94.
+
+tdm_ref: "calib/C89"
+baseline_control_center: "_ControlCenter - Base_2023.block"
+
+# C91: copy of C90's driver with TAZ-based metrics (STEP5_09) commented out to save run time.
+driver_script: "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics.s"
+start_at_label: "STEP0"
+
+control_center_overrides:
+  UserName: "Bill Hereth"
+  UserCompany: "WFRC"
+  runId: "_"
+  Run_vizTool: 0  # C91: vizTool off (not needed for calibration review; saves run time)
+  # tdm_ref calib/C75 renamed the master network files to add a
+  # "_sfac_cfac" suffix (commit a9190bff) without updating the baseline
+  # Control Center block's MasterPrefix to match -- override it here rather
+  # than editing tdm/.
+  MasterPrefix: "../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac"  # C94: same master network as C92 (not C93's frontage network)
+  SpdFactor: "SFAC_C94"
+  CapFactor: "CFAC_C94"
+  # C94: university cordon screenlines (4.xx), built by custom-tdm-scripts/univ-cordons/.
+  # Relative to tdm/1_Inputs/6_Segment/Screenlines/ (ip_UpdateNetwork_WalkBuffers.py).
+  Screenline_shp: "../../../../custom-tdm-inputs/Screenlines/CVM_Screenlines_V10b_Univ.shp"
+  # Starting at 8 from the outset (not 16, the baseline default) -- C75 and
+  # C76 both crashed at 16 (F(105) across all DistributeIntrastep skim
+  # workers, working theory: a resource leak accumulating across repeated
+  # DistributeIntrastep calls within one continuous Voyager process), and
+  # C76's retry at 8 completed cleanly end to end
+  # (runs/C76/run_info/20261121-031128-df25.json). C77 and C78 also both
+  # completed cleanly at 8. Revert to the baseline (remove this override)
+  # once a real fix exists upstream.
+  CoresAvailable: 16  # C90 completed cleanly at 16 (runs/C90/run_info/20261202-172824-20c7.json); its 12-core attempts crashed with F(105) and a later 8-core attempt ran out of temp disk space
+
+# calibFac_LT_*/calibFac_MD_*/calibFac_HV_* and the truck-cost/ramp-penalty
+# factors below are GeneralParameters.block keys (tdm/1_Inputs/0_GlobalData/),
+# not Control Center keys -- a separate override mechanism, since
+# GeneralParameters.block is shared across every calibration run's working
+# folder rather than templated per run (see src/tdmcalib/general_parameters.py).
+
+general_parameter_overrides: # C94 settings, plus mode choice calibration and county IX shares (C95)
+  CALIB_MC: 1 # C95: calibrating mode choice
+
+  # C95: county IX production shares (stock GeneralParameters.block keys) x the
+  # HTS 2023 / C94 ratio of each county's share of regional IX person trips.
+  # Box Elder x0.5, not the computed x0.37 (survey sample under 200 households).
+  Share_IX_Wrk_BE: 0.054  # default 0.108 x 0.50
+  Share_IX_Wrk_DA: 0.031  # default 0.022 x 1.40
+  Share_IX_Wrk_SL: 0.019  # default 0.017 x 1.14
+  Share_IX_Wrk_UT: 0.015  # default 0.015 x 1.02
+  Share_IX_Wrk_WE: 0.037  # default 0.048 x 0.78
+  Share_IX_NWk_BE: 0.012  # default 0.024 x 0.50
+  Share_IX_NWk_DA: 0.017  # default 0.012 x 1.40
+  Share_IX_NWk_SL: 0.015  # default 0.013 x 1.14
+  Share_IX_NWk_UT: 0.005  # default 0.005 x 1.02
+  Share_IX_NWk_WE: 0.012  # default 0.016 x 0.78
+
+  # C89/C90: Weber County trip production factors (HH Travel Survey comparison;
+  # targeted, not overfit). Custom parameters -- read only by
+  # custom-tdm-scripts/tripgen/1_TripGen_CountyAdj.s; default 1.00.
+  calibFac_tg_prod_WE_HBW: 1.15
+  calibFac_tg_prod_WE_NHBW: 1.15
+  calibFac_tg_prod_WE_NHBNW: 1.10
+  calibFac_tg_prod_WE_HBOth: 0.90
+  calibFac_tg_prod_WE_HBShp: 0.90
+  OneWayBump_Spd: 1.0
+  OneWayBump_Cap: 1.0
+
+  # C91: freeflow speed calibration factors raised from C90 -- speeds running low.
+  # Expwy/Fwy ~2% (x1.02, rounded); ArtColLoc +4.4% to make arterials a bit more attractive.
+  # Expwy/Fwy are custom parameters read only by custom-tdm-scripts/netproc/ (the
+  # stock calibFac_ff_spd_ExpwyFwy is ignored there); ArtColLoc is the stock key.
+  calibFac_ff_spd_ArtColLoc: 0.94  # FT 2-7;   C90 0.90 (GeneralParameters.block default) -> 0.94 (+4.4%, a bit more than the others to make arterials/collectors/locals more attractive)
+  calibFac_ff_spd_Expwy: 0.94      # FT 12-15; C90 0.92 x 1.02, rounded
+  calibFac_ff_spd_Fwy: 0.90        # FT 20-42; C90 0.88 x 1.02, rounded
+
+  # C86: CV trip gen calibFacs = C85 (GeneralParameters.block default) value x
+  # region-wide factor (LT 1.606, MD 1.044, HV 1.007; target VMT / modeled
+  # AADT-equivalent VMT, C85). LT absorbs the entire PC/LT VMT gap (PC fixed).
+  calibFac_LT_BE: 1.847   # 1.15 x 1.606
+  calibFac_LT_WE: 4.500   # C94: bumped up slightly from C90-C93's 4.217
+  calibFac_LT_DA: 1.703   # 1.06 x 1.606
+  calibFac_LT_SL: 1.606   # 1.00 x 1.606
+  calibFac_LT_UT: 1.606   # 1.00 x 1.606
+
+  calibFac_MD_BE: 0.762   # 0.73 x 1.044
+  calibFac_MD_WE: 0.752   # 0.72 x 1.044
+  calibFac_MD_DA: 2.610   # 2.50 x 1.044
+  calibFac_MD_SL: 0.960   # 0.92 x 1.044
+  calibFac_MD_UT: 1.200   # 1.15 x 1.044
+
+  calibFac_HV_BE: 3.021   # 3.00 x 1.007
+  calibFac_HV_WE: 2.114   # 2.10 x 1.007
+  calibFac_HV_DA: 0.856   # 0.85 x 1.007
+  calibFac_HV_SL: 3.121   # 3.10 x 1.007
+  calibFac_HV_UT: 0.826   # 0.82 x 1.007
+
+  # C92: external station volume factors, passenger/light (PL) only, +0.05 from the
+  # GeneralParameters.block defaults (not overridden in C86-C91). MD/HV unchanged.
+  calibFac_Ext_PL_3604: 1.90  # I-15 Box Elder;      default 1.82
+  calibFac_Ext_PL_3609: 1.15  # I-84 Weber (Canyon);  default 1.10
