@@ -56,7 +56,7 @@ One page with the headline model-vs-target checks from every model step, for the
 - **▲ Watch** is past it but inside a wider band.
 - **✕ Off** is beyond that band.
 - **· n too small** means the group has too few observations (count stations or survey records) to rate. Its value is shown without a status.
-- **○ not rated** means the target data for that group aren't trusted (e.g. the 2023 survey's college trips). Hover the status for the reason.
+- **○ not rated** means the target data for that group aren't trusted (`not_rated` in the tolerances file; none are set now). Hover the status for the reason.
 
 Percent differences are (model − target) ÷ target. Share differences are model share minus target share, in percentage points. Each check is **Level 1** (the body of the Validation Report) or **Level 2** (its appendix), following the Practice Guide. The tolerances, levels, minimum group sizes and the source of each tolerance are in `data/scorecard_tolerances.yaml`. Each check's table links to its step page for the detail.
 
@@ -221,7 +221,7 @@ scPrevRun = scRun.find(d => d.prev_run)?.prev_run
 scRun.length === 0
   ? md`*No scorecard results for ${globalCalibRun}.*`
   : htl.html`<div class="sc-tiles">
-      ${scCounts.filter(c => c.status !== "n/a" || c.n > 0).map(c => htl.html`<div class="sc-tile">
+      ${scCounts.filter(c => !["n/a", "not rated"].includes(c.status) || c.n > 0).map(c => htl.html`<div class="sc-tile">
         <div class="sc-tile-n">${c.n}</div><div>${statusBadge(c.status)}</div></div>`)}
       ${scPrevRun ? htl.html`<div class="sc-tile sc-tile-wide">
         <div>Since ${scPrevRun}:</div>
