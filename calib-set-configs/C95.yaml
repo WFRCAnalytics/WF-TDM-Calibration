@@ -47,15 +47,12 @@ control_center_overrides:
   # C94: university cordon screenlines (4.xx), built by custom-tdm-scripts/univ-cordons/.
   # Relative to tdm/1_Inputs/6_Segment/Screenlines/ (ip_UpdateNetwork_WalkBuffers.py).
   Screenline_shp: "../../../../custom-tdm-inputs/Screenlines/CVM_Screenlines_V10b_Univ.shp"
-  # Starting at 8 from the outset (not 16, the baseline default) -- C75 and
-  # C76 both crashed at 16 (F(105) across all DistributeIntrastep skim
-  # workers, working theory: a resource leak accumulating across repeated
-  # DistributeIntrastep calls within one continuous Voyager process), and
-  # C76's retry at 8 completed cleanly end to end
-  # (runs/C76/run_info/20261121-031128-df25.json). C77 and C78 also both
-  # completed cleanly at 8. Revert to the baseline (remove this override)
-  # once a real fix exists upstream.
-  CoresAvailable: 16  # C90 completed cleanly at 16 (runs/C90/run_info/20261202-172824-20c7.json); its 12-core attempts crashed with F(105) and a later 8-core attempt ran out of temp disk space
+  # 16 cores (the baseline default). C75/C76 crashed at 16 with F(105) across the
+  # DistributeIntrastep skim workers, and C76-C78 ran at 8 instead; C90 then completed
+  # cleanly at 16 (runs/C90/run_info/20261202-172824-20c7.json) after its 12-core attempts
+  # crashed with F(105) and an 8-core attempt ran out of temp disk space. Drop back to 8
+  # if F(105) returns.
+  CoresAvailable: 16
 
 # calibFac_LT_*/calibFac_MD_*/calibFac_HV_* and the truck-cost/ramp-penalty
 # factors below are GeneralParameters.block keys (tdm/1_Inputs/0_GlobalData/),
