@@ -19,9 +19,11 @@ rule in practice: it's automatic regardless of what outputs.include
 declares, not something that depends on getting every pattern/tab
 selection exactly right ahead of time.
 
-Curated files land directly in runs/{calib_run_id}/ (siblings of that run's
-run_info/ history -- see metadata.py) -- flattened, not nested under an
-outputs/ subfolder.
+Curated files land, flattened, in runs/{calib_run_id}/_staging/ (gitignored,
+local -- execution.py's _curate_two_tier() passes that as curate()'s dest
+dir). The report cache built from them and the small reference files
+promote() copies up into runs/{calib_run_id}/ are what's committed -- see
+the "Two-tier storage" section at the bottom of this module.
 
 Each outputs.include entry is one of three shapes (config/schemas/
 calibration_run.schema.json enforces exactly one): {"datafile": <glob
@@ -431,3 +433,71 @@ def curate(
             f"{output_spec['include']!r}."
         )
     return status, error, curated
+
+
+# --- Two-tier storage: staging (local) vs. committed ------------------------
+#
+# curate() above writes every selected file into whatever dest dir it's
+# given; run()/import_manual_run() point it at runs/{id}/{staging_dir}/
+# (gitignored). The report cache is built from there (report/preprocess/
+# build_cache.py), and only the small reference files below are copied up
+# into runs/{id}/ to be committed alongside that cache -- see
+# config/framework.yaml's outputs.staging_dir/commit.
+
+
+def promote(staging_dir: Path, run_dir: Path, patterns: list, repo_root: Path, max_file_size_mb: float) -> list:
+    """Copies every staged file whose name matches one of `patterns` (fnmatch
+    globs) up into run_dir, to be committed. Returns manifest entries for
+    the copies, same shape as copy_selected()'s."""
+    max_bytes = int(max_file_size_mb * 1024 * 1024)
+    promoted = []
+    for src in sorted(p for p in staging_dir.iterdir() if p.is_file()):
+        if not any(fnmatch.fnmatch(src.name, pat) for pat in patterns):
+            continue
+        dst = run_dir / src.name
+        shutil.copy2(src, dst)
+        promoted.append(_manifest_entry(
+            {"relative_path": f"{staging_dir.name}/{src.name}", "entry_type": "promoted"},
+            dst, repo_root, max_bytes,
+        ))
+    return promoted
+
+
+def mark_staged(curated: list) -> list:
+    """Staged files are never committed (the whole staging dir is gitignored)
+    -- record that on their manifest entries."""
+    return [{**c, "committed": False} for c in curated]
+
+
+def archive_staging(staging_dir: Path, archive_root: str, calib_run_id: str) -> dict:
+    """Mirrors staging_dir to <archive_root>/<calib_run_id>/ (replacing any
+    earlier copy -- same latest-attempt-only rule as runs/), so the report
+    cache can be rebuilt elsewhere (`tdmcalib rebuild-cache`). Never raises:
+    returns {"status": "skipped"|"success"|"failed", ...} for run metadata."""
+    if not archive_root:
+        return {"status": "skipped", "reason": "raw_archive_dir not set in config/local.yaml"}
+    dest = Path(archive_root) / calib_run_id
+    tmp = dest.with_name(dest.name + ".partial")
+    try:
+        if tmp.exists():
+            shutil.rmtree(tmp)
+        shutil.copytree(staging_dir, tmp)
+        if dest.exists():
+            shutil.rmtree(dest)
+        tmp.rename(dest)
+        return {"status": "success", "path": str(dest)}
+    except Exception as e:  # noqa: BLE001 -- recorded in metadata, never fails the run
+        return {"status": "failed", "path": str(dest), "reason": str(e)}
+
+
+def restore_staging(staging_dir: Path, archive_root: str, calib_run_id: str) -> Path:
+    """Copies <archive_root>/<calib_run_id>/ back into staging_dir (for
+    rebuilding a run's report cache on a machine without its local copy)."""
+    src = Path(archive_root) / calib_run_id if archive_root else None
+    if src is None or not src.is_dir():
+        raise OutputCollectionError(
+            f"No staged outputs for {calib_run_id}: {staging_dir} is missing and "
+            + (f"{src} doesn't exist." if src else "config/local.yaml has no raw_archive_dir.")
+        )
+    shutil.copytree(src, staging_dir)
+    return staging_dir

@@ -14,3 +14,10 @@ UserCompany: ""
 
 # Absolute path to the Cube Voyager executable installed on this machine.
 Voyager_EXE: "C:\\Program Files\\Bentley\\OpenPaths\\CUBE 25.01.01\\Voyager\\Voyager.exe"
+
+# Optional: folder (e.g. a network share) where each run's staged raw outputs
+# (runs/<id>/_staging/ -- skims, trip tables, large summaries; gitignored) are
+# copied after curation, as <raw_archive_dir>/<calib_run_id>/. Lets
+# `tdmcalib rebuild-cache --run <id>` rebuild a run's report cache on another
+# machine, or after the local copy is gone. Leave empty to keep them local only.
+raw_archive_dir: ""

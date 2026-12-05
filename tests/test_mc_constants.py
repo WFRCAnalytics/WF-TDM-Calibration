@@ -116,3 +116,22 @@ def test_calib_run_iterations_and_convergence(tmp_path):
 def test_missing_files_give_empty_frames(tmp_path):
     for fn in (mc.load_mc_ivt, mc.load_mc_ivt_combined, mc.load_mc_const_iter, mc.load_mc_convergence):
         assert fn("X", Path(tmp_path), None).empty
+
+
+def test_mc_source_commit_skips_reimport_on_other_tag(tmp_path):
+    """A manual re-import records whatever tdm/ had checked out (C65-C69's
+    2026-08-21 re-imports all recorded calib/C70) -- the commit the model
+    actually ran on is the attempt whose tag matches the ref it requested."""
+    import json
+
+    from tdmcalib.cli import _mc_source_commit
+
+    info = tmp_path / "runs" / "C66" / "run_info"
+    info.mkdir(parents=True)
+    for run_id, tag, commit in [("20260818-151932-0c51", "calib/C66", "1ed76c0a"),
+                                ("20260821-035204-36e9", "calib/C70", "dcce520f")]:
+        (info / f"{run_id}.json").write_text(json.dumps({
+            "run_id": run_id, "status": "success",
+            "tdm": {"requested_ref": "calib/C66", "resolved_tag": tag, "resolved_commit": commit},
+        }))
+    assert _mc_source_commit(tmp_path, "C66") == "1ed76c0a"

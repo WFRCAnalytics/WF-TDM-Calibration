@@ -13,6 +13,7 @@
 #========================================================================================
 calib_run_id: C91
 author: ""
+short_description: "Raise freeflow speed factors; vizTool off"
 description: >
   Calibration iteration C91, base year 2023. Same as C90 (same TDM ref, network, SFAC_C90/CFAC_C90, split expressway/freeway driver, trip gen and truck factors) except all three model-wide freeflow speed calibration factors are raised to counter speeds running low: expressways and freeways ~2% (x1.02, rounded to 2 decimals), keeping their ratio essentially unchanged; arterials/collectors/locals a little more (+4.4%) to make them more attractive relative to freeways -- calibFac_ff_spd_ArtColLoc (FT 2-7) 0.90 (GeneralParameters.block default, not overridden in C90) -> 0.94; calibFac_ff_spd_Expwy (FT 12-15) 0.92 -> 0.94; calibFac_ff_spd_Fwy (FT 20-42) 0.88 -> 0.90. Per-link SFAC/CFAC unchanged. Also, to save run time: vizTool off, and the driver is a copy of C90's with TAZ-based metrics (STEP5_09) commented out.
 

@@ -1,7 +1,6 @@
 # Raw model output lives inside the tdm/ submodule's own working tree
 # (tdm/Scenarios/{calib_run_id}/, already gitignored by tdm/.gitignore) or,
-# curated and size-capped, directly under runs/{calib_run_id}/ (which IS
-# committed — see report/README.md and config/framework.yaml). Per-attempt
+# curated, under runs/{calib_run_id}/_staging/ (local only -- see below). Per-attempt
 # metadata lives alongside it in runs/{calib_run_id}/run_info/.
 # config/local.yaml holds machine-specific values (Voyager_EXE, etc.).
 config/local.yaml
@@ -35,11 +34,13 @@ env/
 report/**/.quarto_ipynb
 report/**/*.quarto_ipynb
 
-# Per-run report data cache (runs/{calib_run_id}/cache/*.parquet, written by
-# report/preprocess/build_cache.py) -- a disposable build accelerator, always
-# reproducible from runs/{calib_run_id}/ (the real source of truth).
-# See report/README.md's "Report data caching" section.
-runs/*/cache/
+# Per-run staged outputs (runs/{calib_run_id}/_staging/: skims, trip tables,
+# large summaries -- ~1.25 GB/run) stay local (and in config/local.yaml's
+# raw_archive_dir, if set). What's committed per run is the report cache
+# built from them (runs/{calib_run_id}/cache/*.parquet -- every report page
+# reads only that), a few small reference CSVs, and run_info/. See
+# config/framework.yaml's outputs.staging_dir/commit and report/README.md.
+runs/*/_staging/
 
 # Python package build/test artifacts
 *.egg-info/

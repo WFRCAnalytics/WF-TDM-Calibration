@@ -13,6 +13,7 @@
 #========================================================================================
 calib_run_id: C92
 author: ""
+short_description: "SFAC/CFAC C92; PL ext +0.05 Box Elder/Weber"
 description: >
   Calibration iteration C92, base year 2023. Same as C91 (same TDM ref, network file, freeflow speed calibration factors ArtColLoc 0.94 / Expwy 0.94 / Fwy 0.90, vizTool off, _NoTAZMetrics driver, trip gen and truck factors) except per-link speed/capacity factors are now SFAC_C92/CFAC_C92 (C90/C91 used SFAC_C90/CFAC_C90), and the passenger/light (PL) external station volume factors at I-15 Box Elder (calibFac_Ext_PL_3604 1.82 -> 1.87) and I-84 Weber (calibFac_Ext_PL_3609 1.10 -> 1.15) are each raised 0.05.
 

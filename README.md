@@ -80,6 +80,20 @@ tdmcalib run-all                            # every calibration run declared und
 tdmcalib status                             # latest known status per calibration run
 ```
 
+### Marking a release
+
+When a TDM release tag ships a calibration run's settings, set `release: <tag>` on that
+one run's YAML (e.g. `C70.yaml`: `release: "v10.0.0-beta.2"`) -- not on the runs leading
+up to it -- and verify it:
+
+```bash
+tdmcalib check-release --run C70            # tag's GeneralParameters.block + MC constants vs the run (or no --run: every marked run)
+```
+
+The run then shows a star in the report's run selector and in the Calibration Run Log's
+Releases table. Releases with no run in this repo (e.g. beta.1, which predates C50) are
+described in the `RELEASES` block at the top of `calib-set-configs/_notes.txt`.
+
 If the model was run manually (Cube Voyager invoked directly, outside `tdmcalib`),
 curate its outputs after the fact instead of `run`:
 

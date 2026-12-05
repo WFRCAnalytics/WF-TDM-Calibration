@@ -107,7 +107,16 @@ def resolved_output_spec(framework: dict, calib_run: dict) -> dict:
             f"({framework['outputs']['max_file_size_mb']}) set in config/framework.yaml."
         )
     include = spec.get("include", framework["outputs"].get("include", []))
-    return {"include": include, "max_file_size_mb": max_mb}
+    return {
+        "include": include,
+        "max_file_size_mb": max_mb,
+        # Two tiers (see outputs.py's promote()): everything curated lands in
+        # runs/{id}/{staging_dir}/ (gitignored, local -- the report cache's
+        # input); only files matching `commit` are copied up into runs/{id}/
+        # itself and committed, alongside the report cache.
+        "staging_dir": framework["outputs"].get("staging_dir", "_staging"),
+        "commit": framework["outputs"].get("commit", []),
+    }
 
 
 def resolved_manual_run_folder(

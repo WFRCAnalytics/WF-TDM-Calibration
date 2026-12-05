@@ -94,6 +94,25 @@ execution:
 # staging layout rather than a live run's raw output.
 outputs:
   max_file_size_mb: 95
+  # Curated files are staged, not committed: everything `include` selects
+  # (matrices, large summaries) is written to runs/{calib_run_id}/_staging/
+  # -- gitignored, kept on this machine (and copied to config/local.yaml's
+  # raw_archive_dir when set) -- and is the input report/preprocess/
+  # build_cache.py turns into runs/{calib_run_id}/cache/*.parquet, which IS
+  # committed. Only the small, human-readable reference files matched by
+  # `commit` below (globs against curated filenames) are copied up into
+  # runs/{calib_run_id}/ and committed alongside the cache. Keeps a run's
+  # committed footprint at a few MB instead of ~1.25 GB of skims/trip tables.
+  staging_dir: "_staging"
+  commit:
+    - "mc_*.csv"
+    - "*RegionShares_Pk.csv"
+    - "*RegionShares_Ok.csv"
+    - "*Summary_Screenline.csv"
+    - "Screenline_Segment_Lookup.csv"
+    - "IMZ_TripTotals.csv"
+    - "TLF_*.csv"
+    - "DISTLRG_*.csv"
   include:
     - datafile: "0_InputProcessing/SE_File.dbf"
     - datafile: "1_HHDisag_AutoOwn/Joint_HHSize_Income_Worker.dbf"

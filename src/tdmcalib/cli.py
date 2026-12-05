@@ -33,6 +33,60 @@ def main(ctx):
         sys.exit(2)
 
 
+@main.command("check-release")
+@click.option("--run", "calib_run_id", default=None,
+              help="Calibration run to check (default: every run whose YAML declares `release:`).")
+@click.option("--tag", default=None, help="TDM release tag (default: the run's own `release:`).")
+@click.pass_context
+def check_release_cmd(ctx, calib_run_id, tag):
+    """Verify a TDM release tag ships a calibration run's calibration:
+    the run's general_parameter_overrides vs the release's
+    GeneralParameters.block, and its final mode choice constants vs the
+    release's MC_Constants files (src/tdmcalib/releases.py). Exits 1 on any
+    mismatch, so a wrong or stale `release:` mark fails loudly."""
+    from tdmcalib import releases
+
+    repo_root = ctx.obj["repo_root"]
+    framework = cfg.load_framework_config(repo_root)
+    tdm_path = repo_root / framework["tdm_submodule_path"]
+    if calib_run_id:
+        targets = [calib_run_id]
+    else:
+        targets = [p.stem for p in sorted((repo_root / "calib-set-configs").glob("*.yaml"))
+                   if cfg.load_calibration_run(repo_root, p.stem).get("release")]
+        if not targets:
+            click.echo("No calibration run declares `release:`.")
+            return
+    failed = False
+    for run_id in targets:
+        calib_run = cfg.load_calibration_run(repo_root, run_id)
+        release_tag = tag or calib_run.get("release")
+        if not release_tag:
+            click.echo(f"[FAIL] {run_id}: no --tag given and its YAML declares no `release:`", err=True)
+            failed = True
+            continue
+        try:
+            result = releases.compare(
+                tdm_path, framework["general_parameters_path"], release_tag,
+                cfg.resolved_general_parameter_overrides(calib_run), repo_root / "runs" / run_id,
+            )
+        except ValueError as e:
+            click.echo(f"[FAIL] {run_id} vs {release_tag}: {e}", err=True)
+            failed = True
+            continue
+        click.echo(f"[{'OK' if result['ok'] else 'FAIL':4}] {run_id} vs {release_tag}")
+        for label, key in (("parameters", "parameters"), ("MC constants", "mc_constants")):
+            section = result[key]
+            click.echo(f"       {label}: {section['status']} ({section['checked']} checked)")
+            for d in section["differences"][:15]:
+                click.echo(f"         - {d}")
+            if len(section["differences"]) > 15:
+                click.echo(f"         - ... and {len(section['differences']) - 15} more")
+        failed |= not result["ok"]
+    if failed:
+        sys.exit(1)
+
+
 @main.command("validate-config")
 @click.option("--run", "calib_run_id", default=None, help="Validate only this calibration run.")
 @click.pass_context
@@ -242,25 +296,32 @@ def prep_cmd(ctx, calib_run_id):
     click.echo(f"[OK]   {calib_run_id} prep complete")
 
 
+def _mc_source_commit(repo_root, calib_run_id):
+    """See metadata.source_commit (shared with report/calibration-factors.qmd)."""
+    return md.source_commit(repo_root, calib_run_id)
+
+
 @main.command("collect-mc-constants")
 @click.option("--run", "calib_run_id", required=True)
+@click.option("--tdm-commit", default=None,
+              help="Read the TDM at this commit instead of the run's own -- for a CALIB_MC=1 run, "
+                   "the later TDM commit its iteration files were committed in (e.g. C71: 7ac021ac).")
 @click.pass_context
-def collect_mc_constants_cmd(ctx, calib_run_id):
+def collect_mc_constants_cmd(ctx, calib_run_id, tdm_commit):
     """Backfill runs/<calib-run-id>/mc_*.csv (mode choice constants,
     coefficients, nesting -- what the Mode Choice report's constants section
     reads) for a run curated before `run`/`import-manual-run` captured them.
-    Reads tdm/ via git at the TDM commit that run's latest attempt recorded,
-    so the current submodule checkout doesn't matter. CALIB_MC=1 runs can't
-    be backfilled: their iteration files were never committed -- re-import
-    instead. Rebuilds that run's report cache afterward; re-render the report
-    to see it."""
+    Reads tdm/ via git at the TDM commit that run ran on (see
+    _mc_source_commit), so the current submodule checkout doesn't matter.
+    A CALIB_MC=1 run's iteration files only reach git if someone committed
+    them afterward: pass that commit as --tdm-commit. Rebuilds that run's
+    report cache afterward; re-render the report to see it."""
     from tdmcalib import mc_constants as mcc
     from tdmcalib import general_parameters as gp
 
     repo_root = ctx.obj["repo_root"]
-    run = md.latest_run(repo_root, calib_run_id)
-    commit = ((run or {}).get("tdm") or {}).get("resolved_commit")
-    if not run or run.get("status") != "success" or not commit:
+    commit = tdm_commit or _mc_source_commit(repo_root, calib_run_id)
+    if not commit:
         click.echo(f"[FAIL] {calib_run_id}: no successful attempt with a recorded TDM commit", err=True)
         sys.exit(1)
     framework = cfg.load_framework_config(repo_root)
@@ -271,30 +332,76 @@ def collect_mc_constants_cmd(ctx, calib_run_id):
         tdm_path, framework["general_parameters_path"],
         cfg.resolved_custom_general_parameters_path(repo_root, framework),
     )
-    if mcc.calib_mc_enabled(overrides, baseline):
+    if mcc.calib_mc_enabled(overrides, baseline) and not tdm_commit:
         click.echo(
-            f"[FAIL] {calib_run_id}: CALIB_MC=1 -- iteration files aren't in git; "
-            "use import-manual-run while tdm/ still holds them.", err=True,
+            f"[FAIL] {calib_run_id}: CALIB_MC=1 -- pass --tdm-commit with the TDM commit its "
+            "iteration files were committed in, or use import-manual-run while tdm/ still holds them.",
+            err=True,
         )
         sys.exit(1)
+    from tdmcalib import outputs as out
+
     run_dir = repo_root / "runs" / calib_run_id
+    spec = cfg.resolved_output_spec(framework, calib_run)
+    staging = run_dir / spec["staging_dir"]
+    # written where the cache build reads (staging, or the run folder for a
+    # run curated before staging existed), then promoted for commit
+    target = staging if staging.is_dir() else run_dir
     for name in mcc.ALL_OUTPUTS:
+        (target / name).unlink(missing_ok=True)
         (run_dir / name).unlink(missing_ok=True)
     entries = ex.collect_mc_constants(
-        repo_root, framework, tdm_path, overrides, run_dir,
-        cfg.resolved_output_spec(framework, calib_run)["max_file_size_mb"], commit=commit,
+        repo_root, framework, tdm_path, overrides, target, spec["max_file_size_mb"], commit=commit,
     )
+    if target is staging:
+        out.promote(staging, run_dir, [f"{n}" for n in mcc.ALL_OUTPUTS], repo_root, spec["max_file_size_mb"])
     click.echo(f"[OK]   {calib_run_id}: {len(entries)} file(s) from TDM {commit[:8]}")
+    _build_cache_or_exit(repo_root, calib_run_id, "mc_ivt,mc_ivt_combined,mc_const_iter,mc_convergence")
+
+
+def _build_cache_or_exit(repo_root, calib_run_id, only=None):
     import subprocess
-    r = subprocess.run(
-        [sys.executable, "-m", "report.preprocess.build_cache", "--run", calib_run_id,
-         "--only", "mc_ivt,mc_ivt_combined,mc_const_iter,mc_convergence"],
-        cwd=str(repo_root), capture_output=True, text=True,
-    )
-    click.echo(f"       report cache (mc_* only): {'ok' if r.returncode == 0 else 'FAILED'}")
+
+    cmd = [sys.executable, "-m", "report.preprocess.build_cache", "--run", calib_run_id]
+    if only:
+        cmd += ["--only", only]
+    r = subprocess.run(cmd, cwd=str(repo_root), capture_output=True, text=True)
+    for line in r.stdout.splitlines():
+        if line.startswith("[OK") or line.startswith("[FAIL"):
+            click.echo(f"       {line}")
     if r.returncode != 0:
-        click.echo(r.stdout[-2000:] + r.stderr[-2000:], err=True)
+        click.echo(r.stderr[-2000:], err=True)
         sys.exit(1)
+
+
+@main.command("rebuild-cache")
+@click.option("--run", "calib_run_id", required=True)
+@click.option("--only", "only", default=None, help="Comma-separated cache dataset names (default: all).")
+@click.pass_context
+def rebuild_cache_cmd(ctx, calib_run_id, only):
+    """Rebuild runs/<calib-run-id>/cache/*.parquet (committed; what every
+    report page reads) from that run's staged outputs in
+    runs/<calib-run-id>/_staging/ (gitignored, local). If the staging folder
+    is missing, it's first restored from config/local.yaml's raw_archive_dir.
+    Use after changing a report/preprocess/ loader. Re-render the report and
+    commit runs/<calib-run-id>/cache/ afterward."""
+    from tdmcalib import outputs as out
+
+    repo_root = ctx.obj["repo_root"]
+    framework = cfg.load_framework_config(repo_root)
+    calib_run = cfg.load_calibration_run(repo_root, calib_run_id)
+    spec = cfg.resolved_output_spec(framework, calib_run)
+    run_dir = repo_root / "runs" / calib_run_id
+    staging = run_dir / spec["staging_dir"]
+    if not staging.is_dir():
+        try:
+            out.restore_staging(staging, framework.get("_local", {}).get("raw_archive_dir", ""), calib_run_id)
+            click.echo(f"[OK]   {calib_run_id}: restored {staging} from raw_archive_dir")
+        except tdmcalibError as e:
+            click.echo(f"[FAIL] {calib_run_id}: {e}", err=True)
+            sys.exit(1)
+    click.echo(f"[OK]   {calib_run_id}: rebuilding report cache from {staging}")
+    _build_cache_or_exit(repo_root, calib_run_id, only)
 
 
 @main.command("status")

@@ -120,6 +120,37 @@ def _try_collect_mc_constants(repo_root, framework, tdm_path, general_parameter_
         return [], f"Mode choice constant capture failed: {e}"
 
 
+def _curate_two_tier(
+    repo_root, framework, tdm_path, calib_run_id, general_parameter_overrides,
+    source_folder, full_inventory, output_spec, run_dir, status, error,
+):
+    """Curates into runs/{id}/{staging_dir}/ (gitignored -- the report
+    cache's input), captures mode choice constants there too, then copies
+    the small reference files matching outputs.commit up into runs/{id}/ to
+    be committed with the cache (see outputs.py's promote()), and mirrors
+    the staging dir to config/local.yaml's raw_archive_dir if set. Returns
+    (status, error, curated, raw_archive)."""
+    local_layer = framework.get("_local", {})
+    staging = run_dir / output_spec["staging_dir"]
+    status, error, curated = out.curate(
+        source_folder, full_inventory, output_spec, staging, status, error, repo_root,
+        voyager_exe=local_layer.get("Voyager_EXE"),
+    )
+    if status != "success":
+        return status, error, curated, None
+    mc_curated, mc_error = _try_collect_mc_constants(
+        repo_root, framework, tdm_path, general_parameter_overrides, staging, output_spec
+    )
+    curated = out.mark_staged(curated + mc_curated)
+    if mc_error:
+        error = (error + " " if error else "") + mc_error
+    curated += out.promote(
+        staging, run_dir, output_spec["commit"], repo_root, output_spec["max_file_size_mb"]
+    )
+    raw_archive = out.archive_staging(staging, local_layer.get("raw_archive_dir", ""), calib_run_id)
+    return status, error, curated, raw_archive
+
+
 def run_folder_path(tdm_path: Path, framework: dict, calib_run_id: str) -> Path:
     rel = framework["scenario_folder_template"].format(calib_run_id=calib_run_id)
     return tdm_path / rel
@@ -457,18 +488,12 @@ def run(
     # recreates it, so a narrowed outputs.include or a failed re-run can't
     # leave stale files behind.
     _reset_run_outputs(run_dir)
+    raw_archive = None
     if status == "success":
-        status, error, curated = out.curate(
-            folder, full_inventory, output_spec, run_dir, status, error, repo_root,
-            voyager_exe=local_layer.get("Voyager_EXE"),
+        status, error, curated, raw_archive = _curate_two_tier(
+            repo_root, framework, tdm_path, calib_run_id, general_parameter_overrides,
+            folder, full_inventory, output_spec, run_dir, status, error,
         )
-        if status == "success":
-            mc_curated, mc_error = _try_collect_mc_constants(
-                repo_root, framework, tdm_path, general_parameter_overrides, run_dir, output_spec
-            )
-            curated += mc_curated
-            if mc_error:
-                error = (error + " " if error else "") + mc_error
     else:
         curated = []
 
@@ -501,6 +526,8 @@ def run(
         finished_at=md.utc_now_iso(),
         error=error,
     )
+    if raw_archive is not None:
+        run_metadata["raw_archive"] = raw_archive
     md.write(run_dir, run_metadata)
 
     # --- cache this run's per-stage report data, then re-render the
@@ -572,17 +599,10 @@ def import_manual_run(repo_root: Path, calib_run_id: str, scenario_folder: Path 
     run_dir = repo_root / "runs" / calib_run_id
     # Same "latest attempt only" wipe as run() -- see its comment.
     _reset_run_outputs(run_dir)
-    status, error, curated = out.curate(
-        scenario_folder, full_inventory, output_spec, run_dir, "success", None, repo_root,
-        voyager_exe=local_layer.get("Voyager_EXE"),
+    status, error, curated, raw_archive = _curate_two_tier(
+        repo_root, framework, tdm_path, calib_run_id, general_parameter_overrides,
+        scenario_folder, full_inventory, output_spec, run_dir, "success", None,
     )
-    if status == "success":
-        mc_curated, mc_error = _try_collect_mc_constants(
-            repo_root, framework, tdm_path, general_parameter_overrides, run_dir, output_spec
-        )
-        curated += mc_curated
-        if mc_error:
-            error = (error + " " if error else "") + mc_error
 
     run_metadata = md.build(
         schema_version=framework["run_metadata_schema_version"],
@@ -603,6 +623,8 @@ def import_manual_run(repo_root: Path, calib_run_id: str, scenario_folder: Path 
         error=error,
         execution_mode="manual",
     )
+    if raw_archive is not None:
+        run_metadata["raw_archive"] = raw_archive
     md.write(run_dir, run_metadata)
 
     # --- cache this run's per-stage report data, then re-render the

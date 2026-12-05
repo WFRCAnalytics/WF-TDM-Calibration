@@ -208,3 +208,17 @@ def latest_successful_run(repo_root: Path, calib_run_id: str) -> dict:
     """
     run = latest_run(repo_root, calib_run_id)
     return run if run and run["status"] == "success" else None
+
+
+def source_commit(repo_root: Path, calib_run_id: str):
+    """TDM commit a run's model actually ran on: the latest successful
+    attempt whose resolved tag matches the ref it requested. A manual
+    re-import records whatever tdm/ was checked out at import time (e.g.
+    C65-C69's 2026-08-21 re-imports all recorded calib/C70), so it's only
+    the fallback when no attempt matches. None if no attempt recorded one."""
+    attempts = [a for a in list_attempts(repo_root, calib_run_id)
+                if a.get("status") == "success" and (a.get("tdm") or {}).get("resolved_commit")]
+    matching = [a for a in attempts
+                if a["tdm"].get("requested_ref") and a["tdm"].get("resolved_tag") == a["tdm"]["requested_ref"]]
+    pick = (matching or attempts or [None])[-1]
+    return pick["tdm"]["resolved_commit"] if pick else None

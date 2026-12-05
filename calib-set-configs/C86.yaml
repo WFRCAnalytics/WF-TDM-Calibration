@@ -13,6 +13,7 @@
 #========================================================================================
 calib_run_id: C86
 author: ""
+short_description: "Region-wide CV trip gen to county VMT"
 description: >
   Calibration iteration C86, base year 2023. Region-wide commercial vehicle trip generation calibration to county-wide VMT targets (AADT-based: modeled AWDT VMT / FAC_WDAVG), PC held constant. Scales every county's calibFac_LT_* by 1.606, calibFac_MD_* by 1.044, and calibFac_HV_* by 1.007 relative to the GeneralParameters.block values C85 ran with. No other changes from C85 (same TDM ref, same SFAC/CFAC).
 

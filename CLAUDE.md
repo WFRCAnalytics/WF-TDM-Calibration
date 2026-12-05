@@ -19,19 +19,19 @@ TDM version — nothing here should silently change which TDM commit is in use.
   branch's HEAD, which defeats the pinning this repo exists to provide.
 - **Never commit large binary outputs** (skims, trip tables, matrices, logs) into git.
   Raw model output lives inside the `tdm/` submodule's own working tree
-  (`tdm/Scenarios/{calib_run_id}/`, already gitignored there) — only a curated,
-  size-capped subset ever gets committed, directly under `runs/{calib_run_id}/`
-  (flattened, not nested in an `outputs/` subfolder), produced by `tdmcalib`'s output
-  curation (`outputs.include` in `calib-set-configs/*.yaml` — see
-  `config/framework.yaml`'s `outputs.max_file_size_mb`). This is enforced
-  automatically, not just by convention: any curated file whose actual written size
-  exceeds the ceiling is kept locally (so reports still render fully on the machine
-  that curated it) but marked `"committed": false` in that attempt's metadata and
-  listed in `runs/{calib_run_id}/`'s auto-generated `.gitignore` — never committed,
-  regardless of what `outputs.include` declares (see `src/tdmcalib/outputs.py`'s
-  `copy_selected()`). Don't `git add` anything under `tdm/Scenarios/` directly, don't
-  widen an `outputs.include` pattern just to make a large file fit, and don't hand-edit
-  that `.gitignore` — it's regenerated on every curation run.
+  (`tdm/Scenarios/{calib_run_id}/`, already gitignored there). `tdmcalib`'s curation
+  (`outputs.include` in `config/framework.yaml` / `calib-set-configs/*.yaml`) extracts
+  what the reports need into `runs/{calib_run_id}/_staging/` — **gitignored, local
+  only** (plus a copy under `config/local.yaml`'s `raw_archive_dir`, if set). What gets
+  committed per run is small: the report cache built from staging
+  (`runs/{calib_run_id}/cache/*.parquet` — every report page reads only this), the
+  reference CSVs matched by `outputs.commit` (copied up into `runs/{calib_run_id}/`),
+  and `run_info/`. A few MB per run, not ~1.25 GB. Don't `git add` anything under
+  `tdm/Scenarios/` or `runs/*/_staging/`, and don't add a big file to `outputs.commit`
+  — if a report needs more from a run, add a `report/preprocess/` loader that
+  aggregates it into the cache. After changing a loader, `tdmcalib rebuild-cache --run
+  <id>` rebuilds that run's cache from staging (restoring it from `raw_archive_dir`
+  first if it's missing locally); commit the rebuilt `cache/`.
 - **Only the latest attempt's curated outputs are ever kept** for a given calibration
   run — starting a new run (`tdmcalib run`/`import-manual-run`) wipes whatever curated
   output files were there before and replaces them with the new attempt's own (a failed
@@ -55,7 +55,7 @@ TDM version — nothing here should silently change which TDM commit is in use.
 | `tdm/`              | TDM submodule — read-only from this repo's perspective       |
 | `config/`           | `tdmcalib` framework settings (`framework.yaml`, `local.yaml` — gitignored, per-machine, copy from `local.example.yaml`), JSON schemas |
 | `calib-set-configs/` | One YAML per calibration run (`C50.yaml`, ...) — `tdm_ref`, `control_center_overrides`/`general_parameter_overrides`, `outputs.include` — see `README.md`'s tdmcalib section |
-| `runs/`             | `tdmcalib`'s curated, committed output, one folder per calibration run (`runs/{calib_run_id}/`) — curated files sit directly in that folder (only the latest attempt's outputs are kept); `run_info/{run_id}.json` holds a permanent metadata record for every attempt, never deleted |
+| `runs/`             | One folder per calibration run (`runs/{calib_run_id}/`): committed report cache (`cache/*.parquet`), small reference CSVs (`outputs.commit`), and `run_info/{run_id}.json` — a permanent metadata record for every attempt, never deleted. Full curated outputs sit in `_staging/` (gitignored, local; only the latest attempt's are kept) |
 | `src/tdmcalib/`     | The orchestrator (installable as the `tdmcalib` CLI) — ported from the sibling `WF-TDM-Runs` repo's `tdmruns`, flattened for a single calibration-run axis instead of run_set/scenario nesting |
 
 ### `tdmcalib` CLI commands
@@ -70,7 +70,9 @@ Installed at `.venv/Scripts/tdmcalib.exe`. Full definitions in `src/tdmcalib/cli
 | `import-manual-run --run <id> [--scenario-folder <path>]` | Curates outputs for a run executed manually outside the CLI (e.g. Cube Voyager invoked directly). Does not touch the submodule. |
 | `import-manual-run-all [--only a,b]` | Same, for every calibration run with a manual scenario folder. |
 | `prep --run <id>` | Runs the prep script only, no model execution. |
-| `collect-mc-constants --run <id>` | Backfills `runs/<id>/mc_*.csv` (mode choice constants/coefficients/nesting the Mode Choice report's constants section reads) from git at the TDM commit that run recorded, for runs curated before `run`/`import-manual-run` captured them automatically (`src/tdmcalib/mc_constants.py`). Not for `CALIB_MC: 1` runs — their iteration files never reach git. |
+| `rebuild-cache --run <id> [--only a,b]` | Rebuilds `runs/<id>/cache/*.parquet` (committed; all the report reads) from `runs/<id>/_staging/`, restoring staging from `config/local.yaml`'s `raw_archive_dir` first if it's missing locally. Use after changing a `report/preprocess/` loader, then re-render and commit the cache. |
+| `collect-mc-constants --run <id> [--tdm-commit <sha>]` | Backfills `runs/<id>/mc_*.csv` (mode choice constants/coefficients/nesting the Mode Choice report's constants section reads) from git at the TDM commit that run recorded, for runs curated before `run`/`import-manual-run` captured them automatically (`src/tdmcalib/mc_constants.py`). Uses the commit of the latest attempt whose tag matches the ref it requested (a manual re-import can record a different checkout). For a `CALIB_MC: 1` run, pass `--tdm-commit` with the later TDM commit its iteration files were committed in (C65 `1ed76c0a`, C69 `dcce520f`, C70 `0e4261d7`, C71 `7ac021ac`). |
+| `check-release [--run <id>] [--tag <tag>]` | Verifies a TDM release tag ships a run's calibration: its `general_parameter_overrides` vs the tag's `GeneralParameters.block`, and its final mode choice constants (`runs/<id>/mc_constants.csv`) vs the tag's `MC_Constants_*` (`src/tdmcalib/releases.py`). No `--run`: every run whose YAML declares `release:`. Exits 1 on mismatch. |
 | `validate-config [--run <id>]` | Validates calibration run YAML against schema + Control Center override keys. |
 | `status [--run <id>]` | Shows latest known run status per calibration run. |
 | `bin/`              | `RunModel.bat` — TDM-version-independent Cube Voyager entry point `tdmcalib` invokes |
@@ -98,6 +100,10 @@ once it does.
 
 ## Conventions
 
+- A run a TDM release adopted gets `release: <tag>` in its YAML (only that run, e.g.
+  C70 → `v10.0.0-beta.2`); set it in the same step as tagging the release and run
+  `tdmcalib check-release` — never mark one from memory. beta.1 predates this repo
+  (see the `RELEASES` block in `calib-set-configs/_notes.txt`).
 - Create `configs/` only when the first real config needs it — don't scaffold it
   speculatively.
 - New calibration scripts go in `custom-tdm-scripts/`, named for what they calibrate (e.g.
