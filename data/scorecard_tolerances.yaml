@@ -154,9 +154,9 @@ fb_convergence_period:           # feedback loop, final iteration: links converg
   measure: value_min
   good: 0.95
   watch: 0.90
-  level: 1                       # emissions use period volumes and speeds (40 CFR 93.122(b)(1)(iv)-(v))
+  level: 2                       # diagnostic: time-of-day factors are fixed, so period demand settles with daily; period route choice is asgn_rgap's
   label: model check
-  source: "The TDM's daily 95% link test applied to each period; watch: WFRC judgment. Shows 40 CFR 93.122(b)(1)(v)"
+  source: "The TDM's daily 95% link test applied to each period; watch: WFRC judgment"
 
 # ---- Highway assignment --------------------------------------------------
 vmt:                             # VMT by county + Region vs HPMS (local roads excluded: HPMS has no local target)
