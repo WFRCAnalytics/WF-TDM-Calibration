@@ -20,6 +20,12 @@ calibFac_tg_prod_WE_HBOth  = 1.00
 calibFac_tg_prod_WE_NHBW   = 1.00
 calibFac_tg_prod_WE_NHBNW  = 1.00
 
+; Region-wide IX factor (custom-tdm-scripts/tripgen/1_TripGen_CountyAdj.s). Multiplied onto
+; IX productions and the external stations' IX attractions AFTER P/A balancing, so it changes
+; the number of IX trips (and the stations' IX volume). The stock calibFac_tg_attr_IX acts
+; before balancing, on the station end.
+calibFac_tg_prod_IX        = 1.00
+
 ; Split of the stock calibFac_ff_spd_ExpwyFwy (custom-tdm-scripts/netproc/): base freeflow speed
 ; factor for FT 12-15 (expressways) and FT 20-42 (freeways, managed motorways, ramps).
 ; Defaults = stock 0.95 for both (no change). The stock calibFac_ff_spd_ExpwyFwy is ignored

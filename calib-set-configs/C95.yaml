@@ -13,17 +13,13 @@
 #========================================================================================
 calib_run_id: C95
 author: ""
-short_description: "C94 + mode choice calibration + county IX shares"
+short_description: "C94 + mode choice calibration + IX x1.30"
 description: >
   Calibration iteration C95, base year 2023. C94 with mode choice calibration turned on
-  (CALIB_MC: 1) and the county IX production shares (Share_IX_Wrk_* / Share_IX_NWk_*)
-  moved toward the 2023 Household Travel Survey's distribution of IX trips by county.
-  C94 compared in person trips (IX_P x IX_VehOcc 1.54): Box Elder +224%, Weber +54%,
-  Utah +18%, Salt Lake +5%, Davis -14%. Each county's shares are multiplied by its
-  survey/model share ratio (Davis 1.40, Salt Lake 1.14, Utah 1.02, Weber 0.78); Box Elder
-  by 0.5 instead of 0.37, since its survey sample is under 200 households. The region IX
-  total is unchanged: IX productions are scaled to the external stations' IX volume.
-  Everything else as C94.
+  (CALIB_MC: 1) and IX trips x1.30 region-wide (new custom factor calibFac_tg_prod_IX,
+  applied after P/A balancing in custom-tdm-scripts/tripgen/1_TripGen_CountyAdj.s). C94's
+  IX trips per household on the trip generation page were 23% below HTS 2023
+  (0.113 vs 0.147). Everything else as C94.
 
 tdm_ref: "calib/C89"
 baseline_control_center: "_ControlCenter - Base_2023.block"
@@ -60,22 +56,13 @@ control_center_overrides:
 # GeneralParameters.block is shared across every calibration run's working
 # folder rather than templated per run (see src/tdmcalib/general_parameters.py).
 
-general_parameter_overrides: # C94 settings, plus mode choice calibration and county IX shares (C95)
+general_parameter_overrides: # C94 settings, plus mode choice calibration and IX x1.30 (C95)
   CALIB_MC: 1 # C95: calibrating mode choice
 
-  # C95: county IX production shares (stock GeneralParameters.block keys) x the
-  # HTS 2023 / C94 ratio of each county's share of regional IX person trips.
-  # Box Elder x0.5, not the computed x0.37 (survey sample under 200 households).
-  Share_IX_Wrk_BE: 0.054  # default 0.108 x 0.50
-  Share_IX_Wrk_DA: 0.031  # default 0.022 x 1.40
-  Share_IX_Wrk_SL: 0.019  # default 0.017 x 1.14
-  Share_IX_Wrk_UT: 0.015  # default 0.015 x 1.02
-  Share_IX_Wrk_WE: 0.037  # default 0.048 x 0.78
-  Share_IX_NWk_BE: 0.012  # default 0.024 x 0.50
-  Share_IX_NWk_DA: 0.017  # default 0.012 x 1.40
-  Share_IX_NWk_SL: 0.015  # default 0.013 x 1.14
-  Share_IX_NWk_UT: 0.005  # default 0.005 x 1.02
-  Share_IX_NWk_WE: 0.012  # default 0.016 x 0.78
+  # C95: region-wide IX trips (custom parameter, read only by
+  # custom-tdm-scripts/tripgen/1_TripGen_CountyAdj.s; default 1.00). Applied after
+  # P/A balancing to IX productions and the external stations' IX end.
+  calibFac_tg_prod_IX: 1.30
 
   # C89/C90: Weber County trip production factors (HH Travel Survey comparison;
   # targeted, not overfit). Custom parameters -- read only by
