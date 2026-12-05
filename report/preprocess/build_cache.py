@@ -44,6 +44,7 @@ LOADERS = {
     "dist_sum_mod": distribution.load_dist_sum_mod,
     "mod_dist_hbw_sum": distribution.load_mod_dist_hbw_sum,
     "mod_distrib_hbw_sum": distribution.load_mod_distrib_hbw_sum,
+    "fb_convergence": distribution.load_fb_convergence,
     "mod_tidy": assignhwy.load_mod_tidy,
     "ccs_model_vol": assignhwy.load_ccs_model_vol,
     "sfac_cfac": assignhwy.load_sfac_cfac,

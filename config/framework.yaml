@@ -113,6 +113,7 @@ outputs:
     - "IMZ_TripTotals.csv"
     - "TLF_*.csv"
     - "DISTLRG_*.csv"
+    - "_Stats - Distrib*.csv"
   include:
     - datafile: "0_InputProcessing/SE_File.dbf"
     - datafile: "1_HHDisag_AutoOwn/Joint_HHSize_Income_Worker.dbf"
@@ -128,6 +129,12 @@ outputs:
     - datafile: "3_Distribute/TLF/TLF_Cost.csv"
     - datafile: "3_Distribute/TLF/TLF_Dist.csv"
     - datafile: "3_Distribute/TLF/TLF_Time.csv"
+    # Feedback loop convergence, one row per iteration: trip-table cells
+    # converged, and links converged by period with the VMT/VHT change. Shows
+    # 40 CFR 93.122(b)(1)(v): distribution times agree with the final
+    # assignment's. Small, so also committed (see `commit` above).
+    - datafile: "3_Distribute/_Stats - Distrib Trip Table.csv"
+    - datafile: "3_Distribute/_Stats - Distrib Loaded Net.csv"
     - datafile: "4_ModeChoice/5_DistrictSummary/DISTLRG_PA_AllPurp.csv"
     - datafile: "4_ModeChoice/2_DetailedTripMatrices/IMZ_TripTotals.csv"
     - datafile: "4_ModeChoice/3_TransitAssign/_transit_brding_summary_node.csv"

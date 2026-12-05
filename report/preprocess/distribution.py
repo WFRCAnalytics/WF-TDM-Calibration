@@ -556,3 +556,44 @@ def tlf_coincidence(tlf: pd.DataFrame, tlf_type: str = "Dist") -> pd.DataFrame:
     out = w.groupby(["calib_run", "TRIPPURP"], as_index=False)[["lo", "hi"]].sum()
     out["coincidence"] = out["lo"] / out["hi"]
     return out[["calib_run", "TRIPPURP", "coincidence"]].dropna()
+
+
+# ---------------------------------------------------------------------------
+# Feedback loop convergence (3_Distribute/_Stats - Distrib *.csv)
+FB_COLS = ["calib_run", "iter", "measure", "period", "converged", "total", "pct_conv", "vmt_pct_change"]
+
+
+def _read_fb_stats(outputs_dir, name):
+    path = Path(outputs_dir) / name
+    if not path.is_file():
+        return None
+    # rows end in a trailing comma; index_col=False keeps columns aligned
+    df = pd.read_csv(path, skipinitialspace=True, index_col=False)
+    df.columns = [c.strip() for c in df.columns]
+    return df.dropna(subset=["Iter"]).drop(columns=["Scenario"], errors="ignore")
+
+
+def load_fb_convergence(calib_run, outputs_dir, repo_root):
+    """One row per feedback iteration x measure: "cells" (trip-table cells
+    whose daily trips changed <= the model's threshold) and "links" by period
+    (AM/MD/PM/EV/DY), with converged / total / pct_conv (0-1) and, for links,
+    the VMT change from the previous iteration. Empty for runs curated
+    before these files were."""
+    out = []
+    tt = _read_fb_stats(outputs_dir, "_Stats - Distrib Trip Table.csv")
+    if tt is not None:
+        out.append(pd.DataFrame({"iter": tt["Iter"], "measure": "cells", "period": "",
+                                 "converged": tt["ConvCells"], "total": tt["TotSigCells"],
+                                 "pct_conv": pd.to_numeric(tt["PctConv"], errors="coerce") / 100,
+                                 "vmt_pct_change": np.nan}))
+    ln = _read_fb_stats(outputs_dir, "_Stats - Distrib Loaded Net.csv")
+    if ln is not None:
+        out.append(pd.DataFrame({"iter": ln["Iter"], "measure": "links", "period": ln["period"].str.strip(),
+                                 "converged": ln["ConvLinks"], "total": ln["TotLinks"],
+                                 "pct_conv": pd.to_numeric(ln["PctConv"], errors="coerce") / 100,
+                                 "vmt_pct_change": pd.to_numeric(ln["PctDif_VMT"], errors="coerce") / 100}))
+    if not out:
+        return pd.DataFrame(columns=FB_COLS)
+    df = pd.concat(out, ignore_index=True).assign(calib_run=calib_run)
+    df["iter"] = df["iter"].astype(int)
+    return df[FB_COLS]

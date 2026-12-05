@@ -35,6 +35,8 @@ from report.preprocess import modechoice as mcp
 from report.preprocess import tripgen as tgp
 
 TOLERANCES_YAML = Path("data/scorecard_tolerances.yaml")
+CONFORMITY_YAML = Path("data/scorecard_conformity.yaml")
+CONFORMITY_STATUSES = ("met", "partly", "not yet", "outside")
 COUNTY_ORDER = ["Box Elder", "Weber", "Davis", "Salt Lake", "Utah"]
 VOLUME_BANDS = [  # (label, lower bound inclusive) -- Practice Guide 3.2 rule 4
     ("Under 5k", 0), ("5k to 10k", 5_000), ("10k to 25k", 10_000),
@@ -42,6 +44,8 @@ VOLUME_BANDS = [  # (label, lower bound inclusive) -- Practice Guide 3.2 rule 4
 ]
 FT_ORDER = ["Freeway", "Expressway", "Principal Arterial", "Minor Arterial", "Collector"]
 PERIOD_ORDER = ["AM", "MD", "PM", "EV"]
+VMT_CLASS_ORDER = ["Freeway", "Non-freeway", "All except local"]
+PEAK_GROUPS = {"AM": "Peak (AM + PM)", "PM": "Peak (AM + PM)", "MD": "Off-peak (MD + EV)", "EV": "Off-peak (MD + EV)"}
 
 COLUMNS = ["calib_run", "stage", "stage_order", "indicator_key", "indicator", "group", "group_order",
            "period", "unit", "model", "target", "diff", "measure", "score", "status",
@@ -50,6 +54,13 @@ COLUMNS = ["calib_run", "stage", "stage_order", "indicator_key", "indicator", "g
 
 def load_tolerances(repo_root: Path) -> dict:
     return yaml.safe_load((repo_root / TOLERANCES_YAML).read_text(encoding="utf-8"))
+
+
+def load_conformity(repo_root: Path) -> list:
+    """Air quality conformity requirements (40 CFR 93.122(b)) and how the
+    TDM meets each -- data/scorecard_conformity.yaml."""
+    path = repo_root / CONFORMITY_YAML
+    return yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else []
 
 
 def limits(key: str, group: str, tolerances: dict) -> dict:
@@ -317,11 +328,28 @@ def vmt(repo_root, tol):
     fac = seg.drop_duplicates("SEGID").set_index("SEGID")["FAC_WDAVG"]
     out, _ = ah.vmt_compare(vs.load_cached_per_run(repo_root, "segid_summary"), fac,
                             repo_root / "report" / ah.PATH_IN_VMT_TARGETS)
-    out = out[(out["FTCLASS"] == "All Roadways") & (out["vehType"] == "All") & (out["ClassLevel"] == "FTCLASS")]
-    d = out.rename(columns={"County": "group", "VMT_Mod": "model", "VMT_Target": "target"}).dropna(subset=["target"])
-    return _rows(d, "vmt", "Highway Assignment", 4,
-                 "VMT by county, all roadways and vehicles (AADT basis) vs HPMS", "VMT",
+    base = out[out["vehType"] == "All"].copy()
+    # HPMS has no local-road VMT target, so local roads are left out on both
+    # sides: take the model's local VMT back out of the totals that include it.
+    local = base[(base["ClassLevel"] == "FTCLASS") & (base["FTCLASS"] == "Local")].set_index(
+        ["calib_run", "County"])["VMT_Mod"]
+    has_local = (base["FTCLASS"] == "All Roadways") | ((base["ClassLevel"] == "FTGROUP") & (base["FTCLASS"] == "NonFreeway"))
+    key = pd.MultiIndex.from_frame(base[["calib_run", "County"]])
+    base.loc[has_local, "VMT_Mod"] -= pd.Series(local.reindex(key).fillna(0).to_numpy(), index=base.index)[has_local]
+    allr = base[(base["FTCLASS"] == "All Roadways") & (base["ClassLevel"] == "FTCLASS")]
+    d = allr.rename(columns={"County": "group", "VMT_Mod": "model", "VMT_Target": "target"}).dropna(subset=["target"])
+    rows = _rows(d, "vmt", "Highway Assignment", 4,
+                 "VMT by county, all vehicles, local roads excluded (AADT basis) vs HPMS", "VMT",
                  "4-assignhwy.html", tol, group_order=_order(COUNTY_ORDER + ["Region"]))
+    # Region, freeway / non-freeway (vmt_compare's FTGROUP level)
+    reg = base[(base["County"] == "Region") & (base["ClassLevel"] == "FTGROUP")].copy()
+    reg["group"] = reg["FTCLASS"].replace({"NonFreeway": "Non-freeway"})
+    reg = pd.concat([reg, allr[allr["County"] == "Region"].assign(group="All except local")])[["calib_run", "group", "VMT_Mod", "VMT_Target"]]
+    reg = reg.rename(columns={"VMT_Mod": "model", "VMT_Target": "target"})
+    rows += _rows(reg, "vmt_ftclass", "Highway Assignment", 4,
+                  "Region VMT, freeway and non-freeway, local roads excluded (AADT basis) vs HPMS", "VMT",
+                  "4-assignhwy.html", tol, group_order=_order(VMT_CLASS_ORDER))
+    return rows
 
 
 def _volume_band(v):
@@ -363,6 +391,18 @@ def ccs(repo_root, tol):
     rows += _rows(tod, "tod_share", "Highway Assignment", 4,
                   "Share of daily count-station volume by period vs counts", "share",
                   "4-assignhwy.html", tol, group_order=_order(PERIOD_ORDER))
+    # Level 1: by period and peak / off-peak (40 CFR 93.122(b)(1)(i)), one row per segment
+    seg_per = seg.groupby(["calib_run", "MATCHED_SEGID", "PERIOD"], as_index=False)[["TARGET", "MODELED"]].sum()
+    pk = seg_per.assign(PERIOD=seg_per["PERIOD"].map(PEAK_GROUPS)).groupby(
+        ["calib_run", "MATCHED_SEGID", "PERIOD"], as_index=False)[["TARGET", "MODELED"]].sum()
+    prd = summary(pd.concat([pk, seg_per], ignore_index=True), "PERIOD")
+    porder = _order(["Peak (AM + PM)", "Off-peak (MD + EV)"] + PERIOD_ORDER)
+    rows += _rows(prd.rename(columns={"Mod_Total": "model", "Tgt_Total": "target"}), "ccs_volume_period",
+                  "Highway Assignment", 4, "CCS count-station volume by period vs counts", "vehicles",
+                  "4-assignhwy.html", tol, group_order=porder)
+    rows += _rows(prd.assign(model=prd["Percent_RMSE"], target=np.nan), "ccs_pct_rmse_period",
+                  "Highway Assignment", 4, "CCS count-station %RMSE by period (per segment)", "%RMSE",
+                  "4-assignhwy.html", tol, group_order=porder)
     # Level 2: county (volume and %RMSE)
     cty = pd.concat([summary(daily[daily["COUNTY_NAME"].isin(COUNTY_ORDER)], "COUNTY_NAME"),
                      summary(daily, None, group="Region")], ignore_index=True)
@@ -373,6 +413,28 @@ def ccs(repo_root, tol):
     rows += _rows(cty.assign(model=cty["Percent_RMSE"], target=np.nan), "ccs_pct_rmse",
                   "Highway Assignment", 4, "CCS count-station %RMSE by county (daily, per segment)", "%RMSE",
                   "4-assignhwy.html", tol, group_order=order)
+    return rows
+
+
+def feedback(repo_root, tol):
+    """Final feedback iteration's convergence (40 CFR 93.122(b)(1)(v)):
+    share of trip-table cells and of links converged."""
+    fb = vs.load_cached_per_run(repo_root, "fb_convergence")
+    if fb.empty:
+        return []
+    fb = fb[fb["iter"] == fb.groupby("calib_run")["iter"].transform("max")]
+    fb = fb.assign(group=np.where(fb["measure"] == "cells", "Trip-table cells",
+                                  "Links, " + fb["period"].replace({"DY": "daily"})),
+                   model=fb["pct_conv"], target=np.nan)
+    head = fb[fb["group"].isin(["Trip-table cells", "Links, daily"])]
+    per = fb[fb["measure"].eq("links") & fb["period"].isin(PERIOD_ORDER)]
+    page = "2-distribution.html"
+    rows = _rows(head, "fb_convergence", "Trip Distribution", 2,
+                 "Feedback loop convergence, final iteration (share converged)", "share", page, tol,
+                 group_order=_order(["Trip-table cells", "Links, daily"]))
+    rows += _rows(per, "fb_convergence_period", "Trip Distribution", 2,
+                  "Feedback loop link convergence by period, final iteration", "share", page, tol,
+                  group_order=_order(["Links, " + p for p in PERIOD_ORDER]))
     return rows
 
 
@@ -399,9 +461,10 @@ def build(repo_root: Path, bq_client=None):
         ("Average trip length", lambda: avg_trip_length(repo_root, tol)),
         ("Trip-length coincidence ratio", lambda: tlf_coincidence(repo_root, tol)),
         ("Intrazonal share", lambda: intrazonal_share(repo_root, tol)),
+        ("Feedback loop convergence", lambda: feedback(repo_root, tol)),
         ("Mode shares", lambda: mode_shares(repo_root, tol)),
         ("Transit trips and boardings", lambda: transit(repo_root, tol)),
-        ("VMT by county", lambda: vmt(repo_root, tol)),
+        ("VMT by county and functional class", lambda: vmt(repo_root, tol)),
         ("Count-station volumes", lambda: ccs(repo_root, tol)),
         ("Speeds by period", lambda: speeds(repo_root, tol)),
     ]

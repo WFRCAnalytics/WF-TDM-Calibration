@@ -142,8 +142,24 @@ transit_trips_boardings:         # linked trips and boardings by mode vs OBS 202
     "Boardings: Local Bus": {good: 0.15, watch: 0.25}
     "Boardings: Express Bus": {good: 0.15, watch: 0.25}
 
+fb_convergence:                  # feedback loop, final iteration: trip-table cells + daily links converged
+  measure: value_min
+  good: 0.95
+  watch: 0.90
+  level: 1
+  label: model check
+  source: "The TDM's own feedback stopping test (95% of trip-table cells and of daily links); watch: WFRC judgment. Shows 40 CFR 93.122(b)(1)(v)"
+
+fb_convergence_period:           # feedback loop, final iteration: links converged by period
+  measure: value_min
+  good: 0.95
+  watch: 0.90
+  level: 2
+  label: model check
+  source: "The TDM's daily 95% link test applied to each period; watch: WFRC judgment"
+
 # ---- Highway assignment --------------------------------------------------
-vmt:                             # VMT by county + Region vs HPMS
+vmt:                             # VMT by county + Region vs HPMS (local roads excluded: HPMS has no local target)
   measure: pct_diff
   good: 0.10
   watch: 0.15
@@ -152,6 +168,38 @@ vmt:                             # VMT by county + Region vs HPMS
   source: WFRC judgment (tighter than FDOT's +/-15 / 25% for VMT by facility or area type)
   by_group:
     Region: {good: 0.02, watch: 0.05, source: "FDOT areawide VMT (+/-2% preferable, 5% acceptable); FHWA 1997 within 5%"}
+
+vmt_ftclass:                     # Region VMT, freeway / non-freeway vs HPMS (40 CFR 93.122(b)(3))
+  measure: pct_diff
+  good: 0.10
+  watch: 0.15
+  level: 1
+  label: calibration check
+  source: "FHWA 1997 VMT by facility type (principal arterial 10%), applied to all non-freeway roads; watch: +5 points, WFRC judgment"
+  by_group:
+    Freeway: {good: 0.07, watch: 0.12, source: "FHWA 1997 freeway VMT (7%); watch +5 points, WFRC judgment"}
+    All except local: {good: 0.02, watch: 0.05, source: "FDOT areawide VMT (+/-2% / 5%)"}
+
+ccs_volume_period:               # CCS volume by period + peak / off-peak (40 CFR 93.122(b)(1)(i))
+  measure: pct_diff
+  good: 0.10
+  watch: 0.15
+  level: 1
+  label: calibration check
+  min_n: 10
+  source: "WFRC judgment (no published period criterion; the daily all-stations limit is FDOT +/-2% / 5%)"
+  by_group:
+    Peak (AM + PM): {good: 0.05, watch: 0.10, source: "WFRC judgment (no published period criterion)"}
+    Off-peak (MD + EV): {good: 0.05, watch: 0.10, source: "WFRC judgment (no published period criterion)"}
+
+ccs_pct_rmse_period:             # CCS %RMSE by period + peak / off-peak, per segment
+  measure: value
+  good: 0.35
+  watch: 0.45
+  level: 2
+  label: calibration check
+  min_n: 10
+  source: "FDOT areawide daily %RMSE (35% / 45%) applied to each period"
 
 ccs_volume_class:                # CCS daily volume by functional class + all stations
   measure: pct_diff

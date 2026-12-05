@@ -1,0 +1,62 @@
+# Air quality conformity: the travel model requirements of 40 CFR 93.122(b)
+# and how the TDM meets each. report/scorecard.qmd lists them after the
+# Validation Headline.
+#
+#   cite      paragraph of 40 CFR 93.122
+#   need      the requirement, in short (read the rule for its exact wording)
+#   how       how the TDM and its calibration meet it
+#   status    met | partly | not yet | outside (handled outside the TDM, e.g. land use)
+#   needed    what's still missing (partly / not yet only)
+#   checks    scorecard checks (data/scorecard_tolerances.yaml keys) that show
+#             the selected run's fit for this requirement
+#
+# Update status and needed as gaps close. (b) binds serious-or-worse ozone and
+# serious CO areas over 200,000 urbanized population; 93.122(d) also keeps an
+# area on these procedures if its MPO used them before.
+
+- cite: "(b)(1)(i)"
+  need: Validated against observed counts, peak and off-peak if possible, for a base year no more than 10 years before the conformity determination
+  how: 2023 base year (good through 2033). Count-station volumes daily (by facility class and volume band), by period, and peak (AM + PM) and off-peak (MD + EV).
+  status: met
+  checks: [ccs_volume_class, ccs_pct_rmse_band, ccs_volume_period, ccs_pct_rmse_period, tod_share, ccs_volume, ccs_pct_rmse]
+
+- cite: "(b)(1)(i)"
+  need: Forecasts analyzed for reasonableness, compared with historical trends, and documented
+  how: Not part of calibration; needs a forecast-year run.
+  status: not yet
+  needed: Forecast VMT growth against historical HPMS VMT and population growth, in the Validation Report.
+
+- cite: "(b)(1)(ii)–(iii)"
+  need: Land use, population, and employment assumptions documented and based on the best available information, consistent with the transportation alternatives
+  how: Socioeconomic inputs come from the REMM land use model and adopted control totals, documented with the regional plan.
+  status: outside
+
+- cite: "(b)(1)(iv)"
+  need: Capacity-sensitive assignment, with emissions based on peak and off-peak volumes and speeds from the final assignment
+  how: Equilibrium highway assignment for the AM, midday, PM, and evening periods. Speeds come from the final assigned volumes.
+  status: met
+  checks: [speeds]
+
+- cite: "(b)(1)(v)"
+  need: Travel times used to distribute trips (and split modes, where transit matters) reasonably agree with times from the final assignment
+  how: Feedback loop re-runs distribution on congested skims, up to 10 iterations, until at least 95% of trip-table cells and 95% of daily links converge. Final-iteration convergence is on the scorecard.
+  status: met
+  checks: [fb_convergence, fb_convergence_period]
+
+- cite: "(b)(1)(vi)"
+  need: Reasonably sensitive to time, cost, and other factors affecting travel choices
+  how: Destination and mode choice use travel time and cost (generalized cost skims, including tolls).
+  status: partly
+  needed: Documented sensitivity tests.
+
+- cite: "(b)(2)"
+  need: Speeds and delays estimated by good practice, sensitive to the volume on each roadway segment
+  how: Volume-delay functions by facility type in every period's assignment. Modeled origin-destination speeds checked against Google 2023 travel times.
+  status: met
+  checks: [speeds]
+
+- cite: "(b)(3)"
+  need: HPMS VMT is the primary VMT measure; model VMT may be reconciled to HPMS in the base year, and the factors applied to forecasts
+  how: Model VMT (AADT basis) checked against HPMS by county, and for the region as freeway and non-freeway. Local roads are not included in the comparison (HPMS has no local-road target). HPMS reconciliation factors for the selected run are listed below.
+  status: met
+  checks: [vmt, vmt_ftclass]

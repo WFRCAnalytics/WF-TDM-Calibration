@@ -39,11 +39,12 @@ sc_tol = sc.load_tolerances(repo_root.resolve())
 sc_df, sc_notes = sc.build(repo_root.resolve(), bq_client)
 sc_df = sc.with_previous(sc_df, calib_runs, sc_tol)
 sc_df = sc_df.astype(object).where(sc_df.notna(), None)  # NaN -> null for OJS
+sc_conformity = sc.load_conformity(repo_root.resolve())
 ```
 
 ```{python}
 ojs_define(scData=sc_df, scRunOrder=calib_runs, scTol=sc_tol, scNotes=sc_notes,
-           scReleases=vs.run_releases(repo_root, calib_runs))
+           scReleases=vs.run_releases(repo_root, calib_runs), scConformity=sc_conformity)
 ```
 
 {{< include _calib_run_selector.qmd >}}
@@ -87,6 +88,11 @@ shortIndicator = ({
   mode_share: "Mode share (period)",
   transit_trips_boardings: "Transit",
   vmt: "VMT",
+  vmt_ftclass: "VMT (freeway / non-freeway)",
+  ccs_volume_period: "CCS volume (period)",
+  ccs_pct_rmse_period: "CCS %RMSE (period)",
+  fb_convergence: "Feedback convergence",
+  fb_convergence_period: "Feedback convergence (period)",
   ccs_volume_class: "CCS volume (class)",
   ccs_pct_rmse_band: "CCS %RMSE (band)",
   tod_share: "Time of day",
@@ -274,6 +280,52 @@ Every check here is a **calibration check**: its observed data (counts, surveys,
 
 Level 1 items in the Practice Guide not on the scorecard yet: screenlines, commercial vehicles by class, transit access-mode shares, and speeds by facility class (the Google origin-destination speeds carry no facility class).
 
+## Air Quality Conformity
+
+The travel model requirements for regional emissions analysis in 40 CFR 93.122(b), and how the TDM meets each. "Met" is about the method; the last column shows the selected run's results on the scorecard checks that cover the requirement. Requirements and status: `data/scorecard_conformity.yaml`.
+
+```{ojs}
+//| echo: false
+aqStatus = ({
+  met:       {glyph: "✓", label: "Met",     fill: "#0aac23", ink: "#ffffff"},
+  partly:    {glyph: "◐", label: "Partly",  fill: "#fbb315", ink: "#0b0b0b"},
+  "not yet": {glyph: "✕", label: "Not yet", fill: "#dc3c3d", ink: "#ffffff"},
+  outside:   {glyph: "→", label: "Outside the TDM", fill: "#d8d7d6", ink: "#0b0b0b"}
+})
+aqBadge = s => {
+  const i = aqStatus[s] ?? aqStatus.outside;
+  return htl.html`<span class="sc-status"><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${i.label}</span>`;
+}
+aqCounts = Object.keys(aqStatus).map(s => ({s, n: scConformity.filter(d => d.status === s).length})).filter(c => c.n)
+htl.html`<p class="sc-counts">${aqCounts.map(c => htl.html`<span class="sc-count">${aqBadge(c.s)}&nbsp;${c.n}</span>`)}</p>
+<table class="sc-table sc-aq">
+  <thead><tr><th>§ 93.122</th><th>Requirement</th><th>How the TDM meets it</th><th>Status</th><th>${globalCalibRun} checks</th></tr></thead>
+  <tbody>${scConformity.map(r => {
+    const rows = scRun.filter(d => (r.checks ?? []).includes(d.indicator_key));
+    const counts = ["good", "watch", "off"].map(s => [s, rows.filter(d => d.status === s).length]).filter(([, n]) => n);
+    return htl.html`<tr>
+      <td class="sc-nowrap">${r.cite}</td>
+      <td>${r.need}</td>
+      <td>${r.how}${r.needed ? htl.html`<div class="sc-aq-needed"><strong>Still needed:</strong> ${r.needed}</div>` : ""}</td>
+      <td class="sc-nowrap">${aqBadge(r.status)}</td>
+      <td class="sc-counts">${(r.checks ?? []).length === 0 ? htl.html`<span class="sc-muted">–</span>`
+        : counts.length === 0 ? htl.html`<span class="sc-muted">no results</span>`
+        : counts.map(([s, n]) => htl.html`<span class="sc-mini" title=${`${n} ${statusInfo[s].label}`}><span class="sc-dot" style="background:${statusInfo[s].fill};color:${statusInfo[s].ink}">${statusInfo[s].glyph}</span>${n}</span>`)}
+        <div class="sc-muted sc-aq-keys">${(r.checks ?? []).map(k => shortIndicator[k] ?? k).join(", ")}</div></td></tr>`;
+  })}</tbody></table>`
+```
+
+**HPMS reconciliation factors** (40 CFR 93.122(b)(3)): HPMS VMT ÷ model VMT for the selected run, on an AADT basis with local roads excluded. If this run is adopted, conformity analysis can apply these base-year factors to forecast-year model VMT.
+
+```{ojs}
+//| echo: false
+aqFactors = d3.sort(scRun.filter(d => d.indicator_key === "vmt_ftclass" && d.model > 0 && d.target > 0), d => d.group_order)
+aqFactors.length === 0 ? md`*No VMT results for ${globalCalibRun}.*` : htl.html`<table class="sc-table sc-aq-factors">
+  <thead><tr><th>Roadways</th><th class="num">Model VMT</th><th class="num">HPMS VMT</th><th class="num">Factor (HPMS ÷ model)</th></tr></thead>
+  <tbody>${aqFactors.map(d => htl.html`<tr><td>${d.group}</td><td class="num">${d3.format(",.0f")(d.model)}</td>
+    <td class="num">${d3.format(",.0f")(d.target)}</td><td class="num">${d3.format(".3f")(d.target / d.model)}</td></tr>`)}</tbody></table>`
+```
+
 ## Households and Auto Ownership
 
 ```{ojs}
@@ -423,6 +475,15 @@ scTrendPanels = {
 .sc-banner-draft { border-left-color: #fbb315; }
 .sc-banner-release { border-left-color: #0aac23; }
 .sc-headline { width: 100%; }
+.sc-aq { width: 100%; }
+.sc-aq td { vertical-align: top; }
+.sc-aq td:nth-child(2) { min-width: 14rem; }
+.sc-aq td:nth-child(5) { min-width: 8rem; }
+.sc-mini { margin-right: 0.5rem; white-space: nowrap; }
+.sc-nowrap { white-space: nowrap; }
+.sc-aq-needed { margin-top: 0.3rem; font-size: 0.85rem; }
+.sc-aq-keys { font-size: 0.78rem; margin-top: 0.2rem; }
+.sc-aq-factors { width: auto; }
 .sc-headline td:nth-child(2) { min-width: 20rem; }
 .sc-headline td:nth-child(5) { min-width: 9rem; }
 .sc-count { margin-right: 0.6rem; white-space: nowrap; display: inline-block; }

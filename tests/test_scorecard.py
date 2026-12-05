@@ -105,3 +105,17 @@ def test_note_keeps_row_rated():
     df = pd.DataFrame({"calib_run": ["C1"], "group": ["HBC"], "model": [0.088], "target": [0.011]})
     (row,) = sc._rows(df, "intrazonal_share", "Trip Distribution", 2, "x", "share", "p", tol)
     assert (row["status"], row["note"]) == ("off", "under investigation")
+
+
+def test_shipped_conformity_list_is_complete():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    reqs, tol = sc.load_conformity(root), sc.load_tolerances(root)
+    assert reqs
+    for r in reqs:
+        assert r["cite"] and r["need"] and r["how"], r
+        assert r["status"] in sc.CONFORMITY_STATUSES, r["cite"]
+        if r["status"] in ("partly", "not yet"):
+            assert r.get("needed"), r["cite"]
+        for key in r.get("checks") or []:
+            assert key in tol, (r["cite"], key)
