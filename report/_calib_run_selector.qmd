@@ -4,8 +4,9 @@ Shared global calibration-run selector, spliced into every report page via
 Quarto's own processing, so these cells execute in the including page's own
 kernel/OJS runtime -- not a separate document). Requires the including page
 to have already defined a Python `calib_runs` list (every report page's
-config cell already does: `calib_runs = vs.list_available_runs(repo_root)`)
-before this include point.
+config cell already does: `calib_runs = vs.list_available_runs(repo_root)`),
+plus `vs` and `repo_root`, before this include point. Each option shows the
+run's optional `short_description` (calib-set-configs/<id>.yaml) after its ID.
 
 Produces `globalCalibRun` (an OJS value, via `viewof`) -- every chart/table
 on the page should filter by this instead of defining its own per-section
@@ -30,6 +31,8 @@ restructuring the navbar/sidebar, or `website.sidebar` not being docked.
 ```{python}
 #| echo: false
 ojs_define(calib_runs_ojs=calib_runs)
+# optional short_description per run, shown next to its ID in the dropdown
+ojs_define(calib_run_desc_ojs=vs.run_short_descriptions(repo_root, calib_runs))
 ```
 
 ```{ojs}
@@ -53,9 +56,23 @@ viewof globalCalibRun = {
   const latestRun = options.reduce((best, id) => runNumber(id) > runNumber(best) ? id : best, options[0]);
   const stored = window.localStorage.getItem("tdmcalib:selectedRun");
   const initial = options.includes(stored) ? stored : latestRun;
-  const input = Inputs.select(options, {label: "Calibration Run:", value: initial});
+  const desc = calib_run_desc_ojs ?? {};
+  const input = Inputs.select(options, {
+    label: "Calibration Run:",
+    value: initial,
+    format: id => desc[id] ? `${id} — ${desc[id]}` : id,
+  });
   const selectEl = input.querySelector("select");
   input.classList.add("calib-run-bar");
+  // Observable Inputs pins every control at a fixed --input-width (240px),
+  // which cuts off a run's short_description. Size the <select> to its
+  // longest option instead (capped by styles.css's max-width).
+  if (selectEl) {
+    const longest = d3.max(options, id => (desc[id] ? `${id} — ${desc[id]}` : id).length);
+    selectEl.style.width = `calc(${longest}ch + 2.5rem)`;
+    selectEl.style.flex = "0 0 auto";
+    input.style.setProperty("--input-width", "auto");
+  }
 
   input.addEventListener("input", () => {
     window.localStorage.setItem("tdmcalib:selectedRun", input.value);

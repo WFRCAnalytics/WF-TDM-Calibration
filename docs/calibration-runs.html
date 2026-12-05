@@ -24,7 +24,6 @@ ul.task-list li input[type="checkbox"] {
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
-<script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-search/autocomplete.umd.js"></script>
 <script src="site_libs/quarto-search/fuse.min.js"></script>
@@ -497,7 +496,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content table td:nth-child(3),
   #quarto-document-content table td:nth-child(4) { white-space: nowrap; }
 </style>
-<div id="e0b96136" class="cell" data-execution_count="1">
+<div id="139294a2" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -575,9 +574,9 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td><a href="#c85">C85</a></td>
-<td>calib/C85</td>
-<td>—</td>
-<td></td>
+<td>calib/C85 ⟳</td>
+<td>3</td>
+<td>1614</td>
 <td>Remove one-way bump factors (OneWayBump_Spd and OneWayBump_Cap) that were added in C84 to try to fix a mode choice calibration issue, since they are no longer needed after the mode choice calibration was fixed in C84.</td>
 </tr>
 <tr class="odd">
@@ -673,8 +672,8 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td><a href="#c71">C71</a></td>
-<td></td>
-<td></td>
+<td>calib/C71</td>
+<td>—</td>
 <td></td>
 <td>model: tdm_ref calib/C71, resolved TDM commit not recorded</td>
 </tr>
@@ -1032,7 +1031,39 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="c85">C85</h2>
 <p>Remove one-way bump factors (OneWayBump_Spd and OneWayBump_Cap) that were added in C84 to try to fix a mode choice calibration issue, since they are no longer needed after the mode choice calibration was fixed in C84.</p>
 <p><strong>TDM:</strong> <code>calib/C85</code> (commit <code>bb06f236</code>)</p>
-<p>First YAML in the log: 3 general-parameter override(s) set. See the notes below (if any) for what changed relative to earlier runs.</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>bb06f236 Increase drive-to-CRT RUNFACTORS</li>
+<li>63b2626a refactor: Move hard-coded truck speed reduction to GeneralParameters.block</li>
+<li>df5719ac fix: Use truck-specific travel time in VHT/VHD calcs across the model</li>
+<li>85f6e9f0 feature: Add TAZ facility-based metrics, QC checks, and vizTool updates</li>
+<li>725a1bea Merge pull request #192 from WFRCAnalytics/feature/185-viztool-update</li>
+<li>c7621a9e feature: Add vizTool map compare views, collapsible panels, and transit stop geography</li>
+<li>74263c6f Merge pull request #190 from WFRCAnalytics/fix/188-transit-links</li>
+<li>5dbc6290 fix: Add linkid, direction, and distance to transit links</li>
+<li><em>… and more</em></li>
+</ul>
+<p><strong>General parameter changes vs C71:</strong></p>
+<ul>
+<li><code>CALIB_MC</code>: <code>1</code> → <code>0</code></li>
+<li><code>OneWayBump_Cap</code>: <code>1.0</code> <em>(new)</em></li>
+<li><code>OneWayBump_Spd</code>: <code>1.0</code> <em>(new)</em></li>
+</ul>
+<p><strong>Control Center override changes:</strong></p>
+<ul>
+<li><code>CoresAvailable</code>: <code>12</code> <em>(new)</em></li>
+<li><code>MasterPrefix</code>: <code>../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac</code> <em>(new)</em></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C71:</strong> SFAC on 1600 links (1126 set, 412 removed, 62 value changed); CFAC on 1005 links (981 set, 14 removed, 10 value changed); 1614 links on 234 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>I-15 (Utah): 183 links, SFAC none → 1.1; CFAC none → 1.1</li>
+<li>I-215 (Salt Lake): 162 links, SFAC none → 1.1</li>
+<li>HOV I-15 (Utah): 156 links, SFAC none → 1.05; CFAC none → 1.05</li>
+<li>Bangerter (Salt Lake): 148 links, SFAC none → 1.1; CFAC none → 1.1</li>
+<li>Frontage (Salt Lake): 85 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>I-80 (Salt Lake): 73 links, SFAC none → 1.1; CFAC none → 1.1</li>
+<li><em>… and 45 more street/county group(s)</em></li>
+</ul>
 </section>
 <section id="c84" class="level2">
 <h2 class="anchored" data-anchor-id="c84">C84</h2>
@@ -1127,7 +1158,8 @@ yaml: CALIB_MC 1-&gt;0 ("calibrating mode choice"); MasterPrefix (unset)-&gt;WFv
 </section>
 <section id="c71" class="level2">
 <h2 class="anchored" data-anchor-id="c71">C71</h2>
-<p><em>No YAML retained for this run; notes only.</em></p>
+<p><strong>TDM:</strong> <code>calib/C71</code> (commit <code>c363899f</code>)</p>
+<p>First YAML in the log: 1 general-parameter override(s) set. See the notes below (if any) for what changed relative to earlier runs.</p>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C71, resolved TDM commit not recorded
 yaml: DA_FwyTruckCostFac 1.3-&gt;(removed); DA_NonFwyTruckCostFac 0.75-&gt;(removed); DA_RampTruckPenAdd 1.42-&gt;(removed); SL_FwyTruckCostFac 1.15-&gt;(removed); SL_NonFwyTruckCostFac 0.95-&gt;(removed); SL_RampTruckPenAdd 0.65-&gt;(removed); WE_NonFwyTruckCostFac 1.25-&gt;(removed); calibFac_Ext_HV_3604 1.15-&gt;(removed); calibFac_Ext_HV_3606 1.1-&gt;(removed); calibFac_Ext_HV_3609 1.2-&gt;(removed); calibFac_Ext_HV_3612 1.05-&gt;(removed); calibFac_Ext_HV_3614 1.05-&gt;(removed); calibFac_Ext_HV_3620 1.23-&gt;(removed); calibFac_Ext_HV_3628 1.1-&gt;(removed); calibFac_Ext_MD_3604 1.05-&gt;(removed); calibFac_Ext_MD_3606 1.05-&gt;(removed); calibFac_Ext_MD_3609 1.2-&gt;(removed); calibFac_Ext_MD_3612 1.05-&gt;(removed); calibFac_Ext_MD_3614 1.05-&gt;(removed); calibFac_Ext_MD_3620 1.23-&gt;(removed); calibFac_Ext_MD_3628 1.11-&gt;(removed); calibFac_Ext_PL_3604 1.82-&gt;(removed); calibFac_Ext_PL_3606 1.2-&gt;(removed); calibFac_Ext_PL_3609 1.1-&gt;(removed); calibFac_Ext_PL_3612 1.05-&gt;(removed); calibFac_Ext_PL_3614 1.05-&gt;(removed); calibFac_Ext_PL_3620 1.23-&gt;(removed); calibFac_Ext_PL_3628 1.11-&gt;(removed); calibFac_HV_BE 3.0-&gt;(removed); calibFac_HV_DA 0.85-&gt;(removed); calibFac_HV_SL 3.1-&gt;(removed); calibFac_HV_UT 0.82-&gt;(removed); calibFac_HV_WE 2.1-&gt;(removed); calibFac_LT_BE 1.15-&gt;(removed); calibFac_LT_DA 1.06-&gt;(removed); calibFac_LT_SL 1.0-&gt;(removed); calibFac_LT_UT 1.0-&gt;(removed); calibFac_LT_WE 1.75-&gt;(removed); calibFac_MD_BE 0.73-&gt;(removed); calibFac_MD_DA 2.5-&gt;(removed); calibFac_MD_SL 0.92-&gt;(removed); calibFac_MD_UT 1.15-&gt;(removed); calibFac_MD_WE 0.72-&gt;(removed); calibFac_ff_spd_ArtColLoc 0.9-&gt;(removed); calibFac_ff_spd_ExpwyFwy 0.95-&gt;(removed); calibFac_mc_transit_share 1.23-&gt;(removed); Run_vizTool 0-&gt;1; keyOutputPrfx _-&gt;(removed); runId (unset)-&gt;_; start_at_label STEP4_11-&gt;STEP0; start_from_copy C69-&gt;None</code></pre>

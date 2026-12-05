@@ -422,3 +422,229 @@ def load_crt_dist(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.Data
         .sum()
         .round({"Trips": 4})
     )
+
+
+# ==============================================================================
+# Mode choice constants: IVT equivalents + calibration convergence
+# ==============================================================================
+# Reads the mc_*.csv files tdmcalib captures into runs/<id>/ (see
+# src/tdmcalib/mc_constants.py) -- replaces running the TDM's own
+# calib_const/_constant-ivt-equivalents and _constant-calibration-trends
+# notebooks by hand. A run without those files (curated before capture
+# existed and not backfilled) just gets empty frames, not a failed build.
+
+MC_IVT_COLS = [
+    "purpose", "period", "source", "asc_name", "label", "segment", "category",
+    "asc_value", "ivt_coef", "ivt_raw", "order",
+]
+MC_COMBINED_COLS = [
+    "purpose", "period", "source", "alternative", "segment", "label", "category",
+    "total_ivt", "components", "order",
+]
+MC_ITER_COLS = ["purpose", "period", "iteration", "asc_name", "label", "group", "asc_value"]
+MC_CONV_COLS = [
+    "purpose", "period", "iteration", "converge_threshold", "converge_count",
+    "metric", "target", "model", "diff", "converged",
+]
+
+_VEH_SEGS = ["0veh", "1veh", "2veh"]
+_TRANSIT_LINES = ("lcl", "cor", "exp", "brt", "lrt", "crt")
+_CRT_BINS = ["LT05", "0515", "1525", "2535", "3545", "GT45"]
+
+# Every leaf utility in tdm/2_ModelScripts/4_ModeChoice/block/
+# {HBW_HBO,NHB_HBC}_calculate_utilities.block is
+#   (sum of its ASCs + ivt_coef * IVT + ...) / (product of its nest parameters)
+# -- constants and IVT share one denominator, so a constant's IVT equivalent
+# is simply -ASC / ivt_coef, with no nest scaling. The ASCs each leaf adds
+# (verified against those blocks; HBW_HBO_calculate_asc.block lists
+# motor/walk/auto/alone/sr2/walkacc/wLCL/dLCL as reference -- no constant):
+_LEAF_ASCS = (
+    [
+        ("Drive alone", "auto", []),
+        ("Drive alone toll", "auto", ["toll"]),
+        ("SR2", "auto", ["shared"]),
+        ("SR2 HOV", "auto", ["hov", "shared"]),
+        ("SR2 toll", "auto", ["toll", "shared"]),
+        ("SR3+", "auto", ["sr3", "shared"]),
+        ("SR3+ HOV", "auto", ["hov", "sr3", "shared"]),
+        ("SR3+ toll", "auto", ["toll", "sr3", "shared"]),
+        ("Walk", "nonmotor", ["nonmotor"]),
+        ("Bike", "nonmotor", ["bike", "nonmotor"]),
+        ("Walk to local bus", "walk_transit", ["transit"]),
+        ("Walk to core bus", "walk_transit", ["wCOR", "transit"]),
+        ("Walk to express bus", "walk_transit", ["wEXP", "transit"]),
+        ("Walk to BRT", "walk_transit", ["wBRT", "transit"]),
+        ("Walk to LRT", "walk_transit", ["wLRT", "transit"]),
+    ]
+    + [(f"Walk to CRT {b}", "walk_transit", [f"wCRT{b}", "transit"]) for b in _CRT_BINS]
+    + [
+        ("Drive to local bus", "drive_transit", ["driveacc", "transit"]),
+        ("Drive to core bus", "drive_transit", ["dCOR", "driveacc", "transit"]),
+        ("Drive to express bus", "drive_transit", ["dEXP", "driveacc", "transit"]),
+        ("Drive to BRT", "drive_transit", ["dBRT", "driveacc", "transit"]),
+        ("Drive to LRT", "drive_transit", ["dLRT", "driveacc", "transit"]),
+    ]
+    + [(f"Drive to CRT {b}", "drive_transit", [f"dCRT{b}", "driveacc", "transit"]) for b in _CRT_BINS]
+)
+
+
+def _split_asc(name):
+    core = name[4:] if name.lower().startswith("asc_") else name
+    for seg in ("all", *_VEH_SEGS):
+        if core.endswith("_" + seg):
+            return core[: -len(seg) - 1], seg
+    return core, ""
+
+
+def _asc_label(base, seg):
+    return base + (f" ({seg})" if seg and seg != "all" else "")
+
+
+def _asc_category(base):
+    b = base.lower()
+    if b in ("nonmotor", "bike", "walk"):
+        return "nonmotor"
+    if b in ("transit", "driveacc", "walkacc"):
+        return b
+    if b in ("shared", "sr3", "hov", "toll"):
+        return "auto"
+    if b[:1] == "w" and b[1:4] in _TRANSIT_LINES:
+        return "walk_transit"
+    if b[:1] == "d" and b[1:4] in _TRANSIT_LINES:
+        return "drive_transit"
+    return "other"
+
+
+def _iter_group(base):
+    """Small groups (<= 6 constants) for the convergence chart's selector."""
+    b = base.lower()
+    if b.startswith("wcrt"):
+        return "Walk to CRT (by distance)"
+    if b.startswith("dcrt"):
+        return "Drive to CRT (by distance)"
+    return {
+        "walk_transit": "Walk to transit (non-CRT)",
+        "drive_transit": "Drive to transit (non-CRT)",
+        "nonmotor": "Non-motorized",
+        "transit": "Transit", "driveacc": "Transit access", "walkacc": "Transit access",
+        "auto": "Auto (shared / HOV / toll)",
+    }.get(_asc_category(base), "Other")
+
+
+def _read_mc(outputs_dir, name):
+    p = Path(outputs_dir) / name
+    return pd.read_csv(p) if p.is_file() else None
+
+
+def _final_constants(outputs_dir):
+    """The constants behind this run's result per purpose/period: the last
+    calibration iteration on a CALIB_MC=1 run, else coeffs/ as pinned."""
+    df = _read_mc(outputs_dir, "mc_constants.csv")
+    if df is None or df.empty:
+        return None
+    parts = []
+    for _, g in df.groupby(["purpose", "period"], sort=False):
+        cal = g[g["source"] == "calib_const"]
+        if not cal.empty:
+            last = int(cal["iteration"].max())
+            parts.append(cal[cal["iteration"] == last].assign(source=f"calibration iteration {last}"))
+        else:
+            parts.append(g[g["source"] == "coeffs"].assign(source="coeffs (pinned TDM)"))
+    return pd.concat(parts, ignore_index=True)
+
+
+def _ivt_coefs(outputs_dir):
+    coefs = _read_mc(outputs_dir, "mc_coefficients.csv")
+    if coefs is None:
+        return None
+    return {
+        p: float(v)
+        for p, n, v in zip(coefs["purpose"], coefs["name"], coefs["value"])
+        if n.lower() == f"ivt_coef_{p.lower()}"
+    }
+
+
+def load_mc_ivt(calib_run, outputs_dir, repo_root):
+    """One row per ASC: its IVT equivalent, -ASC / ivt_coef (minutes)."""
+    df = _final_constants(outputs_dir)
+    ivt = _ivt_coefs(outputs_dir)
+    if df is None or ivt is None:
+        return pd.DataFrame(columns=MC_IVT_COLS)
+    rows = []
+    for i, r in enumerate(df.itertuples(index=False)):
+        base, seg = _split_asc(r.asc_name)
+        coef = ivt.get(r.purpose, np.nan)
+        rows.append({
+            "purpose": r.purpose, "period": r.period, "source": r.source,
+            "asc_name": r.asc_name, "label": _asc_label(base, seg), "segment": seg,
+            "category": _asc_category(base), "asc_value": float(r.asc_value),
+            "ivt_coef": coef, "ivt_raw": -float(r.asc_value) / coef if coef else np.nan, "order": i,
+        })
+    return pd.DataFrame(rows, columns=MC_IVT_COLS)
+
+
+def load_mc_ivt_combined(calib_run, outputs_dir, repo_root):
+    """One row per alternative (and vehicle segment, where any of its
+    constants is segmented): the IVT equivalent of every constant its
+    utility adds (see _LEAF_ASCS). A constant the purpose doesn't define
+    counts as 0, the same as Cube's unset variable."""
+    df = _final_constants(outputs_dir)
+    ivt = _ivt_coefs(outputs_dir)
+    if df is None or ivt is None:
+        return pd.DataFrame(columns=MC_COMBINED_COLS)
+    rows = []
+    for (purp, per), g in df.groupby(["purpose", "period"], sort=False):
+        vals = {}
+        for name, v in zip(g["asc_name"], g["asc_value"]):
+            vals[_split_asc(name)] = float(v)
+        coef = ivt.get(purp, np.nan)
+        segmented = any(s in _VEH_SEGS for _, s in vals)
+        source = g["source"].iloc[0]
+
+        def lookup(base, seg):
+            for s in (seg, "all", ""):
+                if (base, s) in vals:
+                    return vals[(base, s)]
+            return None
+
+        for i, (alt, cat, bases) in enumerate(_LEAF_ASCS):
+            fan = segmented and any((b, "0veh") in vals for b in bases)
+            for j, seg in enumerate(_VEH_SEGS if fan else [""]):
+                parts = [(b, lookup(b, seg)) for b in bases]
+                parts = [(b, v) for b, v in parts if v is not None]
+                total = sum(-v / coef for _, v in parts) if coef else np.nan
+                rows.append({
+                    "purpose": purp, "period": per, "source": source,
+                    "alternative": alt, "segment": seg,
+                    "label": alt + (f" ({seg})" if seg else ""), "category": cat,
+                    "total_ivt": total,
+                    "components": "; ".join(f"{b} {-v / coef:+.1f}" for b, v in parts) if coef else "",
+                    "order": i * 10 + j,
+                })
+    return pd.DataFrame(rows, columns=MC_COMBINED_COLS)
+
+
+def load_mc_const_iter(calib_run, outputs_dir, repo_root):
+    """Per-iteration constants from a CALIB_MC=1 run (empty otherwise)."""
+    df = _read_mc(outputs_dir, "mc_constants.csv")
+    if df is None:
+        return pd.DataFrame(columns=MC_ITER_COLS)
+    df = df[df["source"] == "calib_const"].copy()
+    if df.empty:
+        return pd.DataFrame(columns=MC_ITER_COLS)
+    df["iteration"] = df["iteration"].astype(int)
+    parts = [_split_asc(n) for n in df["asc_name"]]
+    df["label"] = [_asc_label(b, s) for b, s in parts]
+    df["group"] = [_iter_group(b) for b, _ in parts]
+    return df[MC_ITER_COLS].reset_index(drop=True)
+
+
+def load_mc_convergence(calib_run, outputs_dir, repo_root):
+    """Convergence/status log rows from a CALIB_MC=1 run (empty otherwise)."""
+    df = _read_mc(outputs_dir, "mc_convergence_log.csv")
+    if df is None or df.empty:
+        return pd.DataFrame(columns=MC_CONV_COLS)
+    for c in MC_CONV_COLS[2:]:
+        if c != "metric":
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+    return df[MC_CONV_COLS]

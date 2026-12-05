@@ -85,7 +85,10 @@ of the render's critical path:
 
 **Migrated so far**: all 6 report stage files. `1-tripgen.qmd` (`modeled_tripgen`),
 `0-hhdisag-autoown.qmd` (`hhdisag`, `vehown`), `7-modelresults.qmd` (`crt_model`),
-`3-modechoice.qmd` (`tdm_agg`, `boardings`, `mod_boarding`, `crt_dist`),
+`3-modechoice.qmd` (`tdm_agg`, `boardings`, `mod_boarding`, `crt_dist`, plus `mc_ivt`,
+`mc_ivt_combined`, `mc_const_iter`, `mc_convergence` -- read from the `mc_*.csv` files
+`src/tdmcalib/mc_constants.py` captures from the TDM's mode choice `coeffs/`, since those
+live outside the scenario folder `outputs.include` can reach),
 `2-distribution.qmd` (`mod_trips_dist_gc`, `mod_intra`, `master_trips`, `dist_sum_mod`,
 `mod_dist_hbw_sum`, `mod_distrib_hbw_sum`), and `4-assignhwy.qmd` (`mod_tidy`,
 `ccs_daily`, `seg_detail`, `xx`) — verified: identical numeric output to each file's

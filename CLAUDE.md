@@ -70,6 +70,7 @@ Installed at `.venv/Scripts/tdmcalib.exe`. Full definitions in `src/tdmcalib/cli
 | `import-manual-run --run <id> [--scenario-folder <path>]` | Curates outputs for a run executed manually outside the CLI (e.g. Cube Voyager invoked directly). Does not touch the submodule. |
 | `import-manual-run-all [--only a,b]` | Same, for every calibration run with a manual scenario folder. |
 | `prep --run <id>` | Runs the prep script only, no model execution. |
+| `collect-mc-constants --run <id>` | Backfills `runs/<id>/mc_*.csv` (mode choice constants/coefficients/nesting the Mode Choice report's constants section reads) from git at the TDM commit that run recorded, for runs curated before `run`/`import-manual-run` captured them automatically (`src/tdmcalib/mc_constants.py`). Not for `CALIB_MC: 1` runs — their iteration files never reach git. |
 | `validate-config [--run <id>]` | Validates calibration run YAML against schema + Control Center override keys. |
 | `status [--run <id>]` | Shows latest known run status per calibration run. |
 | `bin/`              | `RunModel.bat` — TDM-version-independent Cube Voyager entry point `tdmcalib` invokes |

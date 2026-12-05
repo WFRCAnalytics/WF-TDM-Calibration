@@ -14,6 +14,11 @@
     "description": {
       "type": "string"
     },
+    "short_description": {
+      "type": "string",
+      "maxLength": 50,
+      "description": "Optional one-line label shown next to the run ID in the report's Calibration Run selector (e.g. 'Davis/Weber fwy split'). Keep it short -- it sits in the navbar."
+    },
     "author": {
       "type": "string"
     },

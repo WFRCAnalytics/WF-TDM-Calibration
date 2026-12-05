@@ -79,6 +79,10 @@
 }
 
 .calib-run-navbar {
+  /* Observable Inputs fixes controls at --input-width (240px), which cuts off
+     a run's short_description -- size to the text instead (capped below) */
+  --input-width: auto;
+  width: auto;
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -100,6 +104,9 @@
 
 .calib-run-navbar select {
   min-width: 6rem;
+  width: auto;
+  max-width: 22rem;
+  text-overflow: ellipsis;
   padding: 0.15rem 0.4rem;
   font-size: 0.8rem;
 }

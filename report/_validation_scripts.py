@@ -47,6 +47,27 @@ def find_one(outputs_dir: Path, pattern: str) -> str:
     return str(matches[0])
 
 
+def run_short_descriptions(repo_root: Path, calib_runs: list) -> dict:
+    """{calib_run_id: short_description} for every run whose
+    calib-set-configs/<id>.yaml declares the optional top-level
+    short_description (see config/schemas/calibration_run.schema.json) --
+    shown next to the run ID in report/_calib_run_selector.qmd. Read with a
+    plain line match rather than a YAML parser so the report kernel needs no
+    extra dependency; runs without one are simply left out."""
+    out = {}
+    for run in calib_runs:
+        path = repo_root / "calib-set-configs" / f"{run}.yaml"
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith("short_description:"):
+                value = line.split(":", 1)[1].split(" #", 1)[0].strip().strip("'\"")
+                if value:
+                    out[run] = value
+                break
+    return out
+
+
 def list_available_runs(repo_root: Path) -> list:
     """All calib_run_ids under runs/ that have at least one successful
     tdmcalib run, sorted. Reports are no longer one-per-calibration-run (see

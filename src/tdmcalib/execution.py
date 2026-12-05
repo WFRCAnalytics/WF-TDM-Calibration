@@ -26,6 +26,7 @@ from tdmcalib import config as cfg
 from tdmcalib import controlcenter as cc
 from tdmcalib import driver_script as ds
 from tdmcalib import general_parameters as gp
+from tdmcalib import mc_constants as mcc
 from tdmcalib import metadata as md
 from tdmcalib import model_log as mlog
 from tdmcalib import outputs as out
@@ -79,6 +80,44 @@ def _reset_run_outputs(run_dir: Path):
             shutil.rmtree(child)
         else:
             child.unlink()
+
+
+def collect_mc_constants(
+    repo_root: Path, framework: dict, tdm_path: Path, general_parameter_overrides: dict,
+    run_dir: Path, max_file_size_mb: float, commit: str = None,
+) -> list:
+    """Captures mode choice constants/coefficients/nesting (and, on a
+    CALIB_MC=1 run, its iteration history + convergence logs) into run_dir
+    as mc_*.csv -- see mc_constants.py. Reads tdm/ from disk, or at `commit`
+    via git when backfilling. Returns manifest entries in the same shape as
+    out.curate()'s, for the attempt's curated list."""
+    baseline = gp.load_baseline(
+        tdm_path, framework["general_parameters_path"],
+        cfg.resolved_custom_general_parameters_path(repo_root, framework),
+    )
+    calib_mc = mcc.calib_mc_enabled(general_parameter_overrides, baseline)
+    read = mcc.git_reader(tdm_path, commit) if commit else mcc.disk_reader(tdm_path)
+    written = mcc.collect(read, calib_mc, run_dir)
+    max_bytes = int(max_file_size_mb * 1024 * 1024)
+    return [
+        out._manifest_entry(
+            {"relative_path": f"tdm:{mcc.COEFFS_REL}/{p.name}", "entry_type": "mc_constants"},
+            p, repo_root, max_bytes,
+        )
+        for p in written
+    ]
+
+
+def _try_collect_mc_constants(repo_root, framework, tdm_path, general_parameter_overrides, run_dir, output_spec):
+    """Non-fatal wrapper: the model outputs are already curated by now, and a
+    missing report section shouldn't fail the run. Returns (entries, error)."""
+    try:
+        return collect_mc_constants(
+            repo_root, framework, tdm_path, general_parameter_overrides, run_dir,
+            output_spec["max_file_size_mb"],
+        ), None
+    except Exception as e:  # noqa: BLE001 -- recorded in metadata, not swallowed silently
+        return [], f"Mode choice constant capture failed: {e}"
 
 
 def run_folder_path(tdm_path: Path, framework: dict, calib_run_id: str) -> Path:
@@ -423,6 +462,13 @@ def run(
             folder, full_inventory, output_spec, run_dir, status, error, repo_root,
             voyager_exe=local_layer.get("Voyager_EXE"),
         )
+        if status == "success":
+            mc_curated, mc_error = _try_collect_mc_constants(
+                repo_root, framework, tdm_path, general_parameter_overrides, run_dir, output_spec
+            )
+            curated += mc_curated
+            if mc_error:
+                error = (error + " " if error else "") + mc_error
     else:
         curated = []
 
@@ -530,6 +576,13 @@ def import_manual_run(repo_root: Path, calib_run_id: str, scenario_folder: Path 
         scenario_folder, full_inventory, output_spec, run_dir, "success", None, repo_root,
         voyager_exe=local_layer.get("Voyager_EXE"),
     )
+    if status == "success":
+        mc_curated, mc_error = _try_collect_mc_constants(
+            repo_root, framework, tdm_path, general_parameter_overrides, run_dir, output_spec
+        )
+        curated += mc_curated
+        if mc_error:
+            error = (error + " " if error else "") + mc_error
 
     run_metadata = md.build(
         schema_version=framework["run_metadata_schema_version"],

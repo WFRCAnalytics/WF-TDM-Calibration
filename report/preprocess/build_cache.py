@@ -30,6 +30,10 @@ LOADERS = {
     "boardings": modechoice.load_boardings,
     "mod_boarding": modechoice.load_mod_boarding,
     "crt_dist": modechoice.load_crt_dist,
+    "mc_ivt": modechoice.load_mc_ivt,
+    "mc_ivt_combined": modechoice.load_mc_ivt_combined,
+    "mc_const_iter": modechoice.load_mc_const_iter,
+    "mc_convergence": modechoice.load_mc_convergence,
     "crt_model": modelresults.load_crt_model,
     "dist_gc_avg": distribution.load_dist_gc_avg,
     "dist_gc_tlf": distribution.load_dist_gc_tlf,
@@ -54,20 +58,24 @@ GLOBAL_LOADERS = {
 }
 
 
-def build(repo_root: Path, calib_run_id: str) -> dict:
+def build(repo_root: Path, calib_run_id: str, only: list = None) -> dict:
     """Builds every registered cache dataset for one calibration run, plus
     the shared/global datasets (build_global()) -- rebuilding the global
     side on every call, regardless of which run was asked for, is what lets
     editing a shared input (e.g. CCS station data) take effect everywhere
     without rebuilding every other run's own cache. Returns {name: "ok" or
     an error string} -- never raises for an individual dataset's failure,
-    so one bad/changed dataset doesn't stop the others from building."""
+    so one bad/changed dataset doesn't stop the others from building.
+    `only` limits the per-run side to those dataset names (e.g. the mc_*
+    datasets after `tdmcalib collect-mc-constants`)."""
     outputs_dir = vs.resolve_latest_run_outputs(repo_root, calib_run_id)
     cache_dir = repo_root / "runs" / calib_run_id / "cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
 
     results = build_global(repo_root)
     for name, load_fn in LOADERS.items():
+        if only and name not in only:
+            continue
         try:
             df = load_fn(calib_run_id, outputs_dir, repo_root)
             df.to_parquet(cache_dir / f"{name}.parquet", index=False)
@@ -99,10 +107,11 @@ def build_global(repo_root: Path) -> dict:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", required=True, help="Calibration run ID (e.g. C50)")
+    parser.add_argument("--only", default=None, help="Comma-separated dataset names to rebuild (default: all)")
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parent.parent.parent
-    results = build(repo_root, args.run)
+    results = build(repo_root, args.run, only=args.only.split(",") if args.only else None)
 
     had_error = False
     for name, status in results.items():

@@ -242,6 +242,61 @@ def prep_cmd(ctx, calib_run_id):
     click.echo(f"[OK]   {calib_run_id} prep complete")
 
 
+@main.command("collect-mc-constants")
+@click.option("--run", "calib_run_id", required=True)
+@click.pass_context
+def collect_mc_constants_cmd(ctx, calib_run_id):
+    """Backfill runs/<calib-run-id>/mc_*.csv (mode choice constants,
+    coefficients, nesting -- what the Mode Choice report's constants section
+    reads) for a run curated before `run`/`import-manual-run` captured them.
+    Reads tdm/ via git at the TDM commit that run's latest attempt recorded,
+    so the current submodule checkout doesn't matter. CALIB_MC=1 runs can't
+    be backfilled: their iteration files were never committed -- re-import
+    instead. Rebuilds that run's report cache afterward; re-render the report
+    to see it."""
+    from tdmcalib import mc_constants as mcc
+    from tdmcalib import general_parameters as gp
+
+    repo_root = ctx.obj["repo_root"]
+    run = md.latest_run(repo_root, calib_run_id)
+    commit = ((run or {}).get("tdm") or {}).get("resolved_commit")
+    if not run or run.get("status") != "success" or not commit:
+        click.echo(f"[FAIL] {calib_run_id}: no successful attempt with a recorded TDM commit", err=True)
+        sys.exit(1)
+    framework = cfg.load_framework_config(repo_root)
+    calib_run = cfg.load_calibration_run(repo_root, calib_run_id)
+    tdm_path = repo_root / framework["tdm_submodule_path"]
+    overrides = cfg.resolved_general_parameter_overrides(calib_run)
+    baseline = gp.load_baseline(
+        tdm_path, framework["general_parameters_path"],
+        cfg.resolved_custom_general_parameters_path(repo_root, framework),
+    )
+    if mcc.calib_mc_enabled(overrides, baseline):
+        click.echo(
+            f"[FAIL] {calib_run_id}: CALIB_MC=1 -- iteration files aren't in git; "
+            "use import-manual-run while tdm/ still holds them.", err=True,
+        )
+        sys.exit(1)
+    run_dir = repo_root / "runs" / calib_run_id
+    for name in mcc.ALL_OUTPUTS:
+        (run_dir / name).unlink(missing_ok=True)
+    entries = ex.collect_mc_constants(
+        repo_root, framework, tdm_path, overrides, run_dir,
+        cfg.resolved_output_spec(framework, calib_run)["max_file_size_mb"], commit=commit,
+    )
+    click.echo(f"[OK]   {calib_run_id}: {len(entries)} file(s) from TDM {commit[:8]}")
+    import subprocess
+    r = subprocess.run(
+        [sys.executable, "-m", "report.preprocess.build_cache", "--run", calib_run_id,
+         "--only", "mc_ivt,mc_ivt_combined,mc_const_iter,mc_convergence"],
+        cwd=str(repo_root), capture_output=True, text=True,
+    )
+    click.echo(f"       report cache (mc_* only): {'ok' if r.returncode == 0 else 'FAILED'}")
+    if r.returncode != 0:
+        click.echo(r.stdout[-2000:] + r.stderr[-2000:], err=True)
+        sys.exit(1)
+
+
 @main.command("status")
 @click.option("--run", "calib_run_id", default=None)
 def status_cmd(calib_run_id):
