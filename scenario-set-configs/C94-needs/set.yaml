@@ -1,0 +1,19 @@
+scenario_set_id: C94-needs
+description: >-
+  C94's calibrated model run for the TDM's Needs forecast years (2036, 2046,
+  2055), using the TDM's own Needs Control Centers. A stand-in for the
+  fiscally constrained plan scenarios until those are set up; tests the
+  forecast workflow and gives forecast VMT for the reasonableness check
+  (40 CFR 93.122(b)(1)(i)).
+author: Bill Hereth
+base_run: C94
+
+# Every scenario inherits C94's tdm_ref (calib/C89), driver script, General
+# Parameter overrides (calibration factors) and Control Center overrides
+# (custom master network, screenlines, cores).
+control_center_overrides:
+  # C94 points these at its base-year calibrated fields (SFAC_C94 /
+  # CFAC_C94); the Needs Control Centers use the network's future-year
+  # fields. Restore the Needs values here.
+  SpdFactor: "SFAC_FUT"
+  CapFactor: "CFAC_FUT"

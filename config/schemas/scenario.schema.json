@@ -24,6 +24,10 @@
       "type": "string",
       "description": "Scenario in the same set this one is compared with (e.g. a sensitivity test's unchanged base). Defaults to the base calibration run."
     },
+    "baseline_control_center": {
+      "type": "string",
+      "description": "TDM Control Center template for this scenario (e.g. '_ControlCenter - Needs_2036.block' for a forecast year), replacing the base run's. Overrides still apply on top."
+    },
     "control_center_overrides": { "type": "object", "additionalProperties": true },
     "general_parameter_overrides": { "type": "object", "additionalProperties": true },
     "input_files": {
