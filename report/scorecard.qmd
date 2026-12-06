@@ -50,15 +50,26 @@ ojs_define(scData=sc_df, scRunOrder=calib_runs, scTol=sc_tol, scNotes=sc_notes,
 {{< include _calib_run_selector.qmd >}}
 {{< include _chart_theme.qmd >}}
 
-One page with the headline model-vs-target checks from every model step, for the calibration run picked in the header, and how each check has moved across runs. Each check is rated against a tolerance:
+This page answers two questions for the calibration run picked in the header:
 
-- **✓ Good** is within the tolerance.
-- **▲ Watch** is past it but inside a wider band.
-- **✕ Off** is beyond that band.
-- **· n too small** means the group has too few observations (count stations or survey records) to rate. Its value is shown without a status.
-- **○ not rated** means the target data for that group aren't trusted (`not_rated` in the tolerances file; none are set now). Hover the status for the reason.
+1. **How closely does the run match observed data?** Each **check** compares a model result with a target from counts, surveys, ridership or speeds. These are calibration checks: the same data were used to adjust the model, so agreement shows fit, not independent accuracy (Practice Guide 3.1). No independent validation data exist yet.
+2. **Does the model meet the air quality conformity requirements?** 40 CFR 93.122(b) sets what a travel model must do before its results can be used for regional emissions analysis. It requires methods (validation against counts, capacity-sensitive assignment, feedback and so on), not accuracy targets.
 
-Percent differences are (model − target) ÷ target. Share differences are model share minus target share, in percentage points. Each check is **Level 1** (the body of the Validation Report) or **Level 2** (its appendix), following the Practice Guide. The tolerances, levels, minimum group sizes and the source of each tolerance are in `data/scorecard_tolerances.yaml`. Each check's table links to its step page for the detail.
+Both use one status scale:
+
+| Status | Check | Conformity requirement |
+|---|---|---|
+| ✓ Good | Within tolerance | Method met |
+| ▲ Watch | Past tolerance, inside a wider band | Method partly met |
+| ✕ Off | Beyond the wider band | Not yet in place |
+| – Not available | No results for this run (its outputs weren't saved, or no observed data exist yet) | — |
+| → Outside the TDM | — | Handled outside the travel model (e.g. land use inputs) |
+| · n too small | Too few observations (count stations or survey records) to rate; value shown without a status | — |
+| ○ Not rated | Target data not trusted; hover the status for the reason | — |
+
+A conformity requirement can be met while related checks are Off. The Summary lists those, since interagency consultation may still ask about them.
+
+**Level 1** results go in the body of the Validation Report and **Level 2** in its appendix (Practice Guide 3.2). The Summary and the Validation Headline show Level 1; the per-step sections show both. Percent differences are (model − target) ÷ target; share differences are in percentage points. Tolerances, levels, group minimums and their sources are in `data/scorecard_tolerances.yaml`; conformity status is in `data/scorecard_conformity.yaml`. Each check's table links to its step page for the detail.
 
 ```{ojs}
 //| echo: false
@@ -232,9 +243,7 @@ stageHistory = stage => {
 
 ## Summary
 
-**Validation** compares the model's base-year (2023) results with observed data (counts, surveys, ridership, speeds) to show how closely it matches reality. **Conformity** is the federal air quality rule (40 CFR 93.122(b)) on what a travel model must do before its results can be used to estimate regional emissions for the transportation plan.
-
-The tiles count the selected run's Level 1 validation checks (each check's groups; Level 2 checks are in the per-step sections below) and the conformity requirements, on one scale: **Good** is a conformity requirement whose **method is met**, **Watch** one **partly met**, **Off** one **not yet in place**. The conformity rule requires the procedure (validation against counts, capacity-sensitive assignment, feedback and so on), not specific accuracy, so a requirement can be met while some of its related validation checks are Off; those are listed below, since interagency consultation may still ask about them. Each tile counts the two separately. **Not available** counts Level 1 checks with no results for this run, either because its saved outputs don't include them or because the observed data doesn't exist yet. **Outside the TDM** counts conformity requirements handled outside the travel model, such as the land use and population inputs. Details: [Validation Headline](#validation-headline) and [Air Quality Conformity](#air-quality-conformity) below.
+Level 1 results for the selected run. Each tile counts checks and conformity requirements separately. The lists below name what missed.
 
 ```{ojs}
 //| echo: false
@@ -265,7 +274,7 @@ scRun.length === 0
         const aq = aqCountFor(c.status);
         return htl.html`<div class="sc-tile">
           <div class="sc-status"><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${scTileLabel(c.status)}</div>
-          ${scTileLine(c.n, "Level 1 validation")}
+          ${scTileLine(c.n, "Level 1 checks")}
           ${["good", "watch", "off"].includes(c.status) ? scTileLine(aq, "conformity") : ""}
           ${c.status === "good" && aqMetWithOff.some(r => r.status === "met")
             ? htl.html`<div class="sc-muted sc-tile-note">${aqMetWithOff.filter(r => r.status === "met").length} with related checks Off</div>` : ""}</div>`;
@@ -289,7 +298,7 @@ scRun.length === 0
 scFlagged = d3.sort(scRunL1.filter(d => d.status === "off" || d.status === "watch"),
   d => d.status === "off" ? 0 : 1, d => d.stage_order, d => d.group_order)
 aqUnmet = d3.sort(scConformity.filter(d => d.status === "not yet" || d.status === "partly"), d => d.status === "not yet" ? 0 : 1)
-htl.html`${scFlagged.length === 0 ? "" : htl.html`<p><strong>Level 1 validation checks outside tolerance for ${globalCalibRun}:</strong></p>
+htl.html`${scFlagged.length === 0 ? "" : htl.html`<p><strong>Level 1 checks outside tolerance for ${globalCalibRun}:</strong></p>
 <ul class="sc-flagged">${scFlagged.map(d => htl.html`<li>${statusBadge(d.status)} ${d.stage}: ${shortIndicator[d.indicator_key]} · ${rowLabel(d)}: ${fmtScore(d.measure, d.score)}${d.note ? htl.html` <span class="sc-note-inline">(${d.note})</span>` : ""}</li>`)}</ul>`}
 ${aqUnmet.length === 0 ? "" : htl.html`<p><strong>Conformity requirements not fully met for ${globalCalibRun}:</strong></p>
 <ul class="sc-flagged">${aqUnmet.map(r => htl.html`<li>${aqBadge(r.status)} § 93.122${r.cite}: ${r.need}.${r.needed ? htl.html` <strong>Still needed:</strong> ${r.needed}` : ""}</li>`)}</ul>`}
