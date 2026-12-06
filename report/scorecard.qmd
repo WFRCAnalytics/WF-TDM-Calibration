@@ -277,7 +277,7 @@ scRun.length === 0 ? md`` : htl.html`<table class="sc-table sc-headline">
   </tbody></table>`
 ```
 
-Every check here is a **calibration check**: its observed data (counts, surveys, the Google speeds) were used to adjust the model, so agreement shows fit, not independent accuracy (Practice Guide 3.1). **No independent validation exists yet.** Candidates: another count year, held-out count stations, UDOT probe speeds, UTA route-level ridership.
+Two checks here are **model checks**, about whether the model converged rather than how it compares with observed data: feedback loop convergence and the final assignment relative gap. Every other check is a **calibration check**: its observed data (counts, surveys, the Google speeds) were used to adjust the model, so agreement shows fit, not independent accuracy (Practice Guide 3.1). **No independent validation exists yet.** Candidates: another count year, held-out count stations, UDOT probe speeds, UTA route-level ridership.
 
 Level 1 items in the Practice Guide not on the scorecard yet: screenlines, commercial vehicles by class, transit access-mode shares, and speeds by facility class (the Google origin-destination speeds carry no facility class).
 
