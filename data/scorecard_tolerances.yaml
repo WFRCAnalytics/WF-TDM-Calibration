@@ -29,7 +29,8 @@
 #   step / output / compared_with / meaning
 #             plain-language description shown under Trend by Check's dropdown
 #             for the selected check: the model step and output it reads, what
-#             it is compared with, and what a change means
+#             it is compared with, and what a change means. n_label: the box also shows
+#             the selected run's observation count (largest group n) under this name
 #   min_n     smallest group that gets a status (Practice Guide 3.2 rule 3);
 #             smaller groups show their value marked "n too small"
 #   not_rated groups (or periods) whose target data aren't trusted: value shown,
@@ -230,9 +231,10 @@ vmt_ftclass:                     # Region VMT, freeway / non-freeway vs HPMS (40
 
 ccs_volume_period:               # CCS volume by period + peak / off-peak (40 CFR 93.122(b)(1)(i))
   step: "Final Highway Assignment"
-  output: "Count-station volume, by period and peak / off-peak"
+  output: "Continuous count station (CCS) volume, by period and peak / off-peak"
   compared_with: "2023 continuous count stations"
-  meaning: "Whether each period carries the right volume, which tests the time-of-day split as well as the assignment."
+  n_label: "Count locations (continuous count stations matched to the model network; stations on the same road segment are combined)"
+  meaning: "Whether each period carries the right volume at the continuous count stations, which tests the time-of-day split as well as the assignment."
   measure: pct_diff
   good: 0.10
   watch: 0.15
@@ -246,9 +248,10 @@ ccs_volume_period:               # CCS volume by period + peak / off-peak (40 CF
 
 ccs_pct_rmse_period:             # CCS %RMSE by period + peak / off-peak, per segment
   step: "Final Highway Assignment"
-  output: "Count-station %RMSE, by period, per segment"
+  output: "Continuous count station (CCS) %RMSE, by period"
   compared_with: "2023 continuous count stations"
-  meaning: "Link-by-link accuracy in each period: whether individual roads are right, not just the totals."
+  n_label: "Count locations (continuous count stations matched to the model network; stations on the same road segment are combined)"
+  meaning: "Station-by-station accuracy in each period: whether the volume at each continuous count station is right, not just the total across stations."
   measure: value
   good: 0.35
   watch: 0.45
@@ -259,8 +262,9 @@ ccs_pct_rmse_period:             # CCS %RMSE by period + peak / off-peak, per se
 
 ccs_volume_class:                # CCS daily volume by functional class + all stations
   step: "Final Highway Assignment"
-  output: "Count-station daily volume, by functional class"
+  output: "Continuous count station (CCS) daily volume, by functional class"
   compared_with: "2023 continuous count stations"
+  n_label: "Count locations (continuous count stations matched to the model network; stations on the same road segment are combined)"
   meaning: "Volume bias by type of road, for example collectors over- or under-loaded. Classes with few stations are too small to rate."
   measure: pct_diff
   good: 0.10
@@ -277,9 +281,10 @@ ccs_volume_class:                # CCS daily volume by functional class + all st
 
 ccs_pct_rmse_band:               # CCS daily %RMSE by observed volume band + all stations
   step: "Final Highway Assignment"
-  output: "Count-station daily %RMSE, by observed volume band"
+  output: "Continuous count station (CCS) daily %RMSE, by observed volume band"
   compared_with: "2023 continuous count stations"
-  meaning: "Link-level scatter by road size. Low-volume roads naturally run a higher %RMSE, so each band has its own limits."
+  n_label: "Count locations (continuous count stations matched to the model network; stations on the same road segment are combined)"
+  meaning: "Station-by-station accuracy by road size. Stations on low-volume roads naturally run a higher %RMSE, so each band has its own limits."
   measure: value
   good: 0.35
   watch: 0.45
@@ -296,9 +301,10 @@ ccs_pct_rmse_band:               # CCS daily %RMSE by observed volume band + all
 
 tod_share:                       # share of daily CCS volume by period
   step: "Final Highway Assignment"
-  output: "Share of daily count-station volume in each period"
+  output: "Share of daily continuous count station (CCS) volume in each period"
   compared_with: "2023 continuous count stations"
-  meaning: "Whether the time-of-day factors put too much or too little of the day's travel in each period."
+  n_label: "Count locations (continuous count stations matched to the model network; stations on the same road segment are combined)"
+  meaning: "Whether the time-of-day factors put too much or too little of the day's travel in each period, summed over the continuous count stations."
   measure: share_pts
   good: 2
   watch: 4
@@ -308,8 +314,9 @@ tod_share:                       # share of daily CCS volume by period
 
 ccs_volume:                      # CCS daily volume by county
   step: "Final Highway Assignment"
-  output: "Count-station daily volume, by county"
+  output: "Continuous count station (CCS) daily volume, by county"
   compared_with: "2023 continuous count stations"
+  n_label: "Count locations (continuous count stations matched to the model network; stations on the same road segment are combined)"
   meaning: "Volume bias by area. Counties with only a few stations are too small to rate."
   measure: pct_diff
   good: 0.10
@@ -323,9 +330,10 @@ ccs_volume:                      # CCS daily volume by county
 
 ccs_pct_rmse:                    # CCS daily %RMSE by county
   step: "Final Highway Assignment"
-  output: "Count-station daily %RMSE, by county, per segment"
+  output: "Continuous count station (CCS) daily %RMSE, by county"
   compared_with: "2023 continuous count stations"
-  meaning: "Link-by-link scatter by area: whether individual roads are right, not just the county total."
+  n_label: "Count locations (continuous count stations matched to the model network; stations on the same road segment are combined)"
+  meaning: "Station-by-station accuracy by area: whether the volume at each continuous count station is right, not just the county total."
   measure: value
   good: 0.35
   watch: 0.45

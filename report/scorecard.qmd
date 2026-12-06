@@ -422,6 +422,7 @@ viewof scTrendKey = Inputs.select(scKeys, {
 //| echo: false
 // what the selected check means: data/scorecard_tolerances.yaml's step / output / compared_with / meaning
 scTrendRunsWith = scRunsWithData.filter(r => scRows.some(d => d.calib_run === r && d.indicator_key === scTrendKey))
+scTrendN = d3.max(scRows.filter(d => d.calib_run === globalCalibRun && d.indicator_key === scTrendKey), d => d.n == null ? null : +d.n)
 scTrendAbout = {
   const t = scTol[scTrendKey] ?? {};
   const first = scRows.find(d => d.indicator_key === scTrendKey);
@@ -432,6 +433,7 @@ scTrendAbout = {
     <div><b>Model output:</b> ${t.output ?? "–"}</div>
     <div><b>Compared with:</b> ${t.compared_with ?? "–"}</div>
     <div><b>What it tells you:</b> ${t.meaning}</div>
+    ${t.n_label && scTrendN ? htl.html`<div><b>${t.n_label}:</b> ${d3.format(",")(scTrendN)} (${globalCalibRun})</div>` : ""}
     <div><b>Runs with this check:</b> ${scTrendRunsWith.length} of ${scRunsWithData.length}${scTrendRunsWith.length < scRunsWithData.length ? ` (${scTrendRunsWith[0]} on; earlier runs didn't save the outputs it needs)` : ""}</div></div>`;
 }
 ```
