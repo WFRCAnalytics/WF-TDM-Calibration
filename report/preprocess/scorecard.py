@@ -418,7 +418,10 @@ def ccs(repo_root, tol):
 
 def feedback(repo_root, tol):
     """Final feedback iteration's convergence (40 CFR 93.122(b)(1)(v)):
-    share of trip-table cells and of links converged."""
+    share of trip-table cells and of daily links converged -- the TDM's own
+    stopping test. Links by period are not a scorecard check (time-of-day
+    factors are fixed, so period demand settles with daily; period route
+    choice is asgn_rgap's); they stay on the Distribution page."""
     fb = vs.load_cached_per_run(repo_root, "fb_convergence")
     if fb.empty:
         return []
@@ -427,14 +430,10 @@ def feedback(repo_root, tol):
                                   "Links, " + fb["period"].replace({"DY": "daily"})),
                    model=fb["pct_conv"], target=np.nan)
     head = fb[fb["group"].isin(["Trip-table cells", "Links, daily"])]
-    per = fb[fb["measure"].eq("links") & fb["period"].isin(PERIOD_ORDER)]
     page = "2-distribution.html"
     rows = _rows(head, "fb_convergence", "Trip Distribution", 2,
                  "Feedback loop convergence, final iteration (share converged)", "share", page, tol,
                  group_order=_order(["Trip-table cells", "Links, daily"]))
-    rows += _rows(per, "fb_convergence_period", "Trip Distribution", 2,
-                  "Feedback loop link convergence by period, final iteration", "share", page, tol,
-                  group_order=_order(["Links, " + p for p in PERIOD_ORDER]))
     return rows
 
 

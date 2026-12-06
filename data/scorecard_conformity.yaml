@@ -41,7 +41,7 @@
   need: Travel times used to distribute trips (and split modes, where transit matters) reasonably agree with times from the final assignment
   how: Feedback loop re-runs distribution on congested skims, up to 10 iterations, until at least 95% of trip-table cells and 95% of daily links converge. Final-iteration convergence is on the scorecard.
   status: met
-  checks: [fb_convergence, fb_convergence_period]
+  checks: [fb_convergence]
 
 - cite: "(b)(1)(vi)"
   need: Reasonably sensitive to time, cost, and other factors affecting travel choices

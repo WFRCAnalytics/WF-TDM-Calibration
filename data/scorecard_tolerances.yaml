@@ -150,14 +150,6 @@ fb_convergence:                  # feedback loop, final iteration: trip-table ce
   label: model check
   source: "The TDM's own feedback stopping test (95% of trip-table cells and of daily links); watch: WFRC judgment. Shows 40 CFR 93.122(b)(1)(v)"
 
-fb_convergence_period:           # feedback loop, final iteration: links converged by period
-  measure: value_min
-  good: 0.95
-  watch: 0.90
-  level: 2                       # diagnostic: time-of-day factors are fixed, so period demand settles with daily; period route choice is asgn_rgap's
-  label: model check
-  source: "The TDM's daily 95% link test applied to each period; watch: WFRC judgment"
-
 # ---- Highway assignment --------------------------------------------------
 vmt:                             # VMT by county + Region vs HPMS (local roads excluded: HPMS has no local target)
   measure: pct_diff
