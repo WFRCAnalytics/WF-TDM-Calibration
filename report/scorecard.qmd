@@ -217,7 +217,7 @@ stageHistory = stage => {
 
 **Validation** compares the model's base-year (2023) results with observed data (counts, surveys, ridership, speeds) to show how closely it matches reality. **Conformity** is the federal air quality rule (40 CFR 93.122(b)) on what a travel model must do before its results can be used to estimate regional emissions for the transportation plan.
 
-The tiles count the selected run's Level 1 validation checks (each check's groups; Level 2 checks are in the per-step sections below) and the conformity requirements, on one scale: **Good** is a conformity requirement **met**, **Watch** one **partly** met, **Off** one **not yet** met. Each tile counts the two separately. **Not available** counts Level 1 checks with no results for this run, either because its saved outputs don't include them or because the observed data doesn't exist yet. **Outside the TDM** counts conformity requirements handled outside the travel model, such as the land use and population inputs. Details: [Validation Headline](#validation-headline) and [Air Quality Conformity](#air-quality-conformity) below.
+The tiles count the selected run's Level 1 validation checks (each check's groups; Level 2 checks are in the per-step sections below) and the conformity requirements, on one scale: **Good** is a conformity requirement whose **method is met**, **Watch** one **partly met**, **Off** one **not yet in place**. The conformity rule requires the procedure (validation against counts, capacity-sensitive assignment, feedback and so on), not specific accuracy, so a requirement can be met while some of its related validation checks are Off; those are listed below, since interagency consultation may still ask about them. Each tile counts the two separately. **Not available** counts Level 1 checks with no results for this run, either because its saved outputs don't include them or because the observed data doesn't exist yet. **Outside the TDM** counts conformity requirements handled outside the travel model, such as the land use and population inputs. Details: [Validation Headline](#validation-headline) and [Air Quality Conformity](#air-quality-conformity) below.
 
 ```{ojs}
 //| echo: false
@@ -235,7 +235,11 @@ aqToStatus = ({met: "good", partly: "watch", "not yet": "off"})
 aqCountFor = s => scConformity.filter(d => aqToStatus[d.status] === s).length
 aqOutside = scConformity.filter(d => d.status === "outside").length
 scTileLine = (n, what) => htl.html`<div class="sc-tile-line"><span class="sc-tile-n">${n}</span> ${what}</div>`
-scTileLabel = s => ({good: "Good · Met", watch: "Watch · Partly", off: "Off · Not yet"})[s] ?? statusInfo[s]?.label
+scTileLabel = s => ({good: "Good · Method met", watch: "Watch · Method partly met", off: "Off · Not yet in place"})[s] ?? statusInfo[s]?.label
+// a requirement whose method is in place (met / partly) but whose related checks are Off for the selected run
+// (all levels: conformity covers the county and period detail too)
+aqRelatedOff = r => scRun.filter(d => (r.checks ?? []).includes(d.indicator_key) && d.status === "off")
+aqMetWithOff = scConformity.filter(r => (r.status === "met" || r.status === "partly") && aqRelatedOff(r).length > 0)
 scRun.length === 0
   ? md`*No scorecard results for ${globalCalibRun}.*`
   : htl.html`<div class="sc-tiles">
@@ -245,7 +249,9 @@ scRun.length === 0
         return htl.html`<div class="sc-tile">
           <div class="sc-status"><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${scTileLabel(c.status)}</div>
           ${scTileLine(c.n, "Level 1 validation")}
-          ${["good", "watch", "off"].includes(c.status) ? scTileLine(aq, "conformity") : ""}</div>`;
+          ${["good", "watch", "off"].includes(c.status) ? scTileLine(aq, "conformity") : ""}
+          ${c.status === "good" && aqMetWithOff.some(r => r.status === "met")
+            ? htl.html`<div class="sc-muted sc-tile-note">${aqMetWithOff.filter(r => r.status === "met").length} with related checks Off</div>` : ""}</div>`;
       })}
       <div class="sc-tile" title="Level 1 checks with no data for this run (listed in the Validation Headline)">
         <div class="sc-status"><span class="sc-dot" style="background:#ffffff;color:#6b6662;border:1px solid #a9a7a5">–</span>Not available</div>
@@ -269,7 +275,12 @@ aqUnmet = d3.sort(scConformity.filter(d => d.status === "not yet" || d.status ==
 htl.html`${scFlagged.length === 0 ? "" : htl.html`<p><strong>Level 1 validation checks outside tolerance for ${globalCalibRun}:</strong></p>
 <ul class="sc-flagged">${scFlagged.map(d => htl.html`<li>${statusBadge(d.status)} ${d.stage}: ${shortIndicator[d.indicator_key]} · ${rowLabel(d)}: ${fmtScore(d.measure, d.score)}${d.note ? htl.html` <span class="sc-note-inline">(${d.note})</span>` : ""}</li>`)}</ul>`}
 ${aqUnmet.length === 0 ? "" : htl.html`<p><strong>Conformity requirements not fully met for ${globalCalibRun}:</strong></p>
-<ul class="sc-flagged">${aqUnmet.map(r => htl.html`<li>${aqBadge(r.status)} § 93.122${r.cite}: ${r.need}.${r.needed ? htl.html` <strong>Still needed:</strong> ${r.needed}` : ""}</li>`)}</ul>`}`
+<ul class="sc-flagged">${aqUnmet.map(r => htl.html`<li>${aqBadge(r.status)} § 93.122${r.cite}: ${r.need}.${r.needed ? htl.html` <strong>Still needed:</strong> ${r.needed}` : ""}</li>`)}</ul>`}
+${aqMetWithOff.length === 0 ? "" : htl.html`<p><strong>Conformity requirements with the method in place but related checks Off for ${globalCalibRun}:</strong></p>
+<ul class="sc-flagged">${aqMetWithOff.map(r => {
+  const off = aqRelatedOff(r);
+  return htl.html`<li>${aqBadge(r.status)} § 93.122${r.cite}: ${r.need}. <strong>${off.length} related check${off.length === 1 ? "" : "s"} Off:</strong> ${off.map(d => `${shortIndicator[d.indicator_key] ?? d.indicator_key} · ${rowLabel(d)} (${fmtScore(d.measure, d.score)})`).join("; ")}.</li>`;
+})}</ul>`}`
 ```
 
 ```{ojs}
@@ -336,14 +347,14 @@ A Level 1 check with no data at all (speeds by facility class) is listed in the 
 
 ## Air Quality Conformity
 
-The travel model requirements for regional emissions analysis in 40 CFR 93.122(b), and how the TDM meets each. "Met" is about the method; the last column shows the selected run's results on the scorecard checks that cover the requirement. Requirements and status: `data/scorecard_conformity.yaml`.
+The travel model requirements for regional emissions analysis in 40 CFR 93.122(b), and how the TDM meets each. The status is about the method: the rule requires the procedure, not accuracy thresholds. The last column shows the selected run's results on the scorecard checks that cover the requirement. Requirements and status: `data/scorecard_conformity.yaml`.
 
 ```{ojs}
 //| echo: false
 aqStatus = ({
-  met:       {glyph: "✓", label: "Met",     fill: "#0aac23", ink: "#ffffff"},
-  partly:    {glyph: "◐", label: "Partly",  fill: "#fbb315", ink: "#0b0b0b"},
-  "not yet": {glyph: "✕", label: "Not yet", fill: "#dc3c3d", ink: "#ffffff"},
+  met:       {glyph: "✓", label: "Method met",        fill: "#0aac23", ink: "#ffffff"},
+  partly:    {glyph: "◐", label: "Method partly met", fill: "#fbb315", ink: "#0b0b0b"},
+  "not yet": {glyph: "✕", label: "Not yet in place",  fill: "#dc3c3d", ink: "#ffffff"},
   outside:   {glyph: "→", label: "Outside the TDM", fill: "#d8d7d6", ink: "#0b0b0b"}
 })
 aqBadge = s => {
@@ -554,6 +565,7 @@ scTrendPanels = {
 .sc-tiles { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.5rem 0 1rem; }
 .sc-tile-line .sc-tile-n { font-size: 1.35rem; font-weight: 600; margin-right: 0.15rem; }
 .sc-tile-line { margin-top: 2px; white-space: nowrap; }
+.sc-tile-note { font-size: 0.8rem; margin-top: 2px; }
 .sc-tile { border: 1px solid rgba(11,11,11,0.10); border-radius: 6px; padding: 0.5rem 1rem; min-width: 7rem; }
 .sc-tile-n { font-size: 1.8rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .sc-tile-wide { display: flex; flex-direction: column; justify-content: center; }

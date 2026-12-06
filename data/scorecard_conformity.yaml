@@ -5,7 +5,10 @@
 #   cite      paragraph of 40 CFR 93.122
 #   need      the requirement, in short (read the rule for its exact wording)
 #   how       how the TDM and its calibration meet it
-#   status    met | partly | not yet | outside (handled outside the TDM, e.g. land use)
+#   status    met | partly | not yet | outside (handled outside the TDM, e.g. land use).
+#             About the METHOD: 93.122(b) requires the procedure, not accuracy
+#             thresholds. The scorecard shows "Method met" etc. and separately flags
+#             a met requirement whose related checks are Off for the selected run.
 #   needed    what's still missing (partly / not yet only)
 #   checks    scorecard checks (data/scorecard_tolerances.yaml keys) that show
 #             the selected run's fit for this requirement
