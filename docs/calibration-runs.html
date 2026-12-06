@@ -30,7 +30,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
 <link href="./report/calibration-factors.html" rel="next">
-<link href="./report/4-assignhwy.html" rel="prev">
+<link href="./report/convergence.html" rel="prev">
 <link href="site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wfrc-brand\assets\logo\abbreviated\WFRC_logo_abbreviated_color_transparent.png" rel="icon" type="image/png">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -398,6 +398,12 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Highway Assignment</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./report/convergence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Model Convergence</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
@@ -430,6 +436,8 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#releases" id="toc-releases" class="nav-link active" data-scroll-target="#releases">Releases</a></li>
   <li><a href="#earlier-calibration-tags" id="toc-earlier-calibration-tags" class="nav-link" data-scroll-target="#earlier-calibration-tags">Earlier Calibration Tags</a></li>
+  <li><a href="#c96" id="toc-c96" class="nav-link" data-scroll-target="#c96">C96</a></li>
+  <li><a href="#c95" id="toc-c95" class="nav-link" data-scroll-target="#c95">C95</a></li>
   <li><a href="#c94" id="toc-c94" class="nav-link" data-scroll-target="#c94">C94</a></li>
   <li><a href="#c93" id="toc-c93" class="nav-link" data-scroll-target="#c93">C93</a></li>
   <li><a href="#c92" id="toc-c92" class="nav-link" data-scroll-target="#c92">C92</a></li>
@@ -514,7 +522,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content .early-tags table td:nth-child(-n+3) { white-space: nowrap; }
   #quarto-document-content .early-tags table td:nth-child(5) { font-size: 0.82rem; }
 </style>
-<div id="c61acb32" class="cell" data-execution_count="1">
+<div id="bdef35c9" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -528,6 +536,22 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </thead>
 <tbody>
+<tr class="odd">
+<td><a href="#c96">C96</a></td>
+<td></td>
+<td>calib/C89</td>
+<td>4</td>
+<td></td>
+<td>Assignment convergence test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5) with custom-tdm-scripts/assignhwy/: each period’s assignment runs as an outer loop – equilibr…</td>
+</tr>
+<tr class="even">
+<td><a href="#c95">C95</a></td>
+<td></td>
+<td>calib/C89</td>
+<td>1</td>
+<td></td>
+<td>C94 with mode choice calibration turned on (CALIB_MC: 1). Everything else as C94.</td>
+</tr>
 <tr class="odd">
 <td><a href="#c94">C94</a></td>
 <td></td>
@@ -613,23 +637,23 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>calib/C84 ⟳</td>
 <td>0</td>
-<td>1614</td>
+<td>281</td>
 <td>SFAC/CFAC round 12; drive-to-CRT runfactors up</td>
 </tr>
 <tr class="even">
 <td><a href="#c83">C83</a></td>
 <td></td>
-<td>calib/sfac-cfac</td>
+<td>calib/sfac-cfac ⟳</td>
 <td>0</td>
-<td></td>
+<td>372</td>
 <td>SFAC/CFAC round 11</td>
 </tr>
 <tr class="odd">
 <td><a href="#c82">C82</a></td>
 <td></td>
-<td>calib/sfac-cfac</td>
+<td>calib/sfac-cfac ⟳</td>
 <td>0</td>
-<td></td>
+<td>539</td>
 <td>SFAC/CFAC round 10</td>
 </tr>
 <tr class="even">
@@ -637,7 +661,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>calib/sfac-cfac</td>
 <td>0</td>
-<td></td>
+<td>96</td>
 <td>SFAC/CFAC round 9</td>
 </tr>
 <tr class="odd">
@@ -645,7 +669,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>calib/sfac-cfac</td>
 <td>0</td>
-<td></td>
+<td>33</td>
 <td>SFAC/CFAC round 8</td>
 </tr>
 <tr class="even">
@@ -653,7 +677,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>calib/sfac-cfac</td>
 <td>0</td>
-<td></td>
+<td>368</td>
 <td>SFAC/CFAC round 7</td>
 </tr>
 <tr class="odd">
@@ -661,7 +685,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>calib/sfac-cfac</td>
 <td>0</td>
-<td></td>
+<td>495</td>
 <td>SFAC/CFAC round 6</td>
 </tr>
 <tr class="even">
@@ -669,7 +693,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>calib/sfac-cfac</td>
 <td>0</td>
-<td></td>
+<td>560</td>
 <td>SFAC/CFAC round 5</td>
 </tr>
 <tr class="odd">
@@ -677,7 +701,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>calib/sfac-cfac</td>
 <td>0</td>
-<td></td>
+<td>397</td>
 <td>SFAC/CFAC round 4</td>
 </tr>
 <tr class="even">
@@ -685,7 +709,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>calib/sfac-cfac ⟳</td>
 <td>0</td>
-<td></td>
+<td>260</td>
 <td>SFAC/CFAC round 3; network from this repo</td>
 </tr>
 <tr class="odd">
@@ -693,7 +717,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>calib/C74 ⟳</td>
 <td>0</td>
-<td></td>
+<td>416</td>
 <td>SFAC/CFAC round 2</td>
 </tr>
 <tr class="even">
@@ -701,7 +725,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>calib/C73 ⟳</td>
 <td>0</td>
-<td></td>
+<td>506</td>
 <td>SFAC/CFAC round 1</td>
 </tr>
 <tr class="odd">
@@ -709,7 +733,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>calib/C72 ⟳</td>
 <td>1</td>
-<td></td>
+<td>432</td>
 <td>No-SFAC/CFAC baseline; MC calibration off</td>
 </tr>
 <tr class="even">
@@ -739,7 +763,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td><a href="#c68">C68</a></td>
 <td></td>
-<td>calib/C68 ⟳</td>
+<td>calib/C68</td>
 <td>7</td>
 <td></td>
 <td>Fine-tune MD/HV; I-84 Morgan ext up</td>
@@ -1336,6 +1360,35 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 </div>
 <p>C20 was never tagged. C23DC through C23DCmc4 are mode choice sub-iterations that branch off C23.</p>
 </section>
+<section id="c96" class="level2">
+<h2 class="anchored" data-anchor-id="c96">C96</h2>
+<p>Assignment convergence test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5) with custom-tdm-scripts/assignhwy/: each period’s assignment runs as an outer loop – equilibrium with HOT tolls and managed motorway ramp penalties held fixed (stock: recalculated every iteration, inside the equilibrium), then tolls and penalties updated from the converged volumes (averaged with the previous values) for the next round, up to 5 rounds or until they settle. Step-size cost stays travel time (the volume-weighted generalized cost tried first made AM bounce more). Tests whether MD and EV then reach the relative gap target (C94: they stall at 0.00063 and 0.0014). Everything before the final assignment is C94’s. C94’s own description: Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly, 4.217 -&gt; 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -&gt; 1.90.</p>
+<p><strong>TDM:</strong> <code>calib/C89</code> (commit <code>537a9a3d</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C95:</strong></p>
+<ul>
+<li><code>AsgnFreezeCtrl_FinAsgn</code>: <code>1</code> <em>(new)</em></li>
+<li><code>AsgnGenCost_FinAsgn</code>: <code>0</code> <em>(new)</em></li>
+<li><code>AsgnOuterIters_FinAsgn</code>: <code>5</code> <em>(new)</em></li>
+<li><code>CALIB_MC</code>: <code>1</code> → <code>0</code></li>
+</ul>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>driver_script</code>: <code>../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics.s</code> → <code>../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_ConsistentAsgn.s</code></li>
+<li><code>start_at_label</code>: <code>STEP0</code> → <code>STEP5</code></li>
+<li><code>start_from_copy</code>: <code>None</code> → <code>C94</code></li>
+</ul>
+</section>
+<section id="c95" class="level2">
+<h2 class="anchored" data-anchor-id="c95">C95</h2>
+<p>C94 with mode choice calibration turned on (CALIB_MC: 1). Everything else as C94.</p>
+<p><strong>TDM:</strong> <code>calib/C89</code> (commit <code>537a9a3d</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>General parameter changes vs C94:</strong></p>
+<ul>
+<li><code>CALIB_MC</code>: <code>0</code> → <code>1</code></li>
+</ul>
+</section>
 <section id="c94" class="level2">
 <h2 class="anchored" data-anchor-id="c94">C94</h2>
 <p>Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly, 4.217 -&gt; 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -&gt; 1.90.</p>
@@ -1553,22 +1606,14 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 <li>63b2626a refactor: Move hard-coded truck speed reduction to GeneralParameters.block</li>
 <li>df5719ac fix: Use truck-specific travel time in VHT/VHD calcs across the model</li>
 <li>85f6e9f0 feature: Add TAZ facility-based metrics, QC checks, and vizTool updates</li>
-<li>725a1bea Merge pull request #192 from WFRCAnalytics/feature/185-viztool-update</li>
-<li>c7621a9e feature: Add vizTool map compare views, collapsible panels, and transit stop geography</li>
-<li>74263c6f Merge pull request #190 from WFRCAnalytics/fix/188-transit-links</li>
-<li>5dbc6290 fix: Add linkid, direction, and distance to transit links</li>
-<li><em>… and more</em></li>
 </ul>
 <p>No general-parameter changes vs C83.</p>
-<p><strong>SFAC/CFAC (network speed/capacity factors) vs C71:</strong> SFAC on 1600 links (1126 set, 412 removed, 62 value changed); CFAC on 1005 links (981 set, 14 removed, 10 value changed); 1614 links on 234 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C83:</strong> SFAC on 281 links (63 set, 110 removed, 108 value changed); CFAC on 281 links (63 set, 110 removed, 108 value changed); 281 links on 29 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
 <ul>
-<li>I-15 (Utah): 183 links, SFAC none → 1.1; CFAC none → 1.1</li>
-<li>I-215 (Salt Lake): 162 links, SFAC none → 1.1</li>
-<li>HOV I-15 (Utah): 156 links, SFAC none → 1.05; CFAC none → 1.05</li>
-<li>Bangerter (Salt Lake): 148 links, SFAC none → 1.1; CFAC none → 1.1</li>
-<li>Frontage (Salt Lake): 85 links, SFAC none → 0.9; CFAC none → 0.9</li>
-<li>I-80 (Salt Lake): 73 links, SFAC none → 1.1; CFAC none → 1.1</li>
-<li><em>… and 45 more street/county group(s)</em></li>
+<li>I-15 (Utah): 163 links, SFAC 1.05 → 1.1; CFAC 1.05 → 1.1</li>
+<li>HOV I-15 (Davis): 56 links, SFAC 0.95 → none; CFAC 0.95 → none</li>
+<li>I-15 (Davis): 54 links, SFAC 0.95 → none; CFAC 0.95 → none</li>
+<li>Bangerter (Salt Lake): 8 links, SFAC 0.9 → 1.1; CFAC 0.9 → 1.1</li>
 </ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C84, TDM moved a2c1d189 -&gt; bb06f236 ("Increase drive-to-CRT RUNFACTORS")
@@ -1576,23 +1621,54 @@ yaml: CapFactor CFAC_C83-&gt;CFAC_C84; SpdFactor SFAC_C83-&gt;SFAC_C84</code></p
 </section>
 <section id="c83" class="level2">
 <h2 class="anchored" data-anchor-id="c83">C83</h2>
-<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>a2c1d189</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>a2c1d189 refactor: Move hard-coded truck speed reduction to GeneralParameters.block</li>
+<li>b1e714df fix: Use truck-specific travel time in VHT/VHD calcs across the model</li>
+<li>a1728f77 feature: Add TAZ facility-based metrics, QC checks, and vizTool updates</li>
+</ul>
 <p>No general-parameter changes vs C82.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C82:</strong> SFAC on 372 links (370 set, 2 value changed); CFAC on 372 links (370 set, 2 value changed); 372 links on 29 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>HOV I-15 (Utah): 156 links, SFAC none → 1.05; CFAC none → 1.05</li>
+<li>I-15 (Utah): 102 links, SFAC none → 1.05; CFAC none → 1.05</li>
+<li>HOV I-15 (Davis): 56 links, SFAC none → 0.95; CFAC none → 0.95</li>
+<li>I-15 (Davis): 54 links, SFAC none → 0.95; CFAC none → 0.95</li>
+<li>Eagle Rid (Davis): 4 links, SFAC none → 0.75; CFAC none → 0.75</li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, TDM moved 8c6932ae -&gt; a2c1d189 ("refactor: Move hard-coded truck speed reduction to GeneralParameters.block")
 yaml: CapFactor CFAC_C82-&gt;CFAC_C83; SpdFactor SFAC_C82-&gt;SFAC_C83</code></pre>
 </section>
 <section id="c82" class="level2">
 <h2 class="anchored" data-anchor-id="c82">C82</h2>
-<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>8c6932ae</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>8c6932ae feature: Add trip/facility-basis disclaimers for shared attribute codes</li>
+<li>65d9ae17 feature: Re-enable TAZ-based trip metrics and add VMT/VHT/VHD quality checks</li>
+<li>38363804 feature: Add TAZ facility-based VMT/VHT/VHD/lane-mile metrics</li>
+</ul>
 <p>No general-parameter changes vs C81.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C81:</strong> SFAC on 501 links (405 removed, 96 value changed); CFAC on 504 links (4 set, 370 removed, 130 value changed); 539 links on 83 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>I-15 (Utah): 155 links, SFAC 1.15 → none; CFAC 1.15 → none</li>
+<li>I-15 (Davis): 67 links, SFAC 1.1 → none; CFAC 1.1 → none</li>
+<li>Harrison (Weber): 54 links, SFAC 0.95 → none; CFAC 0.95 → none</li>
+<li>Univ Pkwy (Utah): 44 links, SFAC 0.9 → none; CFAC 0.9 → none</li>
+<li>800N Orem (Utah): 36 links, CFAC 1.15 → 1.1</li>
+<li>Blank (Salt Lake): 33 links, SFAC 0.9 → 0.85; CFAC 0.9 → 0.85</li>
+<li><em>… and 9 more street/county group(s)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, TDM moved 725a1bea -&gt; 8c6932ae ("feature: Add trip/facility-basis disclaimers for shared attribute codes")
 yaml: CapFactor CFAC_C81-&gt;CFAC_C82; SpdFactor SFAC_C81-&gt;SFAC_C82</code></pre>
 </section>
 <section id="c81" class="level2">
 <h2 class="anchored" data-anchor-id="c81">C81</h2>
-<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>725a1bea</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
 <p>No general-parameter changes vs C80.</p>
 <p><strong>Control Center override changes:</strong></p>
 <ul>
@@ -1602,17 +1678,29 @@ yaml: CapFactor CFAC_C81-&gt;CFAC_C82; SpdFactor SFAC_C81-&gt;SFAC_C82</code></p
 <ul>
 <li><code>start_at_label</code>: <code>STEP3</code> → <code>STEP0</code></li>
 </ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C80:</strong> SFAC on 82 links (44 set, 2 removed, 36 value changed); CFAC on 64 links (44 set, 2 removed, 18 value changed); 96 links on 21 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>Univ Pkwy (Utah): 44 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>800N Orem (Utah): 38 links, SFAC 1.15 → 1.1</li>
+<li>Center St (Utah): 14 links, CFAC 0.75 → 0.66</li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, same TDM commit as C80 (725a1bea) - no model change
 yaml: CapFactor CFAC_C80-&gt;CFAC_C81; CoresAvailable 8-&gt;12; SpdFactor SFAC_C80-&gt;SFAC_C81; start_at_label STEP3-&gt;STEP0</code></pre>
 </section>
 <section id="c80" class="level2">
 <h2 class="anchored" data-anchor-id="c80">C80</h2>
-<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>725a1bea</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
 <p>No general-parameter changes vs C79.</p>
 <p><strong>Other config changes:</strong></p>
 <ul>
 <li><code>start_at_label</code>: <code>STEP0</code> → <code>STEP3</code></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C79:</strong> SFAC on 10 links (10 set); CFAC on 33 links (10 set, 23 value changed); 33 links on 7 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>Center St (Utah): 23 links, CFAC 0.9 → 0.75</li>
+<li>Univ Ave (Utah): 10 links, SFAC none → 0.9; CFAC none → 0.75</li>
 </ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, same TDM commit as C79 (725a1bea) - no model change
@@ -1620,35 +1708,79 @@ yaml: CapFactor CFAC_C79-&gt;CFAC_C80; SpdFactor SFAC_C79-&gt;SFAC_C80; start_at
 </section>
 <section id="c79" class="level2">
 <h2 class="anchored" data-anchor-id="c79">C79</h2>
-<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>725a1bea</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
 <p>No general-parameter changes vs C78.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C78:</strong> SFAC on 368 links (137 set, 231 value changed); CFAC on 368 links (144 set, 224 value changed); 368 links on 59 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>I-15 (Utah): 154 links, SFAC 1.1 → 1.15; CFAC 1.1 → 1.15</li>
+<li>Harrison (Weber): 54 links, SFAC none → 0.95; CFAC none → 0.95</li>
+<li>Legacy Pk (Davis): 48 links, SFAC 0.95 → 0.93; CFAC 0.95 → 0.93</li>
+<li>800N Orem (Utah): 38 links, SFAC 1.1 → 1.15; CFAC 1.1 → 1.15</li>
+<li>Univ Ave (Utah): 26 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>I-15 (Salt Lake): 21 links, SFAC none → 0.95; CFAC none → 0.95</li>
+<li><em>… and 4 more street/county group(s)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, same TDM commit as C78 (725a1bea) - no model change
 yaml: CapFactor CFAC_C78-&gt;CFAC_C79; SpdFactor SFAC_C78-&gt;SFAC_C79</code></pre>
 </section>
 <section id="c78" class="level2">
 <h2 class="anchored" data-anchor-id="c78">C78</h2>
-<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>725a1bea</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
 <p>No general-parameter changes vs C77.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C77:</strong> SFAC on 222 links (222 value changed); CFAC on 495 links (273 set, 222 value changed); 495 links on 65 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>I-15 (Utah): 133 links, CFAC none → 1.1</li>
+<li>Frontage (Salt Lake): 84 links, SFAC 0.85 → 0.9; CFAC 0.85 → 0.9</li>
+<li>I-15 (Davis): 67 links, CFAC none → 1.1</li>
+<li>MVC (Salt Lake): 53 links, SFAC 0.85 → 0.9; CFAC 0.85 → 0.9</li>
+<li>Legacy Pk (Davis): 48 links, SFAC 0.92 → 0.95; CFAC 0.92 → 0.95</li>
+<li>I-80 (Salt Lake): 41 links, CFAC none → 1.1</li>
+<li><em>… and 6 more street/county group(s)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, same TDM commit as C77 (725a1bea) - no model change
 yaml: CapFactor CFAC_C77-&gt;CFAC_C78; SpdFactor SFAC_C77-&gt;SFAC_C78</code></pre>
 </section>
 <section id="c77" class="level2">
 <h2 class="anchored" data-anchor-id="c77">C77</h2>
-<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>725a1bea</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
 <p>No general-parameter changes vs C76.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C76:</strong> SFAC on 495 links (494 set, 1 removed); CFAC on 117 links (117 set); 560 links on 76 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>I-215 (Salt Lake): 162 links, SFAC none → 1.1</li>
+<li>I-15 (Utah): 91 links, SFAC none → 1.1</li>
+<li>I-80 (Salt Lake): 73 links, SFAC none → 1.1</li>
+<li>I-15 (Davis): 67 links, SFAC none → 1.1</li>
+<li>800N Orem (Utah): 32 links, CFAC none → 1.1</li>
+<li>I-15 (Weber): 30 links, SFAC none → 1.1</li>
+<li><em>… and 8 more street/county group(s)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, same TDM commit as C76 (725a1bea) - no model change
 yaml: CapFactor CFAC_C76-&gt;CFAC_C77; SpdFactor SFAC_C76-&gt;SFAC_C77</code></pre>
 </section>
 <section id="c76" class="level2">
 <h2 class="anchored" data-anchor-id="c76">C76</h2>
-<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>725a1bea</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
 <p>No general-parameter changes vs C75.</p>
 <p><strong>Control Center override changes:</strong></p>
 <ul>
 <li><code>CoresAvailable</code>: <code>8</code> <em>(new)</em></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C75:</strong> SFAC on 397 links (192 set, 205 removed); CFAC on 263 links (72 set, 191 removed); 397 links on 70 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>Bangerter (Salt Lake): 89 links, SFAC none → 1.1; CFAC none → 1.1</li>
+<li>Univ Ave (Utah): 66 links, SFAC 0.9 → none; CFAC 0.9 → none</li>
+<li>Univ Pkwy (Utah): 48 links, SFAC 0.9 → none; CFAC 0.9 → none</li>
+<li>I-15 (Utah): 44 links, SFAC none → 1.1</li>
+<li>Blank (Salt Lake): 33 links, SFAC none → 0.9</li>
+<li>Freedom Bl (Utah): 28 links, SFAC 0.85 → none; CFAC 0.45 → none</li>
+<li><em>… and 9 more street/county group(s)</em></li>
 </ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, same TDM commit as C75 (725a1bea) - no model change
@@ -1656,12 +1788,22 @@ yaml: CapFactor CFAC_C75-&gt;CFAC_C76; CoresAvailable (unset)-&gt;8; SpdFactor S
 </section>
 <section id="c75" class="level2">
 <h2 class="anchored" data-anchor-id="c75">C75</h2>
-<p><strong>TDM:</strong> <code>calib/sfac-cfac</code></p>
+<p><strong>TDM:</strong> <code>calib/sfac-cfac</code> (commit <code>725a1bea</code>)</p>
 <p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
 <p>No general-parameter changes vs C74.</p>
 <p><strong>Control Center override changes:</strong></p>
 <ul>
 <li><code>MasterPrefix</code>: <code>WFv1000_MasterNet_20260430_sfac_cfac</code> → <code>../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac</code></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C74:</strong> SFAC on 260 links (143 set, 59 removed, 58 value changed); CFAC on 174 links (109 set, 7 removed, 58 value changed); 260 links on 40 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>Legacy Pk (Davis): 48 links, SFAC 0.95 → 0.92; CFAC 0.95 → 0.92</li>
+<li>Univ Ave (Utah): 34 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>800N Orem (Utah): 34 links, SFAC none → 1.1</li>
+<li>HOV I-15 (Utah): 26 links, SFAC 1.1 → none</li>
+<li>I-15 (Utah): 26 links, SFAC 1.1 → none</li>
+<li>500 West (Utah): 22 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li><em>… and 9 more street/county group(s)</em></li>
 </ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/sfac-cfac, TDM moved ec681e00 -&gt; 725a1bea ("Merge pull request #192 from WFRCAnalytics/feature/185-viztool-update")
@@ -1669,26 +1811,63 @@ yaml: CapFactor CFAC_C74-&gt;CFAC_C75; MasterPrefix WFv1000_MasterNet_20260430_s
 </section>
 <section id="c74" class="level2">
 <h2 class="anchored" data-anchor-id="c74">C74</h2>
-<p><strong>TDM:</strong> <code>calib/C74</code></p>
-<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>TDM:</strong> <code>calib/C74</code> (commit <code>ec681e00</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>ec681e00 Add next round of SFAC and CFAC tests</li>
+</ul>
 <p>No general-parameter changes vs C73.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C73:</strong> SFAC on 396 links (52 set, 83 removed, 261 value changed); CFAC on 364 links (20 set, 83 removed, 261 value changed); 416 links on 59 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>Frontage (Salt Lake): 84 links, SFAC 0.9 → 0.85; CFAC 0.9 → 0.85</li>
+<li>Bangerter (Salt Lake): 79 links, SFAC 0.9 → none; CFAC 0.9 → none</li>
+<li>MVC (Salt Lake): 53 links, SFAC 0.9 → 0.85; CFAC 0.9 → 0.85</li>
+<li>Legacy Pk (Davis): 48 links, SFAC 0.9 → 0.95; CFAC 0.9 → 0.95</li>
+<li>Univ Ave (Utah): 32 links, CFAC none → 0.8</li>
+<li>I-15 (Utah): 26 links, SFAC none → 1.1</li>
+<li><em>… and 8 more street/county group(s)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C74, TDM moved d9f36214 -&gt; ec681e00 ("Add next round of SFAC and CFAC tests")
 yaml: CapFactor CFAC_C73-&gt;CFAC_C74; SpdFactor SFAC_C73-&gt;SFAC_C74</code></pre>
 </section>
 <section id="c73" class="level2">
 <h2 class="anchored" data-anchor-id="c73">C73</h2>
-<p><strong>TDM:</strong> <code>calib/C73</code></p>
-<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>TDM:</strong> <code>calib/C73</code> (commit <code>d9f36214</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>d9f36214 Add first round of SFAC and CFAC tests</li>
+</ul>
 <p>No general-parameter changes vs C72.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C72:</strong> SFAC on 506 links (506 set); CFAC on 506 links (506 set); 506 links on 76 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>Bangerter (Salt Lake): 153 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>Frontage (Salt Lake): 85 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>MVC (Salt Lake): 53 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>Univ Pkwy (Utah): 48 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>Legacy Pk (Davis): 48 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>US-89 (Weber): 27 links, SFAC none → 0.8; CFAC none → 0.8</li>
+<li><em>… and 13 more street/county group(s)</em></li>
+</ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C73, TDM moved a9190bff -&gt; d9f36214 ("Add first round of SFAC and CFAC tests")
 yaml: CapFactor (unset)-&gt;CFAC_C73; SpdFactor (unset)-&gt;SFAC_C73</code></pre>
 </section>
 <section id="c72" class="level2">
 <h2 class="anchored" data-anchor-id="c72">C72</h2>
-<p><strong>TDM:</strong> <code>calib/C72</code></p>
-<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>TDM:</strong> <code>calib/C72</code> (commit <code>a9190bff</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>a9190bff Remove SFAC and CFAC for clean calibration comparison</li>
+<li>725a1bea Merge pull request #192 from WFRCAnalytics/feature/185-viztool-update</li>
+<li>c7621a9e feature: Add vizTool map compare views, collapsible panels, and transit stop geography</li>
+<li>74263c6f Merge pull request #190 from WFRCAnalytics/fix/188-transit-links</li>
+<li>5dbc6290 fix: Add linkid, direction, and distance to transit links</li>
+<li>59afa71d fix: Update geometry merge to keep all links regardless of perfect match</li>
+<li>31d579ca Merge pull request #184 from WFRCAnalytics/feature/176-tdm2moves</li>
+<li>7b55dcc8 fix: add in mode choice calibration files to avoid crash</li>
+<li><em>… and more</em></li>
+</ul>
 <p><strong>General parameter changes vs C71:</strong></p>
 <ul>
 <li><code>CALIB_MC</code>: <code>1</code> → <code>0</code></li>
@@ -1696,6 +1875,16 @@ yaml: CapFactor (unset)-&gt;CFAC_C73; SpdFactor (unset)-&gt;SFAC_C73</code></pre
 <p><strong>Control Center override changes:</strong></p>
 <ul>
 <li><code>MasterPrefix</code>: <code>WFv1000_MasterNet_20260430_sfac_cfac</code> <em>(new)</em></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C71:</strong> SFAC on 432 links (432 removed); CFAC on 2 links (2 removed); 432 links on 87 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>1300 Sout (Salt Lake): 56 links, SFAC 0.8 → none</li>
+<li>US-89 (Davis): 44 links, SFAC 0.82 → none</li>
+<li>800 South (Salt Lake): 36 links, SFAC 0.8 → none</li>
+<li>Legacy Pk (Davis): 32 links, SFAC 0.95 → none</li>
+<li>900 South (Salt Lake): 26 links, SFAC 0.8 → none</li>
+<li>SR-193 (Davis): 26 links, SFAC 1.2 → none</li>
+<li><em>… and 19 more street/county group(s)</em></li>
 </ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C72, same TDM commit as C71 (a9190bff) - no model change
@@ -1783,8 +1972,12 @@ yaml: DA_FwyTruckCostFac 1.3-&gt;(removed); DA_NonFwyTruckCostFac 0.75-&gt;(remo
 <section id="c70" class="level2">
 <h2 class="anchored" data-anchor-id="c70">C70</h2>
 <p><strong>★ Adopted by TDM release <code>v10.0.0-beta.2</code></strong> (verified by <code>tdmcalib check-release</code>).</p>
-<p><strong>TDM:</strong> <code>calib/C70</code></p>
-<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>TDM:</strong> <code>calib/C70</code> (commit <code>dcce520f</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>dcce520f feat: Calibrate mode choice</li>
+<li>d0d37347 feat: Increase runfactors in CRT factor file</li>
+</ul>
 <p><strong>General parameter changes vs C69:</strong></p>
 <ul>
 <li><code>calibFac_mc_transit_share</code>: <code>1.23</code> <em>(new)</em></li>
@@ -1800,8 +1993,12 @@ yaml: calibFac_mc_transit_share (unset)-&gt;1.23 ("need about 4% increase in tra
 </section>
 <section id="c69" class="level2">
 <h2 class="anchored" data-anchor-id="c69">C69</h2>
-<p><strong>TDM:</strong> <code>calib/C69</code></p>
-<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>TDM:</strong> <code>calib/C69</code> (commit <code>da0ca887</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>da0ca887 Bump mode-8 CRT RUNFACTOR (core bus/LRT/BRT) 1.50 -&gt; 1.75 for Lin_2023</li>
+<li>6e911905 chore: Get ready for mode choice calibration</li>
+</ul>
 <p><strong>General parameter changes vs C68:</strong></p>
 <ul>
 <li><code>CALIB_MC</code>: <code>1</code> <em>(new)</em></li>
@@ -1817,8 +2014,8 @@ yaml: general_parameter_overrides commented "# same as C68" -- LT/MD/HV/truck-co
 </section>
 <section id="c68" class="level2">
 <h2 class="anchored" data-anchor-id="c68">C68</h2>
-<p><strong>TDM:</strong> <code>calib/C68</code></p>
-<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>TDM:</strong> <code>calib/C68</code> (commit <code>1ed76c0a</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
 <p><strong>General parameter changes vs C67:</strong></p>
 <ul>
 <li><code>calibFac_Ext_PL_3609</code>: <code>1.0</code> → <code>1.1</code></li>
@@ -2736,8 +2933,8 @@ yaml: no general_parameter_overrides yet -- just baseline control_center_overrid
   </script>
 <nav class="page-navigation column-body">
   <div class="nav-page nav-page-previous">
-      <a href="./report/4-assignhwy.html" class="pagination-link" aria-label="Highway Assignment">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Highway Assignment</span>
+      <a href="./report/convergence.html" class="pagination-link" aria-label="Model Convergence">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Model Convergence</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

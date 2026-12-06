@@ -421,7 +421,7 @@ def feedback(repo_root, tol):
     share of trip-table cells and of daily links converged -- the TDM's own
     stopping test. Links by period are not a scorecard check (time-of-day
     factors are fixed, so period demand settles with daily; period route
-    choice is asgn_rgap's); they stay on the Distribution page."""
+    choice is asgn_rgap's); they're on the Model Convergence page."""
     fb = vs.load_cached_per_run(repo_root, "fb_convergence")
     if fb.empty:
         return []
@@ -430,7 +430,7 @@ def feedback(repo_root, tol):
                                   "Links, " + fb["period"].replace({"DY": "daily"})),
                    model=fb["pct_conv"], target=np.nan)
     head = fb[fb["group"].isin(["Trip-table cells", "Links, daily"])]
-    page = "2-distribution.html"
+    page = "convergence.html"
     rows = _rows(head, "fb_convergence", "Trip Distribution", 2,
                  "Feedback loop convergence, final iteration (share converged)", "share", page, tol,
                  group_order=_order(["Trip-table cells", "Links, daily"]))
@@ -455,7 +455,7 @@ def assignment_convergence(repo_root, tol):
     last = last.assign(group=last["period"], model=last["rgap"], target=np.nan)
     return _rows(last, "asgn_rgap", "Highway Assignment", 4,
                  "Final assignment relative gap by period, last iteration", "gap",
-                 "4-assignhwy.html", tol, group_order=_order(PERIOD_ORDER))
+                 "convergence.html", tol, group_order=_order(PERIOD_ORDER))
 
 
 def speeds(repo_root, tol):

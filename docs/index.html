@@ -64,7 +64,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./report/0-hhdisag-autoown.html" rel="next">
+<link href="./report/scorecard.html" rel="next">
 <link href="site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wfrc-brand\assets\logo\abbreviated\WFRC_logo_abbreviated_color_transparent.png" rel="icon" type="image/png">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -403,6 +403,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./report/scorecard.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Calibration Scorecard</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./report/0-hhdisag-autoown.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Household Disaggregation and Auto Ownership</span></a>
   </div>
@@ -431,12 +437,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Highway Assignment</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./report/convergence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Model Convergence</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./calibration-runs.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Calibration Run Log</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./report/calibration-factors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Calibration Factors</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -484,7 +502,9 @@ kernel/OJS runtime -- not a separate document). Requires the including page
 to have already defined a Python `calib_runs` list (every report page's
 config cell already does: `calib_runs = vs.list_available_runs(repo_root)`),
 plus `vs` and `repo_root`, before this include point. Each option shows the
-run's optional `short_description` (calib-set-configs/<id>.yaml) after its ID.
+run's optional `short_description` (calib-set-configs/<id>.yaml) after its ID,
+and a run a TDM release adopted (its YAML's `release:`, e.g. C70 -> beta.2)
+gets a star and the release name first.
 
 Produces `globalCalibRun` (an OJS value, via `viewof`) -- every chart/table
 on the page should filter by this instead of defining its own per-section
@@ -505,12 +525,15 @@ and finally to staying inline (styled as a `.calib-run-bar`, a sticky bar
 under the page title) if neither is found -- e.g. a future Quarto version
 restructuring the navbar/sidebar, or `website.sidebar` not being docked.
 -->
-<div id="c6aeae9a" class="cell" data-execution_count="2">
+<div id="b2b4c359" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
-<script type="ojs-define">{"contents": [{"name": "calib_runs_ojs", "value": ["C71", "C85", "C86", "C88", "C89", "C90", "C91", "C92", "C93", "C94"]}]}</script>
+<script type="ojs-define">{"contents": [{"name": "calib_runs_ojs", "value": ["C50", "C51", "C52", "C53", "C54", "C55", "C56", "C57", "C58", "C59", "C60", "C61", "C62", "C63", "C64", "C65", "C66", "C67", "C68", "C69", "C70", "C71", "C72", "C73", "C74", "C75", "C76", "C77", "C78", "C79", "C80", "C81", "C82", "C83", "C84", "C85", "C86", "C88", "C89", "C90", "C91", "C92", "C93", "C94"]}]}</script>
 </div>
 <div class="cell-output cell-output-display">
-<script type="ojs-define">{"contents": [{"name": "calib_run_desc_ojs", "value": {"C71": "Mode choice calibration round (CALIB_MC=1)"}}]}</script>
+<script type="ojs-define">{"contents": [{"name": "calib_run_desc_ojs", "value": {"C50": "Baseline: first automated tdmcalib run", "C51": "TDM adds county CV factors (not yet set)", "C52": "First county CV and truck cost/ramp factors", "C53": "Retune county LT/MD/HV CV factors", "C54": "First external station factors", "C55": "Cut Davis MD/HV factors; add I-15 Juab ext", "C56": "Truck cost factors now applied; retune MD/HV", "C57": "Lower ramp truck penalty; add I-80 Summit ext", "C58": "Test: reset CV/truck/ext factors (rejected)", "C59": "From C57; arterial freeflow speed x0.90", "C60": "Ramp penalty weight 2.5 to cut fwy volume", "C61": "Fwy/expwy freeflow speed x0.95; MC calib", "C62": "Fwy/expwy speed x0.90; transit share x1.23", "C63": "Test: arterial capacity x0.95, speeds reset", "C64": "From C61; truck cost/ramp tweaks", "C65": "MC calibration; Weber LT up; ext tweaks", "C66": "C65 MC constants in TDM; truck/ext tweaks", "C67": "Weber LT up; county MD/HV down", "C68": "Fine-tune MD/HV; I-84 Morgan ext up", "C69": "MC calibration from C68; CRT runfactors up", "C70": "MC calibration from C69; transit share x1.23", "C71": "MC calibration; factors moved into TDM", "C72": "No-SFAC/CFAC baseline; MC calibration off", "C73": "SFAC/CFAC round 1", "C74": "SFAC/CFAC round 2", "C75": "SFAC/CFAC round 3; network from this repo", "C76": "SFAC/CFAC round 4", "C77": "SFAC/CFAC round 5", "C78": "SFAC/CFAC round 6", "C79": "SFAC/CFAC round 7", "C80": "SFAC/CFAC round 8", "C81": "SFAC/CFAC round 9", "C82": "SFAC/CFAC round 10", "C83": "SFAC/CFAC round 11", "C84": "SFAC/CFAC round 12; drive-to-CRT runfactors up", "C85": "SFAC/CFAC C85; one-way bump factors off", "C86": "Region-wide CV trip gen to county VMT", "C88": "C86 + fwy/expwy freeflow speed 0.90", "C89": "C88 + Weber County trip rate adjustments", "C90": "SFAC/CFAC C90; split expwy 0.92 / fwy 0.88", "C91": "Raise freeflow speed factors; vizTool off", "C92": "SFAC/CFAC C92; PL ext +0.05 Box Elder/Weber", "C93": "Test: frontage-road network; univ. cordons", "C94": "SFAC/CFAC C94: Davis/Weber fwy/non-fwy split"}}]}</script>
+</div>
+<div class="cell-output cell-output-display">
+<script type="ojs-define">{"contents": [{"name": "calib_run_release_ojs", "value": {"C70": "beta.2"}}]}</script>
 </div>
 </div>
 <div class="cell">
@@ -533,57 +556,62 @@ restructuring the navbar/sidebar, or `website.sidebar` not being docked.
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> stored <span class="op">=</span> <span class="bu">window</span><span class="op">.</span><span class="at">localStorage</span><span class="op">.</span><span class="fu">getItem</span>(<span class="st">"tdmcalib:selectedRun"</span>)<span class="op">;</span></span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> initial <span class="op">=</span> options<span class="op">.</span><span class="fu">includes</span>(stored) <span class="op">?</span> stored <span class="op">:</span> latestRun<span class="op">;</span></span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> desc <span class="op">=</span> calib_run_desc_ojs <span class="op">??</span> {}<span class="op">;</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> input <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">select</span>(options<span class="op">,</span> {</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">label</span><span class="op">:</span> <span class="st">"Calibration Run:"</span><span class="op">,</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">value</span><span class="op">:</span> initial<span class="op">,</span></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">format</span><span class="op">:</span> id <span class="kw">=&gt;</span> desc[id] <span class="op">?</span> <span class="vs">`</span><span class="sc">${</span>id<span class="sc">}</span><span class="vs"> — </span><span class="sc">${</span>desc[id]<span class="sc">}</span><span class="vs">`</span> <span class="op">:</span> id<span class="op">,</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> selectEl <span class="op">=</span> input<span class="op">.</span><span class="fu">querySelector</span>(<span class="st">"select"</span>)<span class="op">;</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  input<span class="op">.</span><span class="at">classList</span><span class="op">.</span><span class="fu">add</span>(<span class="st">"calib-run-bar"</span>)<span class="op">;</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Observable Inputs pins every control at a fixed --input-width (240px),</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  <span class="co">// which cuts off a run's short_description. Size the &lt;select&gt; to its</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="co">// longest option instead (capped by styles.css's max-width).</span></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (selectEl) {</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> longest <span class="op">=</span> d3<span class="op">.</span><span class="fu">max</span>(options<span class="op">,</span> id <span class="kw">=&gt;</span> (desc[id] <span class="op">?</span> <span class="vs">`</span><span class="sc">${</span>id<span class="sc">}</span><span class="vs"> — </span><span class="sc">${</span>desc[id]<span class="sc">}</span><span class="vs">`</span> <span class="op">:</span> id)<span class="op">.</span><span class="at">length</span>)<span class="op">;</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    selectEl<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">width</span> <span class="op">=</span> <span class="vs">`calc(</span><span class="sc">${</span>longest<span class="sc">}</span><span class="vs">ch + 2.5rem)`</span><span class="op">;</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    selectEl<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">flex</span> <span class="op">=</span> <span class="st">"0 0 auto"</span><span class="op">;</span></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    input<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="fu">setProperty</span>(<span class="st">"--input-width"</span><span class="op">,</span> <span class="st">"auto"</span>)<span class="op">;</span></span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  input<span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">"input"</span><span class="op">,</span> () <span class="kw">=&gt;</span> {</span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    <span class="bu">window</span><span class="op">.</span><span class="at">localStorage</span><span class="op">.</span><span class="fu">setItem</span>(<span class="st">"tdmcalib:selectedRun"</span><span class="op">,</span> input<span class="op">.</span><span class="at">value</span>)<span class="op">;</span></span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Quarto's own OJS runtime places this cell's returned node into its</span></span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>  <span class="co">// normal in-page output slot right after this function returns -- moving</span></span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>  <span class="co">// it into the header/sidebar synchronously, before that happens, would</span></span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>  <span class="co">// just get undone a moment later. Deferring to the next tick runs this</span></span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>  <span class="co">// after that placement, so the move actually sticks.</span></span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>  <span class="pp">setTimeout</span>(() <span class="kw">=&gt;</span> {</span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> navbarBrand <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">querySelector</span>(<span class="st">"#quarto-header .navbar-brand-container"</span>)<span class="op">;</span></span>
-<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (navbarBrand) {</span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>      input<span class="op">.</span><span class="at">classList</span><span class="op">.</span><span class="fu">remove</span>(<span class="st">"calib-run-bar"</span>)<span class="op">;</span></span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>      input<span class="op">.</span><span class="at">classList</span><span class="op">.</span><span class="fu">add</span>(<span class="st">"calib-run-navbar"</span>)<span class="op">;</span></span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>      navbarBrand<span class="op">.</span><span class="fu">appendChild</span>(input)<span class="op">;</span></span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> sidebar <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">querySelector</span>(<span class="st">"#quarto-sidebar"</span>)<span class="op">;</span></span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> menu <span class="op">=</span> sidebar<span class="op">?.</span><span class="fu">querySelector</span>(<span class="st">".sidebar-menu-container"</span>)<span class="op">;</span></span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>sidebar <span class="op">||</span> <span class="op">!</span>menu) <span class="cf">return</span><span class="op">;</span> <span class="co">// no navbar brand container or docked sidebar -- stays inline as a .calib-run-bar</span></span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Inputs.select renders the label text and &lt;select&gt; on the same line by</span></span>
-<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>    <span class="co">// default -- force them onto separate lines to match the sidebar's</span></span>
-<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    <span class="co">// stacked item style. Insert relative to the select's actual parent</span></span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>    <span class="co">// (not assumed to be the &lt;label&gt;, which varies by Inputs version) so</span></span>
-<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>    <span class="co">// this doesn't throw if they aren't nested.</span></span>
-<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>    selectEl<span class="op">?.</span><span class="at">parentNode</span><span class="op">.</span><span class="fu">insertBefore</span>(<span class="bu">document</span><span class="op">.</span><span class="fu">createElement</span>(<span class="st">"br"</span>)<span class="op">,</span> selectEl)<span class="op">;</span></span>
-<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    input<span class="op">.</span><span class="at">classList</span><span class="op">.</span><span class="fu">remove</span>(<span class="st">"calib-run-bar"</span>)<span class="op">;</span></span>
-<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>    input<span class="op">.</span><span class="at">classList</span><span class="op">.</span><span class="fu">add</span>(<span class="st">"calib-run-sidebar"</span>)<span class="op">;</span></span>
-<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>    sidebar<span class="op">.</span><span class="fu">insertBefore</span>(input<span class="op">,</span> menu)<span class="op">;</span></span>
-<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span> <span class="dv">0</span>)<span class="op">;</span></span>
-<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> input<span class="op">;</span></span>
-<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> release <span class="op">=</span> calib_run_release_ojs <span class="op">??</span> {}<span class="op">;</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> label <span class="op">=</span> id <span class="kw">=&gt;</span> {</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> parts <span class="op">=</span> [release[id] <span class="op">?</span> <span class="vs">`★ </span><span class="sc">${</span>release[id]<span class="sc">}</span><span class="vs">`</span> <span class="op">:</span> <span class="kw">null</span><span class="op">,</span> desc[id]]<span class="op">.</span><span class="fu">filter</span>(<span class="bu">Boolean</span>)<span class="op">;</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> parts<span class="op">.</span><span class="at">length</span> <span class="op">?</span> <span class="vs">`</span><span class="sc">${</span>id<span class="sc">}</span><span class="vs"> — </span><span class="sc">${</span>parts<span class="op">.</span><span class="fu">join</span>(<span class="st">" · "</span>)<span class="sc">}</span><span class="vs">`</span> <span class="op">:</span> id<span class="op">;</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> input <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">select</span>(options<span class="op">,</span> {</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">label</span><span class="op">:</span> <span class="st">"Calibration Run:"</span><span class="op">,</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">value</span><span class="op">:</span> initial<span class="op">,</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="dt">format</span><span class="op">:</span> label<span class="op">,</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> selectEl <span class="op">=</span> input<span class="op">.</span><span class="fu">querySelector</span>(<span class="st">"select"</span>)<span class="op">;</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  input<span class="op">.</span><span class="at">classList</span><span class="op">.</span><span class="fu">add</span>(<span class="st">"calib-run-bar"</span>)<span class="op">;</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Observable Inputs pins every control at a fixed --input-width (240px),</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="co">// which cuts off a run's short_description. Size the &lt;select&gt; to its</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  <span class="co">// longest option instead (capped by styles.css's max-width).</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (selectEl) {</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> longest <span class="op">=</span> d3<span class="op">.</span><span class="fu">max</span>(options<span class="op">,</span> id <span class="kw">=&gt;</span> <span class="fu">label</span>(id)<span class="op">.</span><span class="at">length</span>)<span class="op">;</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    selectEl<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">width</span> <span class="op">=</span> <span class="vs">`calc(</span><span class="sc">${</span>longest<span class="sc">}</span><span class="vs">ch + 2.5rem)`</span><span class="op">;</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    selectEl<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">flex</span> <span class="op">=</span> <span class="st">"0 0 auto"</span><span class="op">;</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    input<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="fu">setProperty</span>(<span class="st">"--input-width"</span><span class="op">,</span> <span class="st">"auto"</span>)<span class="op">;</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>  input<span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">"input"</span><span class="op">,</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    <span class="bu">window</span><span class="op">.</span><span class="at">localStorage</span><span class="op">.</span><span class="fu">setItem</span>(<span class="st">"tdmcalib:selectedRun"</span><span class="op">,</span> input<span class="op">.</span><span class="at">value</span>)<span class="op">;</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Quarto's own OJS runtime places this cell's returned node into its</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>  <span class="co">// normal in-page output slot right after this function returns -- moving</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>  <span class="co">// it into the header/sidebar synchronously, before that happens, would</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>  <span class="co">// just get undone a moment later. Deferring to the next tick runs this</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>  <span class="co">// after that placement, so the move actually sticks.</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>  <span class="pp">setTimeout</span>(() <span class="kw">=&gt;</span> {</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> navbarBrand <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">querySelector</span>(<span class="st">"#quarto-header .navbar-brand-container"</span>)<span class="op">;</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (navbarBrand) {</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>      input<span class="op">.</span><span class="at">classList</span><span class="op">.</span><span class="fu">remove</span>(<span class="st">"calib-run-bar"</span>)<span class="op">;</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>      input<span class="op">.</span><span class="at">classList</span><span class="op">.</span><span class="fu">add</span>(<span class="st">"calib-run-navbar"</span>)<span class="op">;</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>      navbarBrand<span class="op">.</span><span class="fu">appendChild</span>(input)<span class="op">;</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> sidebar <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">querySelector</span>(<span class="st">"#quarto-sidebar"</span>)<span class="op">;</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> menu <span class="op">=</span> sidebar<span class="op">?.</span><span class="fu">querySelector</span>(<span class="st">".sidebar-menu-container"</span>)<span class="op">;</span></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>sidebar <span class="op">||</span> <span class="op">!</span>menu) <span class="cf">return</span><span class="op">;</span> <span class="co">// no navbar brand container or docked sidebar -- stays inline as a .calib-run-bar</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Inputs.select renders the label text and &lt;select&gt; on the same line by</span></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    <span class="co">// default -- force them onto separate lines to match the sidebar's</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>    <span class="co">// stacked item style. Insert relative to the select's actual parent</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>    <span class="co">// (not assumed to be the &lt;label&gt;, which varies by Inputs version) so</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>    <span class="co">// this doesn't throw if they aren't nested.</span></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>    selectEl<span class="op">?.</span><span class="at">parentNode</span><span class="op">.</span><span class="fu">insertBefore</span>(<span class="bu">document</span><span class="op">.</span><span class="fu">createElement</span>(<span class="st">"br"</span>)<span class="op">,</span> selectEl)<span class="op">;</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>    input<span class="op">.</span><span class="at">classList</span><span class="op">.</span><span class="fu">remove</span>(<span class="st">"calib-run-bar"</span>)<span class="op">;</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>    input<span class="op">.</span><span class="at">classList</span><span class="op">.</span><span class="fu">add</span>(<span class="st">"calib-run-sidebar"</span>)<span class="op">;</span></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>    sidebar<span class="op">.</span><span class="fu">insertBefore</span>(input<span class="op">,</span> menu)<span class="op">;</span></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span> <span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> input<span class="op">;</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-1" data-nodetype="declaration">
 
@@ -604,7 +632,7 @@ restructuring the navbar/sidebar, or `website.sidebar` not being docked.
 
 </main> <!-- /main -->
 <script type="ojs-module-contents">
-eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Ilxudmlld29mIGdsb2JhbENhbGliUnVuID0ge1xuICBjb25zdCBvcHRpb25zID0gY2FsaWJfcnVuc19vanM7XG4gIGlmIChvcHRpb25zLmxlbmd0aCA9PT0gMCkge1xuICAgIHJldHVybiBJbnB1dHMuc2VsZWN0KFtdLCB7bGFiZWw6IFwiQ2FsaWJyYXRpb24gUnVuOlwiLCBkaXNhYmxlZDogdHJ1ZX0pO1xuICB9XG4gIC8vIERlZmF1bHQgdG8gdGhlIHJ1biB3aXRoIHRoZSBoaWdoZXN0IG51bWVyaWMgSUQgKGUuZy4gXCJDNTFcIiBvdmVyIFwiQzUwXCIpLFxuICAvLyBub3QganVzdCB0aGUgbGFzdCBlbnRyeSBpbiBgb3B0aW9uc2AgLS0gdGhhdCBsaXN0IGNvbWVzIGZyb20gYSBwbGFpblxuICAvLyBhbHBoYWJldGljYWwgc29ydCAoc2VlIGxpc3RfYXZhaWxhYmxlX3J1bnMgaW4gX3ZhbGlkYXRpb25fc2NyaXB0cy5weSksXG4gIC8vIHdoaWNoIG9ubHkgaGFwcGVucyB0byBtYXRjaCBudW1lcmljIG9yZGVyIHRvZGF5IGJlY2F1c2UgYm90aCBJRHMgaGF2ZVxuICAvLyB0aGUgc2FtZSBkaWdpdCBjb3VudCAoXCJDOVwiIHdvdWxkIHNvcnQgYWZ0ZXIgXCJDNTBcIiBhbHBoYWJldGljYWxseSBkZXNwaXRlXG4gIC8vIGJlaW5nIG51bWVyaWNhbGx5IGVhcmxpZXIpLlxuICBjb25zdCBydW5OdW1iZXIgPSBpZCA9PiB7XG4gICAgY29uc3QgbSA9IC8oXFxkKykvLmV4ZWMoaWQpO1xuICAgIHJldHVybiBtID8gcGFyc2VJbnQobVsxXSwgMTApIDogLUluZmluaXR5O1xuICB9O1xuICBjb25zdCBsYXRlc3RSdW4gPSBvcHRpb25zLnJlZHVjZSgoYmVzdCwgaWQpID0+IHJ1bk51bWJlcihpZCkgPiBydW5OdW1iZXIoYmVzdCkgPyBpZCA6IGJlc3QsIG9wdGlvbnNbMF0pO1xuICBjb25zdCBzdG9yZWQgPSB3aW5kb3cubG9jYWxTdG9yYWdlLmdldEl0ZW0oXCJ0ZG1jYWxpYjpzZWxlY3RlZFJ1blwiKTtcbiAgY29uc3QgaW5pdGlhbCA9IG9wdGlvbnMuaW5jbHVkZXMoc3RvcmVkKSA/IHN0b3JlZCA6IGxhdGVzdFJ1bjtcbiAgY29uc3QgZGVzYyA9IGNhbGliX3J1bl9kZXNjX29qcyA/PyB7fTtcbiAgY29uc3QgaW5wdXQgPSBJbnB1dHMuc2VsZWN0KG9wdGlvbnMsIHtcbiAgICBsYWJlbDogXCJDYWxpYnJhdGlvbiBSdW46XCIsXG4gICAgdmFsdWU6IGluaXRpYWwsXG4gICAgZm9ybWF0OiBpZCA9PiBkZXNjW2lkXSA/IGAke2lkfSDigJQgJHtkZXNjW2lkXX1gIDogaWQsXG4gIH0pO1xuICBjb25zdCBzZWxlY3RFbCA9IGlucHV0LnF1ZXJ5U2VsZWN0b3IoXCJzZWxlY3RcIik7XG4gIGlucHV0LmNsYXNzTGlzdC5hZGQoXCJjYWxpYi1ydW4tYmFyXCIpO1xuICAvLyBPYnNlcnZhYmxlIElucHV0cyBwaW5zIGV2ZXJ5IGNvbnRyb2wgYXQgYSBmaXhlZCAtLWlucHV0LXdpZHRoICgyNDBweCksXG4gIC8vIHdoaWNoIGN1dHMgb2ZmIGEgcnVuJ3Mgc2hvcnRfZGVzY3JpcHRpb24uIFNpemUgdGhlIDxzZWxlY3Q+IHRvIGl0c1xuICAvLyBsb25nZXN0IG9wdGlvbiBpbnN0ZWFkIChjYXBwZWQgYnkgc3R5bGVzLmNzcydzIG1heC13aWR0aCkuXG4gIGlmIChzZWxlY3RFbCkge1xuICAgIGNvbnN0IGxvbmdlc3QgPSBkMy5tYXgob3B0aW9ucywgaWQgPT4gKGRlc2NbaWRdID8gYCR7aWR9IOKAlCAke2Rlc2NbaWRdfWAgOiBpZCkubGVuZ3RoKTtcbiAgICBzZWxlY3RFbC5zdHlsZS53aWR0aCA9IGBjYWxjKCR7bG9uZ2VzdH1jaCArIDIuNXJlbSlgO1xuICAgIHNlbGVjdEVsLnN0eWxlLmZsZXggPSBcIjAgMCBhdXRvXCI7XG4gICAgaW5wdXQuc3R5bGUuc2V0UHJvcGVydHkoXCItLWlucHV0LXdpZHRoXCIsIFwiYXV0b1wiKTtcbiAgfVxuXG4gIGlucHV0LmFkZEV2ZW50TGlzdGVuZXIoXCJpbnB1dFwiLCAoKSA9PiB7XG4gICAgd2luZG93LmxvY2FsU3RvcmFnZS5zZXRJdGVtKFwidGRtY2FsaWI6c2VsZWN0ZWRSdW5cIiwgaW5wdXQudmFsdWUpO1xuICB9KTtcblxuICAvLyBRdWFydG8ncyBvd24gT0pTIHJ1bnRpbWUgcGxhY2VzIHRoaXMgY2VsbCdzIHJldHVybmVkIG5vZGUgaW50byBpdHNcbiAgLy8gbm9ybWFsIGluLXBhZ2Ugb3V0cHV0IHNsb3QgcmlnaHQgYWZ0ZXIgdGhpcyBmdW5jdGlvbiByZXR1cm5zIC0tIG1vdmluZ1xuICAvLyBpdCBpbnRvIHRoZSBoZWFkZXIvc2lkZWJhciBzeW5jaHJvbm91c2x5LCBiZWZvcmUgdGhhdCBoYXBwZW5zLCB3b3VsZFxuICAvLyBqdXN0IGdldCB1bmRvbmUgYSBtb21lbnQgbGF0ZXIuIERlZmVycmluZyB0byB0aGUgbmV4dCB0aWNrIHJ1bnMgdGhpc1xuICAvLyBhZnRlciB0aGF0IHBsYWNlbWVudCwgc28gdGhlIG1vdmUgYWN0dWFsbHkgc3RpY2tzLlxuICBzZXRUaW1lb3V0KCgpID0+IHtcbiAgICBjb25zdCBuYXZiYXJCcmFuZCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoXCIjcXVhcnRvLWhlYWRlciAubmF2YmFyLWJyYW5kLWNvbnRhaW5lclwiKTtcbiAgICBpZiAobmF2YmFyQnJhbmQpIHtcbiAgICAgIGlucHV0LmNsYXNzTGlzdC5yZW1vdmUoXCJjYWxpYi1ydW4tYmFyXCIpO1xuICAgICAgaW5wdXQuY2xhc3NMaXN0LmFkZChcImNhbGliLXJ1bi1uYXZiYXJcIik7XG4gICAgICBuYXZiYXJCcmFuZC5hcHBlbmRDaGlsZChpbnB1dCk7XG4gICAgICByZXR1cm47XG4gICAgfVxuXG4gICAgY29uc3Qgc2lkZWJhciA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoXCIjcXVhcnRvLXNpZGViYXJcIik7XG4gICAgY29uc3QgbWVudSA9IHNpZGViYXI/LnF1ZXJ5U2VsZWN0b3IoXCIuc2lkZWJhci1tZW51LWNvbnRhaW5lclwiKTtcbiAgICBpZiAoIXNpZGViYXIgfHwgIW1lbnUpIHJldHVybjsgLy8gbm8gbmF2YmFyIGJyYW5kIGNvbnRhaW5lciBvciBkb2NrZWQgc2lkZWJhciAtLSBzdGF5cyBpbmxpbmUgYXMgYSAuY2FsaWItcnVuLWJhclxuICAgIC8vIElucHV0cy5zZWxlY3QgcmVuZGVycyB0aGUgbGFiZWwgdGV4dCBhbmQgPHNlbGVjdD4gb24gdGhlIHNhbWUgbGluZSBieVxuICAgIC8vIGRlZmF1bHQgLS0gZm9yY2UgdGhlbSBvbnRvIHNlcGFyYXRlIGxpbmVzIHRvIG1hdGNoIHRoZSBzaWRlYmFyJ3NcbiAgICAvLyBzdGFja2VkIGl0ZW0gc3R5bGUuIEluc2VydCByZWxhdGl2ZSB0byB0aGUgc2VsZWN0J3MgYWN0dWFsIHBhcmVudFxuICAgIC8vIChub3QgYXNzdW1lZCB0byBiZSB0aGUgPGxhYmVsPiwgd2hpY2ggdmFyaWVzIGJ5IElucHV0cyB2ZXJzaW9uKSBzb1xuICAgIC8vIHRoaXMgZG9lc24ndCB0aHJvdyBpZiB0aGV5IGFyZW4ndCBuZXN0ZWQuXG4gICAgc2VsZWN0RWw/LnBhcmVudE5vZGUuaW5zZXJ0QmVmb3JlKGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoXCJiclwiKSwgc2VsZWN0RWwpO1xuICAgIGlucHV0LmNsYXNzTGlzdC5yZW1vdmUoXCJjYWxpYi1ydW4tYmFyXCIpO1xuICAgIGlucHV0LmNsYXNzTGlzdC5hZGQoXCJjYWxpYi1ydW4tc2lkZWJhclwiKTtcbiAgICBzaWRlYmFyLmluc2VydEJlZm9yZShpbnB1dCwgbWVudSk7XG4gIH0sIDApO1xuXG4gIHJldHVybiBpbnB1dDtcbn1cbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnZ2xvYmFsQ2FsaWJSdW4nKSJ9XX0=
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Ilxudmlld29mIGdsb2JhbENhbGliUnVuID0ge1xuICBjb25zdCBvcHRpb25zID0gY2FsaWJfcnVuc19vanM7XG4gIGlmIChvcHRpb25zLmxlbmd0aCA9PT0gMCkge1xuICAgIHJldHVybiBJbnB1dHMuc2VsZWN0KFtdLCB7bGFiZWw6IFwiQ2FsaWJyYXRpb24gUnVuOlwiLCBkaXNhYmxlZDogdHJ1ZX0pO1xuICB9XG4gIC8vIERlZmF1bHQgdG8gdGhlIHJ1biB3aXRoIHRoZSBoaWdoZXN0IG51bWVyaWMgSUQgKGUuZy4gXCJDNTFcIiBvdmVyIFwiQzUwXCIpLFxuICAvLyBub3QganVzdCB0aGUgbGFzdCBlbnRyeSBpbiBgb3B0aW9uc2AgLS0gdGhhdCBsaXN0IGNvbWVzIGZyb20gYSBwbGFpblxuICAvLyBhbHBoYWJldGljYWwgc29ydCAoc2VlIGxpc3RfYXZhaWxhYmxlX3J1bnMgaW4gX3ZhbGlkYXRpb25fc2NyaXB0cy5weSksXG4gIC8vIHdoaWNoIG9ubHkgaGFwcGVucyB0byBtYXRjaCBudW1lcmljIG9yZGVyIHRvZGF5IGJlY2F1c2UgYm90aCBJRHMgaGF2ZVxuICAvLyB0aGUgc2FtZSBkaWdpdCBjb3VudCAoXCJDOVwiIHdvdWxkIHNvcnQgYWZ0ZXIgXCJDNTBcIiBhbHBoYWJldGljYWxseSBkZXNwaXRlXG4gIC8vIGJlaW5nIG51bWVyaWNhbGx5IGVhcmxpZXIpLlxuICBjb25zdCBydW5OdW1iZXIgPSBpZCA9PiB7XG4gICAgY29uc3QgbSA9IC8oXFxkKykvLmV4ZWMoaWQpO1xuICAgIHJldHVybiBtID8gcGFyc2VJbnQobVsxXSwgMTApIDogLUluZmluaXR5O1xuICB9O1xuICBjb25zdCBsYXRlc3RSdW4gPSBvcHRpb25zLnJlZHVjZSgoYmVzdCwgaWQpID0+IHJ1bk51bWJlcihpZCkgPiBydW5OdW1iZXIoYmVzdCkgPyBpZCA6IGJlc3QsIG9wdGlvbnNbMF0pO1xuICBjb25zdCBzdG9yZWQgPSB3aW5kb3cubG9jYWxTdG9yYWdlLmdldEl0ZW0oXCJ0ZG1jYWxpYjpzZWxlY3RlZFJ1blwiKTtcbiAgY29uc3QgaW5pdGlhbCA9IG9wdGlvbnMuaW5jbHVkZXMoc3RvcmVkKSA/IHN0b3JlZCA6IGxhdGVzdFJ1bjtcbiAgY29uc3QgZGVzYyA9IGNhbGliX3J1bl9kZXNjX29qcyA/PyB7fTtcbiAgY29uc3QgcmVsZWFzZSA9IGNhbGliX3J1bl9yZWxlYXNlX29qcyA/PyB7fTtcbiAgY29uc3QgbGFiZWwgPSBpZCA9PiB7XG4gICAgY29uc3QgcGFydHMgPSBbcmVsZWFzZVtpZF0gPyBg4piFICR7cmVsZWFzZVtpZF19YCA6IG51bGwsIGRlc2NbaWRdXS5maWx0ZXIoQm9vbGVhbik7XG4gICAgcmV0dXJuIHBhcnRzLmxlbmd0aCA/IGAke2lkfSDigJQgJHtwYXJ0cy5qb2luKFwiIMK3IFwiKX1gIDogaWQ7XG4gIH07XG4gIGNvbnN0IGlucHV0ID0gSW5wdXRzLnNlbGVjdChvcHRpb25zLCB7XG4gICAgbGFiZWw6IFwiQ2FsaWJyYXRpb24gUnVuOlwiLFxuICAgIHZhbHVlOiBpbml0aWFsLFxuICAgIGZvcm1hdDogbGFiZWwsXG4gIH0pO1xuICBjb25zdCBzZWxlY3RFbCA9IGlucHV0LnF1ZXJ5U2VsZWN0b3IoXCJzZWxlY3RcIik7XG4gIGlucHV0LmNsYXNzTGlzdC5hZGQoXCJjYWxpYi1ydW4tYmFyXCIpO1xuICAvLyBPYnNlcnZhYmxlIElucHV0cyBwaW5zIGV2ZXJ5IGNvbnRyb2wgYXQgYSBmaXhlZCAtLWlucHV0LXdpZHRoICgyNDBweCksXG4gIC8vIHdoaWNoIGN1dHMgb2ZmIGEgcnVuJ3Mgc2hvcnRfZGVzY3JpcHRpb24uIFNpemUgdGhlIDxzZWxlY3Q+IHRvIGl0c1xuICAvLyBsb25nZXN0IG9wdGlvbiBpbnN0ZWFkIChjYXBwZWQgYnkgc3R5bGVzLmNzcydzIG1heC13aWR0aCkuXG4gIGlmIChzZWxlY3RFbCkge1xuICAgIGNvbnN0IGxvbmdlc3QgPSBkMy5tYXgob3B0aW9ucywgaWQgPT4gbGFiZWwoaWQpLmxlbmd0aCk7XG4gICAgc2VsZWN0RWwuc3R5bGUud2lkdGggPSBgY2FsYygke2xvbmdlc3R9Y2ggKyAyLjVyZW0pYDtcbiAgICBzZWxlY3RFbC5zdHlsZS5mbGV4ID0gXCIwIDAgYXV0b1wiO1xuICAgIGlucHV0LnN0eWxlLnNldFByb3BlcnR5KFwiLS1pbnB1dC13aWR0aFwiLCBcImF1dG9cIik7XG4gIH1cblxuICBpbnB1dC5hZGRFdmVudExpc3RlbmVyKFwiaW5wdXRcIiwgKCkgPT4ge1xuICAgIHdpbmRvdy5sb2NhbFN0b3JhZ2Uuc2V0SXRlbShcInRkbWNhbGliOnNlbGVjdGVkUnVuXCIsIGlucHV0LnZhbHVlKTtcbiAgfSk7XG5cbiAgLy8gUXVhcnRvJ3Mgb3duIE9KUyBydW50aW1lIHBsYWNlcyB0aGlzIGNlbGwncyByZXR1cm5lZCBub2RlIGludG8gaXRzXG4gIC8vIG5vcm1hbCBpbi1wYWdlIG91dHB1dCBzbG90IHJpZ2h0IGFmdGVyIHRoaXMgZnVuY3Rpb24gcmV0dXJucyAtLSBtb3ZpbmdcbiAgLy8gaXQgaW50byB0aGUgaGVhZGVyL3NpZGViYXIgc3luY2hyb25vdXNseSwgYmVmb3JlIHRoYXQgaGFwcGVucywgd291bGRcbiAgLy8ganVzdCBnZXQgdW5kb25lIGEgbW9tZW50IGxhdGVyLiBEZWZlcnJpbmcgdG8gdGhlIG5leHQgdGljayBydW5zIHRoaXNcbiAgLy8gYWZ0ZXIgdGhhdCBwbGFjZW1lbnQsIHNvIHRoZSBtb3ZlIGFjdHVhbGx5IHN0aWNrcy5cbiAgc2V0VGltZW91dCgoKSA9PiB7XG4gICAgY29uc3QgbmF2YmFyQnJhbmQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKFwiI3F1YXJ0by1oZWFkZXIgLm5hdmJhci1icmFuZC1jb250YWluZXJcIik7XG4gICAgaWYgKG5hdmJhckJyYW5kKSB7XG4gICAgICBpbnB1dC5jbGFzc0xpc3QucmVtb3ZlKFwiY2FsaWItcnVuLWJhclwiKTtcbiAgICAgIGlucHV0LmNsYXNzTGlzdC5hZGQoXCJjYWxpYi1ydW4tbmF2YmFyXCIpO1xuICAgICAgbmF2YmFyQnJhbmQuYXBwZW5kQ2hpbGQoaW5wdXQpO1xuICAgICAgcmV0dXJuO1xuICAgIH1cblxuICAgIGNvbnN0IHNpZGViYXIgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKFwiI3F1YXJ0by1zaWRlYmFyXCIpO1xuICAgIGNvbnN0IG1lbnUgPSBzaWRlYmFyPy5xdWVyeVNlbGVjdG9yKFwiLnNpZGViYXItbWVudS1jb250YWluZXJcIik7XG4gICAgaWYgKCFzaWRlYmFyIHx8ICFtZW51KSByZXR1cm47IC8vIG5vIG5hdmJhciBicmFuZCBjb250YWluZXIgb3IgZG9ja2VkIHNpZGViYXIgLS0gc3RheXMgaW5saW5lIGFzIGEgLmNhbGliLXJ1bi1iYXJcbiAgICAvLyBJbnB1dHMuc2VsZWN0IHJlbmRlcnMgdGhlIGxhYmVsIHRleHQgYW5kIDxzZWxlY3Q+IG9uIHRoZSBzYW1lIGxpbmUgYnlcbiAgICAvLyBkZWZhdWx0IC0tIGZvcmNlIHRoZW0gb250byBzZXBhcmF0ZSBsaW5lcyB0byBtYXRjaCB0aGUgc2lkZWJhcidzXG4gICAgLy8gc3RhY2tlZCBpdGVtIHN0eWxlLiBJbnNlcnQgcmVsYXRpdmUgdG8gdGhlIHNlbGVjdCdzIGFjdHVhbCBwYXJlbnRcbiAgICAvLyAobm90IGFzc3VtZWQgdG8gYmUgdGhlIDxsYWJlbD4sIHdoaWNoIHZhcmllcyBieSBJbnB1dHMgdmVyc2lvbikgc29cbiAgICAvLyB0aGlzIGRvZXNuJ3QgdGhyb3cgaWYgdGhleSBhcmVuJ3QgbmVzdGVkLlxuICAgIHNlbGVjdEVsPy5wYXJlbnROb2RlLmluc2VydEJlZm9yZShkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiYnJcIiksIHNlbGVjdEVsKTtcbiAgICBpbnB1dC5jbGFzc0xpc3QucmVtb3ZlKFwiY2FsaWItcnVuLWJhclwiKTtcbiAgICBpbnB1dC5jbGFzc0xpc3QuYWRkKFwiY2FsaWItcnVuLXNpZGViYXJcIik7XG4gICAgc2lkZWJhci5pbnNlcnRCZWZvcmUoaW5wdXQsIG1lbnUpO1xuICB9LCAwKTtcblxuICByZXR1cm4gaW5wdXQ7XG59XG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ2dsb2JhbENhbGliUnVuJykifV19
 </script>
 <script type="module">
 if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
@@ -1031,8 +1059,8 @@ window._ojs.runtime.interpretFromScriptTags();
   <div class="nav-page nav-page-previous">
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./report/0-hhdisag-autoown.html" class="pagination-link" aria-label="Household Disaggregation and Auto Ownership">
-        <span class="nav-page-text">Household Disaggregation and Auto Ownership</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./report/scorecard.html" class="pagination-link" aria-label="Calibration Scorecard">
+        <span class="nav-page-text">Calibration Scorecard</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

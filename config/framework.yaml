@@ -115,6 +115,10 @@ outputs:
     - "DISTLRG_*.csv"
     - "_Stats - Distrib*.csv"
     - "_Stats - Final Assign.csv"
+    - "_OuterLoop - Final Assign.csv"
+    - "_Convergence - * - outer *.csv"
+    - "py_LogFile - mc_HBW_dest_choice.txt"
+    - "_Convergence - FB * - *.csv"
   include:
     - datafile: "0_InputProcessing/SE_File.dbf"
     - datafile: "1_HHDisag_AutoOwn/Joint_HHSize_Income_Worker.dbf"
@@ -136,11 +140,26 @@ outputs:
     # assignment's. Small, so also committed (see `commit` above).
     - datafile: "3_Distribute/_Stats - Distrib Trip Table.csv"
     - datafile: "3_Distribute/_Stats - Distrib Loaded Net.csv"
+    # Each feedback pass's highway assignment, per period x equilibrium
+    # iteration (relative gap vs that pass's target, step size). Small, so
+    # also committed.
+    - datafile: "Temp/3_Distribute/_Convergence - FB * - *.csv"
     # Final highway assignment convergence, per period x equilibrium
     # iteration (relative gap vs the model's target, step size). The volumes
     # and speeds emissions use come from this assignment (40 CFR
     # 93.122(b)(1)(iv)). Small, so also committed.
     - datafile: "5_AssignHwy/0_ConvergeReports/_Stats - Final Assign.csv"
+    # Final assignment outer loop (custom-tdm-scripts/assignhwy/, runs with
+    # AsgnOuterIters_FinAsgn > 1, C96 on): the largest HOT toll / ramp
+    # penalty change per period x round, and each round's own gap history
+    # (_Stats - Final Assign.csv keeps only the last round's). No match on
+    # other runs. Small, so also committed.
+    - datafile: "5_AssignHwy/0_ConvergeReports/_OuterLoop - Final Assign.csv"
+    - datafile: "Temp/5_AssignHwy/_Convergence - * - outer *.csv"
+    # HBW destination choice's log: its attraction-balancing iterations
+    # ("Iteration n: x% of zones converged.") are written only here. Small,
+    # so also committed.
+    - datafile: "_Log/py_LogFile - mc_HBW_dest_choice.txt"
     - datafile: "4_ModeChoice/5_DistrictSummary/DISTLRG_PA_AllPurp.csv"
     - datafile: "4_ModeChoice/2_DetailedTripMatrices/IMZ_TripTotals.csv"
     - datafile: "4_ModeChoice/3_TransitAssign/_transit_brding_summary_node.csv"

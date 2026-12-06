@@ -244,7 +244,7 @@ RelGapCriteria = RGAPCriteria_FinAsgn
 ;CUSTOM: outer loop (AsgnOuterIters_FinAsgn rounds, at most 10; 1 = a single assignment as in the stock script).
 ;HOT tolls & managed motorway ramp penalties are held fixed within each round's equilibrium
 ;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
-;round's converged volumes, averaged with the current values (weight 1/(round+1)). Stops early once
+;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
 ;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
 AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
 LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIters_FinAsgn below
@@ -479,7 +479,9 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
                 EXCLUDE=TPENUPD, RPENUPD
 
             PHASE=LINKMERGE
-                _w = 1 / (@AsgnOL@ + 1)
+                ;method of successive averages, weight 1/round: round 1 takes the full new value (the
+                ;starting tolls are not an iterate), later rounds average it in
+                _w = 1 / @AsgnOL@
 
                 if (HOT_ZONEID>0 & HOT_CHRGPT>0)
                     _d = TPENUPD - HOT_CHRGAM
@@ -550,7 +552,7 @@ RelGapCriteria = RGAPCriteria_FinAsgn
 ;CUSTOM: outer loop (AsgnOuterIters_FinAsgn rounds, at most 10; 1 = a single assignment as in the stock script).
 ;HOT tolls & managed motorway ramp penalties are held fixed within each round's equilibrium
 ;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
-;round's converged volumes, averaged with the current values (weight 1/(round+1)). Stops early once
+;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
 ;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
 AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
 LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIters_FinAsgn below
@@ -785,7 +787,9 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
                 EXCLUDE=TPENUPD, RPENUPD
 
             PHASE=LINKMERGE
-                _w = 1 / (@AsgnOL@ + 1)
+                ;method of successive averages, weight 1/round: round 1 takes the full new value (the
+                ;starting tolls are not an iterate), later rounds average it in
+                _w = 1 / @AsgnOL@
 
                 if (HOT_ZONEID>0 & HOT_CHRGPT>0)
                     _d = TPENUPD - HOT_CHRGMD
@@ -855,7 +859,7 @@ RelGapCriteria = RGAPCriteria_FinAsgn
 ;CUSTOM: outer loop (AsgnOuterIters_FinAsgn rounds, at most 10; 1 = a single assignment as in the stock script).
 ;HOT tolls & managed motorway ramp penalties are held fixed within each round's equilibrium
 ;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
-;round's converged volumes, averaged with the current values (weight 1/(round+1)). Stops early once
+;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
 ;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
 AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
 LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIters_FinAsgn below
@@ -1090,7 +1094,9 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
                 EXCLUDE=TPENUPD, RPENUPD
 
             PHASE=LINKMERGE
-                _w = 1 / (@AsgnOL@ + 1)
+                ;method of successive averages, weight 1/round: round 1 takes the full new value (the
+                ;starting tolls are not an iterate), later rounds average it in
+                _w = 1 / @AsgnOL@
 
                 if (HOT_ZONEID>0 & HOT_CHRGPT>0)
                     _d = TPENUPD - HOT_CHRGPM
@@ -1160,7 +1166,7 @@ RelGapCriteria = RGAPCriteria_FinAsgn / 10
 ;CUSTOM: outer loop (AsgnOuterIters_FinAsgn rounds, at most 10; 1 = a single assignment as in the stock script).
 ;HOT tolls & managed motorway ramp penalties are held fixed within each round's equilibrium
 ;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
-;round's converged volumes, averaged with the current values (weight 1/(round+1)). Stops early once
+;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
 ;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
 AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
 LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIters_FinAsgn below
@@ -1397,7 +1403,9 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
                 EXCLUDE=TPENUPD, RPENUPD
 
             PHASE=LINKMERGE
-                _w = 1 / (@AsgnOL@ + 1)
+                ;method of successive averages, weight 1/round: round 1 takes the full new value (the
+                ;starting tolls are not an iterate), later rounds average it in
+                _w = 1 / @AsgnOL@
 
                 if (HOT_ZONEID>0 & HOT_CHRGPT>0)
                     _d = TPENUPD - HOT_CHRGEV

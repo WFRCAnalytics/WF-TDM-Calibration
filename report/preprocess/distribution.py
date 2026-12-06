@@ -18,6 +18,8 @@ from functools import reduce
 from pathlib import Path
 
 import geopandas as gpd
+import re
+
 import numpy as np
 import openmatrix as omx
 import pandas as pd
@@ -597,3 +599,40 @@ def load_fb_convergence(calib_run, outputs_dir, repo_root):
     df = pd.concat(out, ignore_index=True).assign(calib_run=calib_run)
     df["iter"] = df["iter"].astype(int)
     return df[FB_COLS]
+
+
+# ---------------------------------------------------------------------------
+# Feedback-loop highway assignments (Temp/3_Distribute/_Convergence - FB <n> - <period>.csv)
+FB_ASGN_COLS = ["calib_run", "fb_iter", "period", "iter", "step", "rgap", "rgap_target"]
+_FB_ASGN_FILE = re.compile(r"_Convergence - FB (\d+) - (\w+)\.csv$")
+
+
+def load_fb_asgn_convergence(calib_run, outputs_dir, repo_root):
+    """The equilibrium assignment inside each feedback pass
+    (3_Distribute/block/4pd_mainbody_distribution.block), one row per pass x
+    period x iteration: step size (Cube's LAMBDA; 0 = stopped improving),
+    relative gap, and that pass's target (the model tightens it from 0.01 to
+    0.0001 over the passes). These volumes only feed congested times back to
+    distribution. Empty for runs curated before these files were."""
+    parts = []
+    for path in sorted(Path(outputs_dir).glob("_Convergence - FB * - *.csv")):
+        m = _FB_ASGN_FILE.search(path.name)
+        if not m:
+            continue
+        df = pd.read_csv(path, skipinitialspace=True, index_col=False)
+        df.columns = [c.strip() for c in df.columns]
+        df = df.dropna(subset=["ITERATION"])
+        if df.empty:
+            continue
+        parts.append(pd.DataFrame({
+            "fb_iter": int(m.group(1)), "period": m.group(2),
+            "iter": pd.to_numeric(df["ITERATION"], errors="coerce").astype(int),
+            "step": pd.to_numeric(df["LAMBDA"], errors="coerce"),
+            "rgap": pd.to_numeric(df["RGAP"], errors="coerce"),
+            "rgap_target": pd.to_numeric(df["RGAPCUTOFF"], errors="coerce"),
+        }))
+    if not parts:
+        return pd.DataFrame(columns=FB_ASGN_COLS)
+    out = pd.concat(parts, ignore_index=True).assign(calib_run=calib_run)
+    return out.sort_values(["fb_iter", "period", "iter"])[FB_ASGN_COLS].reset_index(drop=True)
+

@@ -35,6 +35,7 @@ LOADERS = {
     "mc_ivt_combined": modechoice.load_mc_ivt_combined,
     "mc_const_iter": modechoice.load_mc_const_iter,
     "mc_convergence": modechoice.load_mc_convergence,
+    "dc_convergence": modechoice.load_dc_convergence,
     "crt_model": modelresults.load_crt_model,
     "crt_rider_links": modelresults.load_crt_rider_links,
     "dist_gc_avg": distribution.load_dist_gc_avg,
@@ -45,6 +46,7 @@ LOADERS = {
     "mod_dist_hbw_sum": distribution.load_mod_dist_hbw_sum,
     "mod_distrib_hbw_sum": distribution.load_mod_distrib_hbw_sum,
     "fb_convergence": distribution.load_fb_convergence,
+    "fb_asgn_convergence": distribution.load_fb_asgn_convergence,
     "mod_tidy": assignhwy.load_mod_tidy,
     "ccs_model_vol": assignhwy.load_ccs_model_vol,
     "sfac_cfac": assignhwy.load_sfac_cfac,
@@ -54,6 +56,8 @@ LOADERS = {
     "screenline_model": assignhwy.load_screenline_model,
     "screenline_lookup": assignhwy.load_screenline_lookup,
     "asgn_convergence": assignhwy.load_asgn_convergence,
+    "asgn_outer_loop": assignhwy.load_asgn_outer_loop,
+    "asgn_rounds": assignhwy.load_asgn_rounds,
 }
 
 # name -> loader(repo_root) -> DataFrame. Calib_run-INdependent -- built once

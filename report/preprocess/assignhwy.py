@@ -14,6 +14,7 @@ build_cache.py's flat loader registry -- accepted redundant computation, same
 tradeoff as report/preprocess/modechoice.py's _load_observed_data()."""
 
 import glob
+import re
 from pathlib import Path
 
 import geopandas as gpd
@@ -751,3 +752,65 @@ def load_asgn_convergence(calib_run: str, outputs_dir: Path, repo_root: Path) ->
         "rgap_target": pd.to_numeric(df["RGAPCUTOFF"], errors="coerce"),
     })
     return out[ASGN_CONV_COLS].reset_index(drop=True)
+
+
+# ---- final assignment outer loop (C96 on) -----------------------------------
+ASGN_OUTER_FILE = "_OuterLoop - Final Assign.csv"
+ASGN_OUTER_COLS = ["calib_run", "period", "round", "max_toll_change", "max_ramp_change"]
+ASGN_ROUND_COLS = ["calib_run", "period", "round", "iter", "step", "rgap", "rgap_target"]
+_ROUND_FILE = re.compile(r"_Convergence - (\w+) - outer (\d+)\.csv$")
+
+
+def load_asgn_outer_loop(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.DataFrame:
+    """One row per period x outer-loop round of the final assignment
+    (custom-tdm-scripts/assignhwy/): the largest change between the HOT
+    tolls (cents) / ramp penalties (minutes) a round's assignment used and
+    the ones its own volumes call for. The loop stops a period when both are
+    under AsgnOuterTolToll_FinAsgn / AsgnOuterTolRamp_FinAsgn. The model
+    appends to this file, so a resumed run can leave an earlier attempt's
+    rows ahead of its own: only each period's last sequence starting at
+    round 1 is kept. Empty for runs without the outer loop."""
+    path = Path(outputs_dir) / ASGN_OUTER_FILE
+    if not path.is_file():
+        return pd.DataFrame(columns=ASGN_OUTER_COLS)
+    df = pd.read_csv(path, header=None, names=ASGN_OUTER_COLS[1:], skipinitialspace=True)
+    df["period"] = df["period"].astype(str).str.strip()
+    df["round"] = pd.to_numeric(df["round"], errors="coerce")
+    df = df.dropna(subset=["round"]).reset_index(drop=True)
+    df["round"] = df["round"].astype(int)
+    keep = []
+    for _, g in df.groupby("period", sort=False):
+        starts = g.index[g["round"] == 1]
+        keep.append(g.loc[starts[-1]:] if len(starts) else g)
+    out = pd.concat(keep).assign(calib_run=calib_run)
+    for c in ("max_toll_change", "max_ramp_change"):
+        out[c] = pd.to_numeric(out[c], errors="coerce")
+    return out[ASGN_OUTER_COLS].reset_index(drop=True)
+
+
+def load_asgn_rounds(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.DataFrame:
+    """Gap history of every outer-loop round of the final assignment, one
+    row per period x round x iteration (the model writes each round to
+    Temp/5_AssignHwy/_Convergence - <period> - outer <n>.csv). Empty for
+    runs without the outer loop."""
+    rows = []
+    for path in sorted(Path(outputs_dir).glob("_Convergence - * - outer *.csv")):
+        m = _ROUND_FILE.search(path.name)
+        if not m or int(m.group(2)) < 1:
+            continue
+        for line in path.read_text().splitlines():
+            vals = [v.strip() for v in line.split(",")]
+            if len(vals) < 5 or not vals[0]:
+                continue
+            try:
+                it, step, _bal, rgap, target = (float(v) for v in vals[:5])
+            except ValueError:
+                continue
+            rows.append((m.group(1), int(m.group(2)), int(it), step, rgap, target))
+    if not rows:
+        return pd.DataFrame(columns=ASGN_ROUND_COLS)
+    df = pd.DataFrame(rows, columns=ASGN_ROUND_COLS[1:]).assign(calib_run=calib_run)
+    # a CONVERGE phase can print an iteration more than once; keep the last
+    df = df.drop_duplicates(["period", "round", "iter"], keep="last")
+    return df.sort_values(["period", "round", "iter"])[ASGN_ROUND_COLS].reset_index(drop=True)
+

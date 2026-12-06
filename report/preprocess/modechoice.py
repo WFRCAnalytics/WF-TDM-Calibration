@@ -16,6 +16,8 @@ dependency among this session's migrated stages so far.
 
 from pathlib import Path
 
+import re
+
 import numpy as np
 import openmatrix as omx
 import pandas as pd
@@ -648,6 +650,29 @@ def load_mc_convergence(calib_run, outputs_dir, repo_root):
         if c != "metric":
             df[c] = pd.to_numeric(df[c], errors="coerce")
     return df[MC_CONV_COLS]
+
+
+DC_LOG = "py_LogFile - mc_HBW_dest_choice.txt"
+DC_CONV_COLS = ["calib_run", "iter", "pct_conv", "converged"]
+_DC_LINE = re.compile(r"Iteration (\d+): ([\d.]+)% of zones converged")
+
+
+def load_dc_convergence(calib_run, outputs_dir, repo_root):
+    """HBW destination choice attraction balancing (tdm/2_ModelScripts/
+    _Python/mc_HBW_dest_choice.py), one row per iteration: the share of
+    zones whose modeled HBW attractions are within 2% or 10 trips of the
+    target. The model stops past 99% or after 10 iterations; `converged`
+    flags the iteration that passed. Read from the script's log, the only
+    place it's written. Empty for runs curated before the log was."""
+    path = Path(outputs_dir) / DC_LOG
+    if not path.is_file():
+        return pd.DataFrame(columns=DC_CONV_COLS)
+    rows = [(int(i), float(p) / 100) for i, p in _DC_LINE.findall(path.read_text(errors="replace"))]
+    if not rows:
+        return pd.DataFrame(columns=DC_CONV_COLS)
+    df = pd.DataFrame(rows, columns=["iter", "pct_conv"]).assign(calib_run=calib_run)
+    df["converged"] = df["pct_conv"] > 0.99
+    return df[DC_CONV_COLS]
 
 
 # ---------------------------------------------------------------------------
