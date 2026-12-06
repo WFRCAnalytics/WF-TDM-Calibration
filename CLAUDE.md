@@ -105,8 +105,9 @@ once it does.
 
 - A run a TDM release adopted gets `release: <tag>` in its YAML (only that run, e.g.
   C70 → `v10.0.0-beta.2`); set it in the same step as tagging the release and run
-  `tdmcalib check-release` — never mark one from memory. beta.1 predates this repo
-  (see the `RELEASES` block in `calib-set-configs/_notes.txt`).
+  `tdmcalib check-release` — never mark one from memory. beta.1 predates this repo:
+  it is tagged on C33's commit, marked in `data/early_calibration_tags.csv`'s
+  `release` column (see the `RELEASES` block in `calib-set-configs/_notes.txt`).
 - Create `configs/` only when the first real config needs it — don't scaffold it
   speculatively.
 - New calibration scripts go in `custom-tdm-scripts/`, named for what they calibrate (e.g.

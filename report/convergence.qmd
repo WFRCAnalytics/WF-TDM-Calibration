@@ -59,11 +59,11 @@ simpleTable = (head, body) => html`<table>
 </table>`
 ```
 
-## Distribution Feedback Loop
+## Distribution Step: Feedback Loop
 
 The feedback loop repeats distribution with the congested travel times from the previous pass until the trip tables and loaded links stop changing. Each pass skims the network, distributes trips (averaging the trip tables with earlier passes' from pass 3 on), converts them to period trip tables and assigns each period. Mode choice runs once, after the loop.
 
-### Trip Tables and Links
+### Distribution Step: Trip Tables and Links
 
 A trip-table cell or link counts as converged when it changed less than the model's threshold since the previous pass. The model stops when at least 95% of trip-table cells and 95% of daily links have converged (40 CFR 93.122(b)(1)(v): distribution times agree with the final assignment's). Links by period are shown for reference; the stop test uses daily links.
 
@@ -78,7 +78,7 @@ fbLast = d3.max(fbRun, d => d.iter)
 
 ::: {.panel-tabset}
 
-###### By iteration
+###### Distribution: by feedback iteration
 
 ```{ojs}
 fbRun.length === 0 ? md`*No feedback loop convergence captured for ${globalCalibRun}.*` : Plot.plot({
@@ -100,7 +100,7 @@ fbRun.length === 0 ? md`*No feedback loop convergence captured for ${globalCalib
 })
 ```
 
-###### Final iteration
+###### Distribution: final iteration
 
 ```{ojs}
 fbRun.length === 0 ? html`` : simpleTable(
@@ -110,7 +110,7 @@ fbRun.length === 0 ? html`` : simpleTable(
     fmtPct(d.pct_conv), d.measure === "links" ? d3.format("+.2%")(d.vmt_pct_change) : "–"]))
 ```
 
-###### Across runs
+###### Distribution: across runs
 
 ```{ojs}
 fbFinal = d3.rollups(fbAll.filter(d => fbHeadline.has(d.series)), v => {
@@ -135,7 +135,7 @@ fbFinal.length === 0 ? md`*No run has feedback loop convergence captured yet.*` 
 
 :::
 
-### Feedback-Loop Assignments
+### Distribution Step: Highway Assignments in the Feedback Loop
 
 The equilibrium highway assignment inside each pass, for each period. These volumes only produce the congested times for the next pass; the reported volumes come from the final assignment below. The model tightens the relative gap target as the passes go: 0.01 for passes 1 and 2, 0.001 for pass 3, and 0.0001 from pass 4 on (EV one-tenth of each). Like the final assignment, a period stops at its target or when the step size has been 0 for three iterations. HOT lanes are not used in these distribution-step assignments, by design: mode choice hasn't run yet, so who is carpooling isn't known, and the model instead adds some capacity to the mainline lanes. Tollways keep their per-mile toll, and managed-motorway ramp penalties update every iteration. HOT lanes and their tolls come into play in mode choice and the final assignment.
 
@@ -150,7 +150,7 @@ faPasses = [...new Set(faRun.map(d => d.fb_iter))].sort((a, b) => a - b)
 
 ::: {.panel-tabset}
 
-###### By iteration
+###### Distribution assignments: by iteration
 
 ```{ojs}
 faRun.length === 0 ? md`*No feedback-loop assignment convergence captured for ${globalCalibRun}.*` : Plot.plot({
@@ -175,7 +175,7 @@ step size ${d.step}`}),
 
 Dashed lines are each period's target in that pass. An ✕ marks an iteration with step size 0.
 
-###### Final iteration
+###### Distribution assignments: last pass
 
 ```{ojs}
 faRunLast.length === 0 ? html`` : simpleTable(
@@ -184,7 +184,7 @@ faRunLast.length === 0 ? html`` : simpleTable(
     stopReason(d) === "Met target" ? stopReason(d) : html`<span style="color:${themeDanger}; font-weight:600">✕ ${stopReason(d)}</span>`]))
 ```
 
-###### Across runs
+###### Distribution assignments: across runs
 
 ```{ojs}
 faFinal = faLastRows(faAll).filter((d, _, all) => d.fb_iter === d3.max(all.filter(x => x.calib_run === d.calib_run), x => x.fb_iter))
@@ -212,7 +212,7 @@ An ✕ marks a period that ended its last pass above its target. Runs before C85
 
 :::
 
-## Mode Choice
+## Mode Choice Step
 
 ### HBW Destination Choice
 
@@ -231,7 +231,7 @@ dcRun.length === 0 ? md`*No HBW destination choice convergence captured for ${gl
 
 ::: {.panel-tabset}
 
-###### By iteration
+###### Mode choice: by iteration
 
 ```{ojs}
 dcRun.length === 0 ? html`` : Plot.plot({
@@ -249,7 +249,7 @@ dcRun.length === 0 ? html`` : Plot.plot({
 })
 ```
 
-###### Across runs
+###### Mode choice: across runs
 
 ```{ojs}
 dcFinal.length === 0 ? md`*No run has HBW destination choice convergence captured yet.*` : Plot.plot({
@@ -358,7 +358,7 @@ mcIterTitle = d => `${d.label}\n${d.calib_run} iteration ${d.iteration}\nvalue $
 
 ::: {.panel-tabset}
 
-###### Constants by iteration
+###### Mode choice: constants by iteration
 
 ```{ojs}
 mcConvCells.length === 0 ? html`` : Plot.plot({
@@ -378,7 +378,7 @@ mcConvCells.length === 0 ? html`` : Plot.plot({
   })
 ```
 
-###### Constants converged
+###### Mode choice: constants converged
 
 ```{ojs}
 mcConvCells.length === 0 ? html`` : Plot.plot({
@@ -397,7 +397,7 @@ mcConvCells.length === 0 ? html`` : Plot.plot({
 })
 ```
 
-###### Final iteration shares
+###### Mode choice: final iteration shares
 
 ```{ojs}
 mcConvCells.length === 0 ? html`` : html`
@@ -422,7 +422,7 @@ mcConvCells.length === 0 ? html`` : html`
 
 :::
 
-## Final Highway Assignment
+## Final Assignment Step: Highway Assignment
 
 The final assignment is a user-equilibrium assignment for each period. Each iteration moves part of the traffic (the step size) toward the currently fastest paths; the relative gap measures how far the result still is from equilibrium. Cube stops a period when the gap reaches the model's target (0.0001; 0.00001 for EV) or when the step size has been 0 for three iterations in a row, meaning the assignment has stopped improving. The volumes and speeds emissions use come from this assignment (40 CFR 93.122(b)(1)(iv), (b)(2)). For a run with the outer loop, this is its last round.
 
@@ -438,7 +438,7 @@ acRunLast = acLastRows(acRun).sort((a, b) => periodOrder.indexOf(a.period) - per
 
 ::: {.panel-tabset}
 
-###### By iteration
+###### Final assignment: by iteration
 
 ```{ojs}
 acRun.length === 0 ? md`*No final assignment convergence captured for ${globalCalibRun}.*` : Plot.plot({
@@ -460,7 +460,7 @@ acRun.length === 0 ? md`*No final assignment convergence captured for ${globalCa
 
 Dashed lines are each period's target. An ✕ marks an iteration with step size 0.
 
-###### Final iteration
+###### Final assignment: last iteration
 
 ```{ojs}
 acRunLast.length === 0 ? html`` : simpleTable(
@@ -469,7 +469,7 @@ acRunLast.length === 0 ? html`` : simpleTable(
     stopReason(d) === "Met target" ? stopReason(d) : html`<span style="color:${themeDanger}; font-weight:600">✕ ${stopReason(d)}</span>`]))
 ```
 
-###### Across runs
+###### Final assignment: across runs
 
 ```{ojs}
 acFinal = acLastRows(acAll)
@@ -499,7 +499,7 @@ An ✕ marks a period that ended above its target.
 
 :::
 
-## Final Assignment Outer Loop
+## Final Assignment Step: Outer Loop
 
 The final assignment updates HOT lane tolls and managed-motorway ramp penalties from the volumes as it iterates. With those prices changing every iteration, the equilibrium keeps moving and the step size can collapse to 0 before the gap target is reached. From C96, the final assignment runs in rounds for each period instead (`custom-tdm-scripts/assignhwy/`). Within a round the tolls and ramp penalties are held fixed, so the assignment can converge. Between rounds, the tolls and penalties that round's volumes call for are averaged into the ones used next (method of successive averages). A period stops when the largest change is under 5 cents and 0.1 minutes (`AsgnOuterTolToll_FinAsgn`, `AsgnOuterTolRamp_FinAsgn`), or at `AsgnOuterIters_FinAsgn` rounds. Each period has its own loop; periods don't affect each other in the final assignment. In the base year no links are managed motorways, so only the HOT tolls move. The stock toll calculation puts every HOT toll at the $2.00 maximum (see [Final HOT Lane Tolls](4-assignhwy.qmd#final-hot-lane-tolls)), so in C96 round 1 moved each toll from its input value to $2.00 and round 2 had nothing left to change.
 
@@ -518,7 +518,7 @@ viewof olPeriod = olPeriods.length === 0 ? html`` : Inputs.select(olPeriods, {la
 
 ::: {.panel-tabset}
 
-###### Price change by round
+###### Final assignment: toll change by round
 
 ```{ojs}
 olRun.length === 0 ? html`` : Plot.plot({
@@ -548,7 +548,7 @@ olRun.length === 0 ? html`` : simpleTable(
 olRun.length === 0 ? html`` : md`The change is between the prices a round's assignment used and the ones its own volumes call for. A period's last round has no row when it reached the round limit, since no further round follows it.`
 ```
 
-###### Gap by round
+###### Final assignment: gap by round
 
 ```{ojs}
 rdSel = rdRun.filter(d => d.period === olPeriod && d.rgap > 0).map(d => ({...d, roundLabel: `Round ${d.round}`}))

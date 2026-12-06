@@ -350,11 +350,20 @@ def release_tags():
 
 
 adopted = {r["release"]: rid for rid, r in records.items() if r.get("release")}
+# releases before this repo: the early-tags CSV's release column (tag on that run's commit)
+from report.preprocess import calib_factors as _cf
+early_adopted = {r.release: r.tag for r in _cf.early_tags(repo_root.resolve()).itertuples() if r.release}
 tags = [t for t in release_tags() if t[0].startswith("v10")]
 lines = ["| Release | Tagged | TDM commit | Calibration run |", "|---|---|---|---|"]
 for tag, date, sha in tags:
     rid = adopted.get(tag)
-    lines.append(f"| `{tag}` | {date} | `{sha}` | " + (f"★ [{rid}](#{rid.lower()})" if rid else "—") + " |")
+    if rid:
+        cell = f"★ [{rid}](#{rid.lower()})"
+    elif tag in early_adopted:
+        cell = f"★ {early_adopted[tag]} ([earlier tags](#earlier-calibration-tags))"
+    else:
+        cell = "—"
+    lines.append(f"| `{tag}` | {date} | `{sha}` | {cell} |")
 for tag, rid in adopted.items():
     if tag not in {t[0] for t in tags}:
         lines.append(f"| `{tag}` | *(tag not in tdm/)* | | ★ [{rid}](#{rid.lower()}) |")
@@ -390,8 +399,13 @@ lines = ["| Tag | Date | TDM commit | Description | Calibration factor changes |
 for r in early.iloc[::-1].itertuples():
     commit = f"`{r.commit[:9]}`" if r.commit else "—"
     desc = r.description or f"*{r.note}*"
-    lines.append(f"| {r.tag} | {r.date} | {commit} | {desc} | {factor_changes(r.tag) if r.commit else ''} |")
-print("::: {.early-tags}\n\n" + "\n".join(lines) + "\n\n:::\n\nC20 was never tagged. C23DC through C23DCmc4 are mode choice sub-iterations that branch off C23.\n")
+    if r.remark:
+        desc = f"**{r.remark}.** {desc}"
+    tag = f"{r.tag} ★ {release_label(r.release)}" if r.release else r.tag
+    lines.append(f"| {tag} | {r.date} | {commit} | {desc} | {factor_changes(r.tag) if r.commit else ''} |")
+print("::: {.early-tags}\n\n" + "\n".join(lines) + "\n\n:::\n\nC20 was never tagged. C23DC through C23DCmc4 are mode choice sub-iterations that branch off C23. "
+      "C38 through C49 all tested the collapsed transit segmentation (drive and walk only) that C36 introduced. "
+      "★ = the run a TDM release was tagged on.\n")
 ```
 
 ```{python}

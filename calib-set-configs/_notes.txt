@@ -1,7 +1,9 @@
 RELEASES
-v10.0.0-beta.1 (TDM ab38e100, 2026-03-31): predates this repo -- its mode choice
-  constants and parameters came from TDM-internal calibration rounds in March 2026
-  (v1000-calib branches), before C50. No calibration run here belongs to it.
+v10.0.0-beta.1 (TDM ab38e100, 2026-03-31): ships C33 -- tagged on C33's commit
+  ("Update mode choice constants"), before this repo existed, so C33 has no YAML here;
+  marked in data/early_calibration_tags.csv's release column instead.
+C37 (TDM 725f1bc5, 2026-04-30): the version sent to the consultant for the truck
+  model update. C38-C49 then tested the collapsed transit segmentation C36 introduced.
 v10.0.0-beta.2 (TDM 2772f0b1, 2026-09-01): ships C70 -- all of C70's
   general_parameter_overrides and its calibrated mode choice constants (TDM 0e4261d7).
   Marked with `release:` in C70.yaml; `tdmcalib check-release` verifies it.
