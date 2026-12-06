@@ -1,8 +1,15 @@
 ;==============================================================================
 ;  CUSTOM VARIANT of tdm/2_ModelScripts/5_AssignHwy/02_Assign_AM_MD_PM_EV.s (pinned TDM
-;  copy, tdm_ref calib/C89). One difference: the non-select-link period assignments READ
-;  custom-tdm-scripts/assignhwy/4pd_mainbody_managedlanes_ConsistentCost.block instead of
-;  the stock block (select-link runs, Use_SelLinkGrp=1, still use the stock one).
+;  copy, tdm_ref calib/C89). Differences:
+;   1. The non-select-link period assignments READ
+;      custom-tdm-scripts/assignhwy/4pd_mainbody_managedlanes_ConsistentCost.block instead of
+;      the stock block (select-link runs, Use_SelLinkGrp=1, still use the stock one).
+;   2. The AM, MD, PM and EV assignments each run inside an outer loop that updates the HOT
+;      tolls and managed motorway ramp penalties between equilibrium runs
+;      (AsgnOuterIters_FinAsgn; default 1 = one assignment, as stock). Per-round max changes:
+;      5_AssignHwy\0_ConvergeReports\_OuterLoop - Final Assign.csv; per-round gap history:
+;      Temp\5_AssignHwy\_Convergence - <period> - outer <round>.csv. The PM 1-hour
+;      assignment is not looped.
 ;==============================================================================
 
 
@@ -28,6 +35,10 @@ RUN PGM=MATRIX
     
 ENDRUN
 
+
+
+;CUSTOM: outer loop round (0 outside the outer loop, e.g. the PM 1-hour assignment)
+AsgnOL = 0
 
 
 ;set controls for which block file to read
@@ -230,201 +241,266 @@ PrdTag = 'AM'
 RelGapCriteria = RGAPCriteria_FinAsgn
 
 
-RUN PGM=HIGHWAY   MSG='Final Assign: AM period trip assignment'
+;CUSTOM: outer loop (AsgnOuterIters_FinAsgn rounds; 1 = a single assignment as in the stock script).
+;HOT tolls & managed motorway ramp penalties are held fixed within each round's equilibrium
+;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
+;round's converged volumes, averaged with the current values (weight 1/(round+1)). Stops early once
+;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
+AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
+LOOP AsgnOL=1, AsgnOuterIters_FinAsgn
 
-    FILEI NETI     = '@ScenarioDir@\Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
-          TURNPENI = '@ScenarioDir@\0_InputProcessing\turnpenalties.txt'
+    RUN PGM=HIGHWAY   MSG='Final Assign: AM period trip assignment'
+
+        FILEI NETI     = '@AsgnNetIn@'
+              TURNPENI = '@ScenarioDir@\0_InputProcessing\turnpenalties.txt'
           
-          MATI[1]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\pa_am3hr_managed.mtx'
-          MATI[2]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\ap_am3hr_managed.mtx'
+              MATI[1]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\pa_am3hr_managed.mtx'
+              MATI[2]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\ap_am3hr_managed.mtx'
           
-          LOOKUPI[1] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Ramp_Penalty_Lookup.csv'
-          LOOKUPI[2] = '@ScenarioDir@\0_InputProcessing\RampGP_Connection.csv'
-          LOOKUPI[3] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Max_Ramp_Penalty.csv'
+              LOOKUPI[1] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Ramp_Penalty_Lookup.csv'
+              LOOKUPI[2] = '@ScenarioDir@\0_InputProcessing\RampGP_Connection.csv'
+              LOOKUPI[3] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Max_Ramp_Penalty.csv'
     
     
-    FILEO NETO    = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net',
-        INCLUDE=lw.RPen       , 
-                lw.TPen       ,
-                lw.Spd_Auto   ,
-                lw.TrkSpd_MD  ,
-                lw.TrkSpd_HV  ,
-                lw.Time_Auto  ,
-                lw.TrkTime_MD ,
-                lw.TrkTime_HV 
+        FILEO NETO    = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net',
+            INCLUDE=lw.RPen       , 
+                    lw.TPen       ,
+                    lw.Spd_Auto   ,
+                    lw.TrkSpd_MD  ,
+                    lw.TrkSpd_HV  ,
+                    lw.Time_Auto  ,
+                    lw.TrkTime_MD ,
+                    lw.TrkTime_HV ,
+                    lw.TPen_Upd   ,
+                    lw.RPen_Upd   
     
     
-    FILEO MATO[1] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL1_@PrdTag@.mtx',
-           mo=31-60,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[1] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL1_@PrdTag@.mtx',
+               mo=31-60,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
                 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
                 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
                 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
                 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
                 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
                 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
           
-    FILEO MATO[2] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL2_@PrdTag@.mtx',
-          mo=61-90,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[2] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL2_@PrdTag@.mtx',
+              mo=61-90,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
                 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
                 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
                 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
                 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
                 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
                 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
 
-    FILEO MATO[3] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL3_@PrdTag@.mtx',
-          mo=91-120,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[3] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL3_@PrdTag@.mtx',
+              mo=91-120,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
 
-    FILEO MATO[4] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL4_@PrdTag@.mtx',
-          mo=121-150,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[4] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL4_@PrdTag@.mtx',
+              mo=121-150,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
           
-    ;Cluster: distribute intrastep processing
-    DistributeIntrastep MaxProcesses=@CoresAvailable@
+        ;Cluster: distribute intrastep processing
+        DistributeIntrastep MaxProcesses=@CoresAvailable@
     
     
-    ;parameters
-    ZONES   = @UsedZones@
-    ZONEMSG = 10
+        ;parameters
+        ZONES   = @UsedZones@
+        ZONEMSG = 10
         
-        ;period specific variables
-        whatperiod = 1
+            ;period specific variables
+            whatperiod = 1
         
-        @SGRPN@ READ FILE = '@ModelDir@\..\custom-tdm-scripts\assignhwy\4pd_mainbody_managedlanes_ConsistentCost.block'
-        @SGRPY@ READ FILE = '@ModelDir@\2_ModelScripts\5_AssignHwy\block\4pd_mainbody_managedlanes_selectlink.block'
+            @SGRPN@ READ FILE = '@ModelDir@\..\custom-tdm-scripts\assignhwy\4pd_mainbody_managedlanes_ConsistentCost.block'
+            @SGRPY@ READ FILE = '@ModelDir@\2_ModelScripts\5_AssignHwy\block\4pd_mainbody_managedlanes_selectlink.block'
         
-ENDRUN
+    ENDRUN
+
+    if (AsgnOL<AsgnOuterIters_FinAsgn)
+
+        ;alternate between two files so a round never reads and writes the same network
+        if (AsgnOL - 2*INT(AsgnOL/2) = 1)
+            AsgnNetOut = ScenarioDir + 'Temp\5_AssignHwy\OuterLoop_AM_A.net'
+        else
+            AsgnNetOut = ScenarioDir + 'Temp\5_AssignHwy\OuterLoop_AM_B.net'
+        endif
+
+        RUN PGM=NETWORK  MSG='Final Assign: AM outer loop @AsgnOL@ - extract control-logic HOT tolls and ramp penalties'
+            FILEI LINKI[1] = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net'
+            FILEO LINKO    = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf',
+                INCLUDE=A, B, LW_TPEN_UPD_1, LW_RPEN_UPD_1
+        ENDRUN
+
+        RUN PGM=NETWORK  MSG='Final Assign: AM outer loop @AsgnOL@ - average into next round HOT tolls and ramp penalties'
+            FILEI LINKI[1] = '@AsgnNetIn@'
+            FILEI LINKI[2] = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf'
+            FILEO NETO     = '@AsgnNetOut@',
+                EXCLUDE=LW_TPEN_UPD_1, LW_RPEN_UPD_1
+
+            PHASE=LINKMERGE
+                _w = 1 / (@AsgnOL@ + 1)
+
+                if (HOT_ZONEID>0 & HOT_CHRGPT>0)
+                    _d = LW_TPEN_UPD_1 - HOT_CHRGAM
+                    _maxdToll = MAX(_maxdToll, ABS(_d))
+                    HOT_CHRGAM = HOT_CHRGAM + _w * _d
+                endif
+
+                if (MANFWYID=1-2)
+                    _d = LW_RPEN_UPD_1 - AM_RAMPPEN
+                    _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                    AM_RAMPPEN = AM_RAMPPEN + _w * _d
+                endif
+            ENDPHASE
+
+            PHASE=SUMMARY
+                PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop - Final Assign.csv', APPEND=T, CSV=T,
+                    LIST='AM', @AsgnOL@(3.0), _maxdToll(10.2), _maxdRamp(10.3)
+                LOG VAR=_maxdToll
+                LOG VAR=_maxdRamp
+            ENDPHASE
+        ENDRUN
+
+        AsgnNetIn = AsgnNetOut
+
+        ;this round's assignment already used (near) fixed-point values: keep it as the final one
+        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)  BREAK
+
+    endif
+
+ENDLOOP
+AsgnOL = 0
 
 
 
@@ -459,201 +535,266 @@ PrdTag = 'MD'
 RelGapCriteria = RGAPCriteria_FinAsgn
 
 
-RUN PGM=HIGHWAY   MSG='Final Assign: MD period trip assignment'
+;CUSTOM: outer loop (AsgnOuterIters_FinAsgn rounds; 1 = a single assignment as in the stock script).
+;HOT tolls & managed motorway ramp penalties are held fixed within each round's equilibrium
+;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
+;round's converged volumes, averaged with the current values (weight 1/(round+1)). Stops early once
+;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
+AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
+LOOP AsgnOL=1, AsgnOuterIters_FinAsgn
 
-    FILEI NETI     = '@ScenarioDir@\Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'     
-          TURNPENI = '@ScenarioDir@\0_InputProcessing\turnpenalties.txt'
+    RUN PGM=HIGHWAY   MSG='Final Assign: MD period trip assignment'
+
+        FILEI NETI     = '@AsgnNetIn@'
+              TURNPENI = '@ScenarioDir@\0_InputProcessing\turnpenalties.txt'
           
-          MATI[1]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\pa_md6hr_managed.mtx'
-          MATI[2]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\ap_md6hr_managed.mtx'
+              MATI[1]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\pa_md6hr_managed.mtx'
+              MATI[2]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\ap_md6hr_managed.mtx'
           
-          LOOKUPI[1] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Ramp_Penalty_Lookup.csv'
-          LOOKUPI[2] = '@ScenarioDir@\0_InputProcessing\RampGP_Connection.csv'
-          LOOKUPI[3] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Max_Ramp_Penalty.csv'
+              LOOKUPI[1] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Ramp_Penalty_Lookup.csv'
+              LOOKUPI[2] = '@ScenarioDir@\0_InputProcessing\RampGP_Connection.csv'
+              LOOKUPI[3] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Max_Ramp_Penalty.csv'
     
     
-    FILEO NETO    = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net',
-        INCLUDE=lw.RPen       , 
-                lw.TPen       ,
-                lw.Spd_Auto   ,
-                lw.TrkSpd_MD  ,
-                lw.TrkSpd_HV  ,
-                lw.Time_Auto  ,
-                lw.TrkTime_MD ,
-                lw.TrkTime_HV 
+        FILEO NETO    = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net',
+            INCLUDE=lw.RPen       , 
+                    lw.TPen       ,
+                    lw.Spd_Auto   ,
+                    lw.TrkSpd_MD  ,
+                    lw.TrkSpd_HV  ,
+                    lw.Time_Auto  ,
+                    lw.TrkTime_MD ,
+                    lw.TrkTime_HV ,
+                    lw.TPen_Upd   ,
+                    lw.RPen_Upd   
     
     
-    FILEO MATO[1] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL1_@PrdTag@.mtx',
-           mo=31-60,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[1] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL1_@PrdTag@.mtx',
+               mo=31-60,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
                 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
                 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
                 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
                 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
                 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
                 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
           
-    FILEO MATO[2] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL2_@PrdTag@.mtx',
-          mo=61-90,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[2] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL2_@PrdTag@.mtx',
+              mo=61-90,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
                 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
                 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
                 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
                 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
                 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
                 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
 
-    FILEO MATO[3] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL3_@PrdTag@.mtx',
-          mo=91-120,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[3] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL3_@PrdTag@.mtx',
+              mo=91-120,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
 
-    FILEO MATO[4] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL4_@PrdTag@.mtx',
-          mo=121-150,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[4] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL4_@PrdTag@.mtx',
+              mo=121-150,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
 
-    ;Cluster: distribute intrastep processing
-    DistributeIntrastep MaxProcesses=@CoresAvailable@
+        ;Cluster: distribute intrastep processing
+        DistributeIntrastep MaxProcesses=@CoresAvailable@
     
     
-    ;parameters
-    ZONES   = @UsedZones@
-    ZONEMSG = 10
+        ;parameters
+        ZONES   = @UsedZones@
+        ZONEMSG = 10
         
-        ;period specific variables
-        whatperiod = 2
+            ;period specific variables
+            whatperiod = 2
         
-        @SGRPN@ READ FILE = '@ModelDir@\..\custom-tdm-scripts\assignhwy\4pd_mainbody_managedlanes_ConsistentCost.block'
-        @SGRPY@ READ FILE = '@ModelDir@\2_ModelScripts\5_AssignHwy\block\4pd_mainbody_managedlanes_selectlink.block'
+            @SGRPN@ READ FILE = '@ModelDir@\..\custom-tdm-scripts\assignhwy\4pd_mainbody_managedlanes_ConsistentCost.block'
+            @SGRPY@ READ FILE = '@ModelDir@\2_ModelScripts\5_AssignHwy\block\4pd_mainbody_managedlanes_selectlink.block'
         
-ENDRUN
+    ENDRUN
+
+    if (AsgnOL<AsgnOuterIters_FinAsgn)
+
+        ;alternate between two files so a round never reads and writes the same network
+        if (AsgnOL - 2*INT(AsgnOL/2) = 1)
+            AsgnNetOut = ScenarioDir + 'Temp\5_AssignHwy\OuterLoop_MD_A.net'
+        else
+            AsgnNetOut = ScenarioDir + 'Temp\5_AssignHwy\OuterLoop_MD_B.net'
+        endif
+
+        RUN PGM=NETWORK  MSG='Final Assign: MD outer loop @AsgnOL@ - extract control-logic HOT tolls and ramp penalties'
+            FILEI LINKI[1] = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net'
+            FILEO LINKO    = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf',
+                INCLUDE=A, B, LW_TPEN_UPD_1, LW_RPEN_UPD_1
+        ENDRUN
+
+        RUN PGM=NETWORK  MSG='Final Assign: MD outer loop @AsgnOL@ - average into next round HOT tolls and ramp penalties'
+            FILEI LINKI[1] = '@AsgnNetIn@'
+            FILEI LINKI[2] = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf'
+            FILEO NETO     = '@AsgnNetOut@',
+                EXCLUDE=LW_TPEN_UPD_1, LW_RPEN_UPD_1
+
+            PHASE=LINKMERGE
+                _w = 1 / (@AsgnOL@ + 1)
+
+                if (HOT_ZONEID>0 & HOT_CHRGPT>0)
+                    _d = LW_TPEN_UPD_1 - HOT_CHRGMD
+                    _maxdToll = MAX(_maxdToll, ABS(_d))
+                    HOT_CHRGMD = HOT_CHRGMD + _w * _d
+                endif
+
+                if (MANFWYID=1-2)
+                    _d = LW_RPEN_UPD_1 - MD_RAMPPEN
+                    _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                    MD_RAMPPEN = MD_RAMPPEN + _w * _d
+                endif
+            ENDPHASE
+
+            PHASE=SUMMARY
+                PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop - Final Assign.csv', APPEND=T, CSV=T,
+                    LIST='MD', @AsgnOL@(3.0), _maxdToll(10.2), _maxdRamp(10.3)
+                LOG VAR=_maxdToll
+                LOG VAR=_maxdRamp
+            ENDPHASE
+        ENDRUN
+
+        AsgnNetIn = AsgnNetOut
+
+        ;this round's assignment already used (near) fixed-point values: keep it as the final one
+        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)  BREAK
+
+    endif
+
+ENDLOOP
+AsgnOL = 0
 
 
 
@@ -687,201 +828,266 @@ PrdTag = 'PM'
 RelGapCriteria = RGAPCriteria_FinAsgn
 
 
-RUN PGM=HIGHWAY   MSG='Final Assign: PM period trip assignment'
+;CUSTOM: outer loop (AsgnOuterIters_FinAsgn rounds; 1 = a single assignment as in the stock script).
+;HOT tolls & managed motorway ramp penalties are held fixed within each round's equilibrium
+;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
+;round's converged volumes, averaged with the current values (weight 1/(round+1)). Stops early once
+;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
+AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
+LOOP AsgnOL=1, AsgnOuterIters_FinAsgn
 
-    FILEI NETI     = '@ScenarioDir@\Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'     
-          TURNPENI = '@ScenarioDir@\0_InputProcessing\turnpenalties.txt'
+    RUN PGM=HIGHWAY   MSG='Final Assign: PM period trip assignment'
+
+        FILEI NETI     = '@AsgnNetIn@'
+              TURNPENI = '@ScenarioDir@\0_InputProcessing\turnpenalties.txt'
           
-          MATI[1]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\pa_pm3hr_managed.mtx'
-          MATI[2]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\ap_pm3hr_managed.mtx'
+              MATI[1]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\pa_pm3hr_managed.mtx'
+              MATI[2]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\ap_pm3hr_managed.mtx'
           
-          LOOKUPI[1] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Ramp_Penalty_Lookup.csv'
-          LOOKUPI[2] = '@ScenarioDir@\0_InputProcessing\RampGP_Connection.csv'
-          LOOKUPI[3] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Max_Ramp_Penalty.csv'
+              LOOKUPI[1] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Ramp_Penalty_Lookup.csv'
+              LOOKUPI[2] = '@ScenarioDir@\0_InputProcessing\RampGP_Connection.csv'
+              LOOKUPI[3] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Max_Ramp_Penalty.csv'
     
     
-    FILEO NETO    = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net',
-        INCLUDE=lw.RPen       , 
-                lw.TPen       ,
-                lw.Spd_Auto   ,
-                lw.TrkSpd_MD  ,
-                lw.TrkSpd_HV  ,
-                lw.Time_Auto  ,
-                lw.TrkTime_MD ,
-                lw.TrkTime_HV 
+        FILEO NETO    = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net',
+            INCLUDE=lw.RPen       , 
+                    lw.TPen       ,
+                    lw.Spd_Auto   ,
+                    lw.TrkSpd_MD  ,
+                    lw.TrkSpd_HV  ,
+                    lw.Time_Auto  ,
+                    lw.TrkTime_MD ,
+                    lw.TrkTime_HV ,
+                    lw.TPen_Upd   ,
+                    lw.RPen_Upd   
     
     
-    FILEO MATO[1] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL1_@PrdTag@.mtx',
-           mo=31-60,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[1] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL1_@PrdTag@.mtx',
+               mo=31-60,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
                 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
                 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
                 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
                 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
                 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
                 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
           
-    FILEO MATO[2] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL2_@PrdTag@.mtx',
-          mo=61-90,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[2] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL2_@PrdTag@.mtx',
+              mo=61-90,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
                 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
                 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
                 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
                 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
                 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
                 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
 
-    FILEO MATO[3] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL3_@PrdTag@.mtx',
-          mo=91-120,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[3] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL3_@PrdTag@.mtx',
+              mo=91-120,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
 
-    FILEO MATO[4] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL4_@PrdTag@.mtx',
-          mo=121-150,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[4] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL4_@PrdTag@.mtx',
+              mo=121-150,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
 
-    ;Cluster: distribute intrastep processing
-    DistributeIntrastep MaxProcesses=@CoresAvailable@
+        ;Cluster: distribute intrastep processing
+        DistributeIntrastep MaxProcesses=@CoresAvailable@
     
     
-    ;parameters
-    ZONES   = @UsedZones@
-    ZONEMSG = 10
+        ;parameters
+        ZONES   = @UsedZones@
+        ZONEMSG = 10
         
-        ;period specific variables
-        whatperiod = 3
+            ;period specific variables
+            whatperiod = 3
         
-        @SGRPN@ READ FILE = '@ModelDir@\..\custom-tdm-scripts\assignhwy\4pd_mainbody_managedlanes_ConsistentCost.block'
-        @SGRPY@ READ FILE = '@ModelDir@\2_ModelScripts\5_AssignHwy\block\4pd_mainbody_managedlanes_selectlink.block'
+            @SGRPN@ READ FILE = '@ModelDir@\..\custom-tdm-scripts\assignhwy\4pd_mainbody_managedlanes_ConsistentCost.block'
+            @SGRPY@ READ FILE = '@ModelDir@\2_ModelScripts\5_AssignHwy\block\4pd_mainbody_managedlanes_selectlink.block'
         
-ENDRUN
+    ENDRUN
+
+    if (AsgnOL<AsgnOuterIters_FinAsgn)
+
+        ;alternate between two files so a round never reads and writes the same network
+        if (AsgnOL - 2*INT(AsgnOL/2) = 1)
+            AsgnNetOut = ScenarioDir + 'Temp\5_AssignHwy\OuterLoop_PM_A.net'
+        else
+            AsgnNetOut = ScenarioDir + 'Temp\5_AssignHwy\OuterLoop_PM_B.net'
+        endif
+
+        RUN PGM=NETWORK  MSG='Final Assign: PM outer loop @AsgnOL@ - extract control-logic HOT tolls and ramp penalties'
+            FILEI LINKI[1] = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net'
+            FILEO LINKO    = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf',
+                INCLUDE=A, B, LW_TPEN_UPD_1, LW_RPEN_UPD_1
+        ENDRUN
+
+        RUN PGM=NETWORK  MSG='Final Assign: PM outer loop @AsgnOL@ - average into next round HOT tolls and ramp penalties'
+            FILEI LINKI[1] = '@AsgnNetIn@'
+            FILEI LINKI[2] = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf'
+            FILEO NETO     = '@AsgnNetOut@',
+                EXCLUDE=LW_TPEN_UPD_1, LW_RPEN_UPD_1
+
+            PHASE=LINKMERGE
+                _w = 1 / (@AsgnOL@ + 1)
+
+                if (HOT_ZONEID>0 & HOT_CHRGPT>0)
+                    _d = LW_TPEN_UPD_1 - HOT_CHRGPM
+                    _maxdToll = MAX(_maxdToll, ABS(_d))
+                    HOT_CHRGPM = HOT_CHRGPM + _w * _d
+                endif
+
+                if (MANFWYID=1-2)
+                    _d = LW_RPEN_UPD_1 - PM_RAMPPEN
+                    _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                    PM_RAMPPEN = PM_RAMPPEN + _w * _d
+                endif
+            ENDPHASE
+
+            PHASE=SUMMARY
+                PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop - Final Assign.csv', APPEND=T, CSV=T,
+                    LIST='PM', @AsgnOL@(3.0), _maxdToll(10.2), _maxdRamp(10.3)
+                LOG VAR=_maxdToll
+                LOG VAR=_maxdRamp
+            ENDPHASE
+        ENDRUN
+
+        AsgnNetIn = AsgnNetOut
+
+        ;this round's assignment already used (near) fixed-point values: keep it as the final one
+        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)  BREAK
+
+    endif
+
+ENDLOOP
+AsgnOL = 0
 
 
 
@@ -915,203 +1121,268 @@ PrdTag = 'EV'
 RelGapCriteria = RGAPCriteria_FinAsgn / 10
 
 
-RUN PGM=HIGHWAY   MSG='Final Assign: EV period trip assignment'
+;CUSTOM: outer loop (AsgnOuterIters_FinAsgn rounds; 1 = a single assignment as in the stock script).
+;HOT tolls & managed motorway ramp penalties are held fixed within each round's equilibrium
+;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
+;round's converged volumes, averaged with the current values (weight 1/(round+1)). Stops early once
+;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
+AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
+LOOP AsgnOL=1, AsgnOuterIters_FinAsgn
 
-    FILEI NETI     = '@ScenarioDir@\Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'     
-          TURNPENI = '@ScenarioDir@\0_InputProcessing\turnpenalties.txt'
+    RUN PGM=HIGHWAY   MSG='Final Assign: EV period trip assignment'
+
+        FILEI NETI     = '@AsgnNetIn@'
+              TURNPENI = '@ScenarioDir@\0_InputProcessing\turnpenalties.txt'
           
-          MATI[1]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\pa_ev12hr_managed.mtx'
-          MATI[2]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\ap_ev12hr_managed.mtx'
+              MATI[1]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\pa_ev12hr_managed.mtx'
+              MATI[2]  = '@ScenarioDir@\5_AssignHwy\1_ODTables\ap_ev12hr_managed.mtx'
           
-          LOOKUPI[1] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Ramp_Penalty_Lookup.csv'
-          LOOKUPI[2] = '@ScenarioDir@\0_InputProcessing\RampGP_Connection.csv'
-          LOOKUPI[3] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Max_Ramp_Penalty.csv'
+              LOOKUPI[1] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Ramp_Penalty_Lookup.csv'
+              LOOKUPI[2] = '@ScenarioDir@\0_InputProcessing\RampGP_Connection.csv'
+              LOOKUPI[3] = '@ModelDir@\1_Inputs\0_GlobalData\5_Assignment\MM_Max_Ramp_Penalty.csv'
 
     
-    FILEO NETO    = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net',
-        INCLUDE=lw.RPen       , 
-                lw.TPen       ,
-                lw.Spd_Auto   ,
-                lw.TrkSpd_MD  ,
-                lw.TrkSpd_HV  ,
-                lw.Time_Auto  ,
-                lw.TrkTime_MD ,
-                lw.TrkTime_HV 
+        FILEO NETO    = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net',
+            INCLUDE=lw.RPen       , 
+                    lw.TPen       ,
+                    lw.Spd_Auto   ,
+                    lw.TrkSpd_MD  ,
+                    lw.TrkSpd_HV  ,
+                    lw.Time_Auto  ,
+                    lw.TrkTime_MD ,
+                    lw.TrkTime_HV ,
+                    lw.TPen_Upd   ,
+                    lw.RPen_Upd   
     
     
-    FILEO MATO[1] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL1_@PrdTag@.mtx',
-           mo=31-60,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[1] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL1_@PrdTag@.mtx',
+               mo=31-60,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
                 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
                 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
                 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
                 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
                 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
                 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
     
     
-    FILEO MATO[2] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL2_@PrdTag@.mtx',
-          mo=61-90,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[2] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL2_@PrdTag@.mtx',
+              mo=61-90,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
                 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
                 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
                 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
                 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
                 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
                 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
 
-    FILEO MATO[3] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL3_@PrdTag@.mtx',
-          mo=91-120,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[3] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL3_@PrdTag@.mtx',
+              mo=91-120,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
 
-    FILEO MATO[4] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL4_@PrdTag@.mtx',
-          mo=121-150,
-           name=HBW_DA_NON,
-                HBW_SR_NON,
-                HBW_SR_HOV,
-                HBW_DA_TOL,
-                HBW_SR_TOL,
+        FILEO MATO[4] = '@ScenarioDir@\5_AssignHwy\3_SelectLink\SL4_@PrdTag@.mtx',
+              mo=121-150,
+               name=HBW_DA_NON,
+                    HBW_SR_NON,
+                    HBW_SR_HOV,
+                    HBW_DA_TOL,
+                    HBW_SR_TOL,
 
-                HBO_DA_NON,
-                HBO_SR_NON,
-                HBO_SR_HOV,
-                HBO_DA_TOL,
-                HBO_SR_TOL,
+                    HBO_DA_NON,
+                    HBO_SR_NON,
+                    HBO_SR_HOV,
+                    HBO_DA_TOL,
+                    HBO_SR_TOL,
 
-                NHB_DA_NON,
-                NHB_SR_NON,
-                NHB_SR_HOV,
-                NHB_DA_TOL,
-                NHB_SR_TOL,
+                    NHB_DA_NON,
+                    NHB_SR_NON,
+                    NHB_SR_HOV,
+                    NHB_DA_TOL,
+                    NHB_SR_TOL,
 
-                HBC_DA_NON,
-                HBC_SR_NON,
-                HBC_SR_HOV,
-                HBC_DA_TOL,
-                HBC_SR_TOL,
+                    HBC_DA_NON,
+                    HBC_SR_NON,
+                    HBC_SR_HOV,
+                    HBC_DA_TOL,
+                    HBC_SR_TOL,
 
-                HBSch_Pr  ,
-                HBSch_Sc  ,
+                    HBSch_Pr  ,
+                    HBSch_Sc  ,
 
-                IX        ,
-                XI        ,
-                XX        ,
+                    IX        ,
+                    XI        ,
+                    XX        ,
 
-                II_LT     ,
-                II_MD     ,
-                II_HV     ,
-                Ext_MD    ,
-                Ext_HV    
+                    II_LT     ,
+                    II_MD     ,
+                    II_HV     ,
+                    Ext_MD    ,
+                    Ext_HV    
           
 
-    ;Cluster: distribute intrastep processing
-    DistributeIntrastep MaxProcesses=@CoresAvailable@
+        ;Cluster: distribute intrastep processing
+        DistributeIntrastep MaxProcesses=@CoresAvailable@
     
     
-    ;parameters
-    ZONES   = @UsedZones@
-    ZONEMSG = 10
+        ;parameters
+        ZONES   = @UsedZones@
+        ZONEMSG = 10
         
-        ;period specific variables
-        whatperiod = 4
+            ;period specific variables
+            whatperiod = 4
         
-        @SGRPN@ READ FILE = '@ModelDir@\..\custom-tdm-scripts\assignhwy\4pd_mainbody_managedlanes_ConsistentCost.block'
-        @SGRPY@ READ FILE = '@ModelDir@\2_ModelScripts\5_AssignHwy\block\4pd_mainbody_managedlanes_selectlink.block'
+            @SGRPN@ READ FILE = '@ModelDir@\..\custom-tdm-scripts\assignhwy\4pd_mainbody_managedlanes_ConsistentCost.block'
+            @SGRPY@ READ FILE = '@ModelDir@\2_ModelScripts\5_AssignHwy\block\4pd_mainbody_managedlanes_selectlink.block'
         
-ENDRUN
+    ENDRUN
+
+    if (AsgnOL<AsgnOuterIters_FinAsgn)
+
+        ;alternate between two files so a round never reads and writes the same network
+        if (AsgnOL - 2*INT(AsgnOL/2) = 1)
+            AsgnNetOut = ScenarioDir + 'Temp\5_AssignHwy\OuterLoop_EV_A.net'
+        else
+            AsgnNetOut = ScenarioDir + 'Temp\5_AssignHwy\OuterLoop_EV_B.net'
+        endif
+
+        RUN PGM=NETWORK  MSG='Final Assign: EV outer loop @AsgnOL@ - extract control-logic HOT tolls and ramp penalties'
+            FILEI LINKI[1] = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net'
+            FILEO LINKO    = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf',
+                INCLUDE=A, B, LW_TPEN_UPD_1, LW_RPEN_UPD_1
+        ENDRUN
+
+        RUN PGM=NETWORK  MSG='Final Assign: EV outer loop @AsgnOL@ - average into next round HOT tolls and ramp penalties'
+            FILEI LINKI[1] = '@AsgnNetIn@'
+            FILEI LINKI[2] = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf'
+            FILEO NETO     = '@AsgnNetOut@',
+                EXCLUDE=LW_TPEN_UPD_1, LW_RPEN_UPD_1
+
+            PHASE=LINKMERGE
+                _w = 1 / (@AsgnOL@ + 1)
+
+                if (HOT_ZONEID>0 & HOT_CHRGPT>0)
+                    _d = LW_TPEN_UPD_1 - HOT_CHRGEV
+                    _maxdToll = MAX(_maxdToll, ABS(_d))
+                    HOT_CHRGEV = HOT_CHRGEV + _w * _d
+                endif
+
+                if (MANFWYID=1-2)
+                    _d = LW_RPEN_UPD_1 - EV_RAMPPEN
+                    _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                    EV_RAMPPEN = EV_RAMPPEN + _w * _d
+                endif
+            ENDPHASE
+
+            PHASE=SUMMARY
+                PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop - Final Assign.csv', APPEND=T, CSV=T,
+                    LIST='EV', @AsgnOL@(3.0), _maxdToll(10.2), _maxdRamp(10.3)
+                LOG VAR=_maxdToll
+                LOG VAR=_maxdRamp
+            ENDPHASE
+        ENDRUN
+
+        AsgnNetIn = AsgnNetOut
+
+        ;this round's assignment already used (near) fixed-point values: keep it as the final one
+        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)  BREAK
+
+    endif
+
+ENDLOOP
+AsgnOL = 0
 
 
 

@@ -1,0 +1,237 @@
+"""Build custom-tdm-scripts/assignhwy/ (consistent-cost final assignment) from the
+pinned tdm/ copies, plus a driver variant. CRLF preserved."""
+from pathlib import Path
+
+R = Path(r"M:\GitHub\WF-TDM-Calibration")
+TDM = R / "tdm/2_ModelScripts/5_AssignHwy"
+OUT = R / "custom-tdm-scripts/assignhwy"
+OUT.mkdir(exist_ok=True)
+
+
+def rd(p):
+    b = p.read_bytes().decode("utf-8")
+    assert "\r\n" in b
+    return b.replace("\r\n", "\n")
+
+
+def wr(p, s):
+    p.write_bytes(s.replace("\n", "\r\n").encode("utf-8"))
+
+
+def sub(s, old, new):
+    assert s.count(old) == 1, old[:80]
+    return s.replace(old, new)
+
+
+# ---- block ----------------------------------------------------------------
+blk = rd(TDM / "block/4pd_mainbody_managedlanes.block")
+
+# 1. save the starting (feedback-loop) toll and ramp penalty at end of LINKREAD
+old = """                lw.COST_Truck_HV      =  (T1  +  li.DISTANCE * @AOC_HV@   / @VOT_HV@       +  (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@  +  lw.TPen / @VOT_Toll@  +  lw.TrkPen_HV) * lw.CountyTrkCostFac
+"""
+blk = sub(blk, old, old + """
+                ;CUSTOM (AsgnFreezeCtrl_FinAsgn): starting HOT toll & ramp penalty, restored each iteration when frozen
+                lw.TPen_Init = lw.TPen
+                lw.RPen_Init = lw.RPen
+                lw.TPen_Upd  = lw.TPen
+                lw.RPen_Upd  = lw.RPen
+""")
+
+# per-outer-round convergence history
+old = """            if (RGAP<=RGAPCUTOFF)  BALANCE = 1
+"""
+blk = sub(blk, old, old + """
+            ;CUSTOM: per-outer-loop-round copy of the gap history (AsgnOL = round; 0 outside the outer loop)
+            PRINT FILE='@ScenarioDir@\\Temp\\5_AssignHwy\\_Convergence - @PrdTag@ - outer @AsgnOL@.csv',
+                CSV=T, FORM=10.7, LIST=ITERATION(10.0), LAMBDA(10.4), BALANCE(10.0), RGAP, RGAPCUTOFF
+""")
+
+# 2. restore them just before the per-iteration path cost rebuild
+old = """                    ;update generalized cost paths for various volume groups ---------------------------------------------------
+"""
+blk = sub(blk, old, """                    ;CUSTOM: the HOT tolls & ramp penalties the control logic would set from the previous
+                    ;iteration's volumes, written to the loaded network (LW_TPEN_UPD_1 / LW_RPEN_UPD_1) for the
+                    ;outer loop in custom-tdm-scripts/assignhwy/02_Assign_AM_MD_PM_EV_ConsistentCost.s
+                    lw.TPen_Upd = lw.TPen
+                    lw.RPen_Upd = lw.RPen
+
+                    ;CUSTOM (AsgnFreezeCtrl_FinAsgn=1): hold HOT tolls & managed motorway ramp penalties at their
+                    ;starting values (from the network: feedback loop, or the previous outer loop round), so path
+                    ;costs do not shift between iterations
+                    if (@AsgnFreezeCtrl_FinAsgn@=1)
+                        lw.TPen = lw.TPen_Init
+                        lw.RPen = lw.RPen_Init
+                    endif
+
+
+""" + old)
+
+# 3. step-size COST = volume-weighted generalized cost of the paths (AsgnGenCost_FinAsgn=1)
+old = """                COST = TIME
+"""
+G = lambda aoc, vot, extra="": (f"(TIME + li.DISTANCE * @{aoc}@ / @{vot}@ + lw.RPen * @RampPenWeight@{extra})")
+TOL = " + lw.TPen / @VOT_Toll@"
+pen = lambda c: (f"MAX(0, li.DISTANCE * 60 / MAX(@TrkSpdMin_{c}@, li.DISTANCE * 60 / TIME - @TrkSpdRedux_{c}@) - TIME)")
+trk = lambda c: (f"(TIME + li.DISTANCE * @AOC_{c}@ / @VOT_{c}@ + (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@{TOL} + "
+                 f"{pen(c)}) * lw.CountyTrkCostFac")
+terms = [
+    (G("AOC_Auto", "VOT_Auto_Wrk"), "VOL[01] + VOL[02] + VOL[03]"),
+    (G("AOC_Auto", "VOT_Auto_Wrk", TOL), "VOL[04] + VOL[05]"),
+    (G("AOC_Auto", "VOT_Auto_Per"), "VOL[06] + VOL[07] + VOL[08] + VOL[11] + VOL[12] + VOL[13] + VOL[16] + VOL[17] + VOL[18] + VOL[21] + VOL[22]"),
+    (G("AOC_Auto", "VOT_Auto_Per", TOL), "VOL[09] + VOL[10] + VOL[14] + VOL[15] + VOL[19] + VOL[20]"),
+    (G("AOC_Auto", "VOT_Auto_Ext"), "VOL[23] + VOL[24] + VOL[25]"),
+    (G("AOC_LT", "VOT_LT", TOL), "VOL[26]"),
+    (trk("MD"), "(VOL[27] + VOL[29]) * @PCE_MD@"),
+    (trk("HV"), "(VOL[28] + VOL[30]) * @PCE_HV@"),
+]
+gen = " +\n".join(f"                        {c} * ({v})" for c, v in terms)
+blk = sub(blk, old, old + f"""
+                ;CUSTOM (AsgnGenCost_FinAsgn=1): step-size COST = volume-weighted (PCE) average of the classes'
+                ;generalized path costs (lw.COST_* in ILOOP), so the line search minimizes what paths are built on.
+                ;Truck speed penalty computed here from TIME (as ADJUST does after equilibrium). lw.RPen/lw.TPen
+                ;are constant within an iteration; with AsgnFreezeCtrl_FinAsgn=1 they are constant throughout.
+                ;0 = stock (COST = TIME).
+                COST = TIME + @AsgnGenCost_FinAsgn@ * ((
+{gen}
+                       ) / CmpNumRetNum(V,'=',0,1,V) - TIME)
+""")
+
+hdr = """;==============================================================================
+;  CUSTOM VARIANT of tdm/2_ModelScripts/5_AssignHwy/block/4pd_mainbody_managedlanes.block
+;  (pinned TDM copy, tdm_ref calib/C89). Two switches (custom-tdm-scripts/
+;  CustomGeneralParameters.block), both default 0 = stock behavior:
+;   AsgnGenCost_FinAsgn    = 1: the equilibrium step-size COST is the volume-weighted
+;                            generalized cost the paths are built on, not TIME alone.
+;   AsgnFreezeCtrl_FinAsgn = 1: HOT tolls and managed motorway ramp penalties held at
+;                            their starting (feedback-loop) values instead of being
+;                            recalculated from volumes every iteration.
+;  Also writes the tolls/penalties the control logic would set (LW_TPEN_UPD_1, LW_RPEN_UPD_1)
+;  to the loaded network, for the outer loop in 02_Assign_AM_MD_PM_EV_ConsistentCost.s, and a
+;  per-round gap history (Temp\\5_AssignHwy\\_Convergence - <period> - outer <round>.csv).
+;  Re-copy from the new TDM version if tdm_ref moves to one where this block changed.
+;==============================================================================
+
+"""
+wr(OUT / "4pd_mainbody_managedlanes_ConsistentCost.block", hdr + blk)
+
+# ---- assignment script ------------------------------------------------------
+asg = rd(TDM / "02_Assign_AM_MD_PM_EV.s")
+old = "READ FILE = '@ModelDir@\\2_ModelScripts\\5_AssignHwy\\block\\4pd_mainbody_managedlanes.block'"
+n = asg.count(old)
+assert n == 5, n
+asg = asg.replace(old, "READ FILE = '@ModelDir@\\..\\custom-tdm-scripts\\assignhwy\\4pd_mainbody_managedlanes_ConsistentCost.block'")
+
+
+def outer(period):
+    """Wrap one period's HIGHWAY run in the outer loop."""
+    global asg
+    start = asg.index(f"RUN PGM=HIGHWAY   MSG='Final Assign: {period} period trip assignment'")
+    end = asg.index("\nENDRUN\n", start) + len("\nENDRUN\n")
+    run = asg[start:end]
+    neti = run[run.index("    FILEI NETI"):run.index("\n", run.index("    FILEI NETI"))]
+    run = run.replace(neti, "    FILEI NETI     = '@AsgnNetIn@'")
+    run = sub(run, "                lw.TrkTime_HV \n", "                lw.TrkTime_HV ,\n                lw.TPen_Upd   ,\n                lw.RPen_Upd   \n")
+    body = "\n".join(("    " + l) if l.strip() else l for l in run.rstrip("\n").split("\n"))
+    wrapped = f""";CUSTOM: outer loop (AsgnOuterIters_FinAsgn rounds; 1 = a single assignment as in the stock script).
+;HOT tolls & managed motorway ramp penalties are held fixed within each round's equilibrium
+;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
+;round's converged volumes, averaged with the current values (weight 1/(round+1)). Stops early once
+;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
+AsgnNetIn = ScenarioDir + 'Temp\\5_AssignHwy\\StartNetwork4Assignment_tmp.net'
+LOOP AsgnOL=1, AsgnOuterIters_FinAsgn
+
+{body}
+
+    if (AsgnOL<AsgnOuterIters_FinAsgn)
+
+        ;alternate between two files so a round never reads and writes the same network
+        if (AsgnOL - 2*INT(AsgnOL/2) = 1)
+            AsgnNetOut = ScenarioDir + 'Temp\\5_AssignHwy\\OuterLoop_{period}_A.net'
+        else
+            AsgnNetOut = ScenarioDir + 'Temp\\5_AssignHwy\\OuterLoop_{period}_B.net'
+        endif
+
+        RUN PGM=NETWORK  MSG='Final Assign: {period} outer loop @AsgnOL@ - extract control-logic HOT tolls and ramp penalties'
+            FILEI LINKI[1] = '@ScenarioDir@\\Temp\\5_AssignHwy\\tmp_@PrdTag@.net'
+            FILEO LINKO    = '@ScenarioDir@\\Temp\\5_AssignHwy\\OuterLoop_@PrdTag@_upd.dbf',
+                INCLUDE=A, B, LW_TPEN_UPD_1, LW_RPEN_UPD_1
+        ENDRUN
+
+        RUN PGM=NETWORK  MSG='Final Assign: {period} outer loop @AsgnOL@ - average into next round HOT tolls and ramp penalties'
+            FILEI LINKI[1] = '@AsgnNetIn@'
+            FILEI LINKI[2] = '@ScenarioDir@\\Temp\\5_AssignHwy\\OuterLoop_@PrdTag@_upd.dbf'
+            FILEO NETO     = '@AsgnNetOut@',
+                EXCLUDE=LW_TPEN_UPD_1, LW_RPEN_UPD_1
+
+            PHASE=LINKMERGE
+                _w = 1 / (@AsgnOL@ + 1)
+
+                if (HOT_ZONEID>0 & HOT_CHRGPT>0)
+                    _d = LW_TPEN_UPD_1 - HOT_CHRG{period}
+                    _maxdToll = MAX(_maxdToll, ABS(_d))
+                    HOT_CHRG{period} = HOT_CHRG{period} + _w * _d
+                endif
+
+                if (MANFWYID=1-2)
+                    _d = LW_RPEN_UPD_1 - {period}_RAMPPEN
+                    _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                    {period}_RAMPPEN = {period}_RAMPPEN + _w * _d
+                endif
+            ENDPHASE
+
+            PHASE=SUMMARY
+                PRINT FILE='@ScenarioDir@\\5_AssignHwy\\0_ConvergeReports\\_OuterLoop - Final Assign.csv', APPEND=T, CSV=T,
+                    LIST='{period}', @AsgnOL@(3.0), _maxdToll(10.2), _maxdRamp(10.3)
+                LOG VAR=_maxdToll
+                LOG VAR=_maxdRamp
+            ENDPHASE
+        ENDRUN
+
+        AsgnNetIn = AsgnNetOut
+
+        ;this round's assignment already used (near) fixed-point values: keep it as the final one
+        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)  BREAK
+
+    endif
+
+ENDLOOP
+AsgnOL = 0
+"""
+    asg = asg[:start] + wrapped + asg[end:]
+
+
+for p in ["AM", "MD", "PM", "EV"]:
+    outer(p)
+asg = sub(asg, ";set controls for which block file to read\n", """;CUSTOM: outer loop round (0 outside the outer loop, e.g. the PM 1-hour assignment)
+AsgnOL = 0
+
+
+;set controls for which block file to read
+""")
+wr(OUT / "02_Assign_AM_MD_PM_EV_ConsistentCost.s", """;==============================================================================
+;  CUSTOM VARIANT of tdm/2_ModelScripts/5_AssignHwy/02_Assign_AM_MD_PM_EV.s (pinned TDM
+;  copy, tdm_ref calib/C89). Differences:
+;   1. The non-select-link period assignments READ
+;      custom-tdm-scripts/assignhwy/4pd_mainbody_managedlanes_ConsistentCost.block instead of
+;      the stock block (select-link runs, Use_SelLinkGrp=1, still use the stock one).
+;   2. The AM, MD, PM and EV assignments each run inside an outer loop that updates the HOT
+;      tolls and managed motorway ramp penalties between equilibrium runs
+;      (AsgnOuterIters_FinAsgn; default 1 = one assignment, as stock). Per-round max changes:
+;      5_AssignHwy\\0_ConvergeReports\\_OuterLoop - Final Assign.csv; per-round gap history:
+;      Temp\\5_AssignHwy\\_Convergence - <period> - outer <round>.csv. The PM 1-hour
+;      assignment is not looped.
+;==============================================================================
+
+""" + asg)
+
+# ---- driver -----------------------------------------------------------------
+src = R / "custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics.s"
+d = rd(src)
+d = sub(d, "        READ FILE = '..\\..\\2_ModelScripts\\5_AssignHwy\\02_Assign_AM_MD_PM_EV.s'\n",
+        "        READ FILE = '..\\..\\..\\custom-tdm-scripts\\assignhwy\\02_Assign_AM_MD_PM_EV_ConsistentCost.s'\n")
+d = sub(d, ";  Paths below are relative to", """;   5. (this _ConsistentAsgn copy of __HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics.s
+;      only) STEP5_02 runs custom-tdm-scripts/assignhwy/02_Assign_AM_MD_PM_EV_ConsistentCost.s
+;      (final assignment step cost / control switches) instead of 02_Assign_AM_MD_PM_EV.s.
+;  Paths below are relative to""")
+wr(src.parent / "__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_ConsistentAsgn.s", d)
+print("ok")

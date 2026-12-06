@@ -13,15 +13,17 @@
 #========================================================================================
 calib_run_id: C96
 author: ""
-short_description: "C94 + consistent final assignment cost"
+short_description: "C94 + final assignment outer loop"
 description: >
   Assignment convergence test, base year 2023. A copy of C94's finished run, rerun from the
-  final highway assignment (STEP5) with custom-tdm-scripts/assignhwy/: the equilibrium
-  step-size cost is the volume-weighted generalized cost the paths are built on (stock:
-  travel time only), and HOT tolls and managed motorway ramp penalties are held at their
-  feedback-loop values during the final assignment (stock: recalculated every iteration).
-  Tests whether MD and EV then reach the relative gap target (C94: they stall at 0.00063
-  and 0.0014). Everything before the final assignment is C94's. C94's own description:
+  final highway assignment (STEP5) with custom-tdm-scripts/assignhwy/: each period's
+  assignment runs as an outer loop -- equilibrium with HOT tolls and managed motorway ramp
+  penalties held fixed (stock: recalculated every iteration, inside the equilibrium), then
+  tolls and penalties updated from the converged volumes (averaged with the previous values)
+  for the next round, up to 5 rounds or until they settle. Step-size cost stays travel time
+  (the volume-weighted generalized cost tried first made AM bounce more). Tests whether MD
+  and EV then reach the relative gap target (C94: they stall at 0.00063 and 0.0014).
+  Everything before the final assignment is C94's. C94's own description:
 
   Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the
   WFv1000_MasterNet_20260430_sfac_cfac master network (C93's frontage network and its
@@ -39,6 +41,7 @@ baseline_control_center: "_ControlCenter - Base_2023.block"
 # at the final assignment on a copy of C94's finished folder.
 driver_script: "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_ConsistentAsgn.s"
 start_from_copy: C94
+lock_down_copy: true  # the folder already holds the C94 copy (first attempt); skip re-copying 34 GB
 start_at_label: "STEP5"
 
 control_center_overrides:
@@ -72,9 +75,11 @@ control_center_overrides:
 # GeneralParameters.block is shared across every calibration run's working
 # folder rather than templated per run (see src/tdmcalib/general_parameters.py).
 
-general_parameter_overrides: # C94 settings, plus the final assignment switches (C96)
-  AsgnGenCost_FinAsgn: 1     # C96: step-size cost = generalized path cost (custom parameter, default 0)
-  AsgnFreezeCtrl_FinAsgn: 1  # C96: hold HOT tolls / ramp penalties at feedback-loop values (custom parameter, default 0)
+general_parameter_overrides: # C94 settings, plus the final assignment outer loop (C96)
+  # custom parameters (custom-tdm-scripts/CustomGeneralParameters.block)
+  AsgnFreezeCtrl_FinAsgn: 1   # C96: tolls / ramp penalties fixed within each equilibrium round (default 0)
+  AsgnOuterIters_FinAsgn: 5   # C96: up to 5 outer loop rounds per period (default 1 = stock single assignment)
+  AsgnGenCost_FinAsgn: 0      # step-size cost stays TIME (stock)
 
   CALIB_MC: 0 # calibrating mode choice
 

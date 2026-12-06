@@ -7,6 +7,9 @@
 ;   AsgnFreezeCtrl_FinAsgn = 1: HOT tolls and managed motorway ramp penalties held at
 ;                            their starting (feedback-loop) values instead of being
 ;                            recalculated from volumes every iteration.
+;  Also writes the tolls/penalties the control logic would set (LW_TPEN_UPD_1, LW_RPEN_UPD_1)
+;  to the loaded network, for the outer loop in 02_Assign_AM_MD_PM_EV_ConsistentCost.s, and a
+;  per-round gap history (Temp\5_AssignHwy\_Convergence - <period> - outer <round>.csv).
 ;  Re-copy from the new TDM version if tdm_ref moves to one where this block changed.
 ;==============================================================================
 
@@ -368,6 +371,8 @@
                 ;CUSTOM (AsgnFreezeCtrl_FinAsgn): starting HOT toll & ramp penalty, restored each iteration when frozen
                 lw.TPen_Init = lw.TPen
                 lw.RPen_Init = lw.RPen
+                lw.TPen_Upd  = lw.TPen
+                lw.RPen_Upd  = lw.RPen
 
             endif  ;ITERATION=0
             
@@ -807,8 +812,15 @@
                     
                     
                     
+                    ;CUSTOM: the HOT tolls & ramp penalties the control logic would set from the previous
+                    ;iteration's volumes, written to the loaded network (LW_TPEN_UPD_1 / LW_RPEN_UPD_1) for the
+                    ;outer loop in custom-tdm-scripts/assignhwy/02_Assign_AM_MD_PM_EV_ConsistentCost.s
+                    lw.TPen_Upd = lw.TPen
+                    lw.RPen_Upd = lw.RPen
+
                     ;CUSTOM (AsgnFreezeCtrl_FinAsgn=1): hold HOT tolls & managed motorway ramp penalties at their
-                    ;starting (feedback-loop) values, so path costs do not shift between iterations
+                    ;starting values (from the network: feedback loop, or the previous outer loop round), so path
+                    ;costs do not shift between iterations
                     if (@AsgnFreezeCtrl_FinAsgn@=1)
                         lw.TPen = lw.TPen_Init
                         lw.RPen = lw.RPen_Init
@@ -1351,6 +1363,10 @@
         PHASE=CONVERGE
             
             if (RGAP<=RGAPCUTOFF)  BALANCE = 1
+
+            ;CUSTOM: per-outer-loop-round copy of the gap history (AsgnOL = round; 0 outside the outer loop)
+            PRINT FILE='@ScenarioDir@\Temp\5_AssignHwy\_Convergence - @PrdTag@ - outer @AsgnOL@.csv',
+                CSV=T, FORM=10.7, LIST=ITERATION(10.0), LAMBDA(10.4), BALANCE(10.0), RGAP, RGAPCUTOFF
             
             
             ;iter, rgap gap rmse aad raad pdiff
