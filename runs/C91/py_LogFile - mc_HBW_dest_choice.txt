@@ -1,0 +1,104 @@
+
+
+Running Python Script: 'mc_HBW_dest_choice.py'
+
+
+
+System setup...
+
+
+Specifying Global Parameters...
+
+    elapsed time: 0:00:00.001349
+
+    elapsed time: 0:00:01.937310
+
+
+Creating CUBE script to convert HBW Dest Choice matrices to OMX
+
+    Running CUBE Conversion: M:\GitHub\WF-TDM-Calibration\tdm\Scenarios\C91\Temp\4_ModeChoice\convert_initial_mtx.bat
+
+    CUBE Conversion finished.
+
+    elapsed time: 0:00:39.799102
+
+
+Production Segmentation
+
+    HBW productions by autos/income written to: M:\GitHub\WF-TDM-Calibration\tdm\Scenarios\C91\Temp\4_ModeChoice\HBW_prods_by_autos_income.txt
+
+    elapsed time: 0:00:00.239270
+
+
+Prepare for Iterative Balancing Loop
+
+    Setup & Masking Logic (Range-Based)
+
+    Pre-Load Matrix Data before Utility Calculation
+        Loading logsums for 0veh_lo...
+        Loading logsums for 0veh_hi...
+        Loading logsums for 1veh_lo...
+        Loading logsums for 1veh_hi...
+        Loading logsums for 2veh_lo...
+        Loading logsums for 2veh_hi...
+
+    Calculate Static Components of Utility Equation
+
+    elapsed time: 0:00:03.492409
+
+
+Run iterative balancing loop, calculate utilities, and converge trips
+
+    Iteration 1: 25.23% of zones converged.
+
+    Iteration 2: 47.99% of zones converged.
+
+    Iteration 3: 60.37% of zones converged.
+
+    Iteration 4: 73.03% of zones converged.
+
+    Iteration 5: 88.74% of zones converged.
+
+    Iteration 6: 91.10% of zones converged.
+
+    Iteration 7: 93.34% of zones converged.
+
+    Iteration 8: 96.77% of zones converged.
+
+    Iteration 9: 97.14% of zones converged.
+
+    Iteration 10: 97.14% of zones converged.
+
+    elapsed time: 0:01:35.650879
+
+
+Finalize trips and post-process for telecommuting adjustments
+
+    Created OMX file: pa_HBW_0veh_lo_tmp.omx
+
+    Created OMX file: pa_HBW_0veh_hi_tmp.omx
+
+    Created OMX file: pa_HBW_1veh_lo_tmp.omx
+
+    Created OMX file: pa_HBW_1veh_hi_tmp.omx
+
+    Created OMX file: pa_HBW_2veh_lo_noXI_tmp.omx
+
+    Created OMX file: pa_HBW_2veh_hi_noXI_tmp.omx
+
+    Created OMX file: pa_HBW_total_noXI.omx
+
+    Created OMX file: pa_HBW_NumVeh_noXI_tmp.omx
+
+    Created OMX file: pa_HBW_0veh.omx
+
+    Post-processing complete. All OMX files written.
+
+    elapsed time: 0:02:43.637768
+
+
+Convert Post-Processed OMX files back to MTX
+
+    Running final OMX to MTX Conversion...
+
+    Conversion finished. All post-processed .mtx files are ready.

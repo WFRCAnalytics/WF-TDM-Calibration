@@ -742,6 +742,12 @@ def load_asgn_convergence(calib_run: str, outputs_dir: Path, repo_root: Path) ->
         return pd.DataFrame(columns=ASGN_CONV_COLS)
     df = pd.read_csv(path, skipinitialspace=True, index_col=False)
     df.columns = [c.strip() for c in df.columns]
+    # Cube appends: a run started from a copy of another run's folder (C96 from
+    # C94) carries that run's rows, then a repeated header and its own. Keep the
+    # rows after the last header.
+    hdr = df["PERIOD"].astype(str).str.strip() == "PERIOD"
+    if hdr.any():
+        df = df.loc[hdr[hdr].index[-1] + 1:]
     df = df.dropna(subset=["ITERATION"])
     out = pd.DataFrame({
         "calib_run": calib_run,
