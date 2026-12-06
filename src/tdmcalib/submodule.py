@@ -57,6 +57,13 @@ def is_dirty(tdm_path: Path) -> bool:
     return bool(status)
 
 
+def has_tracked_changes(tdm_path: Path) -> bool:
+    """Dirty in a way a checkout could clobber or a run could silently pick up:
+    modified/staged/deleted tracked files. Untracked files alone don't count."""
+    status = _git(["status", "--porcelain", "--untracked-files=no"], cwd=tdm_path)
+    return bool(status)
+
+
 def _inspect_head(tdm_path: Path, requested_ref: str, dirty: bool) -> TdmVersionState:
     """Reads back whatever commit/branch/tags are currently at HEAD. Read-only
     -- does not fetch, checkout, or otherwise mutate the working tree."""
@@ -98,15 +105,36 @@ def current_state(tdm_path: Path, requested_ref: str) -> TdmVersionState:
 def resolve_version(repo_root: Path, tdm_path: Path, ref: str) -> TdmVersionState:
     """Checks out `ref` in the TDM submodule and returns the actual resolved
     state. Raises VersionResolutionError if the ref does not exist or the
-    working tree is dirty either before or after checkout."""
+    working tree is dirty either before or after checkout -- except that
+    untracked files alone are allowed when HEAD is already at `ref` (no
+    checkout happens then; the state is recorded dirty=True)."""
     ensure_initialized(repo_root, tdm_path)
 
+    dirty_msg = (
+        f"TDM submodule at {tdm_path} has uncommitted local changes. "
+        "Refusing to check out a new version over a dirty working tree -- "
+        "commit, stash, or discard the changes first."
+    )
     if is_dirty(tdm_path):
-        raise VersionResolutionError(
-            f"TDM submodule at {tdm_path} has uncommitted local changes. "
-            "Refusing to check out a new version over a dirty working tree -- "
-            "commit, stash, or discard the changes first."
-        )
+        # Untracked files only (e.g. a running CALIB_MC run's mode choice
+        # iteration files under 1_Inputs/) with HEAD already at the requested
+        # commit: no checkout is needed, so nothing can be clobbered -- proceed
+        # without one, recording dirty=True. Tracked changes, or a different
+        # target commit, still refuse.
+        if has_tracked_changes(tdm_path):
+            raise VersionResolutionError(dirty_msg)
+        _git(["fetch", "--all", "--tags", "--force", "--quiet"], cwd=tdm_path)
+        try:
+            target = _git(["rev-parse", f"{ref}^{{commit}}"], cwd=tdm_path)
+        except VersionResolutionError as e:
+            raise VersionResolutionError(
+                f"Requested TDM version '{ref}' could not be resolved in {tdm_path}.\n{e}"
+            )
+        if target != _git(["rev-parse", "HEAD"], cwd=tdm_path):
+            raise VersionResolutionError(
+                dirty_msg + f" (Only untracked files, but '{ref}' is not the commit checked out.)"
+            )
+        return _inspect_head(tdm_path, ref, dirty=True)
 
     # --force so a tag that was moved (force-pushed) on the remote -- e.g. a
     # fixup tag under active iteration -- is actually updated locally instead
