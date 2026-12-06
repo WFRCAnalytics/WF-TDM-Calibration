@@ -45,6 +45,8 @@ AsgnHOTTollFix_FinAsgn  = 0
 ; Outer loop around each period's final assignment (custom-tdm-scripts/assignhwy/02_Assign_AM_MD_PM_EV_ConsistentCost.s):
 ; rounds of equilibrium with HOT tolls / ramp penalties fixed, updated between rounds from the converged volumes
 ; (averaged, weight 1/round) until they change by no more than the tolerances. 1 = single assignment (stock).
+; Most equilibrium iterations per final assignment (per outer-loop round); stock 100.
+AsgnMaxIters_FinAsgn      = 100
 AsgnOuterIters_FinAsgn    = 1
 AsgnOuterTolToll_FinAsgn  = 5      ; cents (the HOT toll rounding increment)
 AsgnOuterTolRamp_FinAsgn  = 0.1    ; minutes (the ramp penalty rounding)

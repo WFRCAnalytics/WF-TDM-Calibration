@@ -12,6 +12,8 @@
 ;                            each iteration (stock accumulates zone VMT over iterations and
 ;                            compares period volumes with hourly thresholds, so every toll
 ;                            goes to HOT_Toll_Max).
+;   AsgnMaxIters_FinAsgn (default 100, as stock): the most equilibrium iterations per
+;                            assignment (per outer-loop round).
 ;  Also writes the tolls/penalties the control logic would set (LW_TPEN_UPD_1, LW_RPEN_UPD_1)
 ;  to the loaded network, for the outer loop in 02_Assign_AM_MD_PM_EV_ConsistentCost.s, and a
 ;  per-round gap history (Temp\5_AssignHwy\_Convergence - <period> - outer <round>.csv).
@@ -30,7 +32,7 @@
         COMBINE     = EQUI ENHANCE=2, SMOOTH=1, MULTITHREAD=@CoresAvailable@, MEMORY=T
         
         RELATIVEGAP = @RelGapCriteria@
-        MAXITERS    = 100           ;used as fail safe in case cannot achieve convergence
+        MAXITERS    = @AsgnMaxIters_FinAsgn@   ;CUSTOM: stock 100, a fail safe in case cannot achieve convergence
         
         RMSE        = 0             ;set all other criteria to 0 so default value not used in convergence
         AAD         = 0

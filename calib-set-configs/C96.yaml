@@ -80,6 +80,7 @@ general_parameter_overrides: # C94 settings, plus the final assignment switches 
   # custom parameters (custom-tdm-scripts/CustomGeneralParameters.block)
   AsgnFreezeCtrl_FinAsgn: 1   # C96: HOT tolls / ramp penalties held at the network's values (default 0)
   AsgnOuterIters_FinAsgn: 1   # C96: single assignment, no outer loop (default)
+  AsgnMaxIters_FinAsgn: 20    # test cap: at most 20 equilibrium iterations per assignment (stock 100)
   AsgnGenCost_FinAsgn_AM: 1   # C96: step-size cost = generalized path cost (default 0 = TIME), every period
   AsgnGenCost_FinAsgn_MD: 1
   AsgnGenCost_FinAsgn_PM: 1

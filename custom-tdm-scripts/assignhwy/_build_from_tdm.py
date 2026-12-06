@@ -151,6 +151,12 @@ blk = sub(blk, old, old + """
                         endif
 """)
 
+# 5. iteration cap from a switch (AsgnMaxIters_FinAsgn; default 100 = stock)
+old = """        MAXITERS    = 100           ;used as fail safe in case cannot achieve convergence
+"""
+blk = sub(blk, old, """        MAXITERS    = @AsgnMaxIters_FinAsgn@   ;CUSTOM: stock 100, a fail safe in case cannot achieve convergence
+""")
+
 hdr = """;==============================================================================
 ;  CUSTOM VARIANT of tdm/2_ModelScripts/5_AssignHwy/block/4pd_mainbody_managedlanes.block
 ;  (pinned TDM copy, tdm_ref calib/C89). Switches (custom-tdm-scripts/
@@ -165,6 +171,8 @@ hdr = """;======================================================================
 ;                            each iteration (stock accumulates zone VMT over iterations and
 ;                            compares period volumes with hourly thresholds, so every toll
 ;                            goes to HOT_Toll_Max).
+;   AsgnMaxIters_FinAsgn (default 100, as stock): the most equilibrium iterations per
+;                            assignment (per outer-loop round).
 ;  Also writes the tolls/penalties the control logic would set (LW_TPEN_UPD_1, LW_RPEN_UPD_1)
 ;  to the loaded network, for the outer loop in 02_Assign_AM_MD_PM_EV_ConsistentCost.s, and a
 ;  per-round gap history (Temp\\5_AssignHwy\\_Convergence - <period> - outer <round>.csv).

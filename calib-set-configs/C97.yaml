@@ -40,6 +40,7 @@ baseline_control_center: "_ControlCenter - Base_2023.block"
 # at the final assignment on a copy of C94's finished folder.
 driver_script: "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_ConsistentAsgn.s"
 start_from_copy: C94
+lock_down_copy: true  # the folder already holds the C94 copy (first attempt); skip re-copying 34 GB
 start_at_label: "STEP5_02"  # final assignment only, on the C94 copy (deliberately partial)
 
 control_center_overrides:
@@ -77,6 +78,7 @@ general_parameter_overrides: # C94 settings, plus the final assignment switches 
   # custom parameters (custom-tdm-scripts/CustomGeneralParameters.block)
   AsgnFreezeCtrl_FinAsgn: 1   # C97: HOT tolls / ramp penalties fixed within each equilibrium round (default 0)
   AsgnOuterIters_FinAsgn: 5   # C97: up to 5 outer loop rounds per period
+  AsgnMaxIters_FinAsgn: 20    # test cap: at most 20 equilibrium iterations per assignment (stock 100)
   AsgnHOTTollFix_FinAsgn: 1   # C97: HOT tolls from hourly per-lane zone volumes (default 0 = stock)
   AsgnGenCost_FinAsgn_AM: 1   # C97: step-size cost = generalized path cost (default 0 = TIME), every period
   AsgnGenCost_FinAsgn_MD: 1
