@@ -98,7 +98,12 @@ shortIndicator = ({
   tod_share: "Time of day",
   ccs_volume: "CCS volume (county)",
   ccs_pct_rmse: "CCS %RMSE (county)",
-  speeds: "Speed"
+  speeds: "Speed",
+  speeds_ftclass: "Speed (facility class)",
+  ccs_volume_vehclass: "CCS volume (vehicle class)",
+  screenlines: "Screenlines (major)",
+  screenlines_other: "Screenlines (other)",
+  transit_access_mode: "Transit access"
 })
 
 // good / watch / source for one check's group -- scorecard.py's limits()
@@ -294,7 +299,9 @@ scRun.length === 0 ? md`` : htl.html`<table class="sc-table sc-headline">
   ${scMissingL1.map(m => htl.html`<tr class="sc-missing">
     <td>${m.stage}</td>
     <td>${m.indicator}</td>
-    <td colspan="3"><span class="sc-muted">Not available for this run: its saved outputs don't include this check${m.first ? ` (first run with it: ${m.first})` : ""}.</span></td></tr>`)}
+    <td colspan="3"><span class="sc-muted">${m.na
+      ? htl.html`<strong>Not available yet.</strong> ${m.na.why} <strong>What it would take:</strong> ${m.na.needs}`
+      : `Not available for this run: its saved outputs don't include this check${m.first ? ` (first run with it: ${m.first})` : ""}.`}</span></td></tr>`)}
   </tbody></table>`
 
 // Level 1 checks (data/scorecard_tolerances.yaml level: 1) with no rows for the selected run
@@ -305,8 +312,9 @@ scMissingL1 = {
     .map(([k]) => {
       const any = scRows.filter(d => d.indicator_key === k);
       const first = scRunsWithData.find(r => any.some(d => d.calib_run === r));
-      return {key: k, stage: any[0]?.stage ?? "", stage_order: any[0]?.stage_order ?? 99,
-              indicator: any[0]?.indicator ?? (shortIndicator[k] ?? k), first};
+      const t = scTol[k];
+      return {key: k, stage: any[0]?.stage ?? t.stage_name ?? "", stage_order: any[0]?.stage_order ?? t.stage_order ?? 99,
+              indicator: any[0]?.indicator ?? t.indicator ?? (shortIndicator[k] ?? k), first, na: t.not_available};
     })
     .sort((a, b) => d3.ascending(a.stage_order, b.stage_order));
 }
@@ -314,7 +322,7 @@ scMissingL1 = {
 
 Two checks here are **model checks**, about whether the model converged rather than how it compares with observed data: feedback loop convergence and the final assignment relative gap. Every other check is a **calibration check**: its observed data (counts, surveys, the Google speeds) were used to adjust the model, so agreement shows fit, not independent accuracy (Practice Guide 3.1). **No independent validation exists yet.** Candidates: another count year, held-out count stations, UDOT probe speeds, UTA route-level ridership.
 
-Level 1 items in the Practice Guide not on the scorecard yet: screenlines, commercial vehicles by class, transit access-mode shares, and speeds by facility class (the Google origin-destination speeds carry no facility class).
+A Level 1 check with no data at all (speeds by facility class) is listed in the headline as not available yet, with what it would take, rather than left out. Screenlines here use HPMS segment volumes as the observed side: many are estimates, so they are a weaker test than the count stations.
 
 ## Air Quality Conformity
 

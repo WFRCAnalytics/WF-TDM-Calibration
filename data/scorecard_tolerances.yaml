@@ -187,6 +187,18 @@ transit_trips_boardings:         # linked trips and boardings by mode vs OBS 202
     "Boardings: Local Bus": {good: 0.15, watch: 0.25}
     "Boardings: Express Bus": {good: 0.15, watch: 0.25}
 
+transit_access_mode:             # share of transit trips by access mode (walk / drive) vs OBS 2024
+  step: "Mode Choice"
+  output: "Share of transit trips by access mode (walk / drive), daily, by purpose"
+  compared_with: "Transit On-Board Survey 2024"
+  meaning: "Whether transit riders get to transit the right way. Too many drive-access trips overloads park-and-ride and adds short auto trips to the highway network; too few understates them."
+  measure: share_pts
+  good: 3
+  watch: 5
+  level: 2                       # Practice Guide 3.2: access mode shares are Level 2
+  label: calibration check
+  source: "WFRC judgment (draft, for review; FHWA 2010 sets no mode choice criteria)"
+
 fb_convergence:                  # feedback loop, final iteration: trip-table cells + daily links converged
   step: "Trip Distribution (feedback loop)"
   output: "Final feedback iteration: share of trip-table cells and of daily link volumes that stopped changing"
@@ -279,6 +291,21 @@ ccs_volume_class:                # CCS daily volume by functional class + all st
     Expressway: {good: 0.06, watch: 0.07, source: "FDOT freeways/expressways (+/-6% / 7%)"}
     Collector: {good: 0.20, watch: 0.25, source: "FDOT collectors (+/-20% / 25%)"}
 
+ccs_volume_vehclass:             # CCS daily volume by vehicle class, region (Practice Guide: commercial vehicles, region by class)
+  step: "Final Highway Assignment"
+  output: "Continuous count station (CCS) daily volume by vehicle class, region: autos, single-unit trucks (the model's medium trucks), combination trucks (heavy)"
+  compared_with: "2023 continuous count stations, classified by vehicle length"
+  n_label: "Count locations (continuous count stations matched to the model network; stations on the same road segment are combined)"
+  meaning: "Whether the commercial vehicle model puts the right number of medium and heavy trucks on the road. Trucks weigh heavily in emissions, so this matters for air quality conformity as well as for pavement and freight planning. Count classes are by vehicle length, which only approximates the model's truck types."
+  measure: pct_diff
+  good: 0.15
+  watch: 0.25
+  level: 1
+  label: calibration check
+  source: "WFRC judgment (draft, for review; FHWA 2010 sets no vehicle-class criterion)"
+  by_group:
+    Autos (cars and light trucks): {good: 0.05, watch: 0.10}
+
 ccs_pct_rmse_band:               # CCS daily %RMSE by observed volume band + all stations
   step: "Final Highway Assignment"
   output: "Continuous count station (CCS) daily %RMSE, by observed volume band"
@@ -365,3 +392,47 @@ speeds:                          # average O-D speed by period vs Google 2023
   level: 1
   label: calibration check
   source: WFRC judgment (no published criterion)
+
+speeds_ftclass:                  # Practice Guide Level 1: speeds by period and facility class -- not available yet
+  step: "Final Highway Assignment"
+  stage_name: "Highway Assignment"
+  stage_order: 4
+  indicator: "Speeds by period and facility class vs observed road speeds"
+  output: "Congested link speeds by period, by facility class"
+  compared_with: "Not available: needs observed road-level speeds"
+  meaning: "Whether congested speeds are right on each type of road. Conformity uses speeds by facility class to estimate emissions, so this is a Level 1 check even though it can't be run yet."
+  level: 1
+  label: calibration check
+  not_available:
+    why: "No observed road-level speeds are in the calibration data. The Google speeds are origin-to-destination trip speeds, so they can't be split by type of road."
+    needs: "Probe speeds by road segment and period (for example UDOT's or the federal NPMRDS data), matched to model links. Speeds not used in calibration would also give the first independent validation check."
+
+screenlines:                     # major TDM screenlines, daily volume vs HPMS segment volumes summed across each screenline
+  step: "Final Highway Assignment"
+  output: "Daily volume across each major TDM screenline (observed over 200,000 vehicles a day), and their total"
+  compared_with: "HPMS 2023 segment volumes (AADT to average weekday), summed across each screenline"
+  n_label: "HPMS segments crossing the screenline(s)"
+  meaning: "Whether the model moves the right amount of traffic across the region's main corridors, with segment-level noise averaged out. The observed totals come from HPMS volumes, many of which are estimates, so this is a weaker test than the count stations."
+  measure: pct_diff
+  min_volume: 200000             # Practice Guide 3.2: Level 1 = TDM screenlines over 200,000 a day observed
+  good: 0.10
+  watch: 0.20
+  level: 1
+  label: calibration check
+  source: "WFRC judgment (draft, for review; check the FHWA / NCHRP 255 volume-based screenline curve before citing)"
+  by_group:
+    All major screenlines: {good: 0.05, watch: 0.10}
+
+screenlines_other:               # smaller TDM screenlines and the university cordons (Level 2)
+  step: "Final Highway Assignment"
+  output: "Daily volume across each smaller TDM screenline and each university cordon"
+  compared_with: "HPMS 2023 segment volumes (AADT to average weekday), summed across each screenline"
+  n_label: "HPMS segments crossing the screenline"
+  meaning: "The same corridor test for the smaller screenlines, plus the university cordons, which test college trips into and out of each campus."
+  measure: pct_diff
+  good: 0.15
+  watch: 0.25
+  level: 2
+  label: calibration check
+  source: "WFRC judgment (draft, for review)"
+

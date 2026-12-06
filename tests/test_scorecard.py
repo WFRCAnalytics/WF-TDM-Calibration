@@ -80,6 +80,9 @@ def test_shipped_tolerances_file_is_complete():
     from pathlib import Path
     tol = sc.load_tolerances(Path(__file__).resolve().parents[1])
     for key, t in tol.items():
+        if t.get("not_available"):  # a Level 1 topic with no data yet: says why and what it needs, no tolerance
+            assert t["level"] == 1 and t["not_available"]["why"] and t["not_available"]["needs"], key
+            continue
         assert t["measure"] in {"pct_diff", "share_pts", "value", "value_min"}, key
         assert t["level"] in (1, 2) and t["label"] and t["source"], key
         for g in (t.get("by_group") or {}).values():

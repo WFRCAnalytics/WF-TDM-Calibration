@@ -16,9 +16,9 @@
 
 - cite: "(b)(1)(i)"
   need: Validated against observed counts, peak and off-peak if possible, for a base year no more than 10 years before the conformity determination
-  how: 2023 base year (good through 2033). Count-station volumes daily (by facility class and volume band), by period, and peak (AM + PM) and off-peak (MD + EV).
+  how: 2023 base year (good through 2033). Count-station volumes daily (by facility class, volume band and vehicle class), by period, and peak (AM + PM) and off-peak (MD + EV). Major screenlines against HPMS volumes.
   status: met
-  checks: [ccs_volume_class, ccs_pct_rmse_band, ccs_volume_period, ccs_pct_rmse_period, tod_share, ccs_volume, ccs_pct_rmse]
+  checks: [ccs_volume_class, ccs_pct_rmse_band, ccs_volume_vehclass, ccs_volume_period, ccs_pct_rmse_period, tod_share, ccs_volume, ccs_pct_rmse, screenlines]
 
 - cite: "(b)(1)(i)"
   need: Forecasts analyzed for reasonableness, compared with historical trends, and documented
@@ -51,7 +51,7 @@
 
 - cite: "(b)(2)"
   need: Speeds and delays estimated by good practice, sensitive to the volume on each roadway segment
-  how: Volume-delay functions by facility type in every period's assignment. Modeled origin-destination speeds checked against Google 2023 travel times.
+  how: "Volume-delay functions by facility type in every period's assignment. Modeled origin-destination speeds checked against Google 2023 travel times. Speeds by facility class aren't checked yet: no observed road-level speeds are in the calibration data."
   status: met
   checks: [asgn_rgap, speeds]
 

@@ -838,3 +838,79 @@ def load_hot_tolls(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.Dat
     df = pd.read_csv(path)
     return df[HOT_TOLLS_COLS].reset_index(drop=True)
 
+
+
+# ---------------------------------------------------------------------------
+# HPMS segment targets and screenlines -- shared by report/4-assignhwy.qmd
+# (VMT and Screenline Comparison sections) and report/scorecard.qmd.
+# ---------------------------------------------------------------------------
+PATH_IN_CCS_RECLASS_RATIO = Path("data/4-assignhwy/UDOT_VehicleClassificationCounts/CCS_Reclass_Ratio_2025_2003.csv")
+# "All stations" ratios, for classes the ratio table leaves blank (Local) or segments with no FTCLASS
+MD_RATIO_FALLBACK = 0.639715
+HV_RATIO_FALLBACK = 0.819032
+
+
+def hpms_segment_targets(seg_shp: pd.DataFrame, ft_df: pd.DataFrame, ratio_csv: Path) -> pd.DataFrame:
+    """Observed average-weekday volume per HPMS segment, long by vehType
+    (All, PCLT, MD, HV, MDHV) -- columns SEGID, CO_FIPS, DISTANCE, vehType,
+    AWDT. AADT2023 x FAC_WDAVG; MD / HV from the segment's single-unit /
+    combination truck shares times the CCS reclass ratio for its FTCLASS
+    (ft_df: SEGID -> FTCLASS); PCLT the remainder. Segments without an
+    AADT2023 are left out."""
+    ratio_df = pd.read_csv(ratio_csv)
+    t = seg_shp[["SEGID", "DISTANCE", "AADT2023", "FAC_WDAVG", "SUTRUCKS", "CUTRUCKS", "CO_FIPS"]].copy()
+    t = t[t["AADT2023"] > 0]
+    t = t.merge(ft_df, on="SEGID", how="left")
+    t = t.merge(ratio_df, left_on="FTCLASS", right_on="Functional Class", how="left")
+    t["MD Ratio (2025/2003)"] = t["MD Ratio (2025/2003)"].fillna(MD_RATIO_FALLBACK)
+    t["HV Ratio (2025/2003)"] = t["HV Ratio (2025/2003)"].fillna(HV_RATIO_FALLBACK)
+    t["All"] = round(t["AADT2023"] * t["FAC_WDAVG"], 0)
+    t["MD"] = round(t["All"] * (t["SUTRUCKS"] * t["MD Ratio (2025/2003)"]), 0)
+    t["HV"] = round(t["All"] * (t["CUTRUCKS"] * t["HV Ratio (2025/2003)"]), 0)
+    t["PCLT"] = t["All"] - t["MD"] - t["HV"]
+    t["MDHV"] = t["MD"] + t["HV"]
+    t = t.drop(columns=list(ratio_df.columns) + ["FTCLASS"], errors="ignore")
+    return t.melt(id_vars=["SEGID", "CO_FIPS", "DISTANCE"], value_vars=["All", "PCLT", "MD", "HV", "MDHV"],
+                  var_name="vehType", value_name="AWDT")
+
+
+def normalize_screenline_id(value):
+    """'1.1' / 1.10 / '1.10' -> '1.10' (screenline IDs are read as numbers in some files)."""
+    if pd.isna(value):
+        return np.nan
+    text = str(value).strip()
+    try:
+        return f"{float(text):.2f}"
+    except ValueError:
+        return text
+
+
+def screenline_model_long(screenline_model: pd.DataFrame) -> pd.DataFrame:
+    """Summary_Screenline.csv (cache screenline_model, any runs) -> long
+    ScreenlineID x calib_run x vehType -> Modeled (daily)."""
+    m = screenline_model.copy()
+    m["ScreenlineID"] = m["ScreenlineID"].map(normalize_screenline_id)
+    out = m[["ScreenlineID", "calib_run"]].copy()
+    out["PCLT"] = m["DY_Vol_PC"] + m["DY_Vol_LT"]
+    for veh in ["MD", "HV"]:
+        out[veh] = m[f"DY_Vol_{veh}"]
+    out["All"] = out[["PCLT", "MD", "HV"]].sum(axis=1)
+    out["MDHV"] = out["MD"] + out["HV"]
+    return out.melt(id_vars=["ScreenlineID", "calib_run"], value_vars=["All", "PCLT", "MD", "HV", "MDHV"],
+                    var_name="vehType", value_name="Modeled")
+
+
+def screenline_lookup_static(screenline_lookup: pd.DataFrame) -> pd.DataFrame:
+    """The SEGID -> ScreenlineID crosswalk, one copy (it is the same network every run)."""
+    lk = screenline_lookup.copy()
+    lk["SEGID"] = lk["SEGID"].astype(str)
+    lk["ScreenlineID"] = lk["ScreenlineID"].map(normalize_screenline_id)
+    return lk[["SEGID", "ScreenlineID"]].drop_duplicates()
+
+
+def screenline_observed(tgt_long: pd.DataFrame, lookup: pd.DataFrame) -> pd.DataFrame:
+    """HPMS segment volumes (hpms_segment_targets) summed to ScreenlineID x
+    vehType -> Observed, plus n_segments: the HPMS segments behind it."""
+    o = tgt_long.merge(lookup, on="SEGID", how="inner")
+    return o.groupby(["ScreenlineID", "vehType"], as_index=False).agg(
+        Observed=("AWDT", "sum"), n_segments=("SEGID", "nunique"))

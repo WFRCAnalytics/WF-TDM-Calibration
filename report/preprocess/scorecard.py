@@ -308,6 +308,21 @@ def mode_shares(repo_root, tol):
                     "3-modechoice.html", tol, group_order=order))
 
 
+def transit_access(repo_root, tol):
+    """Share of transit trips by access mode (walk / drive), daily, by purpose."""
+    comp = mcp.mode_share_compare(vs.load_cached_per_run(repo_root, "tdm_agg"), mcp.observed_mode_trips(repo_root))
+    a = comp[(comp["ModeGroup"] == mcp.CONFIG_HIERARCHY["access"]) & (comp["Period"] == "DY")
+             & (comp["Mode"].isin(["Walk", "Drive"])) & (comp["AllModel"] > 0) & (comp["AllObs"] > 0)].copy()
+    a["group"] = a["Mode"] + " access"
+    a["period"] = pd.Categorical(a["TripPurpose"], _PURPOSE_ORDER, ordered=True)
+    a = a.sort_values(["calib_run", "group", "period"])
+    a["period"] = a["period"].astype(str)
+    d = a.rename(columns={"Model": "model", "Target": "target", "TripsModel": "model_trips", "TripsObserved": "target_trips"})
+    return _rows(d, "transit_access_mode", "Mode Choice", 3,
+                 "Transit access mode share of transit trips, by purpose (daily) vs OBS 2024", "share",
+                 "3-modechoice.html", tol, group_order=_order(["Walk access", "Drive access"]))
+
+
 def transit(repo_root, tol):
     b = vs.load_cached_per_run(repo_root, "boardings")
     trips = b[(b["Title"] == "Trips by Hierarchical Mode") & (b["Mode"] == "All")].assign(group="Linked trips (all transit)")
@@ -358,6 +373,60 @@ def _volume_band(v):
         if v >= lo:
             label = name
     return label
+
+
+VEHCLASS_LABELS = {"Auto": "Autos (cars and light trucks)", "SUT": "Medium trucks (single-unit)",
+                   "CUT": "Heavy trucks (combination)"}
+
+
+def ccs_vehicle_class(repo_root, tol):
+    """Region daily count-station volume by vehicle class: autos, single-unit
+    (the model's medium trucks) and combination trucks (heavy)."""
+    bridge = ah._build_bridge(repo_root, override_615=False)
+    seg = ah.ccs_segment_compare(ah.ccs_period_targets(repo_root, bridge), vs.load_cached_per_run(repo_root, "mod_tidy"))
+    d = seg.groupby(["calib_run", "VEHICLE_TYPE"], as_index=False).agg(
+        model=("MODELED", "sum"), target=("TARGET", "sum"), n=("MATCHED_SEGID", "nunique"))
+    d["group"] = d["VEHICLE_TYPE"].map(VEHCLASS_LABELS)
+    d = d.dropna(subset=["group"])
+    return _rows(d, "ccs_volume_vehclass", "Highway Assignment", 4,
+                 "CCS count-station daily volume by vehicle class (region) vs counts", "vehicles",
+                 "4-assignhwy.html", tol, group_order=_order(list(VEHCLASS_LABELS.values())))
+
+
+def screenlines(repo_root, tol):
+    """Daily screenline volume vs HPMS segment volumes summed across each
+    screenline: major TDM screenlines (observed over the check's
+    min_volume) are Level 1 (`screenlines`); smaller ones and the university
+    cordons (4.xx) are Level 2 (`screenlines_other`)."""
+    seg = ah._build_seg_shp(repo_root)
+    seg["SEGID"] = seg["SEGID"].astype(str)
+    mw = vs.load_cached_per_run(repo_root, "segid_summary")
+    ft = mw.sort_values("calib_run").drop_duplicates("SEGID", keep="last")[["SEGID", "FTCLASS"]].copy()
+    ft["SEGID"] = ft["SEGID"].astype(str)
+    tgt = ah.hpms_segment_targets(seg, ft, repo_root / "report" / ah.PATH_IN_CCS_RECLASS_RATIO)
+    lk = ah.screenline_lookup_static(vs.load_cached_per_run(repo_root, "screenline_lookup"))
+    obs = ah.screenline_observed(tgt, lk)
+    obs = obs[obs["vehType"] == "All"]
+    mod = ah.screenline_model_long(vs.load_cached_per_run(repo_root, "screenline_model"))
+    mod = mod[mod["vehType"] == "All"]
+    d = mod.merge(obs, on=["ScreenlineID", "vehType"], how="inner").rename(
+        columns={"Modeled": "model", "Observed": "target", "n_segments": "n"})
+    d = d[d["target"] > 0]
+    cutoff = tol["screenlines"].get("min_volume", 200000)
+    cordon = d["ScreenlineID"].astype(str).str.startswith("4.")
+    major = (~cordon) & (d["target"] >= cutoff)
+    d["group"] = np.where(cordon, d["ScreenlineID"] + " (university cordon)", d["ScreenlineID"])
+    d1 = d[major]
+    tot = d1.groupby("calib_run", as_index=False)[["model", "target", "n"]].sum().assign(group="All major screenlines")
+    order1 = ["All major screenlines"] + sorted(d1["group"].unique(), key=lambda g: -d1.loc[d1["group"] == g, "target"].iloc[0])
+    d2 = d[~major]
+    order2 = sorted(d2["group"].unique())
+    return (_rows(pd.concat([tot, d1]), "screenlines", "Highway Assignment", 4,
+                  f"Major screenlines (over {cutoff:,.0f} a day), daily volume vs HPMS", "vehicles",
+                  "4-assignhwy.html", tol, group_order=_order(order1))
+            + _rows(d2, "screenlines_other", "Highway Assignment", 4,
+                    "Other screenlines and university cordons, daily volume vs HPMS", "vehicles",
+                    "4-assignhwy.html", tol, group_order=_order(order2)))
 
 
 def ccs(repo_root, tol):
@@ -484,8 +553,11 @@ def build(repo_root: Path, bq_client=None):
         ("Feedback loop convergence", lambda: feedback(repo_root, tol)),
         ("Mode shares", lambda: mode_shares(repo_root, tol)),
         ("Transit trips and boardings", lambda: transit(repo_root, tol)),
+        ("Transit access mode", lambda: transit_access(repo_root, tol)),
         ("VMT by county and functional class", lambda: vmt(repo_root, tol)),
         ("Count-station volumes", lambda: ccs(repo_root, tol)),
+        ("Count-station volumes by vehicle class", lambda: ccs_vehicle_class(repo_root, tol)),
+        ("Screenlines", lambda: screenlines(repo_root, tol)),
         ("Speeds by period", lambda: speeds(repo_root, tol)),
         ("Final assignment convergence", lambda: assignment_convergence(repo_root, tol)),
     ]
