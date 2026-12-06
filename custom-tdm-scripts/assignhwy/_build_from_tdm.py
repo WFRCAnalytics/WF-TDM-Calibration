@@ -132,13 +132,17 @@ def outer(period):
     run = run.replace(neti, "    FILEI NETI     = '@AsgnNetIn@'")
     run = sub(run, "                lw.TrkTime_HV \n", "                lw.TrkTime_HV ,\n                lw.TPen_Upd   ,\n                lw.RPen_Upd   \n")
     body = "\n".join(("    " + l) if l.strip() else l for l in run.rstrip("\n").split("\n"))
-    wrapped = f""";CUSTOM: outer loop (AsgnOuterIters_FinAsgn rounds; 1 = a single assignment as in the stock script).
+    wrapped = f""";CUSTOM: outer loop (AsgnOuterIters_FinAsgn rounds, at most 10; 1 = a single assignment as in the stock script).
 ;HOT tolls & managed motorway ramp penalties are held fixed within each round's equilibrium
 ;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
 ;round's converged volumes, averaged with the current values (weight 1/(round+1)). Stops early once
 ;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
 AsgnNetIn = ScenarioDir + 'Temp\\5_AssignHwy\\StartNetwork4Assignment_tmp.net'
-LOOP AsgnOL=1, AsgnOuterIters_FinAsgn
+LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIters_FinAsgn below
+
+    if (AsgnOL>AsgnOuterIters_FinAsgn)
+        BREAK
+    endif
 
 {body}
 
@@ -190,7 +194,9 @@ LOOP AsgnOL=1, AsgnOuterIters_FinAsgn
         AsgnNetIn = AsgnNetOut
 
         ;this round's assignment already used (near) fixed-point values: keep it as the final one
-        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)  BREAK
+        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)
+            BREAK
+        endif
 
     endif
 
