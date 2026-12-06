@@ -158,29 +158,35 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
         RUN PGM=NETWORK  MSG='Final Assign: {period} outer loop @AsgnOL@ - extract control-logic HOT tolls and ramp penalties'
             FILEI LINKI[1] = '@ScenarioDir@\\Temp\\5_AssignHwy\\tmp_@PrdTag@.net'
             FILEO LINKO    = '@ScenarioDir@\\Temp\\5_AssignHwy\\OuterLoop_@PrdTag@_upd.dbf',
-                INCLUDE=A, B, LW_TPEN_UPD_1, LW_RPEN_UPD_1
+                INCLUDE=A, B, TPENUPD, RPENUPD
+
+            ;short names: a DBF field name is cut to 11 characters (LW_TPEN_UPD_1 -> LW_TPEN_UPD)
+            PHASE=LINKMERGE
+                TPENUPD = LW_TPEN_UPD_1
+                RPENUPD = LW_RPEN_UPD_1
+            ENDPHASE
         ENDRUN
 
         RUN PGM=NETWORK  MSG='Final Assign: {period} outer loop @AsgnOL@ - average into next round HOT tolls and ramp penalties'
             FILEI LINKI[1] = '@AsgnNetIn@'
             FILEI LINKI[2] = '@ScenarioDir@\\Temp\\5_AssignHwy\\OuterLoop_@PrdTag@_upd.dbf'
             FILEO NETO     = '@AsgnNetOut@',
-                EXCLUDE=LW_TPEN_UPD_1, LW_RPEN_UPD_1
+                EXCLUDE=TPENUPD, RPENUPD
 
             PHASE=LINKMERGE
                 _w = 1 / (@AsgnOL@ + 1)
 
                 if (HOT_ZONEID>0 & HOT_CHRGPT>0)
-                    _d = LW_TPEN_UPD_1 - HOT_CHRG{period}
+                    _d = TPENUPD - HOT_CHRG{period}
                     _maxdToll = MAX(_maxdToll, ABS(_d))
                     HOT_CHRG{period} = HOT_CHRG{period} + _w * _d
                 endif
 
-                if (MANFWYID=1-2)
-                    _d = LW_RPEN_UPD_1 - {period}_RAMPPEN
-                    _maxdRamp = MAX(_maxdRamp, ABS(_d))
-                    {period}_RAMPPEN = {period}_RAMPPEN + _w * _d
-                endif
+                ;ramp penalties sit on the ramp links (the managed-motorway logic on MANFWYID mainline
+                ;links writes them by link index), so check every link: unchanged links give _d = 0
+                _d = RPENUPD - {period}_RAMPPEN
+                _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                {period}_RAMPPEN = {period}_RAMPPEN + _w * _d
             ENDPHASE
 
             PHASE=SUMMARY

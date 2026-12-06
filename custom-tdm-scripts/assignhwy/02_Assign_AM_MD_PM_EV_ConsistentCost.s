@@ -463,29 +463,35 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
         RUN PGM=NETWORK  MSG='Final Assign: AM outer loop @AsgnOL@ - extract control-logic HOT tolls and ramp penalties'
             FILEI LINKI[1] = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net'
             FILEO LINKO    = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf',
-                INCLUDE=A, B, LW_TPEN_UPD_1, LW_RPEN_UPD_1
+                INCLUDE=A, B, TPENUPD, RPENUPD
+
+            ;short names: a DBF field name is cut to 11 characters (LW_TPEN_UPD_1 -> LW_TPEN_UPD)
+            PHASE=LINKMERGE
+                TPENUPD = LW_TPEN_UPD_1
+                RPENUPD = LW_RPEN_UPD_1
+            ENDPHASE
         ENDRUN
 
         RUN PGM=NETWORK  MSG='Final Assign: AM outer loop @AsgnOL@ - average into next round HOT tolls and ramp penalties'
             FILEI LINKI[1] = '@AsgnNetIn@'
             FILEI LINKI[2] = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf'
             FILEO NETO     = '@AsgnNetOut@',
-                EXCLUDE=LW_TPEN_UPD_1, LW_RPEN_UPD_1
+                EXCLUDE=TPENUPD, RPENUPD
 
             PHASE=LINKMERGE
                 _w = 1 / (@AsgnOL@ + 1)
 
                 if (HOT_ZONEID>0 & HOT_CHRGPT>0)
-                    _d = LW_TPEN_UPD_1 - HOT_CHRGAM
+                    _d = TPENUPD - HOT_CHRGAM
                     _maxdToll = MAX(_maxdToll, ABS(_d))
                     HOT_CHRGAM = HOT_CHRGAM + _w * _d
                 endif
 
-                if (MANFWYID=1-2)
-                    _d = LW_RPEN_UPD_1 - AM_RAMPPEN
-                    _maxdRamp = MAX(_maxdRamp, ABS(_d))
-                    AM_RAMPPEN = AM_RAMPPEN + _w * _d
-                endif
+                ;ramp penalties sit on the ramp links (the managed-motorway logic on MANFWYID mainline
+                ;links writes them by link index), so check every link: unchanged links give _d = 0
+                _d = RPENUPD - AM_RAMPPEN
+                _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                AM_RAMPPEN = AM_RAMPPEN + _w * _d
             ENDPHASE
 
             PHASE=SUMMARY
@@ -763,29 +769,35 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
         RUN PGM=NETWORK  MSG='Final Assign: MD outer loop @AsgnOL@ - extract control-logic HOT tolls and ramp penalties'
             FILEI LINKI[1] = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net'
             FILEO LINKO    = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf',
-                INCLUDE=A, B, LW_TPEN_UPD_1, LW_RPEN_UPD_1
+                INCLUDE=A, B, TPENUPD, RPENUPD
+
+            ;short names: a DBF field name is cut to 11 characters (LW_TPEN_UPD_1 -> LW_TPEN_UPD)
+            PHASE=LINKMERGE
+                TPENUPD = LW_TPEN_UPD_1
+                RPENUPD = LW_RPEN_UPD_1
+            ENDPHASE
         ENDRUN
 
         RUN PGM=NETWORK  MSG='Final Assign: MD outer loop @AsgnOL@ - average into next round HOT tolls and ramp penalties'
             FILEI LINKI[1] = '@AsgnNetIn@'
             FILEI LINKI[2] = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf'
             FILEO NETO     = '@AsgnNetOut@',
-                EXCLUDE=LW_TPEN_UPD_1, LW_RPEN_UPD_1
+                EXCLUDE=TPENUPD, RPENUPD
 
             PHASE=LINKMERGE
                 _w = 1 / (@AsgnOL@ + 1)
 
                 if (HOT_ZONEID>0 & HOT_CHRGPT>0)
-                    _d = LW_TPEN_UPD_1 - HOT_CHRGMD
+                    _d = TPENUPD - HOT_CHRGMD
                     _maxdToll = MAX(_maxdToll, ABS(_d))
                     HOT_CHRGMD = HOT_CHRGMD + _w * _d
                 endif
 
-                if (MANFWYID=1-2)
-                    _d = LW_RPEN_UPD_1 - MD_RAMPPEN
-                    _maxdRamp = MAX(_maxdRamp, ABS(_d))
-                    MD_RAMPPEN = MD_RAMPPEN + _w * _d
-                endif
+                ;ramp penalties sit on the ramp links (the managed-motorway logic on MANFWYID mainline
+                ;links writes them by link index), so check every link: unchanged links give _d = 0
+                _d = RPENUPD - MD_RAMPPEN
+                _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                MD_RAMPPEN = MD_RAMPPEN + _w * _d
             ENDPHASE
 
             PHASE=SUMMARY
@@ -1062,29 +1074,35 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
         RUN PGM=NETWORK  MSG='Final Assign: PM outer loop @AsgnOL@ - extract control-logic HOT tolls and ramp penalties'
             FILEI LINKI[1] = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net'
             FILEO LINKO    = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf',
-                INCLUDE=A, B, LW_TPEN_UPD_1, LW_RPEN_UPD_1
+                INCLUDE=A, B, TPENUPD, RPENUPD
+
+            ;short names: a DBF field name is cut to 11 characters (LW_TPEN_UPD_1 -> LW_TPEN_UPD)
+            PHASE=LINKMERGE
+                TPENUPD = LW_TPEN_UPD_1
+                RPENUPD = LW_RPEN_UPD_1
+            ENDPHASE
         ENDRUN
 
         RUN PGM=NETWORK  MSG='Final Assign: PM outer loop @AsgnOL@ - average into next round HOT tolls and ramp penalties'
             FILEI LINKI[1] = '@AsgnNetIn@'
             FILEI LINKI[2] = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf'
             FILEO NETO     = '@AsgnNetOut@',
-                EXCLUDE=LW_TPEN_UPD_1, LW_RPEN_UPD_1
+                EXCLUDE=TPENUPD, RPENUPD
 
             PHASE=LINKMERGE
                 _w = 1 / (@AsgnOL@ + 1)
 
                 if (HOT_ZONEID>0 & HOT_CHRGPT>0)
-                    _d = LW_TPEN_UPD_1 - HOT_CHRGPM
+                    _d = TPENUPD - HOT_CHRGPM
                     _maxdToll = MAX(_maxdToll, ABS(_d))
                     HOT_CHRGPM = HOT_CHRGPM + _w * _d
                 endif
 
-                if (MANFWYID=1-2)
-                    _d = LW_RPEN_UPD_1 - PM_RAMPPEN
-                    _maxdRamp = MAX(_maxdRamp, ABS(_d))
-                    PM_RAMPPEN = PM_RAMPPEN + _w * _d
-                endif
+                ;ramp penalties sit on the ramp links (the managed-motorway logic on MANFWYID mainline
+                ;links writes them by link index), so check every link: unchanged links give _d = 0
+                _d = RPENUPD - PM_RAMPPEN
+                _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                PM_RAMPPEN = PM_RAMPPEN + _w * _d
             ENDPHASE
 
             PHASE=SUMMARY
@@ -1363,29 +1381,35 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
         RUN PGM=NETWORK  MSG='Final Assign: EV outer loop @AsgnOL@ - extract control-logic HOT tolls and ramp penalties'
             FILEI LINKI[1] = '@ScenarioDir@\Temp\5_AssignHwy\tmp_@PrdTag@.net'
             FILEO LINKO    = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf',
-                INCLUDE=A, B, LW_TPEN_UPD_1, LW_RPEN_UPD_1
+                INCLUDE=A, B, TPENUPD, RPENUPD
+
+            ;short names: a DBF field name is cut to 11 characters (LW_TPEN_UPD_1 -> LW_TPEN_UPD)
+            PHASE=LINKMERGE
+                TPENUPD = LW_TPEN_UPD_1
+                RPENUPD = LW_RPEN_UPD_1
+            ENDPHASE
         ENDRUN
 
         RUN PGM=NETWORK  MSG='Final Assign: EV outer loop @AsgnOL@ - average into next round HOT tolls and ramp penalties'
             FILEI LINKI[1] = '@AsgnNetIn@'
             FILEI LINKI[2] = '@ScenarioDir@\Temp\5_AssignHwy\OuterLoop_@PrdTag@_upd.dbf'
             FILEO NETO     = '@AsgnNetOut@',
-                EXCLUDE=LW_TPEN_UPD_1, LW_RPEN_UPD_1
+                EXCLUDE=TPENUPD, RPENUPD
 
             PHASE=LINKMERGE
                 _w = 1 / (@AsgnOL@ + 1)
 
                 if (HOT_ZONEID>0 & HOT_CHRGPT>0)
-                    _d = LW_TPEN_UPD_1 - HOT_CHRGEV
+                    _d = TPENUPD - HOT_CHRGEV
                     _maxdToll = MAX(_maxdToll, ABS(_d))
                     HOT_CHRGEV = HOT_CHRGEV + _w * _d
                 endif
 
-                if (MANFWYID=1-2)
-                    _d = LW_RPEN_UPD_1 - EV_RAMPPEN
-                    _maxdRamp = MAX(_maxdRamp, ABS(_d))
-                    EV_RAMPPEN = EV_RAMPPEN + _w * _d
-                endif
+                ;ramp penalties sit on the ramp links (the managed-motorway logic on MANFWYID mainline
+                ;links writes them by link index), so check every link: unchanged links give _d = 0
+                _d = RPENUPD - EV_RAMPPEN
+                _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                EV_RAMPPEN = EV_RAMPPEN + _w * _d
             ENDPHASE
 
             PHASE=SUMMARY
