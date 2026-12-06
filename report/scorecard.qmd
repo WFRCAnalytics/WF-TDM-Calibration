@@ -215,7 +215,9 @@ stageHistory = stage => {
 
 ## Summary
 
-Level 1 validation checks (each check's groups, for the selected run; Level 2 checks are in the per-step sections below) and the air quality conformity requirements of 40 CFR 93.122(b), on one scale: **Good** is a conformity requirement **met**, **Watch** one **partly** met, **Off** one **not yet** met. Each tile counts the two separately. Details: [Validation Headline](#validation-headline) and [Air Quality Conformity](#air-quality-conformity) below.
+**Validation** compares the model's base-year (2023) results with observed data (counts, surveys, ridership, speeds) to show how closely it matches reality. **Conformity** is the federal air quality rule (40 CFR 93.122(b)) on what a travel model must do before its results can be used to estimate regional emissions for the transportation plan.
+
+The tiles count the selected run's Level 1 validation checks (each check's groups; Level 2 checks are in the per-step sections below) and the conformity requirements, on one scale: **Good** is a conformity requirement **met**, **Watch** one **partly** met, **Off** one **not yet** met. Each tile counts the two separately. **Not available** counts Level 1 checks with no results for this run, either because its saved outputs don't include them or because the observed data doesn't exist yet. **Outside the TDM** counts conformity requirements handled outside the travel model, such as the land use and population inputs. Details: [Validation Headline](#validation-headline) and [Air Quality Conformity](#air-quality-conformity) below.
 
 ```{ojs}
 //| echo: false
@@ -264,10 +266,10 @@ scRun.length === 0
 scFlagged = d3.sort(scRunL1.filter(d => d.status === "off" || d.status === "watch"),
   d => d.status === "off" ? 0 : 1, d => d.stage_order, d => d.group_order)
 aqUnmet = d3.sort(scConformity.filter(d => d.status === "not yet" || d.status === "partly"), d => d.status === "not yet" ? 0 : 1)
-htl.html`${aqUnmet.length === 0 ? "" : htl.html`<p><strong>Conformity requirements not fully met:</strong></p>
-<ul class="sc-flagged">${aqUnmet.map(r => htl.html`<li>${aqBadge(r.status)} § 93.122${r.cite}: ${r.need}.${r.needed ? htl.html` <strong>Still needed:</strong> ${r.needed}` : ""}</li>`)}</ul>`}
-${scFlagged.length === 0 ? "" : htl.html`<p><strong>Level 1 validation checks outside tolerance for ${globalCalibRun}:</strong></p>
-<ul class="sc-flagged">${scFlagged.map(d => htl.html`<li>${statusBadge(d.status)} ${d.stage}: ${shortIndicator[d.indicator_key]} · ${rowLabel(d)}: ${fmtScore(d.measure, d.score)}${d.note ? htl.html` <span class="sc-note-inline">(${d.note})</span>` : ""}</li>`)}</ul>`}`
+htl.html`${scFlagged.length === 0 ? "" : htl.html`<p><strong>Level 1 validation checks outside tolerance for ${globalCalibRun}:</strong></p>
+<ul class="sc-flagged">${scFlagged.map(d => htl.html`<li>${statusBadge(d.status)} ${d.stage}: ${shortIndicator[d.indicator_key]} · ${rowLabel(d)}: ${fmtScore(d.measure, d.score)}${d.note ? htl.html` <span class="sc-note-inline">(${d.note})</span>` : ""}</li>`)}</ul>`}
+${aqUnmet.length === 0 ? "" : htl.html`<p><strong>Conformity requirements not fully met for ${globalCalibRun}:</strong></p>
+<ul class="sc-flagged">${aqUnmet.map(r => htl.html`<li>${aqBadge(r.status)} § 93.122${r.cite}: ${r.need}.${r.needed ? htl.html` <strong>Still needed:</strong> ${r.needed}` : ""}</li>`)}</ul>`}`
 ```
 
 ```{ojs}
