@@ -33,3 +33,11 @@ calibFac_ff_spd_Fwy    = 0.95
 ; generation's internal end (IX productions / XI attractions) by zone. Passenger + MD, and HV.
 IXXI_MaxIters     = 1
 IXXI_HV_MaxIters  = 1
+
+; Final highway assignment switches (custom-tdm-scripts/assignhwy/4pd_mainbody_managedlanes_ConsistentCost.block,
+; driver __HailMary_..._NoTAZMetrics_ConsistentAsgn.s). 0 = stock.
+; AsgnGenCost_FinAsgn    = 1: equilibrium step-size COST = volume-weighted generalized path cost (stock: TIME).
+; AsgnFreezeCtrl_FinAsgn = 1: HOT tolls and managed motorway ramp penalties held at their starting
+;                          (feedback-loop) values instead of recalculated every iteration.
+AsgnGenCost_FinAsgn     = 0
+AsgnFreezeCtrl_FinAsgn  = 0
