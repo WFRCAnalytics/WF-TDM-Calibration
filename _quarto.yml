@@ -22,6 +22,8 @@ project:
   # feature service) are both embedded inline in this one file rather than
   # kept as separate files, so no further entries are needed here.
   resources:
+    # WF-TDM, WFRC and MAG logos (navbar + footer)
+    - "assets/logos/**"
     - "report/data/basemap/ugrc-wfrc-lite.json"
     # Per-run data files written on render by report/_validation_scripts.py's
     # write_per_run_json() (one JSON per run per dataset, loaded for the
@@ -51,6 +53,9 @@ website:
   cookie-consent: false
   sidebar:
     style: docked
+    # WFRC and MAG, the two MPOs behind the TDM, side by side
+    logo: assets/logos/wfrc-mag-logos.png
+    logo-alt: "Wasatch Front Regional Council and Mountainland Association of Governments"
     search: false
     contents:
       - index.qmd
@@ -70,7 +75,10 @@ website:
     # keep the header (and its Calibration Run selector) on screen while
     # scrolling -- unpinned, Quarto's headroom.js hides it on scroll-down
     pinned: true
-    logo-alt: "Wasatch Front Regional Council"
+    logo:
+      light: assets/logos/wf-tdm-logo.png
+      dark: assets/logos/wf-tdm-logo-white.png
+    logo-alt: "WF-TDM, the Wasatch Front Travel Demand Model"
     right:
       - text: Follow Us
         menu:

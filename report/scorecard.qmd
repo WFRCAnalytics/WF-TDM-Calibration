@@ -210,6 +210,20 @@ stageHistory = stage => {
 
 ## Summary
 
+### Air Quality Conformity
+
+The travel model requirements of 40 CFR 93.122(b) and how the TDM stands on each; details in [Air Quality Conformity](#air-quality-conformity) below.
+
+```{ojs}
+//| echo: false
+htl.html`<table class="sc-table sc-aq-summary"><tbody>${scConformity.map(r => htl.html`<tr>
+  <td class="sc-nowrap">${aqBadge(r.status)}</td>
+  <td class="sc-nowrap">§ 93.122${r.cite}</td>
+  <td>${r.need}</td></tr>`)}</tbody></table>`
+```
+
+### Validation
+
 ```{ojs}
 //| echo: false
 scCounts = statusOrder.map(s => ({status: s, n: scRun.filter(d => d.status === s).length}))
@@ -224,6 +238,9 @@ scRun.length === 0
   : htl.html`<div class="sc-tiles">
       ${scCounts.filter(c => !["n/a", "not rated"].includes(c.status) || c.n > 0).map(c => htl.html`<div class="sc-tile">
         <div class="sc-tile-n">${c.n}</div><div>${statusBadge(c.status)}</div></div>`)}
+      <div class="sc-tile" title="Level 1 checks with no data for this run: its saved outputs don't include them (listed in the Validation Headline)">
+        <div class="sc-tile-n">${scMissingL1.length}</div>
+        <div><span class="sc-status"><span class="sc-dot" style="background:#ffffff;color:#6b6662;border:1px solid #a9a7a5">–</span>Not available</span></div><div class="sc-muted">Level 1 checks</div></div>
       ${scPrevRun ? htl.html`<div class="sc-tile sc-tile-wide">
         <div>Since ${scPrevRun}:</div>
         <div><span class="sc-trend sc-better">↑ ${scTrendCounts.better} better</span>,
