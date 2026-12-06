@@ -86,12 +86,13 @@ terms = [
 ]
 gen = " +\n".join(f"                        {c} * ({v})" for c, v in terms)
 blk = sub(blk, old, old + f"""
-                ;CUSTOM (AsgnGenCost_FinAsgn=1): step-size COST = volume-weighted (PCE) average of the classes'
+                ;CUSTOM (AsgnGenCostPrd=1, set per period by the 02 script from AsgnGenCost_FinAsgn_<period>):
+                ;step-size COST = volume-weighted (PCE) average of the classes'
                 ;generalized path costs (lw.COST_* in ILOOP), so the line search minimizes what paths are built on.
                 ;Truck speed penalty computed here from TIME (as ADJUST does after equilibrium). lw.RPen/lw.TPen
                 ;are constant within an iteration; with AsgnFreezeCtrl_FinAsgn=1 they are constant throughout.
                 ;0 = stock (COST = TIME).
-                COST = TIME + @AsgnGenCost_FinAsgn@ * ((
+                COST = TIME + @AsgnGenCostPrd@ * ((
 {gen}
                        ) / CmpNumRetNum(V,'=',0,1,V) - TIME)
 """)
@@ -100,8 +101,9 @@ hdr = """;======================================================================
 ;  CUSTOM VARIANT of tdm/2_ModelScripts/5_AssignHwy/block/4pd_mainbody_managedlanes.block
 ;  (pinned TDM copy, tdm_ref calib/C89). Two switches (custom-tdm-scripts/
 ;  CustomGeneralParameters.block), both default 0 = stock behavior:
-;   AsgnGenCost_FinAsgn    = 1: the equilibrium step-size COST is the volume-weighted
-;                            generalized cost the paths are built on, not TIME alone.
+;   AsgnGenCost_FinAsgn_AM/_MD/_PM/_EV = 1: that period's equilibrium step-size COST is
+;                            the volume-weighted generalized cost the paths are built on, not
+;                            TIME alone (the 02 script passes it in as AsgnGenCostPrd).
 ;   AsgnFreezeCtrl_FinAsgn = 1: HOT tolls and managed motorway ramp penalties held at
 ;                            their starting (feedback-loop) values instead of being
 ;                            recalculated from volumes every iteration.
@@ -138,6 +140,7 @@ def outer(period):
 ;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
 ;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
 AsgnNetIn = ScenarioDir + 'Temp\\5_AssignHwy\\StartNetwork4Assignment_tmp.net'
+AsgnGenCostPrd = AsgnGenCost_FinAsgn_{period}   ;step-size cost switch the block reads, for this period
 LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIters_FinAsgn below
 
     if (AsgnOL>AsgnOuterIters_FinAsgn)
@@ -218,10 +221,14 @@ for p in ["AM", "MD", "PM", "EV"]:
     outer(p)
 asg = sub(asg, ";set controls for which block file to read\n", """;CUSTOM: outer loop round (0 outside the outer loop, e.g. the PM 1-hour assignment)
 AsgnOL = 0
+;CUSTOM: step-size cost switch the block reads; each period sets it from AsgnGenCost_FinAsgn_<period>
+;before its assignment (the PM 1-hour assignment uses PM's, set below)
+AsgnGenCostPrd = 0
 
 
 ;set controls for which block file to read
 """)
+asg = sub(asg, "PrdTag = 'PM1hr'\n", "PrdTag = 'PM1hr'\nAsgnGenCostPrd = AsgnGenCost_FinAsgn_PM   ;CUSTOM: PM's step-size cost switch\n")
 wr(OUT / "02_Assign_AM_MD_PM_EV_ConsistentCost.s", """;==============================================================================
 ;  CUSTOM VARIANT of tdm/2_ModelScripts/5_AssignHwy/02_Assign_AM_MD_PM_EV.s (pinned TDM
 ;  copy, tdm_ref calib/C89). Differences:

@@ -39,6 +39,9 @@ ENDRUN
 
 ;CUSTOM: outer loop round (0 outside the outer loop, e.g. the PM 1-hour assignment)
 AsgnOL = 0
+;CUSTOM: step-size cost switch the block reads; each period sets it from AsgnGenCost_FinAsgn_<period>
+;before its assignment (the PM 1-hour assignment uses PM's, set below)
+AsgnGenCostPrd = 0
 
 
 ;set controls for which block file to read
@@ -247,6 +250,7 @@ RelGapCriteria = RGAPCriteria_FinAsgn
 ;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
 ;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
 AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
+AsgnGenCostPrd = AsgnGenCost_FinAsgn_AM   ;step-size cost switch the block reads, for this period
 LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIters_FinAsgn below
 
     if (AsgnOL>AsgnOuterIters_FinAsgn)
@@ -555,6 +559,7 @@ RelGapCriteria = RGAPCriteria_FinAsgn
 ;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
 ;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
 AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
+AsgnGenCostPrd = AsgnGenCost_FinAsgn_MD   ;step-size cost switch the block reads, for this period
 LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIters_FinAsgn below
 
     if (AsgnOL>AsgnOuterIters_FinAsgn)
@@ -862,6 +867,7 @@ RelGapCriteria = RGAPCriteria_FinAsgn
 ;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
 ;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
 AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
+AsgnGenCostPrd = AsgnGenCost_FinAsgn_PM   ;step-size cost switch the block reads, for this period
 LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIters_FinAsgn below
 
     if (AsgnOL>AsgnOuterIters_FinAsgn)
@@ -1169,6 +1175,7 @@ RelGapCriteria = RGAPCriteria_FinAsgn / 10
 ;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
 ;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
 AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
+AsgnGenCostPrd = AsgnGenCost_FinAsgn_EV   ;step-size cost switch the block reads, for this period
 LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIters_FinAsgn below
 
     if (AsgnOL>AsgnOuterIters_FinAsgn)
@@ -1472,6 +1479,7 @@ SubScriptStartTime_PM1hr = currenttime()
 
 ;set period tag
 PrdTag = 'PM1hr'
+AsgnGenCostPrd = AsgnGenCost_FinAsgn_PM   ;CUSTOM: PM's step-size cost switch
 
 ;assignment convergence criteria
 RelGapCriteria = RGAPCriteria_FinAsgn

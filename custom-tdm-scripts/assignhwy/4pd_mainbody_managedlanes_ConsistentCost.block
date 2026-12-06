@@ -2,8 +2,9 @@
 ;  CUSTOM VARIANT of tdm/2_ModelScripts/5_AssignHwy/block/4pd_mainbody_managedlanes.block
 ;  (pinned TDM copy, tdm_ref calib/C89). Two switches (custom-tdm-scripts/
 ;  CustomGeneralParameters.block), both default 0 = stock behavior:
-;   AsgnGenCost_FinAsgn    = 1: the equilibrium step-size COST is the volume-weighted
-;                            generalized cost the paths are built on, not TIME alone.
+;   AsgnGenCost_FinAsgn_AM/_MD/_PM/_EV = 1: that period's equilibrium step-size COST is
+;                            the volume-weighted generalized cost the paths are built on, not
+;                            TIME alone (the 02 script passes it in as AsgnGenCostPrd).
 ;   AsgnFreezeCtrl_FinAsgn = 1: HOT tolls and managed motorway ramp penalties held at
 ;                            their starting (feedback-loop) values instead of being
 ;                            recalculated from volumes every iteration.
@@ -1134,12 +1135,13 @@
                 ;  note: if not specified, cost function defaults to TIME in Cube
                 COST = TIME
 
-                ;CUSTOM (AsgnGenCost_FinAsgn=1): step-size COST = volume-weighted (PCE) average of the classes'
+                ;CUSTOM (AsgnGenCostPrd=1, set per period by the 02 script from AsgnGenCost_FinAsgn_<period>):
+                ;step-size COST = volume-weighted (PCE) average of the classes'
                 ;generalized path costs (lw.COST_* in ILOOP), so the line search minimizes what paths are built on.
                 ;Truck speed penalty computed here from TIME (as ADJUST does after equilibrium). lw.RPen/lw.TPen
                 ;are constant within an iteration; with AsgnFreezeCtrl_FinAsgn=1 they are constant throughout.
                 ;0 = stock (COST = TIME).
-                COST = TIME + @AsgnGenCost_FinAsgn@ * ((
+                COST = TIME + @AsgnGenCostPrd@ * ((
                         (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Wrk@ + lw.RPen * @RampPenWeight@) * (VOL[01] + VOL[02] + VOL[03]) +
                         (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Wrk@ + lw.RPen * @RampPenWeight@ + lw.TPen / @VOT_Toll@) * (VOL[04] + VOL[05]) +
                         (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Per@ + lw.RPen * @RampPenWeight@) * (VOL[06] + VOL[07] + VOL[08] + VOL[11] + VOL[12] + VOL[13] + VOL[16] + VOL[17] + VOL[18] + VOL[21] + VOL[22]) +

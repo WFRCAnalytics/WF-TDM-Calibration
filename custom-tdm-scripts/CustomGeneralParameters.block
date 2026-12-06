@@ -29,14 +29,18 @@ calibFac_ff_spd_Fwy    = 0.95
 
 ; Final highway assignment switches (custom-tdm-scripts/assignhwy/4pd_mainbody_managedlanes_ConsistentCost.block,
 ; driver __HailMary_..._NoTAZMetrics_ConsistentAsgn.s). 0 = stock.
-; AsgnGenCost_FinAsgn    = 1: equilibrium step-size COST = volume-weighted generalized path cost (stock: TIME).
+; AsgnGenCost_FinAsgn_<period> = 1: that period's equilibrium step-size COST = volume-weighted
+;                          generalized path cost (stock: TIME). PM's also applies to the PM 1-hour run.
 ; AsgnFreezeCtrl_FinAsgn = 1: HOT tolls and managed motorway ramp penalties held at their starting
 ;                          (feedback-loop) values instead of recalculated every iteration.
-AsgnGenCost_FinAsgn     = 0
+AsgnGenCost_FinAsgn_AM  = 0
+AsgnGenCost_FinAsgn_MD  = 0
+AsgnGenCost_FinAsgn_PM  = 0
+AsgnGenCost_FinAsgn_EV  = 0
 AsgnFreezeCtrl_FinAsgn  = 0
 ; Outer loop around each period's final assignment (custom-tdm-scripts/assignhwy/02_Assign_AM_MD_PM_EV_ConsistentCost.s):
 ; rounds of equilibrium with HOT tolls / ramp penalties fixed, updated between rounds from the converged volumes
-; (averaged 1/(round+1)) until they change by no more than the tolerances. 1 = single assignment (stock).
+; (averaged, weight 1/round) until they change by no more than the tolerances. 1 = single assignment (stock).
 AsgnOuterIters_FinAsgn    = 1
 AsgnOuterTolToll_FinAsgn  = 5      ; cents (the HOT toll rounding increment)
 AsgnOuterTolRamp_FinAsgn  = 0.1    ; minutes (the ramp penalty rounding)
