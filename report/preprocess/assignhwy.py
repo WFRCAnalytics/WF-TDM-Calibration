@@ -820,3 +820,21 @@ def load_asgn_rounds(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.D
     df = df.drop_duplicates(["period", "round", "iter"], keep="last")
     return df.sort_values(["period", "round", "iter"])[ASGN_ROUND_COLS].reset_index(drop=True)
 
+
+# ---- HOT tolls the final assignment applied ---------------------------------
+HOT_TOLLS_FILE = "_HOT_Tolls - Final Assign.csv"
+HOT_TOLLS_COLS = ["period", "A", "B", "HOT_ZONEID", "input_toll", "applied_toll"]
+
+
+def load_hot_tolls(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.DataFrame:
+    """HOT charge links' tolls (cents) by period: input_toll is the network's
+    HOT_CHRG<period> (set between feedback loops from corridor speeds),
+    applied_toll what the final assignment ended up charging (lw.TPen on the
+    period's loaded network) -- exported by src/tdmcalib/hot_tolls.py. Empty
+    for runs without the export (Temp/ networks gone, or before it existed)."""
+    path = Path(outputs_dir) / HOT_TOLLS_FILE
+    if not path.is_file():
+        return pd.DataFrame(columns=HOT_TOLLS_COLS)
+    df = pd.read_csv(path)
+    return df[HOT_TOLLS_COLS].reset_index(drop=True)
+

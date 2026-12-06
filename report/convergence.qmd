@@ -137,7 +137,7 @@ fbFinal.length === 0 ? md`*No run has feedback loop convergence captured yet.*` 
 
 ### Feedback-Loop Assignments
 
-The equilibrium highway assignment inside each pass, for each period. These volumes only produce the congested times for the next pass; the reported volumes come from the final assignment below. The model tightens the relative gap target as the passes go: 0.01 for passes 1 and 2, 0.001 for pass 3, and 0.0001 from pass 4 on (EV one-tenth of each). Like the final assignment, a period stops at its target or when the step size has been 0 for three iterations. HOT tolls and ramp penalties update every iteration here, with no outer loop.
+The equilibrium highway assignment inside each pass, for each period. These volumes only produce the congested times for the next pass; the reported volumes come from the final assignment below. The model tightens the relative gap target as the passes go: 0.01 for passes 1 and 2, 0.001 for pass 3, and 0.0001 from pass 4 on (EV one-tenth of each). Like the final assignment, a period stops at its target or when the step size has been 0 for three iterations. HOT lanes are not used in these distribution-step assignments, by design: mode choice hasn't run yet, so who is carpooling isn't known, and the model instead adds some capacity to the mainline lanes. Tollways keep their per-mile toll, and managed-motorway ramp penalties update every iteration. HOT lanes and their tolls come into play in mode choice and the final assignment.
 
 ```{ojs}
 faAll = rowsOf(fbAsgn)
@@ -501,7 +501,7 @@ An ✕ marks a period that ended above its target.
 
 ## Final Assignment Outer Loop
 
-The final assignment updates HOT lane tolls and managed-motorway ramp penalties from the volumes as it iterates. With those prices changing every iteration, the equilibrium keeps moving and the step size can collapse to 0 before the gap target is reached. From C96, the final assignment runs in rounds for each period instead (`custom-tdm-scripts/assignhwy/`). Within a round the tolls and ramp penalties are held fixed, so the assignment can converge. Between rounds, the tolls and penalties that round's volumes call for are averaged into the ones used next (method of successive averages). A period stops when the largest change is under 5 cents and 0.1 minutes (`AsgnOuterTolToll_FinAsgn`, `AsgnOuterTolRamp_FinAsgn`), or at `AsgnOuterIters_FinAsgn` rounds. Each period has its own loop; periods don't affect each other in the final assignment. In the base year no links are managed motorways, so only the HOT tolls move.
+The final assignment updates HOT lane tolls and managed-motorway ramp penalties from the volumes as it iterates. With those prices changing every iteration, the equilibrium keeps moving and the step size can collapse to 0 before the gap target is reached. From C96, the final assignment runs in rounds for each period instead (`custom-tdm-scripts/assignhwy/`). Within a round the tolls and ramp penalties are held fixed, so the assignment can converge. Between rounds, the tolls and penalties that round's volumes call for are averaged into the ones used next (method of successive averages). A period stops when the largest change is under 5 cents and 0.1 minutes (`AsgnOuterTolToll_FinAsgn`, `AsgnOuterTolRamp_FinAsgn`), or at `AsgnOuterIters_FinAsgn` rounds. Each period has its own loop; periods don't affect each other in the final assignment. In the base year no links are managed motorways, so only the HOT tolls move. The stock toll calculation puts every HOT toll at the $2.00 maximum (see [Final HOT Lane Tolls](4-assignhwy.qmd#final-hot-lane-tolls)), so in C96 round 1 moved each toll from its input value to $2.00 and round 2 had nothing left to change.
 
 ```{ojs}
 olRun = rowsOf(asgnOuter).filter(d => d.calib_run === globalCalibRun)
@@ -525,7 +525,7 @@ olRun.length === 0 ? html`` : Plot.plot({
   width: 950, height: 280, marginLeft: 60, marginTop: 30, marginRight: 50,
   style: plotStyle,
   x: { label: "Outer-loop round", tickFormat: "d", ticks: d3.max(olRun, d => d.round) },
-  y: { label: "Largest HOT toll change (cents)", grid: true, zero: true },
+  y: { label: "Largest change in a HOT toll from the previous round (cents)", grid: true, zero: true },
   color: { ...periodColor, legend: true },
   marks: [
     Plot.ruleY([5], {stroke: themeNeutral, strokeDasharray: "4,3"}),

@@ -93,9 +93,9 @@ What the fixed calculation would charge at C94's final volumes (an estimate from
 
 The input toll comes from a separate step between feedback loops (`2_EstimateHOTspeedtoll.s`), which prices each corridor from its congested speed. The fixed final-assignment tolls land in the same range as those input tolls, while the stock ones sit at the cap.
 
-## HOT lanes in the feedback loop are free by design
+## HOT lanes are not used in the feedback loop, by design
 
-The distribution feedback loop's highway assignments charge no HOT toll, on purpose. Mode choice has not run yet at that point, so the model does not know which trips are carpools that use HOT lanes free and which are drive-alone trips that would pay. The TDM accounts for that with added capacity on the freeway mainline lanes instead. Tollways keep their per-mile toll, and ramp penalties still update.
+The distribution feedback loop's highway assignments do not use HOT lanes at all, on purpose. Mode choice has not run yet at that point, so the model does not know which trips are carpools and which are drive-alone trips that would pay a toll. The TDM accounts for the HOT lanes with added capacity on the freeway mainline lanes instead. Tollways keep their per-mile toll, and ramp penalties still update.
 
 After the feedback loop, mode choice's auto skims price HOT lanes at the network's input tolls (`03_Skim_auto.s` reads `HOT_CHRG<period>`), and the final assignment applies its own calculated toll (problem 3).
 

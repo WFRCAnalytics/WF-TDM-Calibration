@@ -23,6 +23,12 @@ project:
   # kept as separate files, so no further entries are needed here.
   resources:
     - "report/data/basemap/ugrc-wfrc-lite.json"
+    # Per-run data files written on render by report/_validation_scripts.py's
+    # write_per_run_json() (one JSON per run per dataset, loaded for the
+    # selected run only, so pages don't embed every run's rows).
+    - "report/data/perrun/**"
+    # Run-independent geometry written on render by write_static_geojson().
+    - "report/data/static/**"
 
 # wfrc-brand's _extension.yml only auto-contributes HTML/Typst/DOCX format
 # options (theme, fonts, toc, layout) -- footer/navbar/social defaults live in

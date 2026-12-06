@@ -199,6 +199,58 @@ def load_cached_per_run(repo_root: Path, name: str):
     return pd.concat(frames, ignore_index=True)
 
 
+PER_RUN_DATA_DIR = "data/perrun"  # relative to report/; served at docs/report/data/perrun/
+
+
+def write_per_run_json(repo_root: Path, page: str, name: str, df) -> None:
+    """Write one JSON file per calibration run instead of embedding every run's
+    rows in the page with ojs_define (which made 4-assignhwy.html >100 MB).
+    report/data/perrun/{page}/{name}/{calib_run}.json holds that run's rows,
+    column-oriented like ojs_define ({column: [values]}, NaN as null), so OJS
+    loads only the selected run's file: see loadPerRun in the page. Old files
+    for runs no longer in df are removed. The folder is gitignored (built on
+    render) and copied into docs/ via _quarto.yml's resources."""
+    import pandas as pd
+
+    out = repo_root / "report" / PER_RUN_DATA_DIR / page / name
+    out.mkdir(parents=True, exist_ok=True)
+    keep = set()
+    for calib_run, g in df.groupby("calib_run", sort=False):
+        g = g.reset_index(drop=True)
+        cols = {}
+        for c in g.columns:
+            s = g[c]
+            if pd.api.types.is_datetime64_any_dtype(s):
+                s = s.astype(str)
+            elif pd.api.types.is_float_dtype(s):
+                s = s.where(np.isfinite(s))  # inf -> null, as JSON has no inf
+            s = s.astype(object).where(s.notna(), None)
+            cols[str(c)] = [v.item() if hasattr(v, "item") else v for v in s.tolist()]
+        path = out / f"{calib_run}.json"
+        path.write_text(json.dumps(cols, allow_nan=False, separators=(",", ":"), default=str), encoding="utf8")
+        keep.add(path.name)
+    for f in out.glob("*.json"):
+        if f.name not in keep:
+            f.unlink()
+
+
+STATIC_DATA_DIR = "data/static"  # relative to report/; served at docs/report/data/static/
+
+
+def write_static_geojson(repo_root: Path, page: str, name: str, gdf, decimals: int = 5) -> None:
+    """Write run-independent geometry once to report/data/static/{page}/{name}.json
+    (GeoJSON, EPSG:4326, coordinates rounded to `decimals` places, ~1 m at 5) for
+    the page to fetch, instead of embedding it with ojs_define. Gitignored like
+    data/perrun/; copied into docs/ via _quarto.yml's resources."""
+    import shapely
+
+    out = repo_root / "report" / STATIC_DATA_DIR / page / f"{name}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    g = gdf.to_crs(epsg=4326).copy()
+    g["geometry"] = shapely.set_precision(g.geometry.values, 10 ** -decimals)
+    out.write_text(g.to_json(drop_id=True), encoding="utf8")
+
+
 def load_cached_global(repo_root: Path, name: str):
     """Like load_cached_per_run(), but for a calib_run-INdependent cache
     built once (runs/_global/cache/{name}.parquet, written by

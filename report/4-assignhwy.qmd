@@ -359,9 +359,25 @@ stations_export = gdf_stn_out.__geo_interface__
 
 # 4. Define OJS Variables
 # These variables will be available in the OJS runtime
-ojs_define(
-    data_py=dash_data_export, segments_py=segments_export, stations_py=stations_export
-)
+# The per-run rows go to one file per run (report/data/perrun/assign/), loaded in OJS for
+# the selected run only, rather than every run embedded in the page.
+vs.write_per_run_json(repo_root, "assign", "dash", dash_data_export)
+ojs_define(segments_py=segments_export, stations_py=stations_export)
+```
+
+```{ojs}
+//| echo: false
+// Per-run data: the Python cells write each run's rows to
+// report/data/perrun/assign/<name>/<run>.json (vs.write_per_run_json) instead of embedding
+// every run in the page, and this loads the selected run's file. A run with no file (no
+// data for that dataset) gives no rows.
+loadPerRun = (name, run) =>
+  d3.json(`data/perrun/assign/${name}/${run}.json`).then(transpose).catch(() => [])
+volDiffStatsRun = loadPerRun("vol_diff_stats", globalCalibRun)
+hotTrafficRun = loadPerRun("hot_traffic", globalCalibRun)
+// static (same for every run): segment geometry for the volume difference map
+volDiffGeom = d3.json("data/static/assign/vol_diff_geom.json")
+timeRun = loadPerRun("time", globalCalibRun)
 ```
 
 ```{ojs}
@@ -372,9 +388,8 @@ ojs_define(
 import { aq, op } from '@uwdata/arquero'
 import { Plot } from '@observablehq/plot'
 
-// 2. LOAD DATA
-// Use transpose() to convert the column-oriented Python data to row-oriented objects
-data_raw = transpose(data_py)
+// 2. LOAD DATA: the selected run's rows only (loadPerRun, below)
+data_raw = loadPerRun("dash", globalCalibRun)
 
 // 3. DASHBOARD CONTROLS (calibration run is the shared globalCalibRun
 // selector -- see _calib_run_selector.qmd -- not part of this form)
@@ -1253,11 +1268,11 @@ ccs_year_overrides_export = pd.read_csv(
 # static/shared values (see this file's own module docstring).
 CCS_DEFAULT_YEAR = 2023
 
+vs.write_per_run_json(repo_root, "assign", "ccs_model_vol", ccs_model_vol_export)
+vs.write_per_run_json(repo_root, "assign", "sfac_cfac", sfac_cfac_export)
 ojs_define(
     ccs_base_py=ccs_base_export,
-    ccs_model_vol_py=ccs_model_vol_export,
     daily_stations_py=daily_stations_export,
-    sfac_cfac_py=sfac_cfac_export,
     ccs_year_overrides_py=ccs_year_overrides_export,
     ccs_default_year_py=CCS_DEFAULT_YEAR,
     parallel_corridors_py=parallel_corridors_export,
@@ -1280,9 +1295,12 @@ ojs_define(
 // whichever run is selected. A SEGID with no row for that run (e.g. just
 // outside its core-county reporting area) has no match here, i.e.
 // HAS_MODEL_DATA = false.
+ccsModelVolRun = loadPerRun("ccs_model_vol", globalCalibRun)
+sfacCfacRun = loadPerRun("sfac_cfac", globalCalibRun)
+
 daily_data = {
   const modelBySegid = new Map(
-    transpose(ccs_model_vol_py)
+    ccsModelVolRun
       .filter(d => d.calib_run === globalCalibRun)
       .map(d => [d.SEGID, d])
   );
@@ -1367,7 +1385,7 @@ parallelCorridors = Array.from(
 // merged in server-side (see report/preprocess/assignhwy.py's
 // load_sfac_cfac()).
 sfacCfacBySegid = {
-  const rows = transpose(sfac_cfac_py).filter(
+  const rows = sfacCfacRun.filter(
     d => d.SEGID && d.SEGID !== "nan" && d.calib_run === globalCalibRun
   );
   const bySegid = d3.group(rows, d => d.SEGID);
@@ -2705,11 +2723,10 @@ vol_diff_stats_export = pd.merge(
     how="left",
 )
 
-# 5. Pass to OJS
-ojs_define(
-    vol_diff_geom_py=gdf_vol_diff_geom.__geo_interface__,
-    vol_diff_stats_py=vol_diff_stats_export,
-)
+# 5. Pass to OJS: the geometry (the same for every run) as one static GeoJSON file the map
+#    fetches, coordinates rounded to ~1 m, rather than embedded in the page
+vs.write_static_geojson(repo_root, "assign", "vol_diff_geom", gdf_vol_diff_geom)
+vs.write_per_run_json(repo_root, "assign", "vol_diff_stats", vol_diff_stats_export)
 ```
 
 ```{python}
@@ -3133,16 +3150,16 @@ html`<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/mapl
     return colors[bins.length];
   };
 
-  // GeoJSON Layer -- vol_diff_geom_py is static segment geometry (same
+  // GeoJSON Layer -- volDiffGeom is static segment geometry (same
   // master network every run, exported once), joined here to the selected
   // run's numeric diffs (vol_diff_stats_py) by SEGID, rather than drawing
   // from a geometry+stats merge pre-duplicated per calib_run (see the
   // Python cell that builds these for why).
-  const statsForRun = transpose(vol_diff_stats_py).filter(d => d.calib_run === globalCalibRun);
+  const statsForRun = volDiffStatsRun.filter(d => d.calib_run === globalCalibRun);
   const statsMap = new Map(statsForRun.map(d => [String(d.SEGID), d]));
 
-  const runFeatures = (vol_diff_geom_py && vol_diff_geom_py.features)
-    ? vol_diff_geom_py.features
+  const runFeatures = (volDiffGeom && volDiffGeom.features)
+    ? volDiffGeom.features
         .filter(f => statsMap.has(String(f.properties.SEGID)))
         .map(f => ({
           ...f,
@@ -4243,8 +4260,8 @@ gdf_stn_hot = gdf_ccs_locations.merge(
 stations_export_hot = gdf_stn_hot.__geo_interface__
 
 # 4. Define OJS Variables
+vs.write_per_run_json(repo_root, "assign", "hot_traffic", df_clean)
 ojs_define(
-    traffic_data = df_clean,
     segments_geo_hot = segments_export_hot,
     stations_geo_hot = stations_export_hot  # <--- Exporting the stations!
 )
@@ -4296,7 +4313,7 @@ viewof plot_type = Inputs.radio(
 // ---------------------------------------------------------
 plot_data = {
   // Quarto passes data as columns; `transpose` converts it to standard row objects
-  const raw_data = transpose(traffic_data);
+  const raw_data = hotTrafficRun;
 
   // 1. Filter the data based on dropdowns
   const filtered = raw_data.filter(d =>
@@ -4449,7 +4466,7 @@ Plot.plot({
 //| label: map-rendering
 map_display2 = {
   // 1. RE-AGGREGATE DATA FOR MAP
-  const raw = transpose(traffic_data);
+  const raw = hotTrafficRun;
   const filtered = raw.filter(d => d.calib_run === globalCalibRun && d.Period === selected_period && d.DIRECTION === selected_direction);
 
   const map_stats = new Map();
@@ -4662,6 +4679,64 @@ map_display2 = {
 
 :::
 
+### Final HOT Lane Tolls
+
+The toll on each HOT zone at the end of the final assignment, by period, next to the input toll the network carried into it. The input toll is set between feedback loops from each corridor's congested speed (`2_EstimateHOTspeedtoll.s`). The final assignment then recalculates the toll from HOT lane volume every iteration and charges that one. The applied toll is read from each period's loaded network (`Temp/5_AssignHwy/tmp_<period>.net`), so runs whose model folder no longer has those networks don't have it.
+
+```{python}
+# See report/preprocess/assignhwy.py's load_hot_tolls() and src/tdmcalib/hot_tolls.py.
+hot_tolls = vs.load_cached_per_run(repo_root, "hot_tolls")
+hot_tolls_zone = (
+    hot_tolls.groupby(["calib_run", "period", "HOT_ZONEID"], as_index=False)
+    .agg(input_toll=("input_toll", "median"), applied_toll=("applied_toll", "median"),
+         links=("A", "size"))
+)
+ojs_define(hot_tolls_zone_py=hot_tolls_zone)
+```
+
+```{ojs}
+//| echo: false
+hotTollRows = transpose(hot_tolls_zone_py).filter(d => d.calib_run === globalCalibRun)
+hotTollPeriods = ["AM", "MD", "PM", "EV"]
+hotTollFmt = v => v == null ? "" : `$${(v / 100).toFixed(2)}`
+
+hotTollSummary = hotTollPeriods.map(p => {
+  const rows = hotTollRows.filter(d => d.period === p)
+  const at = rows.map(d => d.applied_toll), it = rows.map(d => d.input_toll)
+  return {period: p, zones: rows.length,
+          appliedMin: d3.min(at), appliedMax: d3.max(at), appliedMed: d3.median(at),
+          inputMin: d3.min(it), inputMax: d3.max(it), inputMed: d3.median(it),
+          atMax: rows.filter(d => d.applied_toll >= 200).length}
+})
+
+{
+  if (!hotTollRows.length) {
+    return html`<p><em>${globalCalibRun}: the applied HOT tolls weren't exported for this run.</em></p>`
+  }
+  const range = (lo, med, hi) => lo === hi ? hotTollFmt(lo) : `${hotTollFmt(lo)}–${hotTollFmt(hi)} (median ${hotTollFmt(med)})`
+  const zones = [...new Set(hotTollRows.map(d => d.HOT_ZONEID))].sort((a, b) => a - b)
+  const cell = (z, p) => {
+    const r = hotTollRows.find(d => d.HOT_ZONEID === z && d.period === p)
+    return r ? html`<td style="text-align:right;">${hotTollFmt(r.applied_toll)} <span style="color:#666;">(${hotTollFmt(r.input_toll)})</span></td>` : html`<td></td>`
+  }
+  return html`
+    <h5 style="margin-top:0.5rem;">${globalCalibRun}: tolls by period</h5>
+    <table class="table table-sm" style="width:auto;">
+      <thead><tr><th>Period</th><th>HOT zones</th><th>Applied toll</th><th>Input toll</th><th>Zones at the $2.00 maximum</th></tr></thead>
+      <tbody>${hotTollSummary.map(s => html`<tr>
+        <td>${s.period}</td><td style="text-align:right;">${s.zones}</td>
+        <td>${s.zones ? range(s.appliedMin, s.appliedMed, s.appliedMax) : ""}</td>
+        <td>${s.zones ? range(s.inputMin, s.inputMed, s.inputMax) : ""}</td>
+        <td style="text-align:right;">${s.zones ? `${s.atMax} of ${s.zones}` : ""}</td></tr>`)}</tbody>
+    </table>
+    <h5 style="margin-top:1rem;">${globalCalibRun}: applied toll by HOT zone (input toll in parentheses)</h5>
+    <table class="table table-sm" style="width:auto;">
+      <thead><tr><th>HOT zone</th>${hotTollPeriods.map(p => html`<th style="text-align:right;">${p}</th>`)}</tr></thead>
+      <tbody>${zones.map(z => html`<tr><td>${z}</td>${hotTollPeriods.map(p => cell(z, p))}</tr>`)}</tbody>
+    </table>`
+}
+```
+
 
 ## Average Travel Time
 
@@ -4704,7 +4779,7 @@ unique_counties = ['Region'] + sorted([c for c in dfTme['O_CO_NAME'].unique() if
 ```
 
 ```{python}
-ojs_define(time = dfTme)
+vs.write_per_run_json(repo_root, "assign", "time", dfTme)
 ojs_define(county_opts = unique_counties)
 ```
 
@@ -4723,7 +4798,7 @@ viewof vPeriod = Inputs.select(new Map([
 viewof vGeography = Inputs.select(county_opts, {value: 'Region', label: 'Geography:'})
 
 // 2. Data Processing & Error Calculation
-timeT = transpose(time).map(d => ({
+timeT = timeRun.map(d => ({
     ...d,
     tmeErrorPct: d.tmeObs > 0 ? (d.tmeMod - d.tmeObs) / d.tmeObs : 0
 })).filter(d => d.tmeObs > 0);
