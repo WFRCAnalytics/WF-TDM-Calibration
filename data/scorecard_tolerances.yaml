@@ -26,6 +26,10 @@
 #             "calibration check": its observed data were used to adjust the
 #             model (the Google speeds included -- they informed the freeway and
 #             express speed factors). No independent validation exists yet.
+#   step / output / compared_with / meaning
+#             plain-language description shown under Trend by Check's dropdown
+#             for the selected check: the model step and output it reads, what
+#             it is compared with, and what a change means
 #   min_n     smallest group that gets a status (Practice Guide 3.2 rule 3);
 #             smaller groups show their value marked "n too small"
 #   not_rated groups (or periods) whose target data aren't trusted: value shown,
@@ -46,6 +50,10 @@
 
 # ---- Households and auto ownership ---------------------------------------
 households_by_vehicles:          # region share by vehicles owned vs ACS 2023
+  step: "Household Disaggregation & Auto Ownership"
+  output: "Households by vehicles owned (0, 1, 2, 3+), region"
+  compared_with: "ACS 2023"
+  meaning: "Whether the auto ownership model gives the right mix of households by vehicles owned. Errors here carry into trip generation and mode choice."
   measure: share_pts
   good: 2
   watch: 5
@@ -54,6 +62,10 @@ households_by_vehicles:          # region share by vehicles owned vs ACS 2023
   source: WFRC judgment
 
 households_by_vehicles_county:   # each county's share by vehicles owned vs ACS 2023
+  step: "Household Disaggregation & Auto Ownership"
+  output: "Households by vehicles owned, by county"
+  compared_with: "ACS 2023"
+  meaning: "The same mix by county, which shows geographic bias (for example, density or land-use effects) that the region total can hide."
   measure: share_pts
   good: 3
   watch: 5
@@ -63,6 +75,10 @@ households_by_vehicles_county:   # each county's share by vehicles owned vs ACS 
 
 # ---- Trip generation -----------------------------------------------------
 trip_rates:                      # trips per household by purpose vs HTS 2023
+  step: "Trip Generation"
+  output: "Trip productions per household, by purpose, region"
+  compared_with: "HTS 2023"
+  meaning: "Whether each purpose produces the right number of trips. A rate that is too high means too much travel for that purpose in every step after it."
   measure: pct_diff
   good: 0.10
   watch: 0.15
@@ -73,6 +89,10 @@ trip_rates:                      # trips per household by purpose vs HTS 2023
     All: {good: 0.05, watch: 0.10}
 
 trip_rates_county:               # each county's trips per household, all purposes, vs HTS 2023
+  step: "Trip Generation"
+  output: "Trip productions per household, all purposes, by county"
+  compared_with: "HTS 2023"
+  meaning: "Geographic bias in trip production. Counties with few survey households (Box Elder) are too small to rate, so their swings are noise."
   measure: pct_diff
   good: 0.10
   watch: 0.15
@@ -83,6 +103,10 @@ trip_rates_county:               # each county's trips per household, all purpos
 
 # ---- Trip distribution ---------------------------------------------------
 avg_trip_length:
+  step: "Trip Distribution"
+  output: "Average trip length (miles), by purpose, final feedback iteration"
+  compared_with: "Distribution trip-length target"
+  meaning: "Whether trips are the right length. Too long inflates VMT; too short keeps trips local and pushes more of them intrazonal."
   measure: pct_diff
   good: 0.05
   watch: 0.10
@@ -91,6 +115,10 @@ avg_trip_length:
   source: "FHWA 2010 6.2.4 (within 5%); watch: WFRC judgment"
 
 tlf_coincidence:                 # trip-length frequency coincidence ratio vs HTS 2023
+  step: "Trip Distribution"
+  output: "Trip-length frequency distribution (distance), by purpose"
+  compared_with: "Distribution trip-length target"
+  meaning: "How closely the whole spread of trip lengths overlaps the target (1.0 = identical), not just the average. A run can match the average and still miss the shape."
   measure: value_min
   good: 0.70
   watch: 0.60
@@ -99,6 +127,10 @@ tlf_coincidence:                 # trip-length frequency coincidence ratio vs HT
   source: "FHWA 2010 6.2.4 (at least 70%); watch: WFRC judgment"
 
 intrazonal_share:                # percent of trips intrazonal vs HTS 2023
+  step: "Trip Distribution"
+  output: "Share of trips that start and end in the same zone, by purpose"
+  compared_with: "HTS 2023"
+  meaning: "Intrazonal trips never load on the network, so a share that is too high leaves highway volumes and VMT low."
   measure: share_pts
   good: 3
   watch: 5
@@ -109,6 +141,10 @@ intrazonal_share:                # percent of trips intrazonal vs HTS 2023
 
 # ---- Mode choice and transit ---------------------------------------------
 mode_share_purpose:              # region mode share by purpose (daily) vs HTS 2023 + OBS 2024
+  step: "Mode Choice"
+  output: "Daily mode shares, by purpose"
+  compared_with: "HTS 2023 + transit On-Board Survey 2024"
+  meaning: "Whether each purpose splits correctly among driving alone, carpooling, transit and walking or biking. The calibrated mode choice constants should hold this close."
   measure: share_pts
   good: 2
   watch: 4
@@ -120,6 +156,10 @@ mode_share_purpose:              # region mode share by purpose (daily) vs HTS 2
     Non-Motorized: {good: 0.5, watch: 1}
 
 mode_share:                      # region mode share by period
+  step: "Mode Choice"
+  output: "Mode shares, by period"
+  compared_with: "HTS 2023 + transit On-Board Survey 2024"
+  meaning: "The same split by time of day, which shows whether peak and off-peak transit and carpool shares are both right."
   measure: share_pts
   good: 2
   watch: 4
@@ -131,6 +171,10 @@ mode_share:                      # region mode share by period
     Non-Motorized: {good: 0.5, watch: 1}
 
 transit_trips_boardings:         # linked trips and boardings by mode vs OBS 2024
+  step: "Mode Choice and Transit Assignment"
+  output: "Linked transit trips and boardings, by transit mode"
+  compared_with: "Transit On-Board Survey 2024"
+  meaning: "Whether transit demand and route loading match observed ridership. Trips can match while boardings miss, which points to transfers or path choice."
   measure: pct_diff
   good: 0.10
   watch: 0.20
@@ -143,6 +187,10 @@ transit_trips_boardings:         # linked trips and boardings by mode vs OBS 202
     "Boardings: Express Bus": {good: 0.15, watch: 0.25}
 
 fb_convergence:                  # feedback loop, final iteration: trip-table cells + daily links converged
+  step: "Trip Distribution (feedback loop)"
+  output: "Final feedback iteration: share of trip-table cells and of daily link volumes that stopped changing"
+  compared_with: "The TDM's own stopping test (95%)"
+  meaning: "Whether congested times and trip tables have settled. Low values mean results depend on when the loop stopped, not on the inputs."
   measure: value_min
   good: 0.95
   watch: 0.90
@@ -152,6 +200,10 @@ fb_convergence:                  # feedback loop, final iteration: trip-table ce
 
 # ---- Highway assignment --------------------------------------------------
 vmt:                             # VMT by county + Region vs HPMS (local roads excluded: HPMS has no local target)
+  step: "Final Highway Assignment"
+  output: "VMT by county and region, all vehicles, local roads excluded (AADT basis)"
+  compared_with: "HPMS"
+  meaning: "The overall amount of driving. It reflects trip rates, trip lengths and mode shares together, so a change here usually traces back to one of those."
   measure: pct_diff
   good: 0.10
   watch: 0.15
@@ -162,6 +214,10 @@ vmt:                             # VMT by county + Region vs HPMS (local roads e
     Region: {good: 0.02, watch: 0.05, source: "FDOT areawide VMT (+/-2% preferable, 5% acceptable); FHWA 1997 within 5%"}
 
 vmt_ftclass:                     # Region VMT, freeway / non-freeway vs HPMS (40 CFR 93.122(b)(3))
+  step: "Final Highway Assignment"
+  output: "Region VMT, freeway and non-freeway, local roads excluded"
+  compared_with: "HPMS"
+  meaning: "Whether travel is on the right kind of road. Freeway high and arterial low suggests freeway speeds or capacities are too attractive."
   measure: pct_diff
   good: 0.10
   watch: 0.15
@@ -173,6 +229,10 @@ vmt_ftclass:                     # Region VMT, freeway / non-freeway vs HPMS (40
     All except local: {good: 0.02, watch: 0.05, source: "FDOT areawide VMT (+/-2% / 5%)"}
 
 ccs_volume_period:               # CCS volume by period + peak / off-peak (40 CFR 93.122(b)(1)(i))
+  step: "Final Highway Assignment"
+  output: "Count-station volume, by period and peak / off-peak"
+  compared_with: "2023 continuous count stations"
+  meaning: "Whether each period carries the right volume, which tests the time-of-day split as well as the assignment."
   measure: pct_diff
   good: 0.10
   watch: 0.15
@@ -185,6 +245,10 @@ ccs_volume_period:               # CCS volume by period + peak / off-peak (40 CF
     Off-peak (MD + EV): {good: 0.05, watch: 0.10, source: "WFRC judgment (no published period criterion)"}
 
 ccs_pct_rmse_period:             # CCS %RMSE by period + peak / off-peak, per segment
+  step: "Final Highway Assignment"
+  output: "Count-station %RMSE, by period, per segment"
+  compared_with: "2023 continuous count stations"
+  meaning: "Link-by-link accuracy in each period: whether individual roads are right, not just the totals."
   measure: value
   good: 0.35
   watch: 0.45
@@ -194,6 +258,10 @@ ccs_pct_rmse_period:             # CCS %RMSE by period + peak / off-peak, per se
   source: "FDOT areawide daily %RMSE (35% / 45%) applied to each period"
 
 ccs_volume_class:                # CCS daily volume by functional class + all stations
+  step: "Final Highway Assignment"
+  output: "Count-station daily volume, by functional class"
+  compared_with: "2023 continuous count stations"
+  meaning: "Volume bias by type of road, for example collectors over- or under-loaded. Classes with few stations are too small to rate."
   measure: pct_diff
   good: 0.10
   watch: 0.15
@@ -208,6 +276,10 @@ ccs_volume_class:                # CCS daily volume by functional class + all st
     Collector: {good: 0.20, watch: 0.25, source: "FDOT collectors (+/-20% / 25%)"}
 
 ccs_pct_rmse_band:               # CCS daily %RMSE by observed volume band + all stations
+  step: "Final Highway Assignment"
+  output: "Count-station daily %RMSE, by observed volume band"
+  compared_with: "2023 continuous count stations"
+  meaning: "Link-level scatter by road size. Low-volume roads naturally run a higher %RMSE, so each band has its own limits."
   measure: value
   good: 0.35
   watch: 0.45
@@ -223,6 +295,10 @@ ccs_pct_rmse_band:               # CCS daily %RMSE by observed volume band + all
     "50k and over": {good: 0.10, watch: 0.20, source: "FDOT %RMSE, 50,000 and over"}
 
 tod_share:                       # share of daily CCS volume by period
+  step: "Final Highway Assignment"
+  output: "Share of daily count-station volume in each period"
+  compared_with: "2023 continuous count stations"
+  meaning: "Whether the time-of-day factors put too much or too little of the day's travel in each period."
   measure: share_pts
   good: 2
   watch: 4
@@ -231,6 +307,10 @@ tod_share:                       # share of daily CCS volume by period
   source: WFRC judgment (FHWA 2010 8.4 sets no time-of-day criteria)
 
 ccs_volume:                      # CCS daily volume by county
+  step: "Final Highway Assignment"
+  output: "Count-station daily volume, by county"
+  compared_with: "2023 continuous count stations"
+  meaning: "Volume bias by area. Counties with only a few stations are too small to rate."
   measure: pct_diff
   good: 0.10
   watch: 0.15
@@ -242,6 +322,10 @@ ccs_volume:                      # CCS daily volume by county
     Region: {good: 0.02, watch: 0.05, source: "FDOT areawide (+/-2% / 5%)"}
 
 ccs_pct_rmse:                    # CCS daily %RMSE by county
+  step: "Final Highway Assignment"
+  output: "Count-station daily %RMSE, by county, per segment"
+  compared_with: "2023 continuous count stations"
+  meaning: "Link-by-link scatter by area: whether individual roads are right, not just the county total."
   measure: value
   good: 0.35
   watch: 0.45
@@ -251,6 +335,10 @@ ccs_pct_rmse:                    # CCS daily %RMSE by county
   source: "FDOT areawide %RMSE (35% / 45%) applied per county"
 
 asgn_rgap:                       # final highway assignment relative gap by period, last iteration
+  step: "Final Highway Assignment"
+  output: "Relative gap at the last iteration, by period"
+  compared_with: "The TDM's gap target (0.0001; EV 0.00001)"
+  meaning: "How fully the final assignment converged. A high gap means volumes and speeds would still shift with more iterations, so small differences between runs can be noise."
   measure: value
   good: 0.0001
   watch: 0.001
@@ -259,6 +347,10 @@ asgn_rgap:                       # final highway assignment relative gap by peri
   source: "The TDM's final-assignment relative gap target (0.0001; the model asks 0.00001 of EV); watch: WFRC judgment"
 
 speeds:                          # average O-D speed by period vs Google 2023
+  step: "Final Highway Assignment"
+  output: "Average origin-destination travel speed (mph), by period"
+  compared_with: "Google 2023 travel times"
+  meaning: "Whether congested travel times look right. Google speeds informed the freeway factors, so this is a calibration check, not independent validation."
   measure: pct_diff
   good: 0.10
   watch: 0.15
