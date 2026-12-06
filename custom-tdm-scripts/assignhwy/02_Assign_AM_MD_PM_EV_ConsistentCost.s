@@ -10,6 +10,8 @@
 ;      5_AssignHwy\0_ConvergeReports\_OuterLoop - Final Assign.csv; per-round gap history:
 ;      Temp\5_AssignHwy\_Convergence - <period> - outer <round>.csv. The PM 1-hour
 ;      assignment is not looped.
+;   3. EV's relative gap target is RGAPCriteria_FinAsgn, as for the other periods (stock: / 10,
+;      0.00001, which EV never reaches; changed in the TDM repo too).
 ;==============================================================================
 
 
@@ -1166,7 +1168,7 @@ SubScriptStartTime_EV = currenttime()
 PrdTag = 'EV'
 
 ;assignment convergence criteria
-RelGapCriteria = RGAPCriteria_FinAsgn / 10
+RelGapCriteria = RGAPCriteria_FinAsgn   ;CUSTOM: same target as the other periods (stock: / 10)
 
 
 ;CUSTOM: outer loop (AsgnOuterIters_FinAsgn rounds, at most 10; 1 = a single assignment as in the stock script).

@@ -302,7 +302,7 @@ scConvGate = {
   return htl.html`<div class="sc-banner sc-gate sc-gate-${state}">
     <div><strong>${statusInfo[state].glyph} ${head}</strong> <a href="convergence.html">Model Convergence page →</a></div>
     ${fb.length ? htl.html`<div class="sc-gate-line"><span class="sc-gate-what">Feedback loop, final iteration (stop at 95%):</span> ${fb.map(mini)}</div>` : ""}
-    ${ag.length ? htl.html`<div class="sc-gate-line"><span class="sc-gate-what">Final assignment relative gap (target 0.0001; EV 0.00001):</span> ${ag.map(mini)}</div>` : ""}
+    ${ag.length ? htl.html`<div class="sc-gate-line"><span class="sc-gate-what">Final assignment relative gap (target 0.0001):</span> ${ag.map(mini)}</div>` : ""}
     ${state === "good" ? "" : htl.html`<div class="sc-muted">A run that hasn't settled can still be read, but small differences from other runs may be noise rather than the change being tested.</div>`}
   </div>`;
 }

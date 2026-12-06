@@ -24,7 +24,8 @@ description: >
   on six nearly unused EV ramps the weighted sum divided by a total of ~0.003 gave step-size
   costs of ~680,000 minutes, and the iteration-4 restart loaded them (EV gap 447). HOT tolls
   and ramp penalties held at the network's values; no outer loop; stock toll calculation; at
-  most 20 iterations per period.
+  most 20 iterations per period. EV's gap target is 0.0001, as for the other periods (stock:
+  0.00001, never reached).
   Replaces the earlier C96 attempts, whose step-size cost had that bug; their records stay in run_info/.
   Everything before the final assignment is C94's. C94's own description:
 

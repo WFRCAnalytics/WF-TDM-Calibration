@@ -424,7 +424,7 @@ mcConvCells.length === 0 ? html`` : html`
 
 ## Final Assignment Step: Highway Assignment
 
-The final assignment is a user-equilibrium assignment for each period. Each iteration moves part of the traffic (the step size) toward the currently fastest paths; the relative gap measures how far the result still is from equilibrium. Cube stops a period when the gap reaches the model's target (0.0001; 0.00001 for EV) or when the step size has been 0 for three iterations in a row, meaning the assignment has stopped improving. The volumes and speeds emissions use come from this assignment (40 CFR 93.122(b)(1)(iv), (b)(2)). For a run with the outer loop, this is its last round.
+The final assignment is a user-equilibrium assignment for each period. Each iteration moves part of the traffic (the step size) toward the currently fastest paths; the relative gap measures how far the result still is from equilibrium. Cube stops a period when the gap reaches the model's target (0.0001 in every period; runs before C96 asked 0.00001 of EV, which it never reached) or when the step size has been 0 for three iterations in a row, meaning the assignment has stopped improving. The volumes and speeds emissions use come from this assignment (40 CFR 93.122(b)(1)(iv), (b)(2)). For a run with the outer loop, this is its last round.
 
 ```{ojs}
 acAll = rowsOf(asgnConv)
@@ -482,7 +482,7 @@ acFinal.length === 0 ? md`*No run has final assignment convergence captured yet.
   color: { ...periodColor, legend: true },
   marks: [
     Plot.ruleY([0.0001], {stroke: themeNeutral, strokeDasharray: "4,3"}),
-    Plot.text([0.0001], {y: d => d, x: acRunsAll[0], text: () => "target 0.0001 (EV 0.00001)", dy: -7, textAnchor: "start", fill: themeNeutral}),
+    Plot.text([0.0001], {y: d => d, x: acRunsAll[0], text: () => "target 0.0001", dy: -7, textAnchor: "start", fill: themeNeutral}),
     Plot.ruleX([globalCalibRun], {stroke: themeLinkGrey, strokeWidth: 12}),
     Plot.line(acFinal.filter(d => d.rgap > 0), {x: "calib_run", y: "rgap", stroke: "period", strokeWidth: 1.2, strokeOpacity: 0.6}),
     Plot.dot(acFinal.filter(d => d.rgap > d.rgap_target), {x: "calib_run", y: "rgap", stroke: "period", symbol: "times", r: 6, strokeWidth: 2}),

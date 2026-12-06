@@ -372,14 +372,14 @@ ccs_pct_rmse:                    # CCS daily %RMSE by county
 asgn_rgap:                       # final highway assignment relative gap by period, last iteration
   step: "Final Highway Assignment"
   output: "Relative gap at the last iteration, by period"
-  compared_with: "The TDM's gap target (0.0001; EV 0.00001)"
+  compared_with: "The TDM's gap target (0.0001, every period)"
   meaning: "How fully the final assignment converged. A high gap means volumes and speeds would still shift with more iterations, so small differences between runs can be noise."
   measure: value
   good: 0.0001
   watch: 0.001
   level: 1                       # emissions use these volumes and speeds (40 CFR 93.122(b)(1)(iv), (b)(2))
   label: model check
-  source: "The TDM's final-assignment relative gap target (0.0001; the model asks 0.00001 of EV); watch: WFRC judgment"
+  source: "The TDM's final-assignment relative gap target (0.0001 in every period; runs before C96 asked 0.00001 of EV, WF-TDM-Development 7125b4f3 dropped that); watch: WFRC judgment"
 
 speeds:                          # average O-D speed by period vs Google 2023
   step: "Final Highway Assignment"

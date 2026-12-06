@@ -309,6 +309,10 @@ AsgnGenCostPrd = 0
 
 ;set controls for which block file to read
 """)
+# EV gap target as the other periods (stock: RGAPCriteria_FinAsgn / 10 since Feb 2023, never reached;
+# removed in the TDM repo too, WF-TDM-Development 7125b4f3 on feature/218-period-convergence-change)
+asg = sub(asg, "RelGapCriteria = RGAPCriteria_FinAsgn / 10\n",
+          "RelGapCriteria = RGAPCriteria_FinAsgn   ;CUSTOM: same target as the other periods (stock: / 10)\n")
 asg = sub(asg, "PrdTag = 'PM1hr'\n", "PrdTag = 'PM1hr'\nAsgnGenCostPrd = AsgnGenCost_FinAsgn_PM   ;CUSTOM: PM's step-size cost switch\n")
 wr(OUT / "02_Assign_AM_MD_PM_EV_ConsistentCost.s", """;==============================================================================
 ;  CUSTOM VARIANT of tdm/2_ModelScripts/5_AssignHwy/02_Assign_AM_MD_PM_EV.s (pinned TDM
@@ -322,6 +326,8 @@ wr(OUT / "02_Assign_AM_MD_PM_EV_ConsistentCost.s", """;=========================
 ;      5_AssignHwy\\0_ConvergeReports\\_OuterLoop - Final Assign.csv; per-round gap history:
 ;      Temp\\5_AssignHwy\\_Convergence - <period> - outer <round>.csv. The PM 1-hour
 ;      assignment is not looped.
+;   3. EV's relative gap target is RGAPCriteria_FinAsgn, as for the other periods (stock: / 10,
+;      0.00001, which EV never reaches; changed in the TDM repo too).
 ;==============================================================================
 
 """ + asg)
