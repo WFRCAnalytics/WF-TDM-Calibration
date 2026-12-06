@@ -1,0 +1,19 @@
+scenario_id: AOC_M25
+kind: sensitivity
+short_description: Auto operating cost -25%
+compare_to: BASE
+description: >-
+  Auto operating cost -25% (AOC_Auto 24.2 -> 18.15 cents a mile). Truck and
+  light-truck operating costs unchanged.
+general_parameter_overrides:
+  AOC_Auto: 18.15
+expected:
+  - metric: vmt_region
+    direction: up
+    measure: elasticity
+    input_pct_change: -25
+    range: [-0.3, -0.1]
+    source: "Practice Guide 3.6: fuel price elasticities of vehicle travel about -0.1 to -0.3 short run (Litman 2012; Circella, Handy, and Boarnet 2014); fixed auto ownership and land use put the model near the short-run end"
+  - metric: transit_share
+    direction: down
+    source: "Practice Guide 3.6"

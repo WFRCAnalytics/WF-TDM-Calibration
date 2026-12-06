@@ -1,0 +1,21 @@
+scenario_id: GROWTH_DAYBREAK
+kind: sensitivity
+short_description: +10% households and jobs in one west-side district (inputs not built yet)
+compare_to: BASE
+description: >-
+  Households, population, and jobs +10% in one growing west-side district
+  (South Jordan west / Daybreak), every other zone unchanged, so the regional
+  total rises. SE file: a copy of the WFRC 2023 SE file with that district's
+  TAZs scaled, built by README.md step 3 into custom-tdm-inputs/sensitivity/.
+  WFRC_SEFile is relative to the TDM's 1_Inputs/2_SEData/.
+control_center_overrides:
+  WFRC_SEFile: '..\..\..\custom-tdm-inputs\sensitivity\SE_2023_GROWTH_DAYBREAK.csv'
+expected:
+  - metric: district_trips
+    scope: the scaled district's TAZs, productions plus attractions
+    direction: up
+    range: [8, 12]
+    source: "Practice Guide 3.6: WFRC judgment"
+  - metric: vmt_region
+    direction: up
+    source: "Practice Guide 3.6: VMT in and around the district rises roughly in proportion"

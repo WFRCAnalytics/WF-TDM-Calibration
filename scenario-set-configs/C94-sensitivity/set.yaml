@@ -1,0 +1,14 @@
+scenario_set_id: C94-sensitivity
+description: >-
+  The Practice Guide 3.6 sensitivity test set, run on C94's calibrated model:
+  each scenario changes one input and is compared with BASE (C94 re-run
+  unchanged in this set, so every comparison uses the same TDM checkout,
+  driver script, and folder setup). Each scenario states its expected
+  response and range before it runs (Practice Guide 3.6, rule 1); results
+  are rated Good inside the range, Watch right direction but outside it, Off
+  wrong direction (rule 2). Answers 40 CFR 93.122(b)(1)(vi). When a release
+  adopts a run, copy this set to <run>-sensitivity with `release:` set.
+  See README.md in this folder for the metrics and for building the three
+  tests that need edited inputs.
+author: Bill Hereth
+base_run: C94

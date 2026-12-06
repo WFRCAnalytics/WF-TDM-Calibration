@@ -1,0 +1,23 @@
+scenario_id: HEADWAY_FR50
+kind: sensitivity
+short_description: FrontRunner headways halved (inputs not built yet)
+compare_to: BASE
+description: >-
+  FrontRunner headways halved in every period (frequency doubled), all
+  other transit unchanged. Line files: a copy of the TDM's Lin_2023 with the
+  FrontRunner HEADWAY values halved, built by README.md step 1 into
+  custom-tdm-inputs/sensitivity/Lin_2023_FR50/. Mlin is relative to the
+  TDM's 1_Inputs/4_Transit/.
+control_center_overrides:
+  Mlin: '..\..\..\custom-tdm-inputs\sensitivity\Lin_2023_FR50\'
+expected:
+  - metric: corridor_boardings
+    scope: FrontRunner
+    direction: up
+    measure: elasticity
+    input_pct_change: 100
+    range: [0.3, 0.6]
+    source: "Practice Guide 3.6: TCRP Report 95, chapter 9 (frequency elasticities average about +0.5)"
+  - metric: transit_share
+    direction: up
+    source: "Practice Guide 3.6: small regional mode shift"

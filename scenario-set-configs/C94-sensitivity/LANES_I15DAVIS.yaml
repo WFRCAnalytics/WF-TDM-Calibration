@@ -1,0 +1,26 @@
+scenario_id: LANES_I15DAVIS
+kind: sensitivity
+short_description: I-15 Davis County +1 lane each direction (inputs not built yet)
+compare_to: BASE
+description: >-
+  One general-purpose lane added each direction on I-15 in Davis County,
+  Farmington (US-89) to the Salt Lake County line. Network: a copy of C94's
+  master network with the 2023 lanes on those links raised by one, built by
+  README.md step 2 into custom-tdm-inputs/sensitivity/. MasterPrefix is
+  relative to the scenario folder, as C94's is.
+control_center_overrides:
+  MasterPrefix: '../../../custom-tdm-inputs/sensitivity/WFv1000_MasterNet_20260430_sfac_cfac_I15DAVIS'
+expected:
+  - metric: corridor_volume
+    scope: I-15 Davis County, changed links
+    direction: up
+    source: "Practice Guide 3.6"
+  - metric: parallel_volume
+    scope: US-89, Legacy Parkway, and SR-106 alongside the changed links
+    direction: down
+    source: "Practice Guide 3.6"
+  - metric: vmt_region
+    direction: up
+    measure: elasticity
+    range: [0.0, 0.3]
+    source: "Practice Guide 3.6: observed 0.28-0.76 short run, about 1.0 long run (Volker 2025); a fixed-land-use model should fall at or below the low end. Elasticity to regional lane-miles; input_pct_change is computed from the network."

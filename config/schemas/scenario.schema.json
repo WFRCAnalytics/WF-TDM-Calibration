@@ -55,6 +55,14 @@
             "type": "string", "enum": ["pct_change", "elasticity"],
             "description": "What range is expressed in. Default pct_change."
           },
+          "input_pct_change": {
+            "type": "number",
+            "description": "Percent change in the tested input (e.g. 25 for +25%, 100 for doubled frequency): the denominator of an elasticity."
+          },
+          "scope": {
+            "type": "string",
+            "description": "Where the metric is measured when not region-wide (e.g. the corridor, district, or lines the test changes)."
+          },
           "source": { "type": "string" }
         }
       }

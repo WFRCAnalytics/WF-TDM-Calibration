@@ -1,0 +1,23 @@
+scenario_id: TELEWORK_P5
+kind: sensitivity
+short_description: Work-at-home share +5 points (factor to tune after BASE)
+compare_to: BASE
+description: >-
+  Work-at-home share of workers up about 5 percentage points. The TDM scales
+  telecommute trips by hybrid_adj_factor x calibFac_tg_telecom (trip
+  generation); this raises hybrid_adj_factor 1.14 -> 1.71 (x1.5) as a
+  starting value. Tune it once BASE reports the base telecommute share, so
+  the change is +5 points, and record the share here.
+general_parameter_overrides:
+  hybrid_adj_factor: 1.71
+expected:
+  - metric: hbw_trips
+    direction: down
+    range: [-6, -4]
+    source: "Practice Guide 3.6: WFRC judgment"
+  - metric: vmt_peak_vs_offpeak
+    direction: down
+    source: "Practice Guide 3.6: peak VMT falls more than off-peak"
+  - metric: vmt_region
+    direction: down
+    source: "Practice Guide 3.6: regional VMT falls less than work trips"

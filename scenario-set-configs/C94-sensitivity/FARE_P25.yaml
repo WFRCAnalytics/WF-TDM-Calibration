@@ -1,0 +1,19 @@
+scenario_id: FARE_P25
+kind: sensitivity
+short_description: Transit fare +25%
+compare_to: BASE
+description: >-
+  Effective transit fare +25% on every mode: FARE_DISCOUNT (advertised to
+  effective fare) 0.54 -> 0.675, so the fare in the transit skims rises 25%.
+general_parameter_overrides:
+  FARE_DISCOUNT: 0.675
+expected:
+  - metric: transit_boardings
+    direction: down
+    measure: elasticity
+    input_pct_change: 25
+    range: [-0.5, -0.2]
+    source: "Practice Guide 3.6: TCRP Report 95, chapter 12; Simpson-Curtin rule about -0.3"
+  - metric: transit_trips_bus_vs_rail
+    direction: down
+    source: "Practice Guide 3.6: bus falls more than rail"

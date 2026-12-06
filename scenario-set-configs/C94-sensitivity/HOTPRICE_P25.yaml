@@ -1,0 +1,23 @@
+scenario_id: HOTPRICE_P25
+kind: sensitivity
+short_description: Managed-lane price +25%
+compare_to: BASE
+description: >-
+  HOT lane toll bounds +25%: HOT_Toll_Min 25 -> 31 and HOT_Toll_Max 200 -> 250
+  cents. C94 runs the stock toll calculation, which sends tolls to the maximum
+  (see CustomGeneralParameters.block, AsgnHOTTollFix_FinAsgn), so this raises
+  the charged toll about 25%.
+control_center_overrides:
+  HOT_Toll_Min: 31
+  HOT_Toll_Max: 250
+expected:
+  - metric: managed_lane_volume
+    direction: down
+    measure: elasticity
+    input_pct_change: 25
+    range: [-0.5, 0.0]
+    source: "Practice Guide 3.6: WFRC judgment; observed elasticities on dynamically priced lanes are small (Janson and Levinson 2014)"
+  - metric: parallel_gp_volume
+    scope: general-purpose lanes alongside the HOT lanes
+    direction: up
+    source: "Practice Guide 3.6"
