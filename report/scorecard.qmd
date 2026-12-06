@@ -215,20 +215,7 @@ stageHistory = stage => {
 
 ## Summary
 
-### Air Quality Conformity
-
-```{ojs}
-//| echo: false
-aqTiles = Object.keys(aqStatus).map(s => ({s, n: scConformity.filter(d => d.status === s).length}))
-aqUnmet = scConformity.filter(d => d.status === "partly" || d.status === "not yet")
-htl.html`<div class="sc-tiles">${aqTiles.map(c => htl.html`<div class="sc-tile">
-    <div class="sc-tile-n">${c.n}</div><div>${aqBadge(c.s)}</div></div>`)}</div>
-  ${aqUnmet.length === 0 ? "" : htl.html`<p><strong>Conformity requirements not fully met:</strong></p>
-  <ul class="sc-flagged">${aqUnmet.map(r => htl.html`<li>${aqBadge(r.status)} § 93.122${r.cite}: ${r.need}.${r.needed ? htl.html` <strong>Still needed:</strong> ${r.needed}` : ""}</li>`)}</ul>`}
-  <p class="sc-muted">Of 40 CFR 93.122(b)'s travel model requirements; all of them, with how the TDM meets each, are in <a href="#air-quality-conformity">Air Quality Conformity</a> below.</p>`
-```
-
-### Validation
+Validation checks (each check's groups, for the selected run) and the air quality conformity requirements of 40 CFR 93.122(b), on one scale: **Good** is a conformity requirement **met**, **Watch** one **partly** met, **Off** one **not yet** met. Each tile counts the two separately. Details: [Validation Headline](#validation-headline) and [Air Quality Conformity](#air-quality-conformity) below.
 
 ```{ojs}
 //| echo: false
@@ -239,14 +226,29 @@ scTrendCounts = ({
   same: scRun.filter(d => d.trend === "same").length
 })
 scPrevRun = scRun.find(d => d.prev_run)?.prev_run
+// conformity status on the validation scale
+aqToStatus = ({met: "good", partly: "watch", "not yet": "off"})
+aqCountFor = s => scConformity.filter(d => aqToStatus[d.status] === s).length
+aqOutside = scConformity.filter(d => d.status === "outside").length
+scTileLine = (n, what) => htl.html`<div class="sc-tile-line"><span class="sc-tile-n">${n}</span> ${what}</div>`
+scTileLabel = s => ({good: "Good · Met", watch: "Watch · Partly", off: "Off · Not yet"})[s] ?? statusInfo[s]?.label
 scRun.length === 0
   ? md`*No scorecard results for ${globalCalibRun}.*`
   : htl.html`<div class="sc-tiles">
-      ${scCounts.filter(c => !["n/a", "not rated"].includes(c.status) || c.n > 0).map(c => htl.html`<div class="sc-tile">
-        <div class="sc-tile-n">${c.n}</div><div>${statusBadge(c.status)}</div></div>`)}
-      <div class="sc-tile" title="Level 1 checks with no data for this run: its saved outputs don't include them (listed in the Validation Headline)">
-        <div class="sc-tile-n">${scMissingL1.length}</div>
-        <div><span class="sc-status"><span class="sc-dot" style="background:#ffffff;color:#6b6662;border:1px solid #a9a7a5">–</span>Not available</span></div><div class="sc-muted">Level 1 checks</div></div>
+      ${scCounts.filter(c => !["n/a", "not rated"].includes(c.status) || c.n > 0).map(c => {
+        const i = statusInfo[c.status];
+        const aq = aqCountFor(c.status);
+        return htl.html`<div class="sc-tile">
+          <div class="sc-status"><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${scTileLabel(c.status)}</div>
+          ${scTileLine(c.n, "validation")}
+          ${["good", "watch", "off"].includes(c.status) ? scTileLine(aq, "conformity") : ""}</div>`;
+      })}
+      <div class="sc-tile" title="Level 1 checks with no data for this run (listed in the Validation Headline)">
+        <div class="sc-status"><span class="sc-dot" style="background:#ffffff;color:#6b6662;border:1px solid #a9a7a5">–</span>Not available</div>
+        ${scTileLine(scMissingL1.length, "Level 1 checks")}</div>
+      ${aqOutside ? htl.html`<div class="sc-tile" title="Conformity requirements met outside the TDM (e.g. land use inputs)">
+        <div>${aqBadge("outside")}</div>
+        ${scTileLine(aqOutside, "conformity")}</div>` : ""}
       ${scPrevRun ? htl.html`<div class="sc-tile sc-tile-wide">
         <div>Since ${scPrevRun}:</div>
         <div><span class="sc-trend sc-better">↑ ${scTrendCounts.better} better</span>,
@@ -259,8 +261,11 @@ scRun.length === 0
 //| echo: false
 scFlagged = d3.sort(scRun.filter(d => d.status === "off" || d.status === "watch"),
   d => d.status === "off" ? 0 : 1, d => d.stage_order, d => d.group_order)
-scFlagged.length === 0 ? md`` : htl.html`<p><strong>Checks outside tolerance for ${globalCalibRun}:</strong></p>
-<ul class="sc-flagged">${scFlagged.map(d => htl.html`<li>${statusBadge(d.status)} ${d.stage}: ${shortIndicator[d.indicator_key]} · ${rowLabel(d)}: ${fmtScore(d.measure, d.score)}${d.note ? htl.html` <span class="sc-note-inline">(${d.note})</span>` : ""}</li>`)}</ul>`
+aqUnmet = d3.sort(scConformity.filter(d => d.status === "not yet" || d.status === "partly"), d => d.status === "not yet" ? 0 : 1)
+htl.html`${aqUnmet.length === 0 ? "" : htl.html`<p><strong>Conformity requirements not fully met:</strong></p>
+<ul class="sc-flagged">${aqUnmet.map(r => htl.html`<li>${aqBadge(r.status)} § 93.122${r.cite}: ${r.need}.${r.needed ? htl.html` <strong>Still needed:</strong> ${r.needed}` : ""}</li>`)}</ul>`}
+${scFlagged.length === 0 ? "" : htl.html`<p><strong>Validation checks outside tolerance for ${globalCalibRun}:</strong></p>
+<ul class="sc-flagged">${scFlagged.map(d => htl.html`<li>${statusBadge(d.status)} ${d.stage}: ${shortIndicator[d.indicator_key]} · ${rowLabel(d)}: ${fmtScore(d.measure, d.score)}${d.note ? htl.html` <span class="sc-note-inline">(${d.note})</span>` : ""}</li>`)}</ul>`}`
 ```
 
 ```{ojs}
@@ -543,6 +548,8 @@ scTrendPanels = {
 .sc-worse { color: #b42318; }
 .sc-same { color: #4a4643; }
 .sc-tiles { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.5rem 0 1rem; }
+.sc-tile-line .sc-tile-n { font-size: 1.35rem; font-weight: 600; margin-right: 0.15rem; }
+.sc-tile-line { margin-top: 2px; white-space: nowrap; }
 .sc-tile { border: 1px solid rgba(11,11,11,0.10); border-radius: 6px; padding: 0.5rem 1rem; min-width: 7rem; }
 .sc-tile-n { font-size: 1.8rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .sc-tile-wide { display: flex; flex-direction: column; justify-content: center; }
