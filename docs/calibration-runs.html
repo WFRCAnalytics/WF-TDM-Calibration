@@ -523,7 +523,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content .early-tags table td:nth-child(-n+3) { white-space: nowrap; }
   #quarto-document-content .early-tags table td:nth-child(5) { font-size: 0.82rem; }
 </style>
-<div id="46ca0a4a" class="cell" data-execution_count="1">
+<div id="0d91ee73" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -541,9 +541,9 @@ ul.task-list li input[type="checkbox"] {
 <td><a href="#c97">C97</a></td>
 <td></td>
 <td>calib/C89</td>
-<td>2</td>
+<td>6</td>
 <td></td>
-<td>Assignment test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Same as C96 (generalized-cost step size in ever…</td>
+<td>Assignment test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Tests the HOT toll fix on its own: AsgnHOTTollF…</td>
 </tr>
 <tr class="even">
 <td><a href="#c96">C96</a></td>
@@ -551,7 +551,7 @@ ul.task-list li input[type="checkbox"] {
 <td>calib/C89</td>
 <td>8</td>
 <td>0</td>
-<td>Assignment convergence test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Every period (AM, MD, PM, EV) uses…</td>
+<td>Assignment convergence test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). The step-size test redone with the…</td>
 </tr>
 <tr class="odd">
 <td><a href="#c95">C95</a></td>
@@ -1373,22 +1373,22 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 </section>
 <section id="c97" class="level2">
 <h2 class="anchored" data-anchor-id="c97">C97</h2>
-<p>Assignment test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Same as C96 (generalized-cost step size in every period, tolls and ramp penalties fixed within each equilibrium) plus the HOT toll fix (AsgnHOTTollFix_FinAsgn: zone volume counted fresh each iteration, as hourly volume per lane; stock sends every toll to the 200-cent maximum) and the outer loop (up to 5 rounds), so the fixed tolls are updated between equilibria from converged volumes rather than inside them. Everything before the final assignment is C94’s. C94’s own description: Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly, 4.217 -&gt; 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -&gt; 1.90.</p>
+<p>Assignment test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Tests the HOT toll fix on its own: AsgnHOTTollFix_FinAsgn (zone volume counted fresh each iteration, as hourly volume per lane; stock sends every toll to the 200-cent maximum) with the outer loop (up to 5 rounds, tolls and ramp penalties fixed within each equilibrium and updated between them), but the stock step-size cost (travel time) in every period, so the toll result isn’t mixed up with the step-size test (C96). At most 20 iterations per assignment. Replaces the earlier C97 attempts, which also used the buggy generalized-cost step size; their records stay in run_info/. Everything before the final assignment is C94’s. C94’s own description: Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly, 4.217 -&gt; 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -&gt; 1.90.</p>
 <p><strong>TDM:</strong> <code>calib/C89</code> (commit <code>537a9a3d</code>)</p>
 <p><em>Same TDM commit as the previous run (no model code change).</em></p>
 <p><strong>General parameter changes vs C96:</strong></p>
 <ul>
+<li><code>AsgnGenCost_FinAsgn_AM</code>: <code>1</code> → <code>0</code></li>
+<li><code>AsgnGenCost_FinAsgn_EV</code>: <code>1</code> → <code>0</code></li>
+<li><code>AsgnGenCost_FinAsgn_MD</code>: <code>1</code> → <code>0</code></li>
+<li><code>AsgnGenCost_FinAsgn_PM</code>: <code>1</code> → <code>0</code></li>
 <li><code>AsgnHOTTollFix_FinAsgn</code>: <code>1</code> <em>(new)</em></li>
 <li><code>AsgnOuterIters_FinAsgn</code>: <code>1</code> → <code>5</code></li>
-</ul>
-<p><strong>Other config changes:</strong></p>
-<ul>
-<li><code>start_at_label</code>: <code>STEP5</code> → <code>STEP5_02</code></li>
 </ul>
 </section>
 <section id="c96" class="level2">
 <h2 class="anchored" data-anchor-id="c96">C96</h2>
-<p>Assignment convergence test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Every period (AM, MD, PM, EV) uses the volume-weighted generalized cost the paths are built on as the equilibrium step-size cost (stock: travel time only), the suspected cause of the MD and EV stalls (C94: MD 0.00063, EV 0.0014 against targets of 0.0001 and 0.00001). HOT tolls and managed motorway ramp penalties are held at the network’s values; no outer loop; stock toll calculation otherwise (its toll fix is tested in C97). Replaces the first C96 (outer loop with time step cost: tolls went to the maximum in round 1, MD and EV still stalled); that attempt’s records stay in run_info/. Everything before the final assignment is C94’s. C94’s own description: Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly, 4.217 -&gt; 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -&gt; 1.90.</p>
+<p>Assignment convergence test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). The step-size test redone with the cost fixed: every period (AM, MD, PM, EV) uses the volume-weighted generalized cost the paths are built on as the equilibrium step-size cost, and a link with no volume now takes the auto work generalized cost instead of 0 (the first version had unused links at 0, which made them free in the line search and the gap: EV gap 447, MD and EV step size 0 within a few iterations). HOT tolls and ramp penalties held at the network’s values; no outer loop; stock toll calculation; at most 20 iterations per period. Replaces the earlier C96 attempts, whose step-size cost had that zero-volume bug; their records stay in run_info/. Everything before the final assignment is C94’s. C94’s own description: Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly, 4.217 -&gt; 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -&gt; 1.90.</p>
 <p><strong>TDM:</strong> <code>calib/C89</code> (commit <code>537a9a3d</code>)</p>
 <p><em>Same TDM commit as the previous run (no model code change).</em></p>
 <p><strong>General parameter changes vs C95:</strong></p>
@@ -1405,7 +1405,7 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 <p><strong>Other config changes:</strong></p>
 <ul>
 <li><code>driver_script</code>: <code>../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics.s</code> → <code>../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_ConsistentAsgn.s</code></li>
-<li><code>start_at_label</code>: <code>STEP0</code> → <code>STEP5</code></li>
+<li><code>start_at_label</code>: <code>STEP0</code> → <code>STEP5_02</code></li>
 <li><code>start_from_copy</code>: <code>None</code> → <code>C94</code></li>
 </ul>
 <p><strong>SFAC/CFAC (network speed/capacity factors) vs C94:</strong> no changes.</p>

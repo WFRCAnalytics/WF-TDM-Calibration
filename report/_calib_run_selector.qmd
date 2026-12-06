@@ -45,7 +45,7 @@ ojs_define(calib_run_release_ojs={r: vs.release_label(t) for r, t in vs.run_rele
 viewof globalCalibRun = {
   const options = calib_runs_ojs;
   if (options.length === 0) {
-    return Inputs.select([], {label: "Calibration Run:", disabled: true});
+    return Inputs.select([], {label: "Run:", disabled: true});
   }
   // Default to the run with the highest numeric ID (e.g. "C51" over "C50"),
   // not just the last entry in `options` -- that list comes from a plain
@@ -67,7 +67,7 @@ viewof globalCalibRun = {
     return parts.length ? `${id} — ${parts.join(" · ")}` : id;
   };
   const input = Inputs.select(options, {
-    label: "Calibration Run:",
+    label: "Run:",
     value: initial,
     format: label,
   });
