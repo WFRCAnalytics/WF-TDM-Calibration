@@ -271,10 +271,28 @@ scRun.length === 0 ? md`` : htl.html`<table class="sc-table sc-headline">
     <td>${i === 0 || all[i - 1].stage !== h.stage ? h.stage : ""}</td>
     <td>${h.indicator} <a href="${h.page}">→</a></td>
     <td class="sc-counts">${["good", "watch", "off", "small n", "not rated"].filter(s => h.counts[s] > 0).map(s =>
-      htl.html`<span class="sc-count">${statusBadge(s)}&nbsp;${h.counts[s]}</span>`)}</td>
+      htl.html`<div class="sc-count">${statusBadge(s)}&nbsp;${h.counts[s]}</div>`)}</td>
     <td>${h.worst ? htl.html`${rowLabel(h.worst)}: ${fmtScore(h.worst.measure, h.worst.score)}` : htl.html`<span class="sc-muted">–</span>`}</td>
     <td class="sc-muted">${tolText(h.key, null)}${scTol[h.key]?.by_group ? " (varies by group)" : ""}</td></tr>`)}
+  ${scMissingL1.map(m => htl.html`<tr class="sc-missing">
+    <td>${m.stage}</td>
+    <td>${m.indicator}</td>
+    <td colspan="3"><span class="sc-muted">Not available for this run: its saved outputs don't include this check${m.first ? ` (first run with it: ${m.first})` : ""}.</span></td></tr>`)}
   </tbody></table>`
+
+// Level 1 checks (data/scorecard_tolerances.yaml level: 1) with no rows for the selected run
+scMissingL1 = {
+  const have = new Set(scRun.map(d => d.indicator_key));
+  return Object.entries(scTol)
+    .filter(([k, t]) => t && t.level === 1 && !have.has(k))
+    .map(([k]) => {
+      const any = scRows.filter(d => d.indicator_key === k);
+      const first = scRunsWithData.find(r => any.some(d => d.calib_run === r));
+      return {key: k, stage: any[0]?.stage ?? "", stage_order: any[0]?.stage_order ?? 99,
+              indicator: any[0]?.indicator ?? (shortIndicator[k] ?? k), first};
+    })
+    .sort((a, b) => d3.ascending(a.stage_order, b.stage_order));
+}
 ```
 
 Two checks here are **model checks**, about whether the model converged rather than how it compares with observed data: feedback loop convergence and the final assignment relative gap. Every other check is a **calibration check**: its observed data (counts, surveys, the Google speeds) were used to adjust the model, so agreement shows fit, not independent accuracy (Practice Guide 3.1). **No independent validation exists yet.** Candidates: another count year, held-out count stations, UDOT probe speeds, UTA route-level ridership.
@@ -403,14 +421,18 @@ viewof scTrendKey = Inputs.select(scKeys, {
 ```{ojs}
 //| echo: false
 // what the selected check means: data/scorecard_tolerances.yaml's step / output / compared_with / meaning
+scTrendRunsWith = scRunsWithData.filter(r => scRows.some(d => d.calib_run === r && d.indicator_key === scTrendKey))
 scTrendAbout = {
   const t = scTol[scTrendKey] ?? {};
-  if (!t.meaning) return htl.html``;
-  return htl.html`<div class="sc-about">
+  const first = scRows.find(d => d.indicator_key === scTrendKey);
+  const title = first ? htl.html`<div class="sc-about-title">${shortIndicator[scTrendKey] ? `${shortIndicator[scTrendKey]}: ` : ""}${first.indicator}</div>` : "";
+  if (!t.meaning) return title;
+  return htl.html`${title}<div class="sc-about">
     <div><b>Model step:</b> ${t.step ?? "–"}</div>
     <div><b>Model output:</b> ${t.output ?? "–"}</div>
     <div><b>Compared with:</b> ${t.compared_with ?? "–"}</div>
-    <div><b>What it tells you:</b> ${t.meaning}</div></div>`;
+    <div><b>What it tells you:</b> ${t.meaning}</div>
+    <div><b>Runs with this check:</b> ${scTrendRunsWith.length} of ${scRunsWithData.length}${scTrendRunsWith.length < scRunsWithData.length ? ` (${scTrendRunsWith[0]} on; earlier runs didn't save the outputs it needs)` : ""}</div></div>`;
 }
 ```
 
@@ -483,6 +505,10 @@ scTrendPanels = {
 .sc-about { background: #f4f3f2; border-left: 3px solid #c2c2c2; padding: 14px 20px; margin: 10px 0 20px;
             font-size: 0.9rem; line-height: 1.6; max-width: 60rem; }
 .sc-about > div + div { margin-top: 12px; }
+.sc-about-title { font-size: 1.05rem; font-weight: 600; margin-top: 12px; }
+.sc-headline .sc-count { display: block; white-space: nowrap; }
+.sc-headline .sc-count + .sc-count { margin-top: 4px; }
+.sc-headline tr.sc-missing td { color: #6b6662; }
 .sc-smalln { font-weight: 400; font-size: 0.8rem; color: #6b6662; white-space: nowrap; }
 .sc-panel-smalln { background: #f4f3f2; border-radius: 4px; }
 .sc-better { color: #006c10; }
