@@ -51,7 +51,7 @@ The stalls began with changes that make time-cheapest and cost-cheapest routes d
 
 C94 returned to the pre-C93 network, yet EV stayed stalled at almost the same gap, so the frontage network alone does not explain EV. The C88 and C93 links are inferences from timing, not tested causes.
 
-**Fix (built, not yet run).** With `AsgnGenCost_FinAsgn_<period> = 1`, that period's step-size `COST` becomes the volume-weighted average of the classes' generalized costs — the same costs the paths are built on, so the step size and the paths aim at the same target. The switch is set per period so MD and EV can use it while AM and PM keep the stock setting.
+**Fix (built, not yet run).** With `AsgnGenCost_FinAsgn_<period> = 1`, that period's step-size `COST` becomes the volume-weighted average of the classes' generalized costs — the same costs the paths are built on, so the step size and the paths aim at the same target. The switch is set per period; the test runs (C96, C97) turn it on in all four, so every period uses the same logic.
 
 ## Problem 2: prices change inside the equilibrium
 
@@ -140,7 +140,7 @@ Neither the generalized-cost step size (problem 1) nor the toll fix (problem 3) 
 
 All of these wait on Cube's license server.
 
-1. **Test problem 1 alone.** Rerun C94's final assignment with the generalized-cost step size for MD and EV, prices frozen at the network's input tolls, and no outer loop. Success: MD and EV reach their gap targets.
-2. **Test problem 3.** A separate run with the toll fix on, so its effect on loading is not mixed with the step-size change. Check the applied tolls against the estimates above.
+1. **Test problem 1 alone (C96).** Rerun C94's final assignment with the generalized-cost step size in all four periods, prices frozen at the network's input tolls, and no outer loop. Success: MD and EV reach their gap targets, and AM and PM still do.
+2. **Test problem 3 (C97).** C96's settings plus the toll fix and the outer loop (up to 5 rounds), so the corrected tolls are updated between equilibria. Check the applied tolls against the estimates above.
 3. **Backfill applied tolls** for C80 to C96 with `tdmcalib collect-hot-tolls`, so the assignment report shows what each run actually charged.
 4. **Take the toll fix to the TDM repo.** Problem 3 is TDM code; once tested here, the change belongs on a branch there.
