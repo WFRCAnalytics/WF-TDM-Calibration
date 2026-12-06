@@ -36,6 +36,31 @@ blk = sub(blk, old, old + """
                 lw.RPen_Init = lw.RPen
                 lw.TPen_Upd  = lw.TPen
                 lw.RPen_Upd  = lw.RPen
+
+                ;CUSTOM (AsgnFreezeTrk_FinAsgn): starting (feedback-loop) time and truck speed penalties,
+                ;held for the whole assignment when frozen
+                lw.Time_Init      = T1
+                lw.TrkPen_MD_Init = lw.TrkPen_MD
+                lw.TrkPen_HV_Init = lw.TrkPen_HV
+""")
+
+# 1b. trucks see the same congested time as autos (AsgnFreezeTrk_FinAsgn=1): the truck speed
+#     penalty and the county factor's share of time held at their starting values, so every class's
+#     cost is the shared congested time plus terms fixed within the assignment (Dafermos 1972).
+#     At the starting times the truck costs equal stock's: f*T1 = T1 + (f-1)*T1.
+old = """                    lw.COST_Truck_MD      =  (lw.Time_Auto  +  li.DISTANCE * @AOC_MD@   / @VOT_MD@       +  (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@  +  lw.TPen / @VOT_Toll@  +  lw.TrkPen_MD) * lw.CountyTrkCostFac
+                    lw.COST_Truck_HV      =  (lw.Time_Auto  +  li.DISTANCE * @AOC_HV@   / @VOT_HV@       +  (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@  +  lw.TPen / @VOT_Toll@  +  lw.TrkPen_HV) * lw.CountyTrkCostFac
+"""
+blk = sub(blk, old, """                    ;CUSTOM (AsgnFreezeTrk_FinAsgn=1): truck speed penalty and the county factor's share of
+                    ;time held at their starting values; trucks see the same congested time as autos
+                    if (@AsgnFreezeTrk_FinAsgn@=1)
+                        lw.TrkPen_MD = lw.TrkPen_MD_Init
+                        lw.TrkPen_HV = lw.TrkPen_HV_Init
+                        lw.COST_Truck_MD  =  lw.Time_Auto  +  (li.DISTANCE * @AOC_MD@ / @VOT_MD@  +  (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@  +  lw.TPen / @VOT_Toll@  +  lw.TrkPen_MD) * lw.CountyTrkCostFac  +  (lw.CountyTrkCostFac - 1) * lw.Time_Init
+                        lw.COST_Truck_HV  =  lw.Time_Auto  +  (li.DISTANCE * @AOC_HV@ / @VOT_HV@  +  (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@  +  lw.TPen / @VOT_Toll@  +  lw.TrkPen_HV) * lw.CountyTrkCostFac  +  (lw.CountyTrkCostFac - 1) * lw.Time_Init
+                    else
+""" + "\n".join("    " + l for l in old.splitlines()) + """
+                    endif
 """)
 
 # per-outer-round convergence history
@@ -73,8 +98,11 @@ old = """                COST = TIME
 G = lambda aoc, vot, extra="": (f"(TIME + li.DISTANCE * @{aoc}@ / @{vot}@ + lw.RPen * @RampPenWeight@{extra})")
 TOL = " + lw.TPen / @VOT_Toll@"
 pen = lambda c: (f"MAX(0, li.DISTANCE * 60 / MAX(@TrkSpdMin_{c}@, li.DISTANCE * 60 / TIME - @TrkSpdRedux_{c}@) - TIME)")
-trk = lambda c: (f"(TIME + li.DISTANCE * @AOC_{c}@ / @VOT_{c}@ + (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@{TOL} + "
-                 f"{pen(c)}) * lw.CountyTrkCostFac")
+_fix = lambda c: f"li.DISTANCE * @AOC_{c}@ / @VOT_{c}@ + (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@{TOL}"
+# stock truck cost, or with AsgnFreezeTrk_FinAsgn=1 the shared time plus terms held at their starting values
+trk = lambda c: (f"((1 - @AsgnFreezeTrk_FinAsgn@) * (TIME + {_fix(c)} + {pen(c)}) * lw.CountyTrkCostFac +\n"
+                 f"                         @AsgnFreezeTrk_FinAsgn@ * (TIME + ({_fix(c)} + lw.TrkPen_{c}_Init) * lw.CountyTrkCostFac +\n"
+                 f"                         (lw.CountyTrkCostFac - 1) * lw.Time_Init))")
 terms = [
     (G("AOC_Auto", "VOT_Auto_Wrk"), "VOL[01] + VOL[02] + VOL[03]"),
     (G("AOC_Auto", "VOT_Auto_Wrk", TOL), "VOL[04] + VOL[05]"),
@@ -182,6 +210,10 @@ hdr = """;======================================================================
 ;   AsgnFreezeCtrl_FinAsgn = 1: HOT tolls and managed motorway ramp penalties held at
 ;                            their starting (feedback-loop) values instead of being
 ;                            recalculated from volumes every iteration.
+;   AsgnFreezeTrk_FinAsgn = 1: medium and heavy trucks see the same congested time as autos:
+;                            their speed penalty and the county factor's share of time are held
+;                            at the starting (feedback-loop) values, so every class's cost is the
+;                            shared time plus terms fixed within the assignment.
 ;   AsgnHOTTollFix_FinAsgn = 1: HOT tolls from hourly per-lane zone volumes, recounted
 ;                            each iteration (stock accumulates zone VMT over iterations and
 ;                            compares period volumes with hourly thresholds, so every toll
@@ -310,7 +342,7 @@ AsgnGenCostPrd = 0
 ;set controls for which block file to read
 """)
 # EV gap target as the other periods (stock: RGAPCriteria_FinAsgn / 10 since Feb 2023, never reached;
-# removed in the TDM repo too, WF-TDM-Development 7125b4f3 on feature/218-period-convergence-change)
+# here only for now; to be applied in the TDM repo later)
 asg = sub(asg, "RelGapCriteria = RGAPCriteria_FinAsgn / 10\n",
           "RelGapCriteria = RGAPCriteria_FinAsgn   ;CUSTOM: same target as the other periods (stock: / 10)\n")
 asg = sub(asg, "PrdTag = 'PM1hr'\n", "PrdTag = 'PM1hr'\nAsgnGenCostPrd = AsgnGenCost_FinAsgn_PM   ;CUSTOM: PM's step-size cost switch\n")
@@ -327,7 +359,7 @@ wr(OUT / "02_Assign_AM_MD_PM_EV_ConsistentCost.s", """;=========================
 ;      Temp\\5_AssignHwy\\_Convergence - <period> - outer <round>.csv. The PM 1-hour
 ;      assignment is not looped.
 ;   3. EV's relative gap target is RGAPCriteria_FinAsgn, as for the other periods (stock: / 10,
-;      0.00001, which EV never reaches; changed in the TDM repo too).
+;      0.00001, which EV never reaches; not yet changed in the TDM repo).
 ;==============================================================================
 
 """ + asg)

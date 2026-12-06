@@ -8,6 +8,10 @@
 ;   AsgnFreezeCtrl_FinAsgn = 1: HOT tolls and managed motorway ramp penalties held at
 ;                            their starting (feedback-loop) values instead of being
 ;                            recalculated from volumes every iteration.
+;   AsgnFreezeTrk_FinAsgn = 1: medium and heavy trucks see the same congested time as autos:
+;                            their speed penalty and the county factor's share of time are held
+;                            at the starting (feedback-loop) values, so every class's cost is the
+;                            shared time plus terms fixed within the assignment.
 ;   AsgnHOTTollFix_FinAsgn = 1: HOT tolls from hourly per-lane zone volumes, recounted
 ;                            each iteration (stock accumulates zone VMT over iterations and
 ;                            compares period volumes with hourly thresholds, so every toll
@@ -380,6 +384,12 @@
                 lw.RPen_Init = lw.RPen
                 lw.TPen_Upd  = lw.TPen
                 lw.RPen_Upd  = lw.RPen
+
+                ;CUSTOM (AsgnFreezeTrk_FinAsgn): starting (feedback-loop) time and truck speed penalties,
+                ;held for the whole assignment when frozen
+                lw.Time_Init      = T1
+                lw.TrkPen_MD_Init = lw.TrkPen_MD
+                lw.TrkPen_HV_Init = lw.TrkPen_HV
 
             endif  ;ITERATION=0
             
@@ -929,8 +939,17 @@
                     endif
 
                     lw.COST_Truck_LT      =  lw.Time_Auto  +  li.DISTANCE * @AOC_LT@   / @VOT_LT@        +  lw.RPen * @RampPenWeight@  +  lw.TPen / @VOT_Toll@
-                    lw.COST_Truck_MD      =  (lw.Time_Auto  +  li.DISTANCE * @AOC_MD@   / @VOT_MD@       +  (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@  +  lw.TPen / @VOT_Toll@  +  lw.TrkPen_MD) * lw.CountyTrkCostFac
-                    lw.COST_Truck_HV      =  (lw.Time_Auto  +  li.DISTANCE * @AOC_HV@   / @VOT_HV@       +  (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@  +  lw.TPen / @VOT_Toll@  +  lw.TrkPen_HV) * lw.CountyTrkCostFac
+                    ;CUSTOM (AsgnFreezeTrk_FinAsgn=1): truck speed penalty and the county factor's share of
+                    ;time held at their starting values; trucks see the same congested time as autos
+                    if (@AsgnFreezeTrk_FinAsgn@=1)
+                        lw.TrkPen_MD = lw.TrkPen_MD_Init
+                        lw.TrkPen_HV = lw.TrkPen_HV_Init
+                        lw.COST_Truck_MD  =  lw.Time_Auto  +  (li.DISTANCE * @AOC_MD@ / @VOT_MD@  +  (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@  +  lw.TPen / @VOT_Toll@  +  lw.TrkPen_MD) * lw.CountyTrkCostFac  +  (lw.CountyTrkCostFac - 1) * lw.Time_Init
+                        lw.COST_Truck_HV  =  lw.Time_Auto  +  (li.DISTANCE * @AOC_HV@ / @VOT_HV@  +  (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@  +  lw.TPen / @VOT_Toll@  +  lw.TrkPen_HV) * lw.CountyTrkCostFac  +  (lw.CountyTrkCostFac - 1) * lw.Time_Init
+                    else
+                        lw.COST_Truck_MD      =  (lw.Time_Auto  +  li.DISTANCE * @AOC_MD@   / @VOT_MD@       +  (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@  +  lw.TPen / @VOT_Toll@  +  lw.TrkPen_MD) * lw.CountyTrkCostFac
+                        lw.COST_Truck_HV      =  (lw.Time_Auto  +  li.DISTANCE * @AOC_HV@   / @VOT_HV@       +  (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@  +  lw.TPen / @VOT_Toll@  +  lw.TrkPen_HV) * lw.CountyTrkCostFac
+                    endif
 
                 ENDLINKLOOP
                 
@@ -1191,8 +1210,12 @@
                         (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Per@ + lw.RPen * @RampPenWeight@ + lw.TPen / @VOT_Toll@) * (MAX(VOL[09],0) + MAX(VOL[10],0) + MAX(VOL[14],0) + MAX(VOL[15],0) + MAX(VOL[19],0) + MAX(VOL[20],0)) +
                         (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Ext@ + lw.RPen * @RampPenWeight@) * (MAX(VOL[23],0) + MAX(VOL[24],0) + MAX(VOL[25],0)) +
                         (TIME + li.DISTANCE * @AOC_LT@ / @VOT_LT@ + lw.RPen * @RampPenWeight@ + lw.TPen / @VOT_Toll@) * (MAX(VOL[26],0)) +
-                        (TIME + li.DISTANCE * @AOC_MD@ / @VOT_MD@ + (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@ + lw.TPen / @VOT_Toll@ + MAX(0, li.DISTANCE * 60 / MAX(@TrkSpdMin_MD@, li.DISTANCE * 60 / TIME - @TrkSpdRedux_MD@) - TIME)) * lw.CountyTrkCostFac * ((MAX(VOL[27],0) + MAX(VOL[29],0)) * @PCE_MD@) +
-                        (TIME + li.DISTANCE * @AOC_HV@ / @VOT_HV@ + (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@ + lw.TPen / @VOT_Toll@ + MAX(0, li.DISTANCE * 60 / MAX(@TrkSpdMin_HV@, li.DISTANCE * 60 / TIME - @TrkSpdRedux_HV@) - TIME)) * lw.CountyTrkCostFac * ((MAX(VOL[28],0) + MAX(VOL[30],0)) * @PCE_HV@)
+                        ((1 - @AsgnFreezeTrk_FinAsgn@) * (TIME + li.DISTANCE * @AOC_MD@ / @VOT_MD@ + (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@ + lw.TPen / @VOT_Toll@ + MAX(0, li.DISTANCE * 60 / MAX(@TrkSpdMin_MD@, li.DISTANCE * 60 / TIME - @TrkSpdRedux_MD@) - TIME)) * lw.CountyTrkCostFac +
+                         @AsgnFreezeTrk_FinAsgn@ * (TIME + (li.DISTANCE * @AOC_MD@ / @VOT_MD@ + (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@ + lw.TPen / @VOT_Toll@ + lw.TrkPen_MD_Init) * lw.CountyTrkCostFac +
+                         (lw.CountyTrkCostFac - 1) * lw.Time_Init)) * ((MAX(VOL[27],0) + MAX(VOL[29],0)) * @PCE_MD@) +
+                        ((1 - @AsgnFreezeTrk_FinAsgn@) * (TIME + li.DISTANCE * @AOC_HV@ / @VOT_HV@ + (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@ + lw.TPen / @VOT_Toll@ + MAX(0, li.DISTANCE * 60 / MAX(@TrkSpdMin_HV@, li.DISTANCE * 60 / TIME - @TrkSpdRedux_HV@) - TIME)) * lw.CountyTrkCostFac +
+                         @AsgnFreezeTrk_FinAsgn@ * (TIME + (li.DISTANCE * @AOC_HV@ / @VOT_HV@ + (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@ + lw.TPen / @VOT_Toll@ + lw.TrkPen_HV_Init) * lw.CountyTrkCostFac +
+                         (lw.CountyTrkCostFac - 1) * lw.Time_Init)) * ((MAX(VOL[28],0) + MAX(VOL[30],0)) * @PCE_HV@)
                        ) / MAX((MAX(VOL[01],0) + MAX(VOL[02],0) + MAX(VOL[03],0) + MAX(VOL[04],0) + MAX(VOL[05],0) + MAX(VOL[06],0) + MAX(VOL[07],0) + MAX(VOL[08],0) + MAX(VOL[09],0) + MAX(VOL[10],0) + MAX(VOL[11],0) + MAX(VOL[12],0) + MAX(VOL[13],0) + MAX(VOL[14],0) + MAX(VOL[15],0) + MAX(VOL[16],0) + MAX(VOL[17],0) + MAX(VOL[18],0) + MAX(VOL[19],0) + MAX(VOL[20],0) + MAX(VOL[21],0) + MAX(VOL[22],0) + MAX(VOL[23],0) + MAX(VOL[24],0) + MAX(VOL[25],0) + MAX(VOL[26],0) + (MAX(VOL[27],0) + MAX(VOL[29],0)) * @PCE_MD@ + (MAX(VOL[28],0) + MAX(VOL[30],0)) * @PCE_HV@),0.01) - TIME)
                 
                 

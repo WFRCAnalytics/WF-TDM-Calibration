@@ -11,7 +11,7 @@
 ;      Temp\5_AssignHwy\_Convergence - <period> - outer <round>.csv. The PM 1-hour
 ;      assignment is not looped.
 ;   3. EV's relative gap target is RGAPCriteria_FinAsgn, as for the other periods (stock: / 10,
-;      0.00001, which EV never reaches; changed in the TDM repo too).
+;      0.00001, which EV never reaches; not yet changed in the TDM repo).
 ;==============================================================================
 
 

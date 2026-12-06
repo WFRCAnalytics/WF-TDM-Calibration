@@ -13,7 +13,7 @@
 #========================================================================================
 calib_run_id: C97
 author: ""
-short_description: "C94 + HOT toll fix and outer loop, stock step size"
+short_description: "C94 + toll fix, outer loop, trucks share auto time"
 description: >
   Assignment test, base year 2023. A copy of C94's finished run, rerun from the final highway
   assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Tests the HOT
@@ -22,7 +22,14 @@ description: >
   to 5 rounds, tolls and ramp penalties fixed within each equilibrium and updated between them),
   but the stock step-size cost (travel time) in every period, so the toll result isn't mixed up
   with the step-size test (C96). At most 20 iterations per assignment.
-  Replaces the earlier C97 attempts, which also used the buggy generalized-cost step size; their records stay in run_info/.
+  Trucks share the autos' congested time (AsgnFreezeTrk_FinAsgn): the medium and heavy truck
+  speed penalty and the county truck factor's share of time are held at their starting
+  (feedback-loop) values, so every class's cost is the shared congested time plus terms fixed
+  within the assignment, the standard multiclass equilibrium (Dafermos 1972). Stock recomputes
+  both from congested speed every iteration, which gives trucks their own congestion curve and
+  is the suspected cause of the MD and EV stalls (2026-12-06 attempts: MD 0.00061, EV 0.00144).
+  EV's gap target is 0.0001, as for the other periods (stock: 0.00001).
+  Replaces the earlier C97 attempts; their records stay in run_info/.
   Everything before the final assignment is C94's. C94's own description:
 
   Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the
@@ -78,6 +85,7 @@ control_center_overrides:
 general_parameter_overrides: # C94 settings, plus the final assignment switches (C97)
   # custom parameters (custom-tdm-scripts/CustomGeneralParameters.block)
   AsgnFreezeCtrl_FinAsgn: 1   # C97: HOT tolls / ramp penalties fixed within each equilibrium round (default 0)
+  AsgnFreezeTrk_FinAsgn: 1    # C97: trucks share the autos' congested time; truck terms held at starting values (default 0)
   AsgnOuterIters_FinAsgn: 5   # C97: up to 5 outer loop rounds per period
   AsgnMaxIters_FinAsgn: 20    # test cap: at most 20 equilibrium iterations per assignment (stock 100)
   AsgnHOTTollFix_FinAsgn: 1   # C97: HOT tolls from hourly per-lane zone volumes (default 0 = stock)

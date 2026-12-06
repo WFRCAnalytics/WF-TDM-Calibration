@@ -38,6 +38,11 @@ AsgnGenCost_FinAsgn_MD  = 0
 AsgnGenCost_FinAsgn_PM  = 0
 AsgnGenCost_FinAsgn_EV  = 0
 AsgnFreezeCtrl_FinAsgn  = 0
+; AsgnFreezeTrk_FinAsgn = 1: medium and heavy trucks see the same congested time as autos; their speed
+;                          penalty and the county truck factor's share of time are held at the starting
+;                          (feedback-loop) values. Stock recomputes both from congested speed every iteration,
+;                          which gives trucks their own congestion curve.
+AsgnFreezeTrk_FinAsgn   = 0
 ; AsgnHOTTollFix_FinAsgn = 1: HOT tolls from hourly per-lane HOT zone volumes, recounted each iteration.
 ;                          Stock (since v9.0 Beta) sends every toll to HOT_Toll_Max: it never clears the
 ;                          zone VMT between iterations and compares period volumes with hourly thresholds.
