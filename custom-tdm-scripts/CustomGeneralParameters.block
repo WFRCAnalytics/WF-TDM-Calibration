@@ -27,13 +27,6 @@ calibFac_tg_prod_WE_NHBNW  = 1.00
 calibFac_ff_spd_Expwy  = 0.95
 calibFac_ff_spd_Fwy    = 0.95
 
-; IX/XI distribution MAXITERS (custom-tdm-scripts/distribution/1_Distribution_IXXIConstrain.s,
-; driver __HailMary_..._NoTAZMetrics_IXXI.s). 1 = the stock singly constrained step (station end
-; fixed, internal end drifts toward the stations); >1 = doubly constrained, also matching trip
-; generation's internal end (IX productions / XI attractions) by zone. Passenger + MD, and HV.
-IXXI_MaxIters     = 1
-IXXI_HV_MaxIters  = 1
-
 ; Final highway assignment switches (custom-tdm-scripts/assignhwy/4pd_mainbody_managedlanes_ConsistentCost.block,
 ; driver __HailMary_..._NoTAZMetrics_ConsistentAsgn.s). 0 = stock.
 ; AsgnGenCost_FinAsgn    = 1: equilibrium step-size COST = volume-weighted generalized path cost (stock: TIME).

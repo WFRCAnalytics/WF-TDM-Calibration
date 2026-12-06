@@ -13,21 +13,33 @@
 #========================================================================================
 calib_run_id: C96
 author: ""
-short_description: "C95 + doubly constrained IX/XI (passenger and MD)"
+short_description: "C94 + consistent final assignment cost"
 description: >
-  Calibration iteration C96, base year 2023. C95 (C94 + mode choice calibration) with
-  passenger and MD IX/XI distribution doubly constrained, so the internal end keeps trip
-  generation's zone totals instead of drifting toward the external stations. HV IX/XI
-  stays singly constrained (its drift is small). No calibration factors changed, to see
-  how far the MD county VMT gaps move.
+  Assignment convergence test, base year 2023. A copy of C94's finished run, rerun from the
+  final highway assignment (STEP5) with custom-tdm-scripts/assignhwy/: the equilibrium
+  step-size cost is the volume-weighted generalized cost the paths are built on (stock:
+  travel time only), and HOT tolls and managed motorway ramp penalties are held at their
+  feedback-loop values during the final assignment (stock: recalculated every iteration).
+  Tests whether MD and EV then reach the relative gap target (C94: they stall at 0.00063
+  and 0.0014). Everything before the final assignment is C94's. C94's own description:
+
+  Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the
+  WFv1000_MasterNet_20260430_sfac_cfac master network (C93's frontage network and its
+  FT_FRNTG23 functional types are not carried forward; FT is the Control Center default
+  FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was
+  SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway
+  split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come
+  from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly,
+  4.217 -> 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -> 1.90.
 
 tdm_ref: "calib/C89"
 baseline_control_center: "_ControlCenter - Base_2023.block"
 
-# C91: copy of C90's driver with TAZ-based metrics (STEP5_09) commented out to save run time.
-# C96: + custom IX/XI distribution (custom-tdm-scripts/distribution/1_Distribution_IXXIConstrain.s).
-driver_script: "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_IXXI.s"
-start_at_label: "STEP0"
+# C96: C94's driver plus the custom final assignment (custom-tdm-scripts/assignhwy/), started
+# at the final assignment on a copy of C94's finished folder.
+driver_script: "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_ConsistentAsgn.s"
+start_from_copy: C94
+start_at_label: "STEP5"
 
 control_center_overrides:
   UserName: "Bill Hereth"
@@ -44,12 +56,15 @@ control_center_overrides:
   # C94: university cordon screenlines (4.xx), built by custom-tdm-scripts/univ-cordons/.
   # Relative to tdm/1_Inputs/6_Segment/Screenlines/ (ip_UpdateNetwork_WalkBuffers.py).
   Screenline_shp: "../../../../custom-tdm-inputs/Screenlines/CVM_Screenlines_V10b_Univ.shp"
-  # 16 cores (the baseline default). C75/C76 crashed at 16 with F(105) across the
-  # DistributeIntrastep skim workers, and C76-C78 ran at 8 instead; C90 then completed
-  # cleanly at 16 (runs/C90/run_info/20261202-172824-20c7.json) after its 12-core attempts
-  # crashed with F(105) and an 8-core attempt ran out of temp disk space. Drop back to 8
-  # if F(105) returns.
-  CoresAvailable: 16
+  # Starting at 8 from the outset (not 16, the baseline default) -- C75 and
+  # C76 both crashed at 16 (F(105) across all DistributeIntrastep skim
+  # workers, working theory: a resource leak accumulating across repeated
+  # DistributeIntrastep calls within one continuous Voyager process), and
+  # C76's retry at 8 completed cleanly end to end
+  # (runs/C76/run_info/20261121-031128-df25.json). C77 and C78 also both
+  # completed cleanly at 8. Revert to the baseline (remove this override)
+  # once a real fix exists upstream.
+  CoresAvailable: 16  # C90 completed cleanly at 16 (runs/C90/run_info/20261202-172824-20c7.json); its 12-core attempts crashed with F(105) and a later 8-core attempt ran out of temp disk space
 
 # calibFac_LT_*/calibFac_MD_*/calibFac_HV_* and the truck-cost/ramp-penalty
 # factors below are GeneralParameters.block keys (tdm/1_Inputs/0_GlobalData/),
@@ -57,12 +72,11 @@ control_center_overrides:
 # GeneralParameters.block is shared across every calibration run's working
 # folder rather than templated per run (see src/tdmcalib/general_parameters.py).
 
-general_parameter_overrides: # C95 settings, plus doubly constrained IX/XI (C96)
-  CALIB_MC: 1 # C95: calibrating mode choice
+general_parameter_overrides: # C94 settings, plus the final assignment switches (C96)
+  AsgnGenCost_FinAsgn: 1     # C96: step-size cost = generalized path cost (custom parameter, default 0)
+  AsgnFreezeCtrl_FinAsgn: 1  # C96: hold HOT tolls / ramp penalties at feedback-loop values (custom parameter, default 0)
 
-  # C96: passenger + MD IX/XI distribution doubly constrained (custom parameter, default 1 =
-  # stock singly constrained); HV stays singly constrained (IXXI_HV_MaxIters default 1).
-  IXXI_MaxIters: 20  # same as the stock HBW step
+  CALIB_MC: 0 # calibrating mode choice
 
   # C89/C90: Weber County trip production factors (HH Travel Survey comparison;
   # targeted, not overfit). Custom parameters -- read only by
