@@ -217,14 +217,15 @@ stageHistory = stage => {
 
 ### Air Quality Conformity
 
-The travel model requirements of 40 CFR 93.122(b) and how the TDM stands on each; details in [Air Quality Conformity](#air-quality-conformity) below.
-
 ```{ojs}
 //| echo: false
-htl.html`<table class="sc-table sc-aq-summary"><tbody>${scConformity.map(r => htl.html`<tr>
-  <td class="sc-nowrap">${aqBadge(r.status)}</td>
-  <td class="sc-nowrap">§ 93.122${r.cite}</td>
-  <td>${r.need}</td></tr>`)}</tbody></table>`
+aqTiles = Object.keys(aqStatus).map(s => ({s, n: scConformity.filter(d => d.status === s).length}))
+aqUnmet = scConformity.filter(d => d.status === "partly" || d.status === "not yet")
+htl.html`<div class="sc-tiles">${aqTiles.map(c => htl.html`<div class="sc-tile">
+    <div class="sc-tile-n">${c.n}</div><div>${aqBadge(c.s)}</div></div>`)}</div>
+  ${aqUnmet.length === 0 ? "" : htl.html`<p><strong>Conformity requirements not fully met:</strong></p>
+  <ul class="sc-flagged">${aqUnmet.map(r => htl.html`<li>${aqBadge(r.status)} § 93.122${r.cite}: ${r.need}.${r.needed ? htl.html` <strong>Still needed:</strong> ${r.needed}` : ""}</li>`)}</ul>`}
+  <p class="sc-muted">Of 40 CFR 93.122(b)'s travel model requirements; all of them, with how the TDM meets each, are in <a href="#air-quality-conformity">Air Quality Conformity</a> below.</p>`
 ```
 
 ### Validation
