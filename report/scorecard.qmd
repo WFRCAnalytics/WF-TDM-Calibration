@@ -55,7 +55,9 @@ This page answers two questions for the calibration run picked in the header:
 1. **How closely does the run match observed data?** Each **validation check** compares a model result with observed data from counts, surveys, ridership, or speeds. For now these work as calibration checks: the same data were used to adjust the model, so agreement shows fit, not independent accuracy (Practice Guide 3.1). No independent validation data exist yet.
 2. **Does the model meet the air quality conformity requirements?** 40 CFR 93.122(b) sets what a travel model must do before its results can be used for regional emissions analysis. It requires methods (validation against counts, capacity-sensitive assignment, feedback, and so on), not accuracy targets. Each **conformity check** is one of those requirements.
 
-Both use one status scale: **✓ Good**, **▲ Watch**, and **✕ Off**, plus **– Not available**, **→ Outside the TDM**, **· n too small**, and **○ Not rated**.
+Before either, the **convergence gate** at the top of the Summary asks whether the run settled: the feedback loop and the final assignment reached their stopping tests. It isn't counted with the validation checks, since it compares the model with itself, not with observed data. A run that hasn't settled gets a warning (Practice Guide 2.4).
+
+Both kinds of check use one status scale: **✓ Good**, **▲ Watch**, and **✕ Off**, plus **– Not available**, **→ Outside the TDM**, **· n too small**, and **○ Not rated**.
 
 <details class="sc-section sc-status-scale">
 <summary>Status definitions</summary>
@@ -83,6 +85,11 @@ Percent differences are (model − target) ÷ target; share differences are in p
 scRows = { try { return transpose(scData) } catch (e) { return [] } }
 scRun = scRows.filter(d => d.calib_run === globalCalibRun)
 scRunsWithData = scRunOrder.filter(r => scRows.some(d => d.calib_run === r))
+// Convergence is a gate on the run (Practice Guide 2.4, 2.5), not a validation
+// check: it's shown at the top of the Summary and kept out of the validation counts.
+scConvKeys = ["fb_convergence", "asgn_rgap"]
+scRunVal = scRun.filter(d => !scConvKeys.includes(d.indicator_key))
+scRunConv = scRun.filter(d => scConvKeys.includes(d.indicator_key))
 
 statusInfo = ({
   good:  {glyph: "✓", label: "Good",  fill: "#0aac23", ink: "#ffffff"},
@@ -176,7 +183,7 @@ trendCell = d => {
 }
 
 stageTable = stage => {
-  const rows = scRun.filter(d => d.stage === stage);
+  const rows = scRunVal.filter(d => d.stage === stage);
   if (rows.length === 0) return htl.html`<p class="sc-muted"><em>No ${stage.toLowerCase()} indicators for ${globalCalibRun}.</em></p>`;
   const indicators = d3.groups(rows, d => d.indicator_key);
   return htl.html`<table class="sc-table">
@@ -197,7 +204,7 @@ stageTable = stage => {
 // One step's table and history, collapsed; the bar shows the selected run's
 // status counts by level, so a reader can see which step to open.
 stageSection = stage => {
-  const rows = scRun.filter(d => d.stage === stage);
+  const rows = scRunVal.filter(d => d.stage === stage);
   const counts = lvl => ["good", "watch", "off", "small n", "not rated"].map(s =>
     [s, rows.filter(d => d.level === lvl && d.status === s).length]).filter(([, n]) => n > 0);
   const bar = lvl => {
@@ -215,7 +222,7 @@ stageSection = stage => {
 // header's run is outlined. Each cell carries the status glyph as well as its
 // color, and hovering shows the numbers.
 stageHistory = stage => {
-  const rows = scRows.filter(d => d.stage === stage);
+  const rows = scRows.filter(d => d.stage === stage && !scConvKeys.includes(d.indicator_key));
   if (rows.length === 0) return htl.html``;
   const label = d => `${shortIndicator[d.indicator_key] ?? d.indicator_key} · ${rowLabel(d)}`;
   // indicators in the order scorecard.py lists them, then groups in their own order
@@ -250,12 +257,34 @@ stageHistory = stage => {
 
 ## Summary
 
-Level 1 results for the selected run. Each tile counts checks and conformity requirements separately. The lists below name what missed.
+The convergence gate comes first: whether the run settled. Below it, Level 1 results for the selected run. Each tile counts validation checks and conformity requirements separately. The lists below name what missed.
+
+```{ojs}
+//| echo: false
+scConvGate = {
+  if (scRun.length === 0) return md``;
+  if (scRunConv.length === 0) return htl.html`<div class="sc-banner sc-gate"><strong>Convergence: not available for ${globalCalibRun}.</strong> Its saved outputs don't include convergence results, so whether it settled is unknown.</div>`;
+  const worst = d3.max(scRunConv, d => statusRank[d.status] ?? -1);
+  const state = worst >= 3 ? "off" : worst === 2 ? "watch" : "good";
+  const head = {good: `Converged.`,
+    watch: `Nearly converged: ${globalCalibRun} is close to its stopping tests but short of at least one.`,
+    off: `Not converged: results for ${globalCalibRun} may not be stable.`}[state];
+  const mini = d => htl.html`<span class="sc-mini" title=${d.note ?? ""}><span class="sc-dot" style="background:${statusInfo[d.status]?.fill};color:${statusInfo[d.status]?.ink}">${statusInfo[d.status]?.glyph}</span>${d.group.replace("Links, daily", "daily links").replace("Trip-table cells", "trip-table cells")} ${fmtValue(d.unit, d.model)}</span>`;
+  const fb = d3.sort(scRunConv.filter(d => d.indicator_key === "fb_convergence"), d => d.group_order);
+  const ag = d3.sort(scRunConv.filter(d => d.indicator_key === "asgn_rgap"), d => d.group_order);
+  return htl.html`<div class="sc-banner sc-gate sc-gate-${state}">
+    <div><strong>${statusInfo[state].glyph} ${head}</strong> <a href="convergence.html">Model Convergence page →</a></div>
+    ${fb.length ? htl.html`<div class="sc-gate-line"><span class="sc-gate-what">Feedback loop, final iteration (stop at 95%):</span> ${fb.map(mini)}</div>` : ""}
+    ${ag.length ? htl.html`<div class="sc-gate-line"><span class="sc-gate-what">Final assignment relative gap (target 0.0001; EV 0.00001):</span> ${ag.map(mini)}</div>` : ""}
+    ${state === "good" ? "" : htl.html`<div class="sc-muted">A run that hasn't settled can still be read, but small differences from other runs may be noise rather than the change being tested.</div>`}
+  </div>`;
+}
+```
 
 ```{ojs}
 //| echo: false
 // Summary = Level 1 only (the Validation Report body); Level 2 rows are in the per-step sections below
-scRunL1 = scRun.filter(d => d.level === 1)
+scRunL1 = scRunVal.filter(d => d.level === 1)
 scCounts = statusOrder.map(s => ({status: s, n: scRunL1.filter(d => d.status === s).length}))
 scTrendCounts = ({
   better: scRunL1.filter(d => d.trend === "better").length,
@@ -323,7 +352,7 @@ scNotes.length === 0 ? md`` : htl.html`<div class="sc-banner sc-banner-note">Som
 
 ## Validation Checks
 
-The Level 1 checks for the selected run, one line per check: what would go in the body of the Validation Report (report section 4, "Calibration checks by model stage") if this run were adopted by a release. Observed Data Detail below has every group, Level 1 and Level 2, by model step.
+The Level 1 checks for the selected run, one line per check: what would go in the body of the Validation Report (report section 4, "Calibration checks by model stage") if this run were adopted by a release. Validation Check Detail below has every group, Level 1 and Level 2, by model step.
 
 ```{ojs}
 //| echo: false
@@ -335,7 +364,7 @@ scRelease
 
 ```{ojs}
 //| echo: false
-scHeadline = d3.groups(scRun.filter(d => d.level === 1), d => d.indicator_key).map(([key, rs]) => {
+scHeadline = d3.groups(scRunVal.filter(d => d.level === 1), d => d.indicator_key).map(([key, rs]) => {
   const counts = Object.fromEntries(statusOrder.map(s => [s, rs.filter(d => d.status === s).length]));
   const rated = rs.filter(d => d.status === "good" || d.status === "watch" || d.status === "off");
   const worst = d3.greatest(rated, (a, b) => d3.ascending(statusRank[a.status], statusRank[b.status]) || d3.ascending(badness(a), badness(b)));
@@ -362,7 +391,7 @@ scRun.length === 0 ? md`` : htl.html`<table class="sc-table sc-headline">
 scMissingL1 = {
   const have = new Set(scRun.map(d => d.indicator_key));
   return Object.entries(scTol)
-    .filter(([k, t]) => t && t.level === 1 && !have.has(k))
+    .filter(([k, t]) => t && t.level === 1 && !have.has(k) && !scConvKeys.includes(k))
     .map(([k]) => {
       const any = scRows.filter(d => d.indicator_key === k);
       const first = scRunsWithData.find(r => any.some(d => d.calib_run === r));
@@ -374,7 +403,7 @@ scMissingL1 = {
 }
 ```
 
-Two checks here are **model checks**, about whether the model converged rather than how it compares with observed data: feedback loop convergence and the final assignment relative gap. Every other check is a **calibration check**: its observed data (counts, surveys, the Google speeds) were used to adjust the model, so agreement shows fit, not independent accuracy (Practice Guide 3.1). **No independent validation exists yet.** Candidates: another count year, held-out count stations, UDOT probe speeds, UTA route-level ridership.
+Every check here is a **calibration check**: its observed data (counts, surveys, the Google speeds) were used to adjust the model, so agreement shows fit, not independent accuracy (Practice Guide 3.1). **No independent validation exists yet.** Candidates: another count year, held-out count stations, UDOT probe speeds, UTA route-level ridership.
 
 A Level 1 check with no data at all (speeds by facility class) is listed above as not available yet, with what it would take, rather than left out. Screenlines here use HPMS segment volumes as the observed side: many are estimates, so they are a weaker test than the count stations.
 
@@ -602,6 +631,11 @@ scTrendPanels = {
 .sc-banner { border-left: 4px solid #7f7a76; background: #f4f3f2; padding: 0.5rem 0.9rem; margin: 0.5rem 0 1rem; border-radius: 3px; }
 .sc-banner-draft { border-left-color: #fbb315; }
 .sc-banner-release { border-left-color: #0aac23; }
+.sc-gate-good { border-left-color: #0aac23; }
+.sc-gate-watch { border-left-color: #fbb315; }
+.sc-gate-off { border-left-color: #dc3c3d; background: #fdf0f0; }
+.sc-gate-line { margin-top: 0.3rem; }
+.sc-gate-what { margin-right: 0.5rem; }
 .sc-headline { width: 100%; }
 .sc-aq { width: 100%; }
 .sc-aq td { vertical-align: top; }
