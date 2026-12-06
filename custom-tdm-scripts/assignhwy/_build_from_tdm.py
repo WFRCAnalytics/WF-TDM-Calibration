@@ -1,5 +1,6 @@
 """Build custom-tdm-scripts/assignhwy/ (consistent-cost final assignment) from the
 pinned tdm/ copies, plus a driver variant. CRLF preserved."""
+import re
 from pathlib import Path
 
 R = Path(r"M:\GitHub\WF-TDM-Calibration")
@@ -84,22 +85,31 @@ terms = [
     (trk("MD"), "(VOL[27] + VOL[29]) * @PCE_MD@"),
     (trk("HV"), "(VOL[28] + VOL[30]) * @PCE_HV@"),
 ]
-gen = " +\n".join(f"                        {c} * ({v})" for c, v in terms)
-blk = sub(blk, old, old + f"""
+pos = lambda v: re.sub(r"VOL\[(\d+)\]", r"MAX(VOL[\1],0)", v)
+gen = " +\n".join(f"                        {c} * ({pos(v)})" for c, v in terms)
+# the weights' total (PCE), counting only non-negative class volumes, like V without the negatives
+vpos = ("(" + " + ".join(f"MAX(VOL[{i:02d}],0)" for i in range(1, 27)) +
+        " + (MAX(VOL[27],0) + MAX(VOL[29],0)) * @PCE_MD@ + (MAX(VOL[28],0) + MAX(VOL[30],0)) * @PCE_HV@)")
+# the stock "COST = TIME" line is replaced, not kept: two COST definitions draw Cube's
+# W(619) "Duplicate FUNCTION COST[1]" (the later one is the one used)
+blk = sub(blk, old, f"""
                 ;CUSTOM (AsgnGenCostPrd=1, set per period by the 02 script from AsgnGenCost_FinAsgn_<period>):
                 ;step-size COST = volume-weighted (PCE) average of the classes'
                 ;generalized path costs (lw.COST_* in ILOOP), so the line search minimizes what paths are built on.
                 ;Truck speed penalty computed here from TIME (as ADJUST does after equilibrium). lw.RPen/lw.TPen
                 ;are constant within an iteration; with AsgnFreezeCtrl_FinAsgn=1 they are constant throughout.
                 ;0 = stock (COST = TIME).
-                ;A link with no volume takes the auto work generalized cost (time + distance cost + ramp
-                ;penalty) instead of the volume-weighted average, which would be 0/0 there: C96 (2026-12-06)
-                ;had it at 0, so unused links were free in the line search and the gap (EV gap 447).
-                COST = TIME + @AsgnGenCostPrd@ * CmpNumRetNum(V,'=',0,
+                ;Only non-negative class volumes are weighted, so COST is a true average, between the lowest
+                ;and highest class cost. The equilibrium combination can leave a class slightly negative on a
+                ;nearly unused link; with those counted, a weighted sum divided by a total of ~0.003 gave
+                ;step-size costs of 680,000 minutes on six EV ramps, and the iteration-4 restart loaded them
+                ;(C96 2026-12-06, EV gap 447). Under 0.01 PCE in all, the link takes the auto work
+                ;generalized cost (time + distance cost + ramp penalty).
+                COST = TIME + @AsgnGenCostPrd@ * CmpNumRetNum({vpos},'<',0.01,
                        li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Wrk@ + lw.RPen * @RampPenWeight@,
                        (
 {gen}
-                       ) / CmpNumRetNum(V,'=',0,1,V) - TIME)
+                       ) / MAX({vpos},0.01) - TIME)
 """)
 
 # 4. HOT toll volumes in the toll curve's units (AsgnHOTTollFix_FinAsgn=1). Stock (since v9.0 Beta)

@@ -17,13 +17,15 @@ short_description: "C94 + fixed generalized-cost step size"
 description: >
   Assignment convergence test, base year 2023. A copy of C94's finished run, rerun from the
   final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md).
-  The step-size test redone with the cost fixed: every period (AM, MD, PM, EV) uses the
-  volume-weighted generalized cost the paths are built on as the equilibrium step-size cost, and
-  a link with no volume now takes the auto work generalized cost instead of 0 (the first version had unused
-  links at 0, which made them free in the line search and the gap: EV gap 447, MD and EV step
-  size 0 within a few iterations). HOT tolls and ramp penalties held at the network's values; no
-  outer loop; stock toll calculation; at most 20 iterations per period.
-  Replaces the earlier C96 attempts, whose step-size cost had that zero-volume bug; their records stay in run_info/.
+  The step-size test with the cost fixed: every period (AM, MD, PM, EV) uses the
+  volume-weighted generalized cost the paths are built on as the equilibrium step-size cost,
+  weighting only non-negative class volumes so it stays a true average of the class costs.
+  Earlier attempts counted slightly negative class volumes left by the equilibrium combination:
+  on six nearly unused EV ramps the weighted sum divided by a total of ~0.003 gave step-size
+  costs of ~680,000 minutes, and the iteration-4 restart loaded them (EV gap 447). HOT tolls
+  and ramp penalties held at the network's values; no outer loop; stock toll calculation; at
+  most 20 iterations per period.
+  Replaces the earlier C96 attempts, whose step-size cost had that bug; their records stay in run_info/.
   Everything before the final assignment is C94's. C94's own description:
 
   Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the

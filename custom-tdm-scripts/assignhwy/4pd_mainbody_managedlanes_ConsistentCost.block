@@ -1169,7 +1169,6 @@
                 
                 ;set COST to defulat value, TIME, for clarity
                 ;  note: if not specified, cost function defaults to TIME in Cube
-                COST = TIME
 
                 ;CUSTOM (AsgnGenCostPrd=1, set per period by the 02 script from AsgnGenCost_FinAsgn_<period>):
                 ;step-size COST = volume-weighted (PCE) average of the classes'
@@ -1177,21 +1176,24 @@
                 ;Truck speed penalty computed here from TIME (as ADJUST does after equilibrium). lw.RPen/lw.TPen
                 ;are constant within an iteration; with AsgnFreezeCtrl_FinAsgn=1 they are constant throughout.
                 ;0 = stock (COST = TIME).
-                ;A link with no volume takes the auto work generalized cost (time + distance cost + ramp
-                ;penalty) instead of the volume-weighted average, which would be 0/0 there: C96 (2026-12-06)
-                ;had it at 0, so unused links were free in the line search and the gap (EV gap 447).
-                COST = TIME + @AsgnGenCostPrd@ * CmpNumRetNum(V,'=',0,
+                ;Only non-negative class volumes are weighted, so COST is a true average, between the lowest
+                ;and highest class cost. The equilibrium combination can leave a class slightly negative on a
+                ;nearly unused link; with those counted, a weighted sum divided by a total of ~0.003 gave
+                ;step-size costs of 680,000 minutes on six EV ramps, and the iteration-4 restart loaded them
+                ;(C96 2026-12-06, EV gap 447). Under 0.01 PCE in all, the link takes the auto work
+                ;generalized cost (time + distance cost + ramp penalty).
+                COST = TIME + @AsgnGenCostPrd@ * CmpNumRetNum((MAX(VOL[01],0) + MAX(VOL[02],0) + MAX(VOL[03],0) + MAX(VOL[04],0) + MAX(VOL[05],0) + MAX(VOL[06],0) + MAX(VOL[07],0) + MAX(VOL[08],0) + MAX(VOL[09],0) + MAX(VOL[10],0) + MAX(VOL[11],0) + MAX(VOL[12],0) + MAX(VOL[13],0) + MAX(VOL[14],0) + MAX(VOL[15],0) + MAX(VOL[16],0) + MAX(VOL[17],0) + MAX(VOL[18],0) + MAX(VOL[19],0) + MAX(VOL[20],0) + MAX(VOL[21],0) + MAX(VOL[22],0) + MAX(VOL[23],0) + MAX(VOL[24],0) + MAX(VOL[25],0) + MAX(VOL[26],0) + (MAX(VOL[27],0) + MAX(VOL[29],0)) * @PCE_MD@ + (MAX(VOL[28],0) + MAX(VOL[30],0)) * @PCE_HV@),'<',0.01,
                        li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Wrk@ + lw.RPen * @RampPenWeight@,
                        (
-                        (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Wrk@ + lw.RPen * @RampPenWeight@) * (VOL[01] + VOL[02] + VOL[03]) +
-                        (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Wrk@ + lw.RPen * @RampPenWeight@ + lw.TPen / @VOT_Toll@) * (VOL[04] + VOL[05]) +
-                        (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Per@ + lw.RPen * @RampPenWeight@) * (VOL[06] + VOL[07] + VOL[08] + VOL[11] + VOL[12] + VOL[13] + VOL[16] + VOL[17] + VOL[18] + VOL[21] + VOL[22]) +
-                        (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Per@ + lw.RPen * @RampPenWeight@ + lw.TPen / @VOT_Toll@) * (VOL[09] + VOL[10] + VOL[14] + VOL[15] + VOL[19] + VOL[20]) +
-                        (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Ext@ + lw.RPen * @RampPenWeight@) * (VOL[23] + VOL[24] + VOL[25]) +
-                        (TIME + li.DISTANCE * @AOC_LT@ / @VOT_LT@ + lw.RPen * @RampPenWeight@ + lw.TPen / @VOT_Toll@) * (VOL[26]) +
-                        (TIME + li.DISTANCE * @AOC_MD@ / @VOT_MD@ + (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@ + lw.TPen / @VOT_Toll@ + MAX(0, li.DISTANCE * 60 / MAX(@TrkSpdMin_MD@, li.DISTANCE * 60 / TIME - @TrkSpdRedux_MD@) - TIME)) * lw.CountyTrkCostFac * ((VOL[27] + VOL[29]) * @PCE_MD@) +
-                        (TIME + li.DISTANCE * @AOC_HV@ / @VOT_HV@ + (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@ + lw.TPen / @VOT_Toll@ + MAX(0, li.DISTANCE * 60 / MAX(@TrkSpdMin_HV@, li.DISTANCE * 60 / TIME - @TrkSpdRedux_HV@) - TIME)) * lw.CountyTrkCostFac * ((VOL[28] + VOL[30]) * @PCE_HV@)
-                       ) / CmpNumRetNum(V,'=',0,1,V) - TIME)
+                        (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Wrk@ + lw.RPen * @RampPenWeight@) * (MAX(VOL[01],0) + MAX(VOL[02],0) + MAX(VOL[03],0)) +
+                        (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Wrk@ + lw.RPen * @RampPenWeight@ + lw.TPen / @VOT_Toll@) * (MAX(VOL[04],0) + MAX(VOL[05],0)) +
+                        (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Per@ + lw.RPen * @RampPenWeight@) * (MAX(VOL[06],0) + MAX(VOL[07],0) + MAX(VOL[08],0) + MAX(VOL[11],0) + MAX(VOL[12],0) + MAX(VOL[13],0) + MAX(VOL[16],0) + MAX(VOL[17],0) + MAX(VOL[18],0) + MAX(VOL[21],0) + MAX(VOL[22],0)) +
+                        (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Per@ + lw.RPen * @RampPenWeight@ + lw.TPen / @VOT_Toll@) * (MAX(VOL[09],0) + MAX(VOL[10],0) + MAX(VOL[14],0) + MAX(VOL[15],0) + MAX(VOL[19],0) + MAX(VOL[20],0)) +
+                        (TIME + li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Ext@ + lw.RPen * @RampPenWeight@) * (MAX(VOL[23],0) + MAX(VOL[24],0) + MAX(VOL[25],0)) +
+                        (TIME + li.DISTANCE * @AOC_LT@ / @VOT_LT@ + lw.RPen * @RampPenWeight@ + lw.TPen / @VOT_Toll@) * (MAX(VOL[26],0)) +
+                        (TIME + li.DISTANCE * @AOC_MD@ / @VOT_MD@ + (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@ + lw.TPen / @VOT_Toll@ + MAX(0, li.DISTANCE * 60 / MAX(@TrkSpdMin_MD@, li.DISTANCE * 60 / TIME - @TrkSpdRedux_MD@) - TIME)) * lw.CountyTrkCostFac * ((MAX(VOL[27],0) + MAX(VOL[29],0)) * @PCE_MD@) +
+                        (TIME + li.DISTANCE * @AOC_HV@ / @VOT_HV@ + (lw.RPen + lw.CountyTrkRampAdd) * @RampPenWeight@ + lw.TPen / @VOT_Toll@ + MAX(0, li.DISTANCE * 60 / MAX(@TrkSpdMin_HV@, li.DISTANCE * 60 / TIME - @TrkSpdRedux_HV@) - TIME)) * lw.CountyTrkCostFac * ((MAX(VOL[28],0) + MAX(VOL[30],0)) * @PCE_HV@)
+                       ) / MAX((MAX(VOL[01],0) + MAX(VOL[02],0) + MAX(VOL[03],0) + MAX(VOL[04],0) + MAX(VOL[05],0) + MAX(VOL[06],0) + MAX(VOL[07],0) + MAX(VOL[08],0) + MAX(VOL[09],0) + MAX(VOL[10],0) + MAX(VOL[11],0) + MAX(VOL[12],0) + MAX(VOL[13],0) + MAX(VOL[14],0) + MAX(VOL[15],0) + MAX(VOL[16],0) + MAX(VOL[17],0) + MAX(VOL[18],0) + MAX(VOL[19],0) + MAX(VOL[20],0) + MAX(VOL[21],0) + MAX(VOL[22],0) + MAX(VOL[23],0) + MAX(VOL[24],0) + MAX(VOL[25],0) + MAX(VOL[26],0) + (MAX(VOL[27],0) + MAX(VOL[29],0)) * @PCE_MD@ + (MAX(VOL[28],0) + MAX(VOL[30],0)) * @PCE_HV@),0.01) - TIME)
                 
                 
                 ;set COST to volume weighted avg of link general costs for multiclass assignment
