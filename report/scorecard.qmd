@@ -52,15 +52,15 @@ ojs_define(scData=sc_df, scRunOrder=calib_runs, scTol=sc_tol, scNotes=sc_notes,
 
 This page answers two questions for the calibration run picked in the header:
 
-1. **How closely does the run match observed data?** Each **check** compares a model result with a target from counts, surveys, ridership, or speeds. These are calibration checks: the same data were used to adjust the model, so agreement shows fit, not independent accuracy (Practice Guide 3.1). No independent validation data exist yet.
-2. **Does the model meet the air quality conformity requirements?** 40 CFR 93.122(b) sets what a travel model must do before its results can be used for regional emissions analysis. It requires methods (validation against counts, capacity-sensitive assignment, feedback, and so on), not accuracy targets.
+1. **How closely does the run match observed data?** Each **validation check** compares a model result with observed data from counts, surveys, ridership, or speeds. For now these work as calibration checks: the same data were used to adjust the model, so agreement shows fit, not independent accuracy (Practice Guide 3.1). No independent validation data exist yet.
+2. **Does the model meet the air quality conformity requirements?** 40 CFR 93.122(b) sets what a travel model must do before its results can be used for regional emissions analysis. It requires methods (validation against counts, capacity-sensitive assignment, feedback, and so on), not accuracy targets. Each **conformity check** is one of those requirements.
 
 Both use one status scale: **✓ Good**, **▲ Watch**, and **✕ Off**, plus **– Not available**, **→ Outside the TDM**, **· n too small**, and **○ Not rated**.
 
 <details class="sc-section sc-status-scale">
 <summary>Status definitions</summary>
 
-| Status | Observed data check | Conformity requirement |
+| Status | Validation check | Conformity check |
 |---|---|---|
 | ✓ Good | Within tolerance | Method met |
 | ▲ Watch | Past tolerance, inside a wider band | Method partly met |
@@ -74,7 +74,7 @@ Both use one status scale: **✓ Good**, **▲ Watch**, and **✕ Off**, plus **
 
 A conformity requirement can be met while related checks are Off. The Summary lists those, since interagency consultation may still ask about them.
 
-Following the Practice Guide (3.2), validation results are reported at two levels. **Level 1** covers the scales the model claims to be reliable at: the region, counties, and major corridors. These are the headline results, each with a target set before results are known, and they go in the body of the Validation Report. **Level 2** breaks those results down further, for example by period, area type, vehicle class, or smaller groups. It's supporting evidence that shows where the fit is weaker, not a claim that the model is accurate at that finer scale, so it goes in the report's appendix. The Summary and Observed Data show Level 1; Observed Data Detail shows both.
+Following the Practice Guide (3.2), validation results are reported at two levels. **Level 1** covers the scales the model claims to be reliable at: the region, counties, and major corridors. These are the headline results, each with a target set before results are known, and they go in the body of the Validation Report. **Level 2** breaks those results down further, for example by period, area type, vehicle class, or smaller groups. It's supporting evidence that shows where the fit is weaker, not a claim that the model is accurate at that finer scale, so it goes in the report's appendix. The Summary and Validation Checks show Level 1; Validation Check Detail shows both.
 
 Percent differences are (model − target) ÷ target; share differences are in percentage points. Tolerances, levels, group minimums, and their sources are in `data/scorecard_tolerances.yaml`; conformity status is in `data/scorecard_conformity.yaml`. Each check's table links to its step page for the detail.
 
@@ -286,7 +286,7 @@ scRun.length === 0
           ${c.status === "good" && aqMetWithOff.some(r => r.status === "met")
             ? htl.html`<div class="sc-muted sc-tile-note">${aqMetWithOff.filter(r => r.status === "met").length} with related checks Off</div>` : ""}</div>`;
       })}
-      <div class="sc-tile" title="Level 1 checks with no data for this run (listed in Observed Data)">
+      <div class="sc-tile" title="Level 1 checks with no data for this run (listed in Validation Checks)">
         <div class="sc-status"><span class="sc-dot" style="background:#ffffff;color:#6b6662;border:1px solid #a9a7a5">–</span>Not available</div>
         ${scTileLine(scMissingL1.length, "Level 1 checks")}</div>
       ${aqOutside ? htl.html`<div class="sc-tile" title="Conformity requirements met outside the TDM (e.g. land use inputs)">
@@ -321,7 +321,7 @@ ${aqMetWithOff.length === 0 ? "" : htl.html`<p><strong>Conformity requirements w
 scNotes.length === 0 ? md`` : htl.html`<div class="sc-banner sc-banner-note">Some checks could not be computed: ${scNotes.join("; ")}</div>`
 ```
 
-## Observed Data
+## Validation Checks
 
 The Level 1 checks for the selected run, one line per check: what would go in the body of the Validation Report (report section 4, "Calibration checks by model stage") if this run were adopted by a release. Observed Data Detail below has every group, Level 1 and Level 2, by model step.
 
@@ -329,7 +329,7 @@ The Level 1 checks for the selected run, one line per check: what would go in th
 //| echo: false
 scRelease = scReleases?.[globalCalibRun]
 scRelease
-  ? htl.html`<div class="sc-banner sc-banner-release"><strong>Observed data results for TDM ${scRelease}</strong>: ${globalCalibRun} is the run this release adopted.</div>`
+  ? htl.html`<div class="sc-banner sc-banner-release"><strong>Validation check results for TDM ${scRelease}</strong>: ${globalCalibRun} is the run this release adopted.</div>`
   : htl.html`<div class="sc-banner sc-banner-draft"><strong>Draft.</strong> ${globalCalibRun} is a calibration run, not the adopted run of a TDM release. Only a release's adopted run moves into the Validation Report (Practice Guide 3.5)${Object.keys(scReleases ?? {}).length ? `; adopted runs: ${Object.entries(scReleases).map(([r, t]) => `${r} (${t})`).join(", ")}` : ""}.</div>`
 ```
 
@@ -378,7 +378,7 @@ Two checks here are **model checks**, about whether the model converged rather t
 
 A Level 1 check with no data at all (speeds by facility class) is listed above as not available yet, with what it would take, rather than left out. Screenlines here use HPMS segment volumes as the observed side: many are estimates, so they are a weaker test than the count stations.
 
-## Air Quality Conformity
+## Conformity Checks
 
 The travel model requirements for regional emissions analysis in 40 CFR 93.122(b), and how the TDM meets each. The status is about the method: the rule requires the procedure, not accuracy thresholds. The last column shows the selected run's results on the scorecard checks that cover the requirement. Requirements and status: `data/scorecard_conformity.yaml`.
 
@@ -424,7 +424,7 @@ aqFactors.length === 0 ? md`*No VMT results for ${globalCalibRun}.*` : htl.html`
     <td class="num">${d3.format(",.0f")(d.target)}</td><td class="num">${d3.format(".3f")(d.target / d.model)}</td></tr>`)}</tbody></table>`
 ```
 
-## Observed Data Detail
+## Validation Check Detail
 
 Every check for the selected run, by model step, Level 1 and Level 2. Each bar shows the step's status counts; open it for the checks and their history across runs.
 
