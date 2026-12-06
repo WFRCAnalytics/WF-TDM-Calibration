@@ -62,6 +62,10 @@ if debug: display(counties_df)
 # runs/{calib_run}/cache/modeled_tripgen.parquet per run and concatenates
 # with a 'calib_run' column, same contract load_per_run() used to have.
 mod_p_se_county_reg_df = vs.load_cached_per_run(repo_root, "modeled_tripgen")
+# IX is cached in vehicle trips (the TDM converts it with IX_VehOcc to match
+# the external stations' vehicle counts); convert it back to person trips so
+# every purpose compares person trips with the HTS.
+mod_p_se_county_reg_df = tgp.ix_to_person_trips(mod_p_se_county_reg_df, repo_root)
 
 # County *names* + 'Data Source' are added here rather than cached (see
 # report/preprocess/tripgen.py's docstring) -- CO_FIPS is null on the

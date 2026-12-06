@@ -20,6 +20,55 @@ TAZ_DBF = Path("data/0-hhdisag-autoown/WFv1000_TAZ.dbf")
 CV_MATS = ["II_LT", "II_MD", "II_HV"]
 
 
+# ---- IX in person trips ------------------------------------------------------
+# Every other purpose in pa_final.csv is person trips (mode choice later splits
+# them by mode). IX skips mode choice, so trip generation converts it to vehicle
+# trips (divides by IX_VehOcc) to match the external stations' vehicle counts.
+# The HTS side is person trips, all modes -- so for a consistent comparison the
+# model's IX is multiplied back by the IX_VehOcc that run used.
+IX_OCC_PARAM = "IX_VehOcc"
+
+
+def ix_veh_occ(repo_root: Path, calib_run: str) -> float:
+    """IX_VehOcc a run used: its YAML override, else GeneralParameters.block
+    at the TDM commit it ran on (metadata.source_commit), else the current
+    tdm/ checkout's."""
+    import yaml
+    from tdmcalib import mc_constants as mcc
+    from tdmcalib import metadata as md
+
+    repo_root = Path(repo_root)
+    yp = repo_root / "calib-set-configs" / f"{calib_run}.yaml"
+    if yp.is_file():
+        over = (yaml.safe_load(yp.read_text(encoding="utf-8")) or {}).get("general_parameter_overrides") or {}
+        if IX_OCC_PARAM in over:
+            return float(over[IX_OCC_PARAM])
+    framework = yaml.safe_load((repo_root / "config" / "framework.yaml").read_text(encoding="utf-8"))
+    gp_path = framework["general_parameters_path"]
+    commit = md.source_commit(repo_root, calib_run)
+    text = mcc.git_reader(repo_root / "tdm", commit)(gp_path) if commit else None
+    if not text:
+        text = mcc.disk_reader(repo_root / "tdm")(gp_path)
+    value = mcc.parse_assignments(text or "").get(IX_OCC_PARAM)
+    if value is None:
+        raise ValueError(f"{calib_run}: {IX_OCC_PARAM} not found in {gp_path}")
+    return float(value)
+
+
+def ix_to_person_trips(mod_df: pd.DataFrame, repo_root: Path) -> pd.DataFrame:
+    """Cached modeled_tripgen rows with the IX purpose converted from vehicle
+    to person trips (x each run's IX_VehOcc), so every purpose compares person
+    trips with the HTS. Other purposes unchanged."""
+    df = mod_df.copy()
+    is_ix = df["Purpose"] == "IX"
+    occ = {run: ix_veh_occ(repo_root, run) for run in df.loc[is_ix, "calib_run"].unique()}
+    factor = df.loc[is_ix, "calib_run"].map(occ)
+    for col in ("Trips per Household", "Trips per Person"):
+        if col in df:
+            df.loc[is_ix, col] = df.loc[is_ix, col] * factor
+    return df
+
+
 def _iter_omx_sources(omx_path: Path):
     """Yields every physical OMX file backing omx_path -- normally just
     omx_path itself, but tdmcalib's output curation splits an oversized

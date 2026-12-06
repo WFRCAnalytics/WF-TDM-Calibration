@@ -13,13 +13,10 @@
 #========================================================================================
 calib_run_id: C95
 author: ""
-short_description: "C94 + mode choice calibration + IX x1.30"
+short_description: "C94 + mode choice calibration"
 description: >
   Calibration iteration C95, base year 2023. C94 with mode choice calibration turned on
-  (CALIB_MC: 1) and IX trips x1.30 region-wide (new custom factor calibFac_tg_prod_IX,
-  applied after P/A balancing in custom-tdm-scripts/tripgen/1_TripGen_CountyAdj.s). C94's
-  IX trips per household on the trip generation page were 23% below HTS 2023
-  (0.113 vs 0.147). Everything else as C94.
+  (CALIB_MC: 1). Everything else as C94.
 
 tdm_ref: "calib/C89"
 baseline_control_center: "_ControlCenter - Base_2023.block"
@@ -56,13 +53,8 @@ control_center_overrides:
 # GeneralParameters.block is shared across every calibration run's working
 # folder rather than templated per run (see src/tdmcalib/general_parameters.py).
 
-general_parameter_overrides: # C94 settings, plus mode choice calibration and IX x1.30 (C95)
+general_parameter_overrides: # C94 settings, plus mode choice calibration (C95)
   CALIB_MC: 1 # C95: calibrating mode choice
-
-  # C95: region-wide IX trips (custom parameter, read only by
-  # custom-tdm-scripts/tripgen/1_TripGen_CountyAdj.s; default 1.00). Applied after
-  # P/A balancing to IX productions and the external stations' IX end.
-  calibFac_tg_prod_IX: 1.30
 
   # C89/C90: Weber County trip production factors (HH Travel Survey comparison;
   # targeted, not overfit). Custom parameters -- read only by

@@ -1403,14 +1403,7 @@ FILEO RECO[1] = '@ScenarioDir@\2_TripGen\pa_initial.dbf',
             ;balance IX P's to A's and XI A's to P's
             if (totIXp<>0)  IXp[lp] = IXp[lp] * totIXa / totIXp
             if (totXIa<>0)  XIa[lp] = XIa[lp] * totXIp / totXIa
-
-            ;region-wide IX factor (custom, not in the stock TDM): applied AFTER balancing, to both
-            ; ends, so it changes the number of IX trips (a factor on IX productions before this point
-            ; would be scaled back to the external stations' IX total above). Raises the external
-            ; stations' IX volume by the same amount. Default 1.00 (CustomGeneralParameters.block).
-            IXp[lp] = IXp[lp] * @calibFac_tg_prod_IX@
-            IXa[lp] = IXa[lp] * @calibFac_tg_prod_IX@
-
+            
             
             ;summarize data ----------------------------------------------------------------------------------
             ;productions

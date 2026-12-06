@@ -195,7 +195,7 @@ def trip_rates(repo_root, tol, client):
     hts = hts[hts["Data Source"] == "HTS 2023"]
     target = hts[hts["County"] == "Region"].set_index("Purpose")["Trips per Household"]
     target["All"] = target.sum()
-    mod_all = vs.load_cached_per_run(repo_root, "modeled_tripgen")
+    mod_all = tgp.ix_to_person_trips(vs.load_cached_per_run(repo_root, "modeled_tripgen"), repo_root)  # IX: person trips, like the HTS
     mod = mod_all[mod_all["CO_FIPS"].isna()]  # the preprocessed Region row
     rows = []
     for run, m in mod.groupby("calib_run"):

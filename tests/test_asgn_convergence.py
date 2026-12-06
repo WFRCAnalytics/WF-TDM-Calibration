@@ -24,3 +24,18 @@ def test_load_asgn_convergence(tmp_path):
 
 def test_missing_file_is_empty(tmp_path):
     assert assignhwy.load_asgn_convergence("C99", tmp_path, Path(".")).empty
+
+
+def test_ix_to_person_trips(monkeypatch):
+    import pandas as pd
+    from report.preprocess import tripgen
+
+    monkeypatch.setattr(tripgen, "ix_veh_occ", lambda repo_root, run: {"C1": 1.5, "C2": 2.0}[run])
+    df = pd.DataFrame({
+        "calib_run": ["C1", "C1", "C2"], "Purpose": ["IX", "HBW", "IX"],
+        "Trips per Household": [0.1, 1.0, 0.1], "Trips per Person": [0.04, 0.4, 0.04],
+    })
+    out = tripgen.ix_to_person_trips(df, Path("."))
+    assert out["Trips per Household"].round(6).tolist() == [0.15, 1.0, 0.2]
+    assert out["Trips per Person"].round(6).tolist() == [0.06, 0.4, 0.08]
+    assert df["Trips per Household"].tolist() == [0.1, 1.0, 0.1]  # input untouched
