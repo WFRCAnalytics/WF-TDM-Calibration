@@ -1,0 +1,166 @@
+#========================================================================================
+# config/screenlines.yaml
+#
+# Names and descriptions for the TDM's own screenlines (1.xx-3.xx in
+# custom-tdm-inputs/Screenlines/CVM_Screenlines_V10b_Univ.shp). The university
+# cordons (4.xx) are named in config/college_cordons.yaml.
+#
+# Fill in `name` with the name people use for the screenline (e.g. "Point of the
+# Mountain"). Everything else was drafted from the network and C94 outputs on
+# 2026-12-06 -- correct it where it's off:
+#   counties      -- counties of the segments the screenline crosses
+#   travel        -- direction of the traffic it counts (north-south = the line runs east-west)
+#   crosses       -- interstates, US and state routes among the segments it crosses,
+#                    highest volume first (local roads not listed)
+#   observed_2023 -- daily volume across it, HPMS 2023 AADT to average weekday
+#   level         -- scorecard level: 1 if observed_2023 is over 200,000 (Practice Guide 3.2)
+#========================================================================================
+
+screenlines:
+  - screenline: "1.01"
+    name: ""
+    counties: [Box Elder, Weber]
+    travel: north-south
+    crosses: [I-15, US-89, SR-126]
+    observed_2023: 77622
+    level: 2
+  - screenline: "1.02"
+    name: ""
+    counties: [Davis, Weber]
+    travel: north-south
+    crosses: [I-15, US-89, SR-126, I-84, SR-60]
+    observed_2023: 252295
+    level: 1
+  - screenline: "1.03"
+    name: ""
+    counties: [Davis]
+    travel: east-west
+    crosses: [SR-108, SR-193, SR-126]
+    observed_2023: 113939
+    level: 2
+  - screenline: "1.04"
+    name: ""
+    counties: [Davis]
+    travel: north-south
+    crosses: [I-15, SR-67]
+    observed_2023: 218786
+    level: 1
+  - screenline: "1.05"
+    name: ""
+    counties: [Davis, Salt Lake]
+    travel: north-south
+    crosses: [I-15, I-215, US-89, SR-68]
+    observed_2023: 323344
+    level: 1
+  - screenline: "2.01"
+    name: ""
+    counties: [Salt Lake]
+    travel: east-west
+    crosses: [SR-201, I-80]
+    observed_2023: 147633
+    level: 2
+  - screenline: "2.02"
+    name: ""
+    counties: [Salt Lake]
+    travel: east-west
+    crosses: [SR-201, I-80]
+    observed_2023: 285927
+    level: 1
+  - screenline: "2.03"
+    name: ""
+    counties: [Salt Lake]
+    travel: north-south
+    crosses: [I-15, SR-71, US-89, SR-186]
+    observed_2023: 576369
+    level: 1
+  - screenline: "2.04"
+    name: ""
+    counties: [Salt Lake]
+    travel: north-south
+    crosses: [I-215, SR-154, SR-172, SR-111, SR-68]
+    observed_2023: 361695
+    level: 1
+  - screenline: "2.05"
+    name: ""
+    counties: [Salt Lake]
+    travel: north-south
+    crosses: [I-215, SR-71, US-89]
+    observed_2023: 312089
+    level: 1
+  - screenline: "2.06"
+    name: ""
+    counties: [Salt Lake]
+    travel: east-west
+    crosses: [SR-171, SR-266, SR-173]
+    observed_2023: 134434
+    level: 2
+  - screenline: "2.07"
+    name: ""
+    counties: [Salt Lake]
+    travel: east-west
+    crosses: [SR-266, SR-171, SR-173]
+    observed_2023: 172481
+    level: 2
+  - screenline: "2.08"
+    name: ""
+    counties: [Salt Lake]
+    travel: north-south
+    crosses: [SR-154, SR-68, SR-85]
+    observed_2023: 172797
+    level: 2
+  - screenline: "2.09"
+    name: ""
+    counties: [Salt Lake]
+    travel: north-south
+    crosses: [I-15, SR-71, US-89]
+    observed_2023: 329568
+    level: 1
+  - screenline: "2.11"
+    name: ""
+    counties: [Salt Lake]
+    travel: east-west
+    crosses: [SR-154, SR-209, SR-151, SR-175, SR-71]
+    observed_2023: 189637
+    level: 2
+  - screenline: "2.12"
+    name: ""
+    counties: [Salt Lake]
+    travel: east-west
+    crosses: [SR-71, SR-209, SR-154]
+    observed_2023: 203820
+    level: 1
+  - screenline: "3.01"
+    name: ""
+    counties: [Salt Lake, Utah]
+    travel: north-south
+    crosses: [I-15, SR-68]
+    observed_2023: 246617
+    level: 1
+  - screenline: "3.02"
+    name: ""
+    counties: [Utah]
+    travel: east-west
+    crosses: [SR-145, SR-194]
+    observed_2023: 93048
+    level: 2
+  - screenline: "3.03"
+    name: ""
+    counties: [Utah]
+    travel: north-south
+    crosses: [I-15, US-89, US-189, SR-114]
+    observed_2023: 345419
+    level: 1
+  - screenline: "3.04"
+    name: ""
+    counties: [Utah]
+    travel: north-south
+    crosses: [I-15, US-189, US-89, SR-114]
+    observed_2023: 335299
+    level: 1
+  - screenline: "3.05"
+    name: ""
+    counties: [Utah]
+    travel: north-south
+    crosses: [I-15, US-6, SR-156, US-89, SR-51]
+    observed_2023: 177861
+    level: 2
