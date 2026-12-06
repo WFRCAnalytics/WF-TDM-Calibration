@@ -13,18 +13,17 @@
 #========================================================================================
 calib_run_id: C96
 author: ""
-short_description: "C94 + generalized-cost step size, MD/EV"
+short_description: "C94 + generalized-cost step size, all periods"
 description: >
   Assignment convergence test, base year 2023. A copy of C94's finished run, rerun from the
-  final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/. MD and EV use the
-  volume-weighted generalized cost the paths are built on as the equilibrium step-size cost
-  (stock: travel time only), the suspected cause of their stalls (C94: MD 0.00063, EV 0.0014
-  against targets of 0.0001 and 0.00001). AM and PM keep the stock time step cost. HOT tolls
-  and managed motorway ramp penalties are held at the network's values in every period (the
-  stock toll logic sends every HOT toll to the 200-cent maximum: it compares period volumes,
-  accumulated over iterations, with hourly thresholds). No outer loop. Replaces the first C96
-  (outer loop with time step cost: tolls went to the maximum in round 1, MD and EV still
-  stalled); that attempt's records stay in run_info/.
+  final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md).
+  Every period (AM, MD, PM, EV) uses the volume-weighted generalized cost the paths are built
+  on as the equilibrium step-size cost (stock: travel time only), the suspected cause of the MD
+  and EV stalls (C94: MD 0.00063, EV 0.0014 against targets of 0.0001 and 0.00001). HOT tolls
+  and managed motorway ramp penalties are held at the network's values; no outer loop; stock toll
+  calculation otherwise (its toll fix is tested in C97). Replaces the first C96 (outer loop with
+  time step cost: tolls went to the maximum in round 1, MD and EV still stalled); that attempt's
+  records stay in run_info/.
   Everything before the final assignment is C94's. C94's own description:
 
   Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the
@@ -81,8 +80,10 @@ general_parameter_overrides: # C94 settings, plus the final assignment switches 
   # custom parameters (custom-tdm-scripts/CustomGeneralParameters.block)
   AsgnFreezeCtrl_FinAsgn: 1   # C96: HOT tolls / ramp penalties held at the network's values (default 0)
   AsgnOuterIters_FinAsgn: 1   # C96: single assignment, no outer loop (default)
-  AsgnGenCost_FinAsgn_MD: 1   # C96: MD step-size cost = generalized path cost (default 0 = TIME)
-  AsgnGenCost_FinAsgn_EV: 1   # C96: EV likewise; AM and PM stay TIME
+  AsgnGenCost_FinAsgn_AM: 1   # C96: step-size cost = generalized path cost (default 0 = TIME), every period
+  AsgnGenCost_FinAsgn_MD: 1
+  AsgnGenCost_FinAsgn_PM: 1
+  AsgnGenCost_FinAsgn_EV: 1
 
   CALIB_MC: 0 # calibrating mode choice
 

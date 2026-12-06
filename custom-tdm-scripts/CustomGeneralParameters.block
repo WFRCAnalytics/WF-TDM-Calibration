@@ -38,6 +38,10 @@ AsgnGenCost_FinAsgn_MD  = 0
 AsgnGenCost_FinAsgn_PM  = 0
 AsgnGenCost_FinAsgn_EV  = 0
 AsgnFreezeCtrl_FinAsgn  = 0
+; AsgnHOTTollFix_FinAsgn = 1: HOT tolls from hourly per-lane HOT zone volumes, recounted each iteration.
+;                          Stock (since v9.0 Beta) sends every toll to HOT_Toll_Max: it never clears the
+;                          zone VMT between iterations and compares period volumes with hourly thresholds.
+AsgnHOTTollFix_FinAsgn  = 0
 ; Outer loop around each period's final assignment (custom-tdm-scripts/assignhwy/02_Assign_AM_MD_PM_EV_ConsistentCost.s):
 ; rounds of equilibrium with HOT tolls / ramp penalties fixed, updated between rounds from the converged volumes
 ; (averaged, weight 1/round) until they change by no more than the tolerances. 1 = single assignment (stock).

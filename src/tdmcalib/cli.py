@@ -361,6 +361,41 @@ def collect_mc_constants_cmd(ctx, calib_run_id, tdm_commit):
     _build_cache_or_exit(repo_root, calib_run_id, "mc_ivt,mc_ivt_combined,mc_const_iter,mc_convergence")
 
 
+@main.command("collect-hot-tolls")
+@click.option("--run", "calib_run_id", required=True)
+@click.pass_context
+def collect_hot_tolls_cmd(ctx, calib_run_id):
+    """Backfill runs/<calib-run-id>/_HOT_Tolls - Final Assign.csv: the HOT tolls the
+    final assignment applied, by period (src/tdmcalib/hot_tolls.py), for a run
+    curated before `run`/`import-manual-run` exported them. Reads the run's
+    per-period loaded networks (tdm/Scenarios/<id>/Temp/5_AssignHwy/tmp_*.net)
+    with Cube, so the run's Temp folder must still be there. Rebuilds the
+    hot_tolls report cache; re-render the report to see it."""
+    from tdmcalib import hot_tolls
+    from tdmcalib import outputs as out
+
+    repo_root = ctx.obj["repo_root"]
+    framework = cfg.load_framework_config(repo_root)
+    calib_run = cfg.load_calibration_run(repo_root, calib_run_id)
+    tdm_path = repo_root / framework["tdm_submodule_path"]
+    run_dir = repo_root / "runs" / calib_run_id
+    spec = cfg.resolved_output_spec(framework, calib_run)
+    staging = run_dir / spec["staging_dir"]
+    target = staging if staging.is_dir() else run_dir
+    try:
+        hot_tolls.export(
+            ex.run_folder_path(tdm_path, framework, calib_run_id), target,
+            framework.get("_local", {}).get("Voyager_EXE"),
+        )
+    except Exception as e:  # noqa: BLE001
+        click.echo(f"[FAIL] {calib_run_id}: {e}", err=True)
+        sys.exit(1)
+    if target is staging:
+        out.promote(staging, run_dir, [hot_tolls.OUT_NAME], repo_root, spec["max_file_size_mb"])
+    click.echo(f"[OK]   {calib_run_id}: {hot_tolls.OUT_NAME}")
+    _build_cache_or_exit(repo_root, calib_run_id, "hot_tolls")
+
+
 def _build_cache_or_exit(repo_root, calib_run_id, only=None):
     import subprocess
 

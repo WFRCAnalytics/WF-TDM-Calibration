@@ -97,16 +97,74 @@ blk = sub(blk, old, old + f"""
                        ) / CmpNumRetNum(V,'=',0,1,V) - TIME)
 """)
 
+# 4. HOT toll volumes in the toll curve's units (AsgnHOTTollFix_FinAsgn=1). Stock (since v9.0 Beta)
+#    sends every HOT toll to HOT_Toll_Max: the zone VMT array is never cleared, so each iteration's
+#    VMT is added to the last, and the period volume (AM 3 h, MD 6 h, PM 3 h, EV 12 h) is compared
+#    with hourly thresholds (725 / 1180 / 1430).
+old = """                ;summarize HOT lane VMT by HOT Zone --------------------------------------
+                LINKLOOP
+                    
+                    ;calculate HOT lane VMT
+                    lw.HOTLn_VMT = lw.TotVol_PCE * li.DISTANCE
+                    
+                    if (li.HOT_ZONEID>0 & li.FT=38)  _HOTZone_VMT[li.HOT_ZONEID] = _HOTZone_VMT[li.HOT_ZONEID] + lw.HOTLn_VMT
+"""
+blk = sub(blk, old, """                ;CUSTOM (AsgnHOTTollFix_FinAsgn=1): start this iteration's HOT zone VMT from 0 (stock never
+                ;clears it, so every iteration's VMT is added to the last and zone volumes grow with the
+                ;iteration count)
+                if (@AsgnHOTTollFix_FinAsgn@=1)
+                    LOOP _z=1, 10000
+                        _HOTZone_VMT[_z] = 0
+                    ENDLOOP
+                endif
+
+                ;summarize HOT lane VMT by HOT Zone --------------------------------------
+                LINKLOOP
+
+                    ;calculate HOT lane VMT
+                    lw.HOTLn_VMT = lw.TotVol_PCE * li.DISTANCE
+
+                    ;CUSTOM (AsgnHOTTollFix_FinAsgn=1): per HOT lane
+                    if (li.HOT_ZONEID>0 & li.FT=38)
+                        if (@AsgnHOTTollFix_FinAsgn@=1)
+                            _HOTZone_VMT[li.HOT_ZONEID] = _HOTZone_VMT[li.HOT_ZONEID] + lw.HOTLn_VMT / MAX(1, li.LANES)
+                        else
+                            _HOTZone_VMT[li.HOT_ZONEID] = _HOTZone_VMT[li.HOT_ZONEID] + lw.HOTLn_VMT
+                        endif
+                    endif
+""")
+old = """                        _HOTZone_Vol[_HOTZoneIdx] = _HOTZone_VMT[_HOTZoneIdx] / _HOTZone_Dist[_HOTZoneIdx]
+"""
+blk = sub(blk, old, old + """
+                        ;CUSTOM (AsgnHOTTollFix_FinAsgn=1): hourly volume, the units of the toll curve's thresholds
+                        ;(725 / 1180 / 1430 vehicles per hour per lane): the period volume over the period's hours,
+                        ;the multipliers the period capacities are built with (ip_UpdateNetwork_WalkBuffers.py:
+                        ;AM 3, MD 6, PM 3, EV 12; the PM 1-hour assignment 1)
+                        if (@AsgnHOTTollFix_FinAsgn@=1)
+                            if (whatperiod=1,3)
+                                _HOTZone_Vol[_HOTZoneIdx] = _HOTZone_Vol[_HOTZoneIdx] / 3
+                            elseif (whatperiod=2)
+                                _HOTZone_Vol[_HOTZoneIdx] = _HOTZone_Vol[_HOTZoneIdx] / 6
+                            elseif (whatperiod=4)
+                                _HOTZone_Vol[_HOTZoneIdx] = _HOTZone_Vol[_HOTZoneIdx] / 12
+                            endif
+                        endif
+""")
+
 hdr = """;==============================================================================
 ;  CUSTOM VARIANT of tdm/2_ModelScripts/5_AssignHwy/block/4pd_mainbody_managedlanes.block
-;  (pinned TDM copy, tdm_ref calib/C89). Two switches (custom-tdm-scripts/
-;  CustomGeneralParameters.block), both default 0 = stock behavior:
+;  (pinned TDM copy, tdm_ref calib/C89). Switches (custom-tdm-scripts/
+;  CustomGeneralParameters.block), all default 0 = stock behavior:
 ;   AsgnGenCost_FinAsgn_AM/_MD/_PM/_EV = 1: that period's equilibrium step-size COST is
 ;                            the volume-weighted generalized cost the paths are built on, not
 ;                            TIME alone (the 02 script passes it in as AsgnGenCostPrd).
 ;   AsgnFreezeCtrl_FinAsgn = 1: HOT tolls and managed motorway ramp penalties held at
 ;                            their starting (feedback-loop) values instead of being
 ;                            recalculated from volumes every iteration.
+;   AsgnHOTTollFix_FinAsgn = 1: HOT tolls from hourly per-lane zone volumes, recounted
+;                            each iteration (stock accumulates zone VMT over iterations and
+;                            compares period volumes with hourly thresholds, so every toll
+;                            goes to HOT_Toll_Max).
 ;  Also writes the tolls/penalties the control logic would set (LW_TPEN_UPD_1, LW_RPEN_UPD_1)
 ;  to the loaded network, for the outer loop in 02_Assign_AM_MD_PM_EV_ConsistentCost.s, and a
 ;  per-round gap history (Temp\\5_AssignHwy\\_Convergence - <period> - outer <round>.csv).
