@@ -92,7 +92,12 @@ blk = sub(blk, old, old + f"""
                 ;Truck speed penalty computed here from TIME (as ADJUST does after equilibrium). lw.RPen/lw.TPen
                 ;are constant within an iteration; with AsgnFreezeCtrl_FinAsgn=1 they are constant throughout.
                 ;0 = stock (COST = TIME).
-                COST = TIME + @AsgnGenCostPrd@ * ((
+                ;A link with no volume takes the auto work generalized cost (time + distance cost + ramp
+                ;penalty) instead of the volume-weighted average, which would be 0/0 there: C96 (2026-12-06)
+                ;had it at 0, so unused links were free in the line search and the gap (EV gap 447).
+                COST = TIME + @AsgnGenCostPrd@ * CmpNumRetNum(V,'=',0,
+                       li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Wrk@ + lw.RPen * @RampPenWeight@,
+                       (
 {gen}
                        ) / CmpNumRetNum(V,'=',0,1,V) - TIME)
 """)

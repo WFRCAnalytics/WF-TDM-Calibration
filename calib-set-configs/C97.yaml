@@ -13,15 +13,16 @@
 #========================================================================================
 calib_run_id: C97
 author: ""
-short_description: "C96 + HOT toll fix, outer loop"
+short_description: "C94 + HOT toll fix and outer loop, stock step size"
 description: >
   Assignment test, base year 2023. A copy of C94's finished run, rerun from the final highway
-  assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Same as C96
-  (generalized-cost step size in every period, tolls and ramp penalties fixed within each
-  equilibrium) plus the HOT toll fix (AsgnHOTTollFix_FinAsgn: zone volume counted fresh each
-  iteration, as hourly volume per lane; stock sends every toll to the 200-cent maximum) and the
-  outer loop (up to 5 rounds), so the fixed tolls are updated between equilibria from converged
-  volumes rather than inside them.
+  assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Tests the HOT
+  toll fix on its own: AsgnHOTTollFix_FinAsgn (zone volume counted fresh each iteration, as
+  hourly volume per lane; stock sends every toll to the 200-cent maximum) with the outer loop (up
+  to 5 rounds, tolls and ramp penalties fixed within each equilibrium and updated between them),
+  but the stock step-size cost (travel time) in every period, so the toll result isn't mixed up
+  with the step-size test (C96). At most 20 iterations per assignment.
+  Replaces the earlier C97 attempts, which also used the buggy generalized-cost step size; their records stay in run_info/.
   Everything before the final assignment is C94's. C94's own description:
 
   Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the
@@ -80,10 +81,10 @@ general_parameter_overrides: # C94 settings, plus the final assignment switches 
   AsgnOuterIters_FinAsgn: 5   # C97: up to 5 outer loop rounds per period
   AsgnMaxIters_FinAsgn: 20    # test cap: at most 20 equilibrium iterations per assignment (stock 100)
   AsgnHOTTollFix_FinAsgn: 1   # C97: HOT tolls from hourly per-lane zone volumes (default 0 = stock)
-  AsgnGenCost_FinAsgn_AM: 1   # C97: step-size cost = generalized path cost (default 0 = TIME), every period
-  AsgnGenCost_FinAsgn_MD: 1
-  AsgnGenCost_FinAsgn_PM: 1
-  AsgnGenCost_FinAsgn_EV: 1
+  AsgnGenCost_FinAsgn_AM: 0   # C97: stock step-size cost (TIME) in every period
+  AsgnGenCost_FinAsgn_MD: 0
+  AsgnGenCost_FinAsgn_PM: 0
+  AsgnGenCost_FinAsgn_EV: 0
 
   CALIB_MC: 0 # calibrating mode choice
 
