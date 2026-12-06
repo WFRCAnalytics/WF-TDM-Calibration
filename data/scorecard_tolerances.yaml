@@ -145,7 +145,7 @@ mode_share_purpose:              # region mode share by purpose (daily) vs HTS 2
   step: "Mode Choice"
   output: "Daily mode shares, by purpose"
   compared_with: "HTS 2023 + transit On-Board Survey 2024"
-  meaning: "Whether each purpose splits correctly among driving alone, carpooling, transit and walking or biking. The calibrated mode choice constants should hold this close."
+  meaning: "Whether each purpose splits correctly among driving alone, carpooling, transit, and walking or biking. The calibrated mode choice constants should hold this close."
   measure: share_pts
   good: 2
   watch: 4
@@ -216,7 +216,7 @@ vmt:                             # VMT by county + Region vs HPMS (local roads e
   step: "Final Highway Assignment"
   output: "VMT by county and region, all vehicles, local roads excluded (AADT basis)"
   compared_with: "HPMS"
-  meaning: "The overall amount of driving. It reflects trip rates, trip lengths and mode shares together, so a change here usually traces back to one of those."
+  meaning: "The overall amount of driving. It reflects trip rates, trip lengths, and mode shares together, so a change here usually traces back to one of those."
   measure: pct_diff
   good: 0.10
   watch: 0.15
