@@ -389,7 +389,7 @@ stageHistory("Highway Assignment")
 
 ## Trend by Check
 
-Pick a check to see its difference across runs, one panel per county, purpose, mode or period. The green band is the **Good** tolerance and the amber band is **Watch**. The header's run is ringed.
+Pick a check to see its difference across runs, one panel per county, purpose, mode or period. The green band is the **Good** tolerance and the amber band is **Watch**. The header's run is ringed. A gray panel marked **· n too small** has too few observations (count stations or survey records) to rate in any run, so read its swings as noise, not a trend; where only some runs fall short, those runs' dots are hollow gray.
 
 ```{ojs}
 //| echo: false
@@ -421,21 +421,33 @@ scTrendPanels = {
       ? [{y1: 0, y2: lim.good, f: "#0aac23"}, {y1: lim.good, y2: lim.watch, f: "#fbb315"}]
       : [{y1: -lim.good, y2: lim.good, f: "#0aac23"}, {y1: lim.good, y2: lim.watch, f: "#fbb315"}, {y1: -lim.watch, y2: -lim.good, f: "#fbb315"}];
     const sel = rs.filter(d => d.calib_run === globalCalibRun);
-    return htl.html`<div class="sc-panel"><div class="sc-panel-title">${name}</div>${Plot.plot({
+    // too few observations to rate: flag the panel so a swing isn't read as a trend
+    const isSmall = d => d.status === "small n";
+    const nSmall = rs.filter(isSmall).length;
+    const allSmall = nSmall === rs.length;
+    const nVals = rs.map(d => d.n).filter(v => v != null && Number.isFinite(+v));
+    const nText = nVals.length ? `n = ${d3.format(",")(d3.max(nVals))}${tol.min_n ? `, needs ${d3.format(",")(tol.min_n)}` : ""}` : "";
+    const badge = nSmall === 0 ? ""
+      : allSmall ? htl.html`<span class="sc-smalln">· n too small${nText ? ` (${nText})` : ""}</span>`
+      : htl.html`<span class="sc-smalln">· n too small in ${nSmall} of ${rs.length} runs</span>`;
+    const lineColor = allSmall ? "#a9a7a5" : themeModel;
+    return htl.html`<div class="sc-panel${allSmall ? " sc-panel-smalln" : ""}"><div class="sc-panel-title">${name} ${badge}</div>${Plot.plot({
       width: 320, height: 170, marginLeft: 44, marginBottom: 34,
       x: {domain: runs, tickRotate: -90, label: null, tickFormat: (r, i) => runs.length > 20 && i % 3 ? "" : r},
       y: {domain: extent, nice: true, tickFormat, label: tol.measure === "share_pts" ? "pts" : null, grid: true},
       marks: [
-        Plot.rectY(bands, {x1: () => runs[0], x2: () => runs.at(-1), y1: "y1", y2: "y2", fill: "f", fillOpacity: 0.14}),
+        allSmall ? null : Plot.rectY(bands, {x1: () => runs[0], x2: () => runs.at(-1), y1: "y1", y2: "y2", fill: "f", fillOpacity: 0.14}),
         Plot.ruleY([0], {stroke: "#c2c2c2"}),
-        Plot.line(rs, {x: "calib_run", y: "score", stroke: themeModel, strokeWidth: 2}),
-        Plot.dot(rs, {x: "calib_run", y: "score", fill: themeModel, r: 2.5}),
+        Plot.line(rs, {x: "calib_run", y: "score", stroke: lineColor, strokeWidth: 2, strokeDasharray: allSmall ? "4,3" : null}),
+        Plot.dot(rs.filter(d => !isSmall(d)), {x: "calib_run", y: "score", fill: themeModel, r: 2.5}),
+        Plot.dot(rs.filter(isSmall), {x: "calib_run", y: "score", fill: "#ffffff", stroke: "#8a8784", strokeWidth: 1.25, r: 3}),
         Plot.dot(sel, {x: "calib_run", y: "score", r: 6, stroke: "#0b0b0b", strokeWidth: 1.5}),
         Plot.tip(rs, Plot.pointerX({x: "calib_run", y: "score", channels: {
           Model: d => fmtValue(d.unit, d.model),
           Target: d => d.measure.startsWith("value") ? "–" : fmtValue(d.unit, d.target),
           Difference: d => fmtScore(d.measure, d.score),
-          Status: d => statusInfo[d.status]?.label}, format: {y: false}}))
+          Status: d => statusInfo[d.status]?.label,
+          Observations: d => d.n != null && Number.isFinite(+d.n) ? d3.format(",")(d.n) : "–"}, format: {y: false}}))
       ]
     })}</div>`;
   })}</div>`;
@@ -454,6 +466,8 @@ scTrendPanels = {
           text-align: center; font-size: 0.75em; margin-right: 0.35em; vertical-align: 0.1em; }
 .sc-muted { color: #6b6662; font-size: 0.85rem; }
 .sc-trend { white-space: nowrap; font-weight: 600; }
+.sc-smalln { font-weight: 400; font-size: 0.8rem; color: #6b6662; white-space: nowrap; }
+.sc-panel-smalln { background: #f4f3f2; border-radius: 4px; }
 .sc-better { color: #006c10; }
 .sc-worse { color: #b42318; }
 .sc-same { color: #4a4643; }
