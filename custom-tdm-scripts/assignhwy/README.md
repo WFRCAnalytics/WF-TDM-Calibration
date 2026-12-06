@@ -1,43 +1,87 @@
-# Final Highway Assignment: Outer Loop, Step Cost and HOT Toll Fixes
+# Final Highway Assignment: Convergence Findings and Fixes
 
-WF-TDM calibration · December 6, 2026
+WF-TDM calibration · December 6, 2026 (updated as tests finish)
 
 ## Summary
 
-The midday (MD) and evening (EV) final highway assignments stop short of their convergence targets, and every HOT lane toll in the final assignment ends at the $2.00 maximum. Three problems in the stock TDM code explain this. Each now has a fix in this repo's custom copy of the final assignment, each behind a switch that defaults to stock behavior.
+The midday (MD) and evening (EV) final highway assignments stall above their relative gap targets, and every HOT lane toll in the final assignment ends at the $2.00 maximum. This folder holds a custom copy of the final assignment with a fix for each problem found, each behind a switch that defaults to stock behavior. Test runs C96 and C97 rerun C94's final assignment only, so they differ from C94 and from each other only in these switches.
 
-| Problem | Effect | Fix | Status |
-| --- | --- | --- | --- |
-| 1. Step size measured on travel time; paths built on generalized cost | MD and EV stall above their gap targets | Step-size cost uses the paths' generalized cost, set per period | Built; not yet run |
-| 2. HOT tolls and ramp penalties recalculated inside every equilibrium iteration | Prices move under the assignment as it converges | Prices frozen within an assignment; optional outer loop updates them between assignments | Tested in C96 |
-| 3. HOT toll calculation | Every HOT toll goes to the $2.00 maximum in every period | Count zone volume fresh each iteration, as an hourly per-lane volume | Built; not yet run |
+| # | Problem | Effect | Fix (switch) | Status |
+| --- | --- | --- | --- | --- |
+| 1 | Step size and gap measured on travel time; paths built on generalized cost | MD and EV stall; the reported gap is unreliable (see "What the gap is telling us") | Step-size cost = the paths' volume-weighted generalized cost (`AsgnGenCost_FinAsgn_<period>`) | Running in C96 with problem 4's fix |
+| 2 | HOT tolls and ramp penalties recalculated inside every equilibrium iteration | Prices move under the assignment as it converges | Prices held fixed within an assignment (`AsgnFreezeCtrl_FinAsgn`); outer loop updates them between assignments (`AsgnOuterIters_FinAsgn`) | Tested: works, but doesn't remove the stalls |
+| 3 | HOT toll calculation | Every toll goes to the $2.00 maximum in every period | Zone volume counted fresh each iteration, as hourly per-lane volume (`AsgnHOTTollFix_FinAsgn`) | Tested: tolls settle in 2 to 4 outer rounds |
+| 4 | Trucks have their own congestion curve | The equilibrium problem stops being well posed; a likely cause of the stalls | Trucks see the autos' congested time (`AsgnFreezeTrk_FinAsgn`) | Running in C97 (stock step) and C96 (generalized step) |
+| 5 | EV's gap target is 10 times tighter than the other periods' | EV never reaches 0.00001 | EV uses 0.0001, as the other periods do (no switch: always on in the custom script) | Done here; to be applied in the TDM repo |
 
-Problem 3 has been in the TDM since v9.0 Beta (December 2022), so it affects every calibration run. C96 showed that freezing prices does not stop the MD and EV stalls, which points to problem 1. The fixes for problems 1 and 3 still need a model run: Cube's license server has been unavailable since about 2 AM on December 6.
+Problems 1, 3, 4, and 5 are TDM code. Once a combination is settled here, it belongs on a branch in the TDM repo; nothing under `tdm/` is edited from this repo.
 
 ## How the stock final assignment works
 
-Each period (AM, MD, PM, EV) is assigned on its own with Cube's equilibrium method (`COMBINE=EQUI`). It repeats one cycle until the relative gap reaches the target, or until the step size has been 0 three times:
+Each period (AM, MD, PM, EV) is assigned on its own with Cube's equilibrium method (`COMBINE=EQUI`, `ENHANCE=2`: bi-conjugate Frank-Wolfe). It starts from the feedback loop's congested times (`FromScenario=0` reads them from `Distrib_Network__Summary.net`), not free flow, and repeats one cycle:
 
 1. Build each vehicle class's shortest paths on the current link costs and load all of that class's trips onto them (an all-or-nothing load).
-2. Choose a step size, LAMBDA, between 0 and 1: how far to move the current volumes toward that new load. Cube picks the step that most reduces an objective computed from each link's `COST` function.
+2. Choose a step size, LAMBDA, between 0 and 1: how far to move the current volumes toward that new load. Cube picks the step that most reduces an objective computed from each link's `COST`.
 3. Average: new volume = old volume + LAMBDA × (all-or-nothing volume − old volume). Update congested travel times from the new volumes.
 4. Recalculate HOT lane tolls and managed-motorway ramp penalties from the new volumes, and rebuild each class's path cost.
+
+It stops when the relative gap reaches the target, when LAMBDA reaches 0 (`ALLOWLAMBDA0`, on by default), or at the iteration limit (stock 100).
 
 The path cost each class uses is a generalized cost in minutes:
 
 - congested travel time;
-- distance × operating cost per mile ÷ value of time (different for work, personal, external and each truck class);
+- distance × operating cost per mile ÷ value of time (different for work, personal, external, and each truck class);
 - ramp penalty × ramp penalty weight;
 - toll ÷ value of time for tolls, on toll-eligible classes;
 - for medium and heavy trucks: a truck speed penalty, all multiplied by a county truck cost factor.
 
-The step-size objective in step 2 uses only travel time (`COST = TIME`, the stock setting). Relative gap targets are 0.0001 for AM, MD and PM and 0.00001 for EV.
+The step size and the gap use only travel time (`COST = TIME`, the stock setting).
+
+**Gap targets.** `GeneralParameters.block` has had the same targets since v9.0 Beta (December 2022): 0.01 for feedback loops 1 and 2, 0.001 for loop 3, and 0.0001 from loop 4 and for the final assignment. The stock script divides EV's target by 10 (0.00001) in both the feedback loop and the final assignment. 0.0001 is the level Boyce, Ralevic-Dekic, and Bar-Gera (2004) found needed for stable link flows.
+
+## What the gap is telling us
+
+### The stock gap often "converges" through one sudden drop
+
+The C97 AM assignment (round 1) shows the pattern:
+
+| Iteration | Step size | Gap |
+| --- | --- | --- |
+| 12 | 0.152 | 0.00120 |
+| 13 | 0.028 | 0.00096 |
+| 14 | 0.029 | 0.00061 |
+| 15 | 0 | **0.0000049** (target met) |
+
+A step of about 3% of the volume, the same size as the step before it that cut the gap by 20%, is followed by a 125-fold drop.
+
+This is not specific to C97. Across the stock final assignments in C80 to C95 (67 period runs):
+
+- 41 met their target. In 29 of them the last step was under 1% of the volume, and in 24 the gap fell more than 5-fold at the last iteration (median 6.6-fold, up to 194-fold).
+- The same kind of drop happens mid-run, and then the gap bounces back. C94 PM went 0.0021 → 0.0003 → 0.0010 at iterations 11 to 13, and 0.0015 → 0.0002 → 0.0016 at iterations 17 to 19, on steps of about 2%. A run that happens to dip below the target on such an iteration stops there.
+- Away from those dips, the gap moves between 0.8 and 1.6 times its previous value at most iterations (interquartile range of the change, 1,036 non-final iterations).
+
+**Timing.** With a step of 0 the volumes don't change, so the gap at the next iteration is the same (MD in C94 and C97 sits at one value for three iterations). When a step-0 iteration shows a different gap from the one before it (C89 AM, iteration 21), the new value then holds. So the gap reported at an iteration describes the volumes left by the previous iteration's step. The C97 AM drop therefore belongs to iteration 14's 3% step, not to a step of 0.
+
+**What we take from it.** A gap that swings 5- to 10-fold on steps of 2% to 3%, and then swings back, is not a stable measure of distance from equilibrium. The likeliest reason is problem 1: Cube measures the gap on travel time while every class picks its paths on generalized cost, so the measure isn't the objective the paths minimize. For now we read a period as converged only if its gap stays below the target, not if one iteration dips below it. C96's current run tests the explanation: it measures the gap on the same cost the paths use.
+
+### Others' experience
+
+No Cube user reports of this pattern turned up. Bentley's documentation covers the stopping rule (`ALLOWLAMBDA0`) and says that under equilibrium assignment "it is not easy to identify the last iteration," but doesn't define when in an iteration the gap is calculated. AequilibraE had a related, smaller problem: its reported gap described the flows before the final step, about 30% off on a test network (issue #885, fixed in version 2.0).
+
+### Cube's documented method for multiclass assignment
+
+Bentley's "Using the Highway Program" and Examples 8 and 9 describe this case, classes building paths on their own costs:
+
+- `COST` should be the volume-weighted average of the class costs: "This allows HIGHWAY to compute the total cost and convergence measures based on the variable COST."
+- Under equilibrium assignment, `COST` "cannot contain LW variables that are function of volume changes."
+
+The stock script follows neither. Problem 1's fix is the first rule; problems 2 and 4's fixes make the second true (tolls, ramp penalties, and truck terms fixed within an assignment). C96's current run is the first with all three on.
 
 ## Problem 1: step size and path cost disagree
 
-The paths are chosen on generalized cost, but the step size is chosen on travel time alone. Near equilibrium, a new all-or-nothing load can be cheaper in generalized cost without being faster. Cube then finds no step that lowers the time-based objective, sets LAMBDA to 0, and after three zeros stops with the gap above target.
+The paths are chosen on generalized cost, but the step size (and the gap) are chosen on travel time alone. Near equilibrium, a new all-or-nothing load can be cheaper in generalized cost without being faster. Cube then finds no step that lowers the time-based objective, sets LAMBDA to 0, and stops with the gap above target.
 
-This bites in MD and EV, not AM and PM. In the peaks, congestion makes travel time change sharply with volume, so time dominates route choice and the mismatch stays below the gap target. Off-peak, most links are well under capacity and their travel time barely moves with volume. Route choice there turns mostly on distance cost and penalties, which the step size never sees.
+This bites in MD and EV more than AM and PM. Off-peak, most links are well under capacity and travel time barely moves with volume, so route choice turns mostly on distance cost and penalties, which the step size never sees.
 
 The stalls began with changes that make time-cheapest and cost-cheapest routes disagree more often:
 
@@ -49,98 +93,144 @@ The stalls began with changes that make time-cheapest and cost-cheapest routes d
 | C93 | Frontage-road network | 0.006438 | 0.001385 |
 | C94 | Back to the earlier network | 0.000631 | 0.001442 |
 
-C94 returned to the pre-C93 network, yet EV stayed stalled at almost the same gap, so the frontage network alone does not explain EV. The C88 and C93 links are inferences from timing, not tested causes.
+The C88 and C93 links are inferences from timing, not tested causes.
 
-**Fix (built, not yet run).** With `AsgnGenCost_FinAsgn_<period> = 1`, that period's step-size `COST` becomes the volume-weighted average of the classes' generalized costs — the same costs the paths are built on, so the step size and the paths aim at the same target. The switch is set per period; the test runs (C96, C97) turn it on in all four, so every period uses the same logic.
+**Fix.** With `AsgnGenCost_FinAsgn_<period> = 1`, that period's step-size `COST` is the volume-weighted average of the classes' generalized costs. Only non-negative class volumes are counted: the equilibrium combination leaves slightly negative class volumes on a few nearly unused links, and the first C96 attempt divided by totals near 0 on six EV ramps, giving costs of about 680,000 minutes and an EV gap of 447. With the fix, an EV-only test in C96's folder stalled at 0.00048, with no sudden drop.
+
+**First C96 attempt (before that fix).** Every period was well above the time-based gaps: AM 0.0036 at best (0.0057 at iteration 20), MD 0.0031 at best (stalled at 0.0138), and PM 0.0014 at best (0.0138 at iteration 20). These used the faulty weighting, so they are not a clean result, but they suggest that on the cost the paths actually use, the assignment is further from equilibrium than the stock gap says.
 
 ## Problem 2: prices change inside the equilibrium
 
-Equilibrium assignment converges only if each link's cost depends on volume in a fixed, consistent way while the step size is chosen. The stock script breaks that by recalculating two prices every iteration (step 4 above):
+Equilibrium assignment converges only if each link's cost depends on volume in a fixed, consistent way. The stock script recalculates two prices every iteration (step 4 above):
 
 - **HOT tolls** are set from the average volume across a whole HOT zone, then rounded to 5 cents, so they move in jumps.
-- **Managed-motorway ramp penalties** depend on the volume on the freeway links downstream of the ramp, not the ramp itself.
+- **Managed-motorway ramp penalties** depend on the volume on the freeway links downstream of the ramp.
 
-The gap is then measured against a moving target. The base year has no managed-motorway links, so in practice only the HOT tolls move.
+The base year has no managed-motorway links, so in practice only the HOT tolls move; ramp penalties have not changed in any test.
 
-**Fix (tested in C96).** `AsgnFreezeCtrl_FinAsgn = 1` holds tolls and ramp penalties at their starting values for the whole assignment. Optionally, `AsgnOuterIters_FinAsgn` wraps each period in an outer loop, the standard way to handle prices that respond to volume:
+**Fix.** `AsgnFreezeCtrl_FinAsgn = 1` holds tolls and ramp penalties at their starting values for the whole assignment. `AsgnOuterIters_FinAsgn` wraps each period in an outer loop (Sheffi 1985, ch. 8, diagonalization), the standard way to handle prices that respond to volume:
 
-1. Inner loop: assign to convergence with prices fixed.
-2. Recalculate the tolls and penalties that loop's converged volumes call for.
-3. Average them into the current prices with weight 1/round (method of successive averages): round 1 takes the new values in full, later rounds blend them in.
+1. Inner loop: assign with prices fixed.
+2. Recalculate the tolls and penalties that loop's volumes call for.
+3. Average them into the current prices with weight 1/round: round 1 takes the new values in full, later rounds blend them in.
 4. Stop when no toll changes by more than 5 cents and no ramp penalty by more than 0.1 minute, or at the round limit.
 
-**What C96 showed.** C96 reran C94's final assignment with prices frozen, the outer loop on (up to 5 rounds), and the stock time-only step size. Every period stopped after 2 rounds. Round 1 moved every toll to the $2.00 maximum (problem 3); the largest move was 170 cents, from a 30-cent input toll. Round 2 changed nothing because the tolls were already at the cap. MD and EV still stalled (see Results). Freezing prices did not remove the stalls, so prices changing inside the loop are not their cause. Because the toll calculation itself is wrong, the outer loop's toll updates are not usable until problem 3 is fixed.
+Each round starts from the feedback loop's congested times, as the stock assignment does; only the prices carry over between rounds.
+
+**Result.** Freezing prices (first C96 attempt, stock step) left MD and EV stalled at nearly C94's gaps (MD 0.00049, EV 0.00144), so moving prices are not the cause of the stalls. It is still the documented way to price HOT lanes in an equilibrium.
 
 ## Problem 3: every HOT toll ends at the $2.00 maximum
 
-The final assignment's toll calculation works from each HOT zone's average volume (zone vehicle-miles ÷ zone lane-miles). It charges the $0.25 minimum up to 725 vehicles, follows two fitted curves from UDOT data between 725 and 1,430, and charges the $2.00 maximum above 1,430. Those thresholds are hourly volumes per lane. Two mistakes push every zone past 1,430:
+The toll calculation works from each HOT zone's average volume (zone vehicle-miles ÷ zone lane-miles). It charges the $0.25 minimum up to 725 vehicles, follows two fitted curves from UDOT data between 725 and 1,430, and charges the $2.00 maximum above 1,430. Those thresholds are hourly volumes per lane. Two mistakes push every zone past 1,430:
 
 1. **The zone volume is never reset.** Each iteration adds its vehicle-miles to the previous total, so by iteration 10 the "average volume" is roughly 10 times the real one.
-2. **Period volumes are compared with hourly thresholds.** AM and PM are 3-hour periods, MD 6 hours and EV 12 hours.
+2. **Period volumes are compared with hourly thresholds.** AM and PM are 3-hour periods, MD 6 hours, and EV 12 hours.
 
-Either mistake alone is enough to reach the cap.
+Either alone is enough to reach the cap. The problem has been in the TDM since v9.0 Beta (December 2022).
 
-**Fix (built, not yet run).** With `AsgnHOTTollFix_FinAsgn = 1`, the zone total starts from 0 each iteration, and the volume is divided by the period's hours and the HOT lanes per link before the curve is applied. The hours are the same multipliers the TDM uses to build period capacities.
+**Fix.** With `AsgnHOTTollFix_FinAsgn = 1`, the zone total starts from 0 each iteration, and the volume is divided by the period's hours and the HOT lanes per link before the curve is applied.
 
-What the fixed calculation would charge at C94's final volumes (an estimate from those volumes, not a model run; 16 HOT zones):
+Estimated from C94's final volumes before the run (16 HOT zones):
 
-| Period | Median zone volume, per period | Median zone volume, per hour | Input toll (network) | Stock final toll | Fixed toll (estimate) |
+| Period | Median zone volume, per hour | Input toll (network) | Stock final toll | Fixed toll (estimate) |
+| --- | --- | --- | --- | --- |
+| AM | 459 | $0.30–$1.30 | $2.00 | $0.25–$1.20 |
+| MD | 568 | $0.30–$0.85 | $2.00 | $0.25–$0.45 |
+| PM | 924 | $0.30–$1.80 | $2.00 | $0.25–$2.00 (one zone at the cap) |
+| EV | 230 | $0.30–$0.50 | $2.00 | $0.25 |
+
+**Result (first C97 attempt: toll fix, outer loop, stock step).** Tolls settled within the 5-cent tolerance in 2 rounds in AM, MD, and EV. PM was still moving 8.3 cents after round 4 and stopped at the 5-round limit. The largest change per round:
+
+| Period | Round 1 | Round 2 | Round 3 | Round 4 | Round 5 |
 | --- | --- | --- | --- | --- | --- |
-| AM | 1,376 | 459 | $0.30–$1.30 | $2.00 | $0.25–$1.20 |
-| MD | 3,410 | 568 | $0.30–$0.85 | $2.00 | $0.25–$0.45 |
-| PM | 2,771 | 924 | $0.30–$1.80 | $2.00 | $0.25–$2.00 (one zone at the cap) |
-| EV | 2,761 | 230 | $0.30–$0.50 | $2.00 | $0.25 |
+| AM | 100¢ | 5¢ | | | |
+| MD | 55¢ | 0 | | | |
+| PM | 65¢ | 35¢ | 12.5¢ | 8.3¢ | (limit) |
+| EV | 25¢ | 0 | | | |
 
-The input toll comes from a separate step between feedback loops (`2_EstimateHOTspeedtoll.s`), which prices each corridor from its congested speed. The fixed final-assignment tolls land in the same range as those input tolls, while the stock ones sit at the cap.
+Gaps were the same as C94's: MD stalled at 0.00061 and EV at 0.00144. Curation exports the tolls each HOT link carried at the end (`_HOT_Tolls - Final Assign.csv`, shown on the assignment report page).
+
+## Problem 4: trucks have their own congestion curve
+
+Medium and heavy truck path costs add a truck speed penalty computed from distance ÷ (congested speed − a speed reduction), and the county truck cost factor multiplies the whole cost, travel time included. Both are recalculated from congested speed every iteration, so trucks respond to congestion on a different curve from autos.
+
+Multiclass equilibrium is a well-posed (convex) problem when every class sees the same congested time plus terms that don't depend on volume (Dafermos 1972). PCEs are fine; class-specific congestion curves are not. Without that, the equilibrium may not be unique, and Frank-Wolfe has no guarantee of converging.
+
+**Fix.** With `AsgnFreezeTrk_FinAsgn = 1`, the truck speed penalty is held at its starting (feedback-loop) value, and the county factor applies in full to the fixed terms but only to the starting time, not to changes in time:
+
+truck cost = congested time + (fixed terms + truck penalty at start) × county factor + (county factor − 1) × starting time
+
+At the starting times this equals the stock truck cost exactly, so trucks start where they always have; only their response to congestion during the assignment changes. A later step could update the truck terms between outer rounds, as the tolls are.
+
+**Result so far (C97, running: toll fix, outer loop, stock step, truck fix).**
+
+| Period | Round | Gap where it ended | How it ended |
+| --- | --- | --- | --- |
+| AM | 1 | 0.0000049 | Sudden drop at iteration 15; 0.00061 at iteration 14 |
+| AM | 2 | 0.000013 | Sudden drop at iteration 15; 0.00058 at iteration 14 |
+| MD | 1 | 0.00023 | Step 0 from iteration 6 |
+| MD | 2 | 0.00041 | Step 0 from iteration 5 |
+| PM | 1 | 0.0014 | Iteration limit (0.0007 at iteration 18) |
+
+MD stalls lower than without the truck fix (0.00061), but still stalls. Up to iteration 14, AM tracks the first C97 attempt and C94 closely.
+
+## Problem 5: EV's gap target
+
+The stock script asks EV for 0.00001, ten times tighter than the other periods, in both the feedback loop and the final assignment. EV has not reached it in the final assignment since C93. The custom final assignment uses 0.0001 for EV (`RelGapCriteria = RGAPCriteria_FinAsgn`); the feedback loop still uses the stock target. The scorecard and convergence pages use 0.0001 for every period.
 
 ## HOT lanes are not used in the feedback loop, by design
 
-The distribution feedback loop's highway assignments do not use HOT lanes at all, on purpose. Mode choice has not run yet at that point, so the model does not know which trips are carpools and which are drive-alone trips that would pay a toll. The TDM accounts for the HOT lanes with added capacity on the freeway mainline lanes instead. Tollways keep their per-mile toll, and ramp penalties still update.
+The feedback loop's highway assignments do not use HOT lanes. Mode choice has not run yet at that point, so the model does not know which trips are carpools and which are drive-alone trips that would pay a toll. The TDM accounts for the HOT lanes with added capacity on the freeway mainline lanes instead. After the feedback loop, mode choice's auto skims price HOT lanes at the network's input tolls (`03_Skim_auto.s` reads `HOT_CHRG<period>`), and the final assignment applies its own calculated toll (problem 3).
 
-After the feedback loop, mode choice's auto skims price HOT lanes at the network's input tolls (`03_Skim_auto.s` reads `HOT_CHRG<period>`), and the final assignment applies its own calculated toll (problem 3).
+## Test runs
 
-## Before and after: the switches
+Test runs cap each final assignment (each outer round) at 20 iterations (`AsgnMaxIters_FinAsgn: 20`; stock 100) to show the direction and size of a change quickly. Compare runs at the same iteration, not against the target, when a period reaches the cap. C96 and C97 are reused until a method is settled; every attempt's record stays in `runs/<id>/run_info/`.
 
-All changes live in this folder, the custom copy of the final assignment, generated from the pinned TDM files by `_build_from_tdm.py`; nothing in the TDM itself is edited. A run uses them only through the `_ConsistentAsgn` driver script, and every switch defaults to stock behavior (`custom-tdm-scripts/CustomGeneralParameters.block`).
+| Run (attempt) | Step-size cost | Prices | Outer loop | Toll fix | Truck fix | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| C94 | Time | Recalculated each iteration | — | — | — | AM and PM meet target through last-iteration drops; MD 0.00063 and EV 0.00144 stall |
+| C96 (1st) | Time | Frozen | Up to 5 | — | — | MD and EV stall as C94 |
+| C96 (2nd) | Generalized, faulty weighting | Frozen | — | — | — | Gaps 0.0014–0.0138; EV 447 from the weighting bug |
+| C97 (1st) | Time | Frozen | Up to 5 | On | — | Tolls settle; gaps as C94 |
+| C97 (2nd, running) | Time | Frozen | Up to 5 | On | On | MD stalls lower (0.00023–0.00041); AM drops |
+| C96 (3rd, running) | Generalized | Frozen | — | — | On | Cube's documented setup; the test of the gap measure |
+
+## The switches
+
+All changes live in this folder, generated from the pinned TDM files by `_build_from_tdm.py`. A run uses them only through the `_ConsistentAsgn` driver script, and every switch defaults to stock behavior (`custom-tdm-scripts/CustomGeneralParameters.block`).
 
 | Switch | Default (stock) | When on |
 | --- | --- | --- |
 | `AsgnGenCost_FinAsgn_AM`, `_MD`, `_PM`, `_EV` | 0: step size on travel time | 1: step size on the volume-weighted generalized cost the paths use, for that period (PM also covers the PM 1-hour assignment) |
 | `AsgnFreezeCtrl_FinAsgn` | 0: tolls and ramp penalties recalculated every iteration | 1: held at their starting values for the whole assignment |
+| `AsgnFreezeTrk_FinAsgn` | 0: truck penalty and county factor follow congested time every iteration | 1: trucks see the autos' congested time; truck terms held at their starting values |
+| `AsgnHOTTollFix_FinAsgn` | 0: zone volume accumulated across iterations, period volume vs hourly thresholds | 1: zone volume counted fresh each iteration, as hourly volume per lane |
 | `AsgnOuterIters_FinAsgn` | 1: a single assignment | Up to that many outer-loop rounds (at most 10), prices updated between rounds |
 | `AsgnOuterTolToll_FinAsgn` | 5 cents | Outer loop stops when no toll changes by more than this |
 | `AsgnOuterTolRamp_FinAsgn` | 0.1 minute | Outer loop stops when no ramp penalty changes by more than this |
-| `AsgnHOTTollFix_FinAsgn` | 0: zone volume accumulated across iterations, period volume vs hourly thresholds | 1: zone volume counted fresh each iteration, as hourly volume per lane |
+| `AsgnMaxIters_FinAsgn` | 100 | Most equilibrium iterations per assignment (per outer round) |
 
 Files in this folder:
 
-- `_build_from_tdm.py` — regenerates the two Cube files below from the pinned `tdm/` copies. Edit this, not the generated files, and re-run it if `tdm_ref` moves.
-- `02_Assign_AM_MD_PM_EV_ConsistentCost.s` — the period assignments, each wrapped in the outer loop.
-- `4pd_mainbody_managedlanes_ConsistentCost.block` — the assignment block with the step-cost, freeze and toll-fix switches.
+- `_build_from_tdm.py`: regenerates the two Cube files below from the pinned `tdm/` copies. Edit this, not the generated files, and re-run it if `tdm_ref` moves.
+- `02_Assign_AM_MD_PM_EV_ConsistentCost.s`: the period assignments, each wrapped in the outer loop.
+- `4pd_mainbody_managedlanes_ConsistentCost.block`: the assignment block with the step-cost, freeze, truck, and toll-fix switches.
 
-Two outputs come with the changes:
-
-- **Applied tolls.** Curation exports the toll each HOT charge link actually carried at the end of the final assignment, by period, as `_HOT_Tolls - Final Assign.csv` (`src/tdmcalib/hot_tolls.py`), and the assignment report shows it under Final HOT Lane Tolls. `tdmcalib collect-hot-tolls --run <id>` backfills runs whose working networks are still on disk (C80 to C96).
-- **Convergence history.** With the outer loop, each round's gap history and the largest price change per round are written for the Model Convergence report page.
-
-## Results so far
-
-Freezing prices and running the outer loop (C96) left MD and EV stalled at nearly the same gaps as stock (C94). C96 is a copy of C94 with only the final assignment rerun, so the two differ only in the assignment settings.
-
-| Period | Target | C94 stock: final gap | C96 frozen prices + outer loop: final gap (round 2) | Met in C96? |
-| --- | --- | --- | --- | --- |
-| AM | 0.0001 | 0.000053 | 0.000109 | Just misses |
-| MD | 0.0001 | 0.000631 | 0.000488 | No: step size 0 from iteration 8 |
-| PM | 0.0001 | 0.000083 | 0.000082 | Yes |
-| EV | 0.00001 | 0.001442 | 0.001442 | No: step size 0 from iteration 3 |
-
-Neither the generalized-cost step size (problem 1) nor the toll fix (problem 3) has completed a run yet.
+Outputs that come with the changes: the applied tolls per HOT link (`src/tdmcalib/hot_tolls.py`; `tdmcalib collect-hot-tolls` backfills older runs), and, with the outer loop, each round's gap history and largest price change for the Model Convergence report page. Ramp penalties are not exported per link.
 
 ## Next steps
 
-All of these wait on Cube's license server.
+1. **C96 (running).** If its gap is stable and AM no longer "converges" through a single drop, adopt the generalized step-size cost as the measure. If MD and EV still stall on it, look next at the remaining differences between classes.
+2. **C97 (running).** Finish PM and EV, and compare with its first attempt and C94 at the same iterations.
+3. **Truck volumes.** Before adopting the truck fix, compare truck volumes and VMT with C94; the county truck factors may need retuning.
+4. **Update truck terms between outer rounds**, if the fix holds, so trucks' penalties follow the converged congestion.
+5. **Take the settled changes to the TDM repo** (problems 1, 3, 4, and 5), on a branch there.
 
-1. **Test problem 1 alone (C96).** Rerun C94's final assignment with the generalized-cost step size in all four periods, prices frozen at the network's input tolls, and no outer loop. Success: MD and EV reach their gap targets, and AM and PM still do.
-2. **Test problem 3 (C97).** C96's settings plus the toll fix and the outer loop (up to 5 rounds), so the corrected tolls are updated between equilibria. Check the applied tolls against the estimates above.
-3. **Backfill applied tolls** for C80 to C96 with `tdmcalib collect-hot-tolls`, so the assignment report shows what each run actually charged.
-4. **Take the toll fix to the TDM repo.** Problem 3 is TDM code; once tested here, the change belongs on a branch there.
+## Sources
+
+- Bentley Systems. CUBE 7 documentation: [Using the Highway Program](https://docs.bentley.com/LiveContent/web/CUBE%207-v1/en/GUID-9E90B1D4-2B6B-44CC-8032-9B52DFBAF4B7.html); [Examples and FAQ](https://docs.bentley.com/LiveContent/web/CUBE%207-v1/en/GUID-C8382F43-8630-429D-961A-28BCBFDC1528.html); [FAQ – Highway](https://docs.bentley.com/LiveContent/web/CUBE%207-v1/en/GUID-CE844CB4-CF66-4B6C-9FE7-263502408621.html); [Highway control statements](https://docs.bentley.com/LiveContent/web/CUBE%207-v1/en/GUID-1F8E5B4E-DEE6-4191-8966-6D4D4BB43F07.html).
+- Boyce, D., B. Ralevic-Dekic, and H. Bar-Gera (2004). [Convergence of Traffic Assignments: How Much is Enough?](http://www.civil.northwestern.edu/docs/Boyce/convergence.pdf) *Journal of Transportation Engineering* 130(1).
+- Dafermos, S. (1972). The Traffic Assignment Problem for Multiclass-User Transportation Networks. *Transportation Science* 6(1).
+- Sheffi, Y. (1985). *Urban Transportation Networks*, ch. 8. Prentice-Hall.
+- Bar-Gera, H., D. Boyce, and Y. Nie (2012). User-equilibrium route flows and the condition of proportionality. *Transportation Research Part B* 46(3).
+- AequilibraE [issue #885](https://github.com/AequilibraE/aequilibrae/issues/885): reported gap describes the flows before the final step.

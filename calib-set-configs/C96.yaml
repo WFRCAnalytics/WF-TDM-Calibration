@@ -13,7 +13,7 @@
 #========================================================================================
 calib_run_id: C96
 author: ""
-short_description: "C94 + fixed generalized-cost step size"
+short_description: "C94 + gen-cost step size, trucks share auto time"
 description: >
   Assignment convergence test, base year 2023. A copy of C94's finished run, rerun from the
   final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md).
@@ -25,8 +25,14 @@ description: >
   costs of ~680,000 minutes, and the iteration-4 restart loaded them (EV gap 447). HOT tolls
   and ramp penalties held at the network's values; no outer loop; stock toll calculation; at
   most 20 iterations per period. EV's gap target is 0.0001, as for the other periods (stock:
-  0.00001, never reached).
-  Replaces the earlier C96 attempts, whose step-size cost had that bug; their records stay in run_info/.
+  0.00001, never reached). Medium and heavy trucks see the same congested time as autos
+  (AsgnFreezeTrk_FinAsgn: their speed penalty and the county truck factor's share of time held at
+  the feedback-loop values), so every term in the paths' cost is either the shared congested time
+  or fixed: Cube's documented multiclass setup (volume-weighted COST, no volume-dependent LW
+  terms). Tests whether the gap measured on that cost still shows the stock run's sudden
+  last-iteration drops (AM in C94 and C97).
+  Replaces the earlier C96 attempts (one with a step-size cost bug, one without the truck change);
+  their records stay in run_info/.
   Everything before the final assignment is C94's. C94's own description:
 
   Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the
@@ -88,6 +94,7 @@ general_parameter_overrides: # C94 settings, plus the final assignment switches 
   AsgnGenCost_FinAsgn_MD: 1
   AsgnGenCost_FinAsgn_PM: 1
   AsgnGenCost_FinAsgn_EV: 1
+  AsgnFreezeTrk_FinAsgn: 1    # C96: trucks share the autos' congested time (default 0)
 
   CALIB_MC: 0 # calibrating mode choice
 
