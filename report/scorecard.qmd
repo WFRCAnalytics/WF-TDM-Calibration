@@ -57,26 +57,10 @@ This page answers two questions for the calibration run picked in the header:
 
 Before either, the **convergence gate** at the top of the Summary asks whether the run settled: the feedback loop and the final assignment reached their stopping tests. It isn't counted with the validation checks, since it compares the model with itself, not with observed data. A run that hasn't settled gets a warning (Practice Guide 2.4).
 
-Both kinds of check use one status scale: **✓ Good**, **▲ Watch**, and **✕ Off**, plus **– Not available**, **→ Outside the TDM**, **· n too small**, and **○ Not rated**.
+Both kinds of check use one status scale: **✓ Good**, **▲ Watch**, and **✕ Off**, plus **– Not available**, **→ Outside the TDM**, **· n too small**, and **○ Not rated**. [Learn more about status definitions](#sc-pop-status){.sc-pop-open}
 
-<details class="sc-section sc-status-scale">
-<summary>Status definitions</summary>
-
-| Status | Validation check | Conformity check |
-|---|---|---|
-| ✓ Good | Within tolerance | Method met |
-| ▲ Watch | Past tolerance, inside a wider band | Method partly met |
-| ✕ Off | Beyond the wider band | Not yet in place |
-| – Not available | No results for this run (its outputs weren't saved, or no observed data exist yet) | — |
-| → Outside the TDM | — | Handled outside the travel model (e.g. land use inputs) |
-| · n too small | Too few observations (count stations or survey records) to rate; value shown without a status | — |
-| ○ Not rated | Target data not trusted; hover the status for the reason | — |
-
-</details>
 
 A conformity requirement can be met while related checks are Off. The Summary lists those, since interagency consultation may still ask about them.
-
-Following the Practice Guide (3.2), validation results are reported at two levels. **Level 1** covers the scales the model claims to be reliable at: the region, counties, and major corridors. These are the headline results, each with a target set before results are known, and they go in the body of the Validation Report. **Level 2** breaks those results down further, for example by period, area type, vehicle class, or smaller groups. It's supporting evidence that shows where the fit is weaker, not a claim that the model is accurate at that finer scale, so it goes in the report's appendix. The Summary and Validation Checks show Level 1; Validation Check Detail shows both.
 
 Percent differences are (model − target) ÷ target; share differences are in percentage points. Tolerances, levels, group minimums, and their sources are in `data/scorecard_tolerances.yaml`; conformity status is in `data/scorecard_conformity.yaml`. Each check's table links to its step page for the detail.
 
@@ -255,9 +239,52 @@ stageHistory = stage => {
 }
 ```
 
+::: {#sc-pop-status .sc-pop}
+[Status definitions]{.sc-pop-title}
+
+| Status | Validation check | Conformity check |
+|---|---|---|
+| ✓ Good | Within tolerance | Method met |
+| ▲ Watch | Past tolerance, inside a wider band | Method partly met |
+| ✕ Off | Beyond the wider band | Not yet in place |
+| – Not available | No results for this run (its outputs weren't saved, or no observed data exist yet) | — |
+| → Outside the TDM | — | Handled outside the travel model (e.g. land use inputs) |
+| · n too small | Too few observations (count stations or survey records) to rate; value shown without a status | — |
+| ○ Not rated | Target data not trusted; hover the status for the reason | — |
+:::
+
+::: {#sc-pop-levels .sc-pop}
+[Levels]{.sc-pop-title}
+
+Following the Practice Guide (3.2), validation results are reported at two levels. **Level 1** covers the scales the model claims to be reliable at: the region, counties, and major corridors. These are the headline results, each with a target set before results are known, and they go in the body of the Validation Report. **Level 2** breaks those results down further, for example by period, area type, vehicle class, or smaller groups. It's supporting evidence that shows where the fit is weaker, not a claim that the model is accurate at that finer scale, so it goes in the report's appendix. The Summary and Validation Checks show Level 1; Validation Check Detail shows both.
+:::
+
+```{=html}
+<script>
+// Popups: each .sc-pop div becomes a modal <dialog>, opened by links to its id.
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("div.sc-pop").forEach(div => {
+    const dlg = document.createElement("dialog");
+    dlg.className = "sc-pop-dialog";
+    dlg.id = div.id; div.removeAttribute("id");
+    const close = document.createElement("button");
+    close.className = "sc-pop-close"; close.type = "button"; close.setAttribute("aria-label", "Close"); close.textContent = "×";
+    close.addEventListener("click", () => dlg.close());
+    div.parentNode.insertBefore(dlg, div);
+    dlg.append(close, div);
+    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });  // backdrop
+  });
+  document.querySelectorAll("a.sc-pop-open").forEach(a => a.addEventListener("click", e => {
+    const dlg = document.getElementById(a.getAttribute("href").slice(1));
+    if (dlg && dlg.showModal) { e.preventDefault(); dlg.showModal(); }
+  }));
+});
+</script>
+```
+
 ## Summary
 
-The convergence gate comes first: whether the run settled. Below it, Level 1 results for the selected run. Each tile counts validation checks and conformity requirements separately. The lists below name what missed.
+The convergence gate comes first: whether the run settled. Below it, Level 1 results for the selected run ([Learn more about levels](#sc-pop-levels){.sc-pop-open}). Each tile counts validation checks and conformity requirements separately. The lists below name what missed.
 
 ```{ojs}
 //| echo: false
@@ -581,6 +608,13 @@ scTrendPanels = {
 
 ```{=html}
 <style>
+.sc-pop { display: none; }
+dialog.sc-pop-dialog .sc-pop { display: block; }
+dialog.sc-pop-dialog { max-width: min(46rem, 92vw); border: 1px solid rgba(11,11,11,0.15); border-radius: 8px; padding: 1.2rem 1.4rem 0.6rem; box-shadow: 0 10px 30px rgba(0,0,0,0.18); }
+dialog.sc-pop-dialog::backdrop { background: rgba(11,11,11,0.35); }
+.sc-pop-title { display: block; font-size: 1.2rem; font-weight: 600; margin-bottom: 0.7rem; }
+.sc-pop-close { position: absolute; top: 0.4rem; right: 0.6rem; border: none; background: none; font-size: 1.5rem; line-height: 1; cursor: pointer; color: inherit; }
+a.sc-pop-open { white-space: nowrap; }
 .sc-table { border-collapse: collapse; font-size: 0.9rem; margin-bottom: 1rem; }
 .sc-table th, .sc-table td { padding: 3px 10px; border-bottom: 1px solid #e7e7e7; text-align: left; vertical-align: middle; }
 .sc-table th.num, .sc-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
