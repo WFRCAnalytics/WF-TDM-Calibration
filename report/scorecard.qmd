@@ -215,17 +215,19 @@ stageHistory = stage => {
 
 ## Summary
 
-Validation checks (each check's groups, for the selected run) and the air quality conformity requirements of 40 CFR 93.122(b), on one scale: **Good** is a conformity requirement **met**, **Watch** one **partly** met, **Off** one **not yet** met. Each tile counts the two separately. Details: [Validation Headline](#validation-headline) and [Air Quality Conformity](#air-quality-conformity) below.
+Level 1 validation checks (each check's groups, for the selected run; Level 2 checks are in the per-step sections below) and the air quality conformity requirements of 40 CFR 93.122(b), on one scale: **Good** is a conformity requirement **met**, **Watch** one **partly** met, **Off** one **not yet** met. Each tile counts the two separately. Details: [Validation Headline](#validation-headline) and [Air Quality Conformity](#air-quality-conformity) below.
 
 ```{ojs}
 //| echo: false
-scCounts = statusOrder.map(s => ({status: s, n: scRun.filter(d => d.status === s).length}))
+// Summary = Level 1 only (the Validation Report body); Level 2 rows are in the per-step sections below
+scRunL1 = scRun.filter(d => d.level === 1)
+scCounts = statusOrder.map(s => ({status: s, n: scRunL1.filter(d => d.status === s).length}))
 scTrendCounts = ({
-  better: scRun.filter(d => d.trend === "better").length,
-  worse: scRun.filter(d => d.trend === "worse").length,
-  same: scRun.filter(d => d.trend === "same").length
+  better: scRunL1.filter(d => d.trend === "better").length,
+  worse: scRunL1.filter(d => d.trend === "worse").length,
+  same: scRunL1.filter(d => d.trend === "same").length
 })
-scPrevRun = scRun.find(d => d.prev_run)?.prev_run
+scPrevRun = scRunL1.find(d => d.prev_run)?.prev_run
 // conformity status on the validation scale
 aqToStatus = ({met: "good", partly: "watch", "not yet": "off"})
 aqCountFor = s => scConformity.filter(d => aqToStatus[d.status] === s).length
@@ -240,7 +242,7 @@ scRun.length === 0
         const aq = aqCountFor(c.status);
         return htl.html`<div class="sc-tile">
           <div class="sc-status"><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${scTileLabel(c.status)}</div>
-          ${scTileLine(c.n, "validation")}
+          ${scTileLine(c.n, "Level 1 validation")}
           ${["good", "watch", "off"].includes(c.status) ? scTileLine(aq, "conformity") : ""}</div>`;
       })}
       <div class="sc-tile" title="Level 1 checks with no data for this run (listed in the Validation Headline)">
@@ -259,12 +261,12 @@ scRun.length === 0
 
 ```{ojs}
 //| echo: false
-scFlagged = d3.sort(scRun.filter(d => d.status === "off" || d.status === "watch"),
+scFlagged = d3.sort(scRunL1.filter(d => d.status === "off" || d.status === "watch"),
   d => d.status === "off" ? 0 : 1, d => d.stage_order, d => d.group_order)
 aqUnmet = d3.sort(scConformity.filter(d => d.status === "not yet" || d.status === "partly"), d => d.status === "not yet" ? 0 : 1)
 htl.html`${aqUnmet.length === 0 ? "" : htl.html`<p><strong>Conformity requirements not fully met:</strong></p>
 <ul class="sc-flagged">${aqUnmet.map(r => htl.html`<li>${aqBadge(r.status)} § 93.122${r.cite}: ${r.need}.${r.needed ? htl.html` <strong>Still needed:</strong> ${r.needed}` : ""}</li>`)}</ul>`}
-${scFlagged.length === 0 ? "" : htl.html`<p><strong>Validation checks outside tolerance for ${globalCalibRun}:</strong></p>
+${scFlagged.length === 0 ? "" : htl.html`<p><strong>Level 1 validation checks outside tolerance for ${globalCalibRun}:</strong></p>
 <ul class="sc-flagged">${scFlagged.map(d => htl.html`<li>${statusBadge(d.status)} ${d.stage}: ${shortIndicator[d.indicator_key]} · ${rowLabel(d)}: ${fmtScore(d.measure, d.score)}${d.note ? htl.html` <span class="sc-note-inline">(${d.note})</span>` : ""}</li>`)}</ul>`}`
 ```
 
