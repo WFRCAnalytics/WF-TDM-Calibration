@@ -149,6 +149,19 @@ def _try_collect_ramp_penalties(source_folder, staging, voyager_exe, repo_root, 
     return [out._manifest_entry(entry, dest, repo_root, int(max_file_size_mb * 1024 * 1024))], None
 
 
+def _try_collect_fb_tolls(source_folder, staging, voyager_exe, repo_root, max_file_size_mb):
+    """Non-fatal: each HOT zone's speed-based toll after every distribution feedback loop
+    (feedback_tolls.py), into staging. Returns (entries, error)."""
+    from tdmcalib import feedback_tolls
+
+    try:
+        dest = feedback_tolls.export(source_folder, staging, voyager_exe)
+    except Exception as e:  # noqa: BLE001 -- recorded in metadata, not swallowed silently
+        return [], f"Feedback loop HOT toll export failed: {e}"
+    entry = {"relative_path": f"Temp/3_Distribute/<n>_tmp.net:{feedback_tolls.OUT_NAME}", "entry_type": "fb_tolls"}
+    return [out._manifest_entry(entry, dest, repo_root, int(max_file_size_mb * 1024 * 1024))], None
+
+
 def _try_collect_true_gap(source_folder, staging, voyager_exe, repo_root, max_file_size_mb):
     """Non-fatal: the true relative gap of each period's final assignment (gap_check.py),
     into staging. Returns (entries, error)."""
@@ -189,11 +202,14 @@ def _curate_two_tier(
     ramp_curated, ramp_error = _try_collect_ramp_penalties(
         source_folder, staging, local_layer.get("Voyager_EXE"), repo_root, output_spec["max_file_size_mb"]
     )
+    fbt_curated, fbt_error = _try_collect_fb_tolls(
+        source_folder, staging, local_layer.get("Voyager_EXE"), repo_root, output_spec["max_file_size_mb"]
+    )
     gap_curated, gap_error = _try_collect_true_gap(
         source_folder, staging, local_layer.get("Voyager_EXE"), repo_root, output_spec["max_file_size_mb"]
     )
-    curated = out.mark_staged(curated + mc_curated + hot_curated + ramp_curated + gap_curated)
-    for e in (mc_error, hot_error, ramp_error, gap_error):
+    curated = out.mark_staged(curated + mc_curated + hot_curated + ramp_curated + fbt_curated + gap_curated)
+    for e in (mc_error, hot_error, ramp_error, fbt_error, gap_error):
         if e:
             error = (error + " " if error else "") + e
     curated += out.promote(

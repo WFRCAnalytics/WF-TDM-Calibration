@@ -365,13 +365,15 @@ def collect_mc_constants_cmd(ctx, calib_run_id, tdm_commit):
 @click.option("--run", "calib_run_id", required=True)
 @click.pass_context
 def collect_hot_tolls_cmd(ctx, calib_run_id):
-    """Backfill runs/<calib-run-id>/_HOT_Tolls - Final Assign.csv: the HOT tolls the
-    final assignment applied, by period (src/tdmcalib/hot_tolls.py), for a run
-    curated before `run`/`import-manual-run` exported them. Reads the run's
-    per-period loaded networks (tdm/Scenarios/<id>/Temp/5_AssignHwy/tmp_*.net)
-    with Cube, so the run's Temp folder must still be there. Rebuilds the
-    hot_tolls report cache; re-render the report to see it."""
-    from tdmcalib import hot_tolls
+    """Backfill runs/<calib-run-id>/_HOT_Tolls - Final Assign.csv, the HOT tolls the
+    final assignment applied, by period (src/tdmcalib/hot_tolls.py), and
+    _HOT_Tolls - Feedback Loop.csv, each HOT zone's speed-based toll after every
+    distribution feedback loop (src/tdmcalib/feedback_tolls.py), for a run curated
+    before `run`/`import-manual-run` exported them. Reads the run's networks
+    (tdm/Scenarios/<id>/Temp/) with Cube, so the run's Temp folder must still be
+    there. Rebuilds the hot_tolls, toll_rounds, and fb_tolls report caches;
+    re-render the report to see them."""
+    from tdmcalib import feedback_tolls, hot_tolls
     from tdmcalib import outputs as out
 
     repo_root = ctx.obj["repo_root"]
@@ -382,18 +384,24 @@ def collect_hot_tolls_cmd(ctx, calib_run_id):
     spec = cfg.resolved_output_spec(framework, calib_run)
     staging = run_dir / spec["staging_dir"]
     target = staging if staging.is_dir() else run_dir
-    try:
-        hot_tolls.export(
-            ex.run_folder_path(tdm_path, framework, calib_run_id), target,
-            framework.get("_local", {}).get("Voyager_EXE"),
-        )
-    except Exception as e:  # noqa: BLE001
-        click.echo(f"[FAIL] {calib_run_id}: {e}", err=True)
+    folder = ex.run_folder_path(tdm_path, framework, calib_run_id)
+    exe = framework.get("_local", {}).get("Voyager_EXE")
+    done, failed = [], False
+    for mod in (hot_tolls, feedback_tolls):
+        try:
+            mod.export(folder, target, exe)
+        except Exception as e:  # noqa: BLE001
+            click.echo(f"[FAIL] {calib_run_id}: {mod.OUT_NAME}: {e}", err=True)
+            failed = True
+            continue
+        done.append(mod.OUT_NAME)
+        click.echo(f"[OK]   {calib_run_id}: {mod.OUT_NAME}")
+    if target is staging and done:
+        out.promote(staging, run_dir, done, repo_root, spec["max_file_size_mb"])
+    if done:
+        _build_cache_or_exit(repo_root, calib_run_id, "hot_tolls,toll_rounds,fb_tolls")
+    if failed:
         sys.exit(1)
-    if target is staging:
-        out.promote(staging, run_dir, [hot_tolls.OUT_NAME], repo_root, spec["max_file_size_mb"])
-    click.echo(f"[OK]   {calib_run_id}: {hot_tolls.OUT_NAME}")
-    _build_cache_or_exit(repo_root, calib_run_id, "hot_tolls,toll_rounds")
 
 
 @main.command("collect-true-gap")

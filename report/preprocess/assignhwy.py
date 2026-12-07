@@ -904,6 +904,25 @@ def load_toll_rounds(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.D
     return out[TOLL_ROUND_COLS].sort_values(["period", "HOT_ZONEID", "round"]).reset_index(drop=True)
 
 
+# ---- HOT tolls after each distribution feedback loop --------------------------
+FB_TOLLS_FILE = "_HOT_Tolls - Feedback Loop.csv"
+FB_TOLL_COLS = ["calib_run", "loop", "period", "HOT_ZONEID", "gp_speed", "toll", "tdm_toll"]
+
+
+def load_fb_tolls(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.DataFrame:
+    """Each HOT zone's speed-based toll (cents) after each distribution feedback loop,
+    by period (src/tdmcalib/feedback_tolls.py): the TDM's own rule from
+    3_Distribute/2_EstimateHOTspeedtoll.s applied to each loop's general-purpose speeds
+    (gp_speed, mph). The TDM computes it once, after the last loop; tdm_toll is that
+    value, for the last loop only. Empty for runs without the export."""
+    path = Path(outputs_dir) / FB_TOLLS_FILE
+    if not path.is_file():
+        return pd.DataFrame(columns=FB_TOLL_COLS)
+    d = pd.read_csv(path)
+    d["calib_run"] = calib_run
+    return d[FB_TOLL_COLS].sort_values(["period", "HOT_ZONEID", "loop"]).reset_index(drop=True)
+
+
 # ---- true relative gap of the final assignment ------------------------------
 TRUE_GAP_FILE = "_TrueGap - Final Assign.csv"
 TRUE_GAP_COLS = ["calib_run", "period", "group", "tstt", "sptt", "gap"]

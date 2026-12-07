@@ -16,6 +16,7 @@ execute:
 #   asgn_outer_loop  -- assignhwy.load_asgn_outer_loop (outer loop, C96 on)
 #   asgn_rounds      -- assignhwy.load_asgn_rounds (each outer-loop round's gaps)
 #   toll_rounds      -- assignhwy.load_toll_rounds (each HOT zone's toll per round)
+#   fb_tolls         -- assignhwy.load_fb_tolls (each HOT zone's speed-based toll per feedback loop)
 #   dc_convergence   -- modechoice.load_dc_convergence (HBW destination choice)
 #   mc_const_iter / mc_convergence -- modechoice.load_mc_* (CALIB_MC = 1 runs)
 import sys
@@ -35,6 +36,7 @@ ojs_define(asgnConv=vs.load_cached_per_run(repo_root, "asgn_convergence"))
 ojs_define(asgnOuter=vs.load_cached_per_run(repo_root, "asgn_outer_loop"))
 ojs_define(asgnRounds=vs.load_cached_per_run(repo_root, "asgn_rounds"))
 ojs_define(tollRounds=vs.load_cached_per_run(repo_root, "toll_rounds"))
+ojs_define(fbTolls=vs.load_cached_per_run(repo_root, "fb_tolls"))
 ojs_define(dcConv=vs.load_cached_per_run(repo_root, "dc_convergence"))
 ojs_define(mcConstIter=vs.load_cached_per_run(repo_root, "mc_const_iter"))
 ojs_define(mcConvergence=vs.load_cached_per_run(repo_root, "mc_convergence"))
@@ -640,40 +642,58 @@ rdSel.length === 0 ? html`` : Plot.plot({
 })
 ```
 
-###### Final assignment: HOT toll by zone and round
+:::
+
+## HOT Lane Tolls by Stage
+
+The model sets HOT lane tolls two ways. **After the feedback loop** (speed-based): the feedback loop's assignments have no HOT lanes, so after the last loop the TDM sets each HOT zone's toll from the average speed on the zone's general-purpose freeway lanes, from the minimum toll at high speeds to the maximum below about 30 mph (`2_EstimateHOTspeedtoll.s`). These are the tolls mode choice sees, and the final assignment starts from them. The TDM computes them only after the last loop; the loop-by-loop values here apply the same rule to each loop's speeds (`src/tdmcalib/feedback_tolls.py`; the last loop matches the TDM's own tolls exactly). **In the final assignment** (volume-based): each outer-loop round charges fixed tolls, and its HOT lane volumes call for new ones, averaged into the next round (see the outer loop above). The two rules can disagree, so the jump from the last loop to the final assignment's rounds shows how far apart they are.
 
 ```{ojs}
-trRun = rowsOf(tollRounds).filter(d => d.calib_run === globalCalibRun)
-trSel = trRun.filter(d => d.period === olPeriod).map(d => ({...d, zone: `Zone ${d.HOT_ZONEID}`, dollars: d.toll / 100}))
-trRounds = [...new Set(trSel.map(d => d.round))].sort((a, b) => a - b)
-trLast = d3.max(rdRun.filter(d => d.period === olPeriod), d => d.round)
-trSel.length === 0 ? md`*${globalCalibRun} has no HOT tolls by round${olPeriod ? ` for ${olPeriod}` : ""}.*` : Plot.plot({
-  width: 950, height: 340, marginLeft: 60, marginTop: 30, marginRight: 70,
+fbtRun = rowsOf(fbTolls).filter(d => d.calib_run === globalCalibRun)
+hsRun = rowsOf(tollRounds).filter(d => d.calib_run === globalCalibRun)
+hsPeriods = periodOrder.filter(p => fbtRun.some(d => d.period === p) || hsRun.some(d => d.period === p))
+fbtRun.length + hsRun.length === 0 ? md`*No HOT tolls by stage for ${globalCalibRun}: its feedback loop networks were gone before the export existed.*` : md``
+```
+
+```{ojs}
+viewof hsPeriod = hsPeriods.length === 0 ? html`` : Inputs.select(hsPeriods, {label: "Period:"})
+```
+
+```{ojs}
+hsLoops = [...new Set(fbtRun.map(d => d.loop))].sort((a, b) => a - b)
+hsRounds = [...new Set(hsRun.filter(d => d.period === hsPeriod).map(d => d.round))].sort((a, b) => a - b)
+hsStages = [...hsLoops.map(n => `Loop ${n}`), ...hsRounds.map(r => `Final ${r}`)]
+hsRows = [
+  ...fbtRun.filter(d => d.period === hsPeriod).map(d => ({zone: d.HOT_ZONEID, stage: `Loop ${d.loop}`, kind: "Feedback loop (speed-based)",
+      dollars: d.toll / 100, note: `general-purpose speed ${d3.format(".1f")(d.gp_speed)} mph`})),
+  ...hsRun.filter(d => d.period === hsPeriod).map(d => ({zone: d.HOT_ZONEID, stage: `Final ${d.round}`, kind: "Final assignment (volume-based)",
+      dollars: d.toll / 100, note: d.called_for != null && !isNaN(d.called_for) ? `its volumes call for ${d3.format("$.2f")(d.called_for / 100)}` : ""})),
+]
+hsRows.length === 0 ? html`` : Plot.plot({
+  width: 950, height: 380, marginLeft: 60, marginTop: 30, marginRight: 20, marginBottom: 40,
   style: plotStyle,
-  x: { label: "Outer-loop round", tickFormat: "d", ticks: trLast, domain: [1, Math.max(2, trLast)] },
-  y: { label: "Highest toll in the zone ($)", grid: true, zero: true, tickFormat: "$.2f" },
+  x: { label: null, domain: hsStages, padding: 0.3 },
+  y: { label: "Highest toll in the HOT zone ($)", grid: true, zero: true, tickFormat: "$.2f" },
+  color: { legend: true, domain: ["Feedback loop (speed-based)", "Final assignment (volume-based)"], range: [themeTarget, themeModel] },
   marks: [
-    Plot.line(trSel, {x: "round", y: "dollars", z: "zone", stroke: themeNeutral, strokeOpacity: 0.6, strokeWidth: 2}),
-    Plot.dot(trSel, {x: "round", y: "dollars", fill: themeModel, r: 4, tip: true,
-      title: d => `${d.period} ${d.zone}, round ${d.round}\ncharged ${d3.format("$.2f")(d.dollars)}` +
-        (d.called_for != null && !isNaN(d.called_for) ? `\nits volumes call for ${d3.format("$.2f")(d.called_for / 100)}` : "") +
-        `\n${d.links} charge link${d.links === 1 ? "" : "s"}`}),
-  ]
+    hsLoops.length && hsRounds.length ? Plot.ruleX([`Final ${hsRounds[0]}`], {stroke: themeNeutral, strokeDasharray: "4,3", dx: -38}) : null,
+    Plot.line(hsRows, {x: "stage", y: "dollars", z: "zone", stroke: themeLinkGrey, strokeOpacity: 0.5, strokeWidth: 1.5}),
+    Plot.dot(hsRows, {x: "stage", y: "dollars", fill: "kind", r: 4, tip: true,
+      title: d => `${hsPeriod} HOT zone ${d.zone}, ${d.stage}\n${d3.format("$.2f")(d.dollars)}${d.note ? "\n" + d.note : ""}`}),
+  ].filter(Boolean)
 })
 ```
 
 ```{ojs}
-trSel.length === 0 ? html`` : simpleTable(
-  ["HOT zone", ...d3.range(1, trLast + 1).map(r => `Round ${r}`)],
-  d3.sort(d3.groups(trSel, d => d.HOT_ZONEID), g => g[0]).map(([z, rows]) =>
-    [z, ...d3.range(1, trLast + 1).map(r => { const x = rows.find(d => d.round === r); return x ? d3.format("$.2f")(x.dollars) : "–" })]))
+hsRows.length === 0 ? html`` : simpleTable(
+  ["HOT zone", ...hsStages],
+  d3.sort(d3.groups(hsRows, d => d.zone), g => g[0]).map(([z, rows]) =>
+    [z, ...hsStages.map(st => { const x = rows.find(d => d.stage === st); return x ? d3.format("$.2f")(x.dollars) : "–" })]))
 ```
 
 ```{ojs}
-trSel.length === 0 ? html`` : md`The toll each round's assignment charged in each HOT zone (the highest on any of its charge links; one grey line per zone, named in the table below); tolls are held fixed within a round. Hover a point for the toll that round's volumes call for, where recorded. Every round is recorded from C99; for earlier runs round 1 is the toll the final assignment started from (set by the distribution feedback loop) and the last round the toll on its network, so a run with more than two rounds shows a dash for the ones between.`
+hsRows.length === 0 ? html`` : md`One grey line per HOT zone (the highest toll on any of its charge links). Final round 1 charges the tolls from the last feedback loop. Every final round is recorded from C99; for earlier runs only the first and last rounds are, so a dash marks the rounds between. Hover a point for the zone's general-purpose speed (feedback loop) or the toll its volumes call for (final assignment).`
 ```
-
-:::
 
 ## Ramp Penalties
 
