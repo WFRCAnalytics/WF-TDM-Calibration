@@ -422,52 +422,6 @@ scMissingL1 = {
 
 **No independent validation exists yet.** Candidates: another count year, held-out count stations, UDOT probe speeds, and UTA route-level ridership. Screenlines use HPMS segment volumes, many of them estimates, so they are a weaker test than the count stations.
 
-## Conformity Checks
-
-How the TDM meets each 40 CFR 93.122(b) requirement. Status rates the method, not accuracy; the last column shows this run's related checks, which can be Off while the requirement is met.
-
-```{ojs}
-//| echo: false
-aqStatus = ({
-  met:       {glyph: "✓", label: "Method met",        fill: "#0aac23", ink: "#ffffff"},
-  partly:    {glyph: "◐", label: "Method partly met", fill: "#fbb315", ink: "#0b0b0b"},
-  "not yet": {glyph: "✕", label: "Not yet in place",  fill: "#dc3c3d", ink: "#ffffff"},
-  outside:   {glyph: "→", label: "Outside the TDM", fill: "#d8d7d6", ink: "#0b0b0b"}
-})
-aqBadge = s => {
-  const i = aqStatus[s] ?? aqStatus.outside;
-  return htl.html`<span class="sc-status"><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${i.label}</span>`;
-}
-aqCounts = Object.keys(aqStatus).map(s => ({s, n: scConformity.filter(d => d.status === s).length})).filter(c => c.n)
-htl.html`<p class="sc-counts">${aqCounts.map(c => htl.html`<span class="sc-count">${aqBadge(c.s)}&nbsp;${c.n}</span>`)}</p>
-<table class="sc-table sc-aq">
-  <thead><tr><th>§ 93.122</th><th>Requirement</th><th>How the TDM meets it</th><th>Status</th><th>${globalCalibRun} checks</th></tr></thead>
-  <tbody>${scConformity.map(r => {
-    const rows = scRun.filter(d => (r.checks ?? []).includes(d.indicator_key));
-    const counts = ["good", "watch", "off"].map(s => [s, rows.filter(d => d.status === s).length]).filter(([, n]) => n);
-    return htl.html`<tr>
-      <td class="sc-nowrap">${r.cite}</td>
-      <td>${r.need}</td>
-      <td>${r.how}${r.needed ? htl.html`<div class="sc-aq-needed"><strong>Still needed:</strong> ${r.needed}</div>` : ""}</td>
-      <td class="sc-nowrap">${aqBadge(r.status)}</td>
-      <td class="sc-counts">${(r.checks ?? []).length === 0 ? htl.html`<span class="sc-muted">–</span>`
-        : counts.length === 0 ? htl.html`<span class="sc-muted">no results</span>`
-        : counts.map(([s, n]) => htl.html`<span class="sc-mini" title=${`${n} ${statusInfo[s].label}`}><span class="sc-dot" style="background:${statusInfo[s].fill};color:${statusInfo[s].ink}">${statusInfo[s].glyph}</span>${n}</span>`)}
-        <div class="sc-muted sc-aq-keys">${(r.checks ?? []).map(k => shortIndicator[k] ?? k).join(", ")}</div></td></tr>`;
-  })}</tbody></table>`
-```
-
-**HPMS reconciliation factors** (40 CFR 93.122(b)(3)): HPMS VMT ÷ model VMT (AADT, local roads excluded), applied to forecast VMT if this run is adopted.
-
-```{ojs}
-//| echo: false
-aqFactors = d3.sort(scRun.filter(d => d.indicator_key === "vmt_ftclass" && d.model > 0 && d.target > 0), d => d.group_order)
-aqFactors.length === 0 ? md`*No VMT results for ${globalCalibRun}.*` : htl.html`<table class="sc-table sc-aq-factors">
-  <thead><tr><th>Roadways</th><th class="num">Model VMT</th><th class="num">HPMS VMT</th><th class="num">Factor (HPMS ÷ model)</th></tr></thead>
-  <tbody>${aqFactors.map(d => htl.html`<tr><td>${d.group}</td><td class="num">${d3.format(",.0f")(d.model)}</td>
-    <td class="num">${d3.format(",.0f")(d.target)}</td><td class="num">${d3.format(".3f")(d.target / d.model)}</td></tr>`)}</tbody></table>`
-```
-
 ## Validation Check Detail
 
 Every check, Level 1 and 2, by step. Open a bar for its checks and their history.
@@ -582,6 +536,52 @@ scTrendPanels = {
     })}</div>`;
   })}</div>`;
 }
+```
+
+## Conformity Checks
+
+How the TDM meets each 40 CFR 93.122(b) requirement. Status rates the method, not accuracy; the last column shows this run's related checks, which can be Off while the requirement is met.
+
+```{ojs}
+//| echo: false
+aqStatus = ({
+  met:       {glyph: "✓", label: "Method met",        fill: "#0aac23", ink: "#ffffff"},
+  partly:    {glyph: "◐", label: "Method partly met", fill: "#fbb315", ink: "#0b0b0b"},
+  "not yet": {glyph: "✕", label: "Not yet in place",  fill: "#dc3c3d", ink: "#ffffff"},
+  outside:   {glyph: "→", label: "Outside the TDM", fill: "#d8d7d6", ink: "#0b0b0b"}
+})
+aqBadge = s => {
+  const i = aqStatus[s] ?? aqStatus.outside;
+  return htl.html`<span class="sc-status"><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${i.label}</span>`;
+}
+aqCounts = Object.keys(aqStatus).map(s => ({s, n: scConformity.filter(d => d.status === s).length})).filter(c => c.n)
+htl.html`<p class="sc-counts">${aqCounts.map(c => htl.html`<span class="sc-count">${aqBadge(c.s)}&nbsp;${c.n}</span>`)}</p>
+<table class="sc-table sc-aq">
+  <thead><tr><th>§ 93.122</th><th>Requirement</th><th>How the TDM meets it</th><th>Status</th><th>${globalCalibRun} checks</th></tr></thead>
+  <tbody>${scConformity.map(r => {
+    const rows = scRun.filter(d => (r.checks ?? []).includes(d.indicator_key));
+    const counts = ["good", "watch", "off"].map(s => [s, rows.filter(d => d.status === s).length]).filter(([, n]) => n);
+    return htl.html`<tr>
+      <td class="sc-nowrap">${r.cite}</td>
+      <td>${r.need}</td>
+      <td>${r.how}${r.needed ? htl.html`<div class="sc-aq-needed"><strong>Still needed:</strong> ${r.needed}</div>` : ""}</td>
+      <td class="sc-nowrap">${aqBadge(r.status)}</td>
+      <td class="sc-counts">${(r.checks ?? []).length === 0 ? htl.html`<span class="sc-muted">–</span>`
+        : counts.length === 0 ? htl.html`<span class="sc-muted">no results</span>`
+        : counts.map(([s, n]) => htl.html`<span class="sc-mini" title=${`${n} ${statusInfo[s].label}`}><span class="sc-dot" style="background:${statusInfo[s].fill};color:${statusInfo[s].ink}">${statusInfo[s].glyph}</span>${n}</span>`)}
+        <div class="sc-muted sc-aq-keys">${(r.checks ?? []).map(k => shortIndicator[k] ?? k).join(", ")}</div></td></tr>`;
+  })}</tbody></table>`
+```
+
+**HPMS reconciliation factors** (40 CFR 93.122(b)(3)): HPMS VMT ÷ model VMT (AADT, local roads excluded), applied to forecast VMT if this run is adopted.
+
+```{ojs}
+//| echo: false
+aqFactors = d3.sort(scRun.filter(d => d.indicator_key === "vmt_ftclass" && d.model > 0 && d.target > 0), d => d.group_order)
+aqFactors.length === 0 ? md`*No VMT results for ${globalCalibRun}.*` : htl.html`<table class="sc-table sc-aq-factors">
+  <thead><tr><th>Roadways</th><th class="num">Model VMT</th><th class="num">HPMS VMT</th><th class="num">Factor (HPMS ÷ model)</th></tr></thead>
+  <tbody>${aqFactors.map(d => htl.html`<tr><td>${d.group}</td><td class="num">${d3.format(",.0f")(d.model)}</td>
+    <td class="num">${d3.format(",.0f")(d.target)}</td><td class="num">${d3.format(".3f")(d.target / d.model)}</td></tr>`)}</tbody></table>`
 ```
 
 ```{=html}
