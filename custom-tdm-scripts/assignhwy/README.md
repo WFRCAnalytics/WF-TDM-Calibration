@@ -234,7 +234,7 @@ Files in this folder:
 - `02_Assign_AM_MD_PM_EV_ConsistentCost.s`: the period assignments, each wrapped in the outer loop.
 - `4pd_mainbody_managedlanes_ConsistentCost.block`: the assignment block with the step-cost, freeze, truck, and toll-fix switches.
 
-Outputs that come with the changes: the applied tolls per HOT link (`src/tdmcalib/hot_tolls.py`; `tdmcalib collect-hot-tolls` backfills older runs), and, with the outer loop, each round's gap history and largest price change for the Model Convergence report page. Ramp penalties are not exported per link.
+Outputs that come with the changes: the applied tolls per HOT link (`src/tdmcalib/hot_tolls.py`; `tdmcalib collect-hot-tolls` backfills older runs), and, with the outer loop, each round's gap history and largest price change for the Model Convergence report page. Ramp penalties are exported per ramp link and period, after each feedback loop and in the final assignment (`src/tdmcalib/ramp_penalties.py`; `tdmcalib collect-ramp-penalties` backfills older runs), and, with the outer loop, per round (`_OuterLoop_RampPen - Final Assign.csv`, from the first run after C98); the Model Convergence page shows them by ramp. In the base year every ramp stays at 0 or `MinRampPen` (0.25 minutes): only ramps feeding a managed motorway rise above it.
 
 ## Next steps
 

@@ -136,6 +136,19 @@ def _try_collect_hot_tolls(source_folder, staging, voyager_exe, repo_root, max_f
     return [out._manifest_entry(entry, dest, repo_root, int(max_file_size_mb * 1024 * 1024))], None
 
 
+def _try_collect_ramp_penalties(source_folder, staging, voyager_exe, repo_root, max_file_size_mb):
+    """Non-fatal: exports every ramp's penalty by period at each feedback loop and
+    in the final assignment (ramp_penalties.py) into staging. Returns (entries, error)."""
+    from tdmcalib import ramp_penalties
+
+    try:
+        dest = ramp_penalties.export(source_folder, staging, voyager_exe)
+    except Exception as e:  # noqa: BLE001 -- recorded in metadata, not swallowed silently
+        return [], f"Ramp penalty export failed: {e}"
+    entry = {"relative_path": f"Temp/*_tmp.net:{ramp_penalties.OUT_NAME}", "entry_type": "ramp_penalties"}
+    return [out._manifest_entry(entry, dest, repo_root, int(max_file_size_mb * 1024 * 1024))], None
+
+
 def _curate_two_tier(
     repo_root, framework, tdm_path, calib_run_id, general_parameter_overrides,
     source_folder, full_inventory, output_spec, run_dir, status, error,
@@ -160,8 +173,11 @@ def _curate_two_tier(
     hot_curated, hot_error = _try_collect_hot_tolls(
         source_folder, staging, local_layer.get("Voyager_EXE"), repo_root, output_spec["max_file_size_mb"]
     )
-    curated = out.mark_staged(curated + mc_curated + hot_curated)
-    for e in (mc_error, hot_error):
+    ramp_curated, ramp_error = _try_collect_ramp_penalties(
+        source_folder, staging, local_layer.get("Voyager_EXE"), repo_root, output_spec["max_file_size_mb"]
+    )
+    curated = out.mark_staged(curated + mc_curated + hot_curated + ramp_curated)
+    for e in (mc_error, hot_error, ramp_error):
         if e:
             error = (error + " " if error else "") + e
     curated += out.promote(

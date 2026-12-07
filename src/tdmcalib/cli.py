@@ -396,6 +396,40 @@ def collect_hot_tolls_cmd(ctx, calib_run_id):
     _build_cache_or_exit(repo_root, calib_run_id, "hot_tolls")
 
 
+@main.command("collect-ramp-penalties")
+@click.option("--run", "calib_run_id", required=True)
+@click.pass_context
+def collect_ramp_penalties_cmd(ctx, calib_run_id):
+    """Backfill runs/<calib-run-id>/_RampPen - By Stage.csv: every ramp's penalty by
+    period after each feedback loop and in the final assignment
+    (src/tdmcalib/ramp_penalties.py), for a run curated before `run`/`import-manual-run`
+    exported them. Reads the run's Temp networks with Cube, so its Temp folder must
+    still be there. Rebuilds the ramp_penalties report cache; re-render the report."""
+    from tdmcalib import outputs as out
+    from tdmcalib import ramp_penalties
+
+    repo_root = ctx.obj["repo_root"]
+    framework = cfg.load_framework_config(repo_root)
+    calib_run = cfg.load_calibration_run(repo_root, calib_run_id)
+    tdm_path = repo_root / framework["tdm_submodule_path"]
+    run_dir = repo_root / "runs" / calib_run_id
+    spec = cfg.resolved_output_spec(framework, calib_run)
+    staging = run_dir / spec["staging_dir"]
+    target = staging if staging.is_dir() else run_dir
+    try:
+        ramp_penalties.export(
+            ex.run_folder_path(tdm_path, framework, calib_run_id), target,
+            framework.get("_local", {}).get("Voyager_EXE"),
+        )
+    except Exception as e:  # noqa: BLE001
+        click.echo(f"[FAIL] {calib_run_id}: {e}", err=True)
+        sys.exit(1)
+    if target is staging:
+        out.promote(staging, run_dir, [ramp_penalties.OUT_NAME], repo_root, spec["max_file_size_mb"])
+    click.echo(f"[OK]   {calib_run_id}: {ramp_penalties.OUT_NAME}")
+    _build_cache_or_exit(repo_root, calib_run_id, "ramp_penalties,ramp_rounds")
+
+
 def _build_cache_or_exit(repo_root, calib_run_id, only=None):
     import subprocess
 

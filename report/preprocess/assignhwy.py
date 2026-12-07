@@ -848,6 +848,50 @@ def load_hot_tolls(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.Dat
     return df[HOT_TOLLS_COLS].reset_index(drop=True)
 
 
+# ---- ramp penalties by stage and by outer-loop round ------------------------
+RAMP_PEN_FILE = "_RampPen - By Stage.csv"
+RAMP_ROUNDS_FILE = "_OuterLoop_RampPen - Final Assign.csv"
+RAMP_ID_COLS = ["calib_run", "period", "A", "B", "RMPGPID", "MANFWYID"]
+RAMP_ROUND_COLS = RAMP_ID_COLS + ["round", "used", "updated", "next"]
+
+
+def load_ramp_penalties(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.DataFrame:
+    """Every ramp link's penalty (minutes) by period, one row per period x link, one
+    column per stage: fb_0 ... fb_<n> after each distribution feedback loop (fb_0 =
+    before the first), final_start and final_applied for the final assignment --
+    exported by src/tdmcalib/ramp_penalties.py. Empty for runs without the export."""
+    path = Path(outputs_dir) / RAMP_PEN_FILE
+    if not path.is_file():
+        return pd.DataFrame(columns=RAMP_ID_COLS)
+    df = pd.read_csv(path).assign(calib_run=calib_run)
+    stages = [c for c in df.columns if c not in RAMP_ID_COLS]
+    return df[RAMP_ID_COLS + stages].reset_index(drop=True)
+
+
+def load_ramp_rounds(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.DataFrame:
+    """Each ramp link's penalty per period x final-assignment outer-loop round
+    (custom-tdm-scripts/assignhwy/, C98 on): used by the round, what its volumes
+    call for (control logic), and carried into the next round. A period's last
+    round has no rows (no round follows it). The model appends to this file, so
+    only each period's last sequence starting at round 1 is kept, as in
+    load_asgn_outer_loop. Empty for runs without it."""
+    path = Path(outputs_dir) / RAMP_ROUNDS_FILE
+    if not path.is_file():
+        return pd.DataFrame(columns=RAMP_ROUND_COLS)
+    df = pd.read_csv(path, header=None, skipinitialspace=True,
+                     names=["period", "round", "A", "B", "RMPGPID", "MANFWYID", "used", "updated", "next"])
+    df["period"] = df["period"].astype(str).str.strip()
+    df = df.dropna(subset=["round"]).reset_index(drop=True)
+    df["round"] = df["round"].astype(int)
+    keep = []
+    for _, g in df.groupby("period", sort=False):
+        # a new attempt starts where round 1 follows a later round
+        starts = g.index[(g["round"] == 1) & (g["round"].shift(fill_value=99) != 1)]
+        keep.append(g.loc[starts[-1]:] if len(starts) else g)
+    out = pd.concat(keep).assign(calib_run=calib_run)
+    return out[RAMP_ROUND_COLS].reset_index(drop=True)
+
+
 
 # ---------------------------------------------------------------------------
 # HPMS segment targets and screenlines -- shared by report/4-assignhwy.qmd
