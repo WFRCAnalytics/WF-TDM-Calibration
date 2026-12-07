@@ -524,7 +524,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content .early-tags table td:nth-child(-n+3) { white-space: nowrap; }
   #quarto-document-content .early-tags table td:nth-child(5) { font-size: 0.82rem; }
 </style>
-<div id="f3405e1c" class="cell" data-execution_count="1">
+<div id="93695bb7" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -542,8 +542,8 @@ ul.task-list li input[type="checkbox"] {
 <td><a href="#c98">C98</a></td>
 <td></td>
 <td>calib/C89</td>
-<td>5</td>
-<td></td>
+<td>6</td>
+<td>0</td>
 <td>Assignment test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Every fix together, in Cube’s documented multic…</td>
 </tr>
 <tr class="even">
@@ -1382,16 +1382,19 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 </section>
 <section id="c98" class="level2">
 <h2 class="anchored" data-anchor-id="c98">C98</h2>
-<p>Assignment test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Every fix together, in Cube’s documented multiclass setup: the step-size and gap cost is the volume-weighted generalized cost the paths use, in every period (AsgnGenCost_FinAsgn_*, as C96); trucks share the autos’ congested time (AsgnFreezeTrk_FinAsgn, as C96 and C97); HOT tolls and ramp penalties fixed within each equilibrium (AsgnFreezeCtrl_FinAsgn); HOT toll fix (AsgnHOTTollFix_FinAsgn, as C97); outer loop of up to 5 rounds updating tolls and ramp penalties between equilibria; and stepped gap targets (AsgnOuterGapEarly_FinAsgn 0.001: rounds run to 0.001 while the prices are still moving, then a final round to 0.0001). EV’s gap target is 0.0001, as for the other periods. At most 20 iterations per assignment (test cap). Everything before the final assignment is C94’s. C94’s own description: Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly, 4.217 -&gt; 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -&gt; 1.90.</p>
-<p><strong>TDM:</strong> <code>calib/C89</code></p>
+<p>Assignment test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Every fix together, in Cube’s documented multiclass setup: the step-size and gap cost is the volume-weighted generalized cost the paths use, in every period (AsgnGenCost_FinAsgn_*, as C96); trucks share the autos’ congested time (AsgnFreezeTrk_FinAsgn, as C96 and C97); HOT tolls and ramp penalties fixed within each equilibrium (AsgnFreezeCtrl_FinAsgn); HOT toll fix (AsgnHOTTollFix_FinAsgn, as C97); outer loop of up to 5 rounds updating tolls and ramp penalties between equilibria; and stepped gap targets (AsgnOuterGapEarly_FinAsgn 0.001: rounds run to 0.001 while the prices are still moving, then a final round to 0.0001). EV’s gap target is 0.0001, as for the other periods. Stock 100-iteration limit per assignment (no test cap). Everything before the final assignment is C94’s. C94’s own description: Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly, 4.217 -&gt; 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -&gt; 1.90.</p>
+<p><strong>TDM:</strong> <code>calib/C89</code> (commit <code>537a9a3d</code>)</p>
+<p><em>Same TDM commit as the previous run (no model code change).</em></p>
 <p><strong>General parameter changes vs C97:</strong></p>
 <ul>
 <li><code>AsgnGenCost_FinAsgn_AM</code>: <code>0</code> → <code>1</code></li>
 <li><code>AsgnGenCost_FinAsgn_EV</code>: <code>0</code> → <code>1</code></li>
 <li><code>AsgnGenCost_FinAsgn_MD</code>: <code>0</code> → <code>1</code></li>
 <li><code>AsgnGenCost_FinAsgn_PM</code>: <code>0</code> → <code>1</code></li>
+<li><code>AsgnMaxIters_FinAsgn</code>: <code>20</code> → <code>100</code></li>
 <li><code>AsgnOuterGapEarly_FinAsgn</code>: <code>0.001</code> <em>(new)</em></li>
 </ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C97:</strong> no changes.</p>
 </section>
 <section id="c97" class="level2">
 <h2 class="anchored" data-anchor-id="c97">C97</h2>

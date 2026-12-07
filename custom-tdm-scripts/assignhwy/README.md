@@ -1,6 +1,6 @@
 # Final Highway Assignment: Convergence Findings and Fixes
 
-WF-TDM calibration · December 6, 2026 (updated as tests finish)
+WF-TDM calibration · December 7, 2026 (updated as tests finish)
 
 ## Summary
 
@@ -8,7 +8,7 @@ The midday (MD) and evening (EV) final highway assignments stall above their rel
 
 | # | Problem | Effect | Fix (switch) | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Step size and gap measured on travel time; paths built on generalized cost | MD and EV stall; the reported gap is unreliable (see "What the gap is telling us") | Step-size cost = the paths' volume-weighted generalized cost (`AsgnGenCost_FinAsgn_<period>`) | Tested (C96): removes MD's stall, cuts EV's to a third |
+| 1 | Step size and gap measured on travel time; paths built on generalized cost | MD and EV stall; Cube's reported gap is not a true gap (see "What the gap is telling us") | Step-size cost = the paths' volume-weighted generalized cost (`AsgnGenCost_FinAsgn_<period>`) | Tested (C96, C98): removes MD's stall; Cube's gap is still not a true gap, so convergence is judged with the independent check |
 | 2 | HOT tolls and ramp penalties recalculated inside every equilibrium iteration | Prices move under the assignment as it converges | Prices held fixed within an assignment (`AsgnFreezeCtrl_FinAsgn`); outer loop updates them between assignments (`AsgnOuterIters_FinAsgn`) | Tested: works, but doesn't remove the stalls |
 | 3 | HOT toll calculation | Every toll goes to the $2.00 maximum in every period | Zone volume counted fresh each iteration, as hourly per-lane volume (`AsgnHOTTollFix_FinAsgn`) | Tested: tolls settle in 2 to 4 outer rounds |
 | 4 | Trucks have their own congestion curve | The equilibrium problem stops being well posed; a likely cause of the stalls | Trucks see the autos' congested time (`AsgnFreezeTrk_FinAsgn`) | Tested (C96, C97): part of the documented setup; truck VMT within about 1% |
@@ -62,7 +62,32 @@ This is not specific to C97. Across the stock final assignments in C80 to C95 (6
 
 **Timing.** With a step of 0 the volumes don't change, so the gap at the next iteration is the same (MD in C94 and C97 sits at one value for three iterations). When a step-0 iteration shows a different gap from the one before it (C89 AM, iteration 21), the new value then holds. So the gap reported at an iteration describes the volumes left by the previous iteration's step. The C97 AM drop therefore belongs to iteration 14's 3% step, not to a step of 0.
 
-**What we take from it.** A gap that swings 5- to 10-fold on steps of 2% to 3%, and then swings back, is not a stable measure of distance from equilibrium. We first suspected problem 1 (the gap measured on time while paths use generalized cost). C96 ruled that out: with the gap measured on the paths' own cost, PM still met its target through a drop (0.00083 → 0.000041 on a 2% step), and EV's gap changed between two iterations with a step of 0 (0.00059 → 0.00048), so with no volume change. The drops come from how Cube calculates or reports the gap, under either cost. We read a period as converged only if its gap stays below the target over its last few iterations, not if one iteration dips below it.
+**What we take from it.** A gap that swings 5- to 10-fold on steps of 2% to 3%, and then swings back, is not a stable measure of distance from equilibrium. The independent check below shows why.
+
+### The true gap (independent check)
+
+`src/tdmcalib/gap_check.py` computes the user-equilibrium gap directly from a finished assignment:
+
+    gap = sum over classes k and links a of c_ka × (v_ka − aon_ka) / sum of c_ka × v_ka
+
+where c_ka is class k's own generalized cost on link a at the final congested times and applied tolls and ramp penalties, v_ka the final class volume, and aon_ka the class's all-or-nothing load on its cheapest paths at those costs. The cheapest paths come from Cube itself: a copy of the assignment block runs one iteration in a work folder with every class cost set from the loaded network. One period takes about 2 minutes. `gap_check.rerun()` reruns a period's last round stopped at a chosen iteration; the reruns reproduce the original iteration log to every digit, so the check can be lined up with Cube's numbers iteration by iteration.
+
+**What Cube's gap is.** With the stock (time) step-size cost, Cube's gap is link travel time × (total PCE volume − all-or-nothing PCE volume), over travel time × volume, where the all-or-nothing loads are on each class's generalized-cost paths. Computed that way on the same volumes, it reproduces Cube's value exactly (C97 AM, volumes after 13 iterations: 0.000579 both). Cube calculates it correctly, but it is a mixed measure: paths chosen on generalized cost and valued at time alone can sum to near zero, or below, while the classes are still well off their cheapest paths. That is the drop. With the generalized step-size cost (C96, C98) Cube's gap uses one volume-weighted average cost per link; it still drops (C96 PM 0.00083 → 0.000041, true gap 0.00089 → 0.00080), and our version of it falls the same way, though not to Cube's exact values.
+
+**True gaps at the end of each run:**
+
+| Run, period | Cube's final gap | True gap |
+| --- | --- | --- |
+| C94 AM (stock) | 0.000053 (drop) | 0.00047 |
+| C97 AM | 0.000013 (drop) | 0.00063 |
+| C96 PM | 0.000041 (drop) | 0.00063 |
+| C96 EV | 0.00049 (stalled) | 0.00012 |
+| C98 AM | 0.000012 (drop) | 0.00022 |
+| C98 MD | 0.000032 (drop) | 0.00026 |
+| C98 PM | 0.000095 | 0.00098 |
+| C98 EV | 0.00049 (stalled) | 0.00012 |
+
+So: every drop below the target is an artifact; runs that "met" 0.0001 that way ended between 0.0002 and 0.0006. EV's "stall" is the reverse: Cube overstates it, and EV is close to the target. We judge convergence by the true gap from here on, not by Cube's.
 
 ### Others' experience
 
@@ -210,7 +235,7 @@ C96 and C97 cap each final assignment (each outer round) at 20 iterations (`Asgn
 | C97 (1st) | Time | Frozen | Up to 5 | On | — | Tolls settle; gaps as C94 |
 | C97 (2nd) | Time | Frozen | Up to 5 | On | On | Tolls settle in 2 rounds everywhere; AM drops at iteration 15; MD stalls lower (0.00023–0.00041); PM at the cap (0.0013); EV stalls (0.00142) |
 | C96 (3rd) | Generalized | Frozen | — | — | On | MD meets target (0.000051, no step 0); AM 0.00025 at the cap, steady; PM meets target through a drop; EV stalls at 0.00048 |
-| C98 (running) | Generalized | Frozen | Up to 5 | On | On | Every fix, stepped targets (0.001, then 0.0001), stock 100-iteration limit |
+| C98 | Generalized | Frozen | Up to 5 | On | On | Every fix, stepped targets (0.001, then 0.0001), stock 100-iteration limit. Stepped targets work. AM and MD tolls settle in 2 rounds (3 with the full-target round); PM tolls keep moving 5–10¢ and hit the 5-round limit; EV identical to C96. True gaps: AM 0.00022, MD 0.00026, PM 0.00098, EV 0.00012 (Cube: three met the target through drops, EV stalled) |
 
 ## The switches
 
@@ -234,13 +259,13 @@ Files in this folder:
 - `02_Assign_AM_MD_PM_EV_ConsistentCost.s`: the period assignments, each wrapped in the outer loop.
 - `4pd_mainbody_managedlanes_ConsistentCost.block`: the assignment block with the step-cost, freeze, truck, and toll-fix switches.
 
-Outputs that come with the changes: the applied tolls per HOT link (`src/tdmcalib/hot_tolls.py`; `tdmcalib collect-hot-tolls` backfills older runs), and, with the outer loop, each round's gap history and largest price change for the Model Convergence report page. Ramp penalties are exported per ramp link and period, after each feedback loop and in the final assignment (`src/tdmcalib/ramp_penalties.py`; `tdmcalib collect-ramp-penalties` backfills older runs), and, with the outer loop, per round (`_OuterLoop_RampPen - Final Assign.csv`, from the first run after C98); the Model Convergence page shows them by ramp. In the base year every ramp stays at 0 or `MinRampPen` (0.25 minutes): only ramps feeding a managed motorway rise above it.
+Outputs that come with the changes: the applied tolls per HOT link (`src/tdmcalib/hot_tolls.py`; `tdmcalib collect-hot-tolls` backfills older runs), and, with the outer loop, each round's gap history and largest price change for the Model Convergence report page. Ramp penalties are exported per ramp link and period, after each feedback loop and in the final assignment (`src/tdmcalib/ramp_penalties.py`; `tdmcalib collect-ramp-penalties` backfills older runs), and, with the outer loop, per round (`_OuterLoop_RampPen - Final Assign.csv`, from C99); the Model Convergence page shows them by ramp. Likewise each HOT zone's toll per round (`_OuterLoop_HOTTolls - Final Assign.csv`, from C99; earlier runs show round 1 and the last round), on the same page. In the base year every ramp stays at 0 or `MinRampPen` (0.25 minutes): only ramps feeding a managed motorway rise above it.
 
 ## Next steps
 
-1. **C98 (running).** Every fix together at the stock 100-iteration limit: does each period reach 0.0001 and stay there, and do the tolls settle?
-2. **EV.** The only period still stalling under the documented setup (C96: 0.00048). Look at what's still inconsistent there: the 12-hour period, mostly uncongested links where distance cost dominates, or something in the EV network.
-3. **Convergence rule on the report pages.** Judge a period by its gap over the last few iterations, not one value.
+1. **Judge convergence by the true gap.** Run `gap_check` after every final assignment (curation, and the outer loop's stopping test), and rate the scorecard's convergence gate on it instead of Cube's gap.
+2. **PM tolls.** In C98 they kept moving 5–10¢ a round and PM's true gap (0.00098) is the worst of the four periods. Look at why the PM toll calculation doesn't settle under averaging.
+3. **What true gap to ask for.** No period reached 0.0001 by the true measure. EV is closest (0.00012); AM and MD sit near 0.0002–0.0003 after their full-target rounds. Decide on a target for the true gap, and whether more iterations get there.
 4. **Update truck terms between outer rounds**, so trucks' penalties follow the converged congestion.
 5. **Take the settled changes to the TDM repo** (problems 1, 3, 4, and 5), on a branch there.
 
