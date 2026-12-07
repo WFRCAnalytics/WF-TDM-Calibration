@@ -126,3 +126,9 @@
   max-width: 50% !important;
   height: auto;
 }
+
+/* wfrc-brand 1.0.11+ hides the docked sidebar logo because its header repeats it. Here the
+   header shows the WF-TDM logo and the sidebar the WFRC/MAG logos, so keep them. */
+#quarto-sidebar .sidebar-logo-link {
+  display: inline-block !important;
+}

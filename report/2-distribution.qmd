@@ -125,7 +125,15 @@ gcdtime_Stats = gcdtime_Stats.sort_values('Purpose')
 #gcdtime_Stats.loc[(gcdtime_Stats['PurpType'] == 'InternalTripPurposes') & (gcdtime_Stats['DataSource'] == 'Observed') & (gcdtime_Stats['Purpose'] == '8-MD'), #'AVG_TRIP_LEN'] = 0
 #gcdtime_Stats.loc[(gcdtime_Stats['PurpType'] == 'InternalTripPurposes') & (gcdtime_Stats['DataSource'] == 'Observed') & (gcdtime_Stats['Purpose'] == '9-HV'), #'AVG_TRIP_LEN'] = 0
 
-ojs_define(dataStats = gcdtime_Stats)
+# Per-run rows go to one file per run (report/data/perrun/distribution/<name>/<run>.json),
+# loaded in OJS for the selected run only (loadPerRun), rather than every run embedded in
+# the page (which made this page ~70 MB).
+vs.write_per_run_json(repo_root, "distribution", "stats", gcdtime_Stats)
+```
+
+```{ojs}
+loadPerRun = (name, run) =>
+  d3.json(`data/perrun/distribution/${name}/${run}.json`).then(transpose).catch(() => [])
 ```
 
 ```{ojs}
@@ -138,7 +146,7 @@ viewof varSelect = Inputs.select(new Map([['Generalized Cost','GC'], ['Distance'
 // in the underlying matrices but not part of `order`) -- the old purpSelect
 // filter silently dropped these too (they never matched any dropdown value),
 // so exclude them explicitly now that nothing else does.
-dataLT = transpose(dataStats)
+dataLT = loadPerRun("stats", globalCalibRun)
 filtered_data = dataLT.filter(function(dataL) {
     return varSelect == dataL.Variable && dataL.calib_run === globalCalibRun && dataL.PurpType != null;
 })
@@ -273,7 +281,7 @@ dfObsModelMerge4p = dfObsModelMerge.copy()
 min_bin = {'Dist': intra_dist_min, 'GC': intra_gc_min}
 dfObsModelMerge4p = dfObsModelMerge4p[dfObsModelMerge4p.apply(lambda row: row['BIN'] >= min_bin.get(row['TLFTYPE'], 0), axis=1)]
 
-ojs_define(freq = dfObsModelMerge4p)
+vs.write_per_run_json(repo_root, "distribution", "freq", dfObsModelMerge4p)
 
 # specifiy the xmax for each view of the trip length frequency plot (HBC removed)
 xvals_data = [
@@ -414,7 +422,7 @@ viewof binSize = Inputs.range([1, 5], {value: 2, step: 1, label: "Bin Size:"})
 ```
 
 ```{ojs}
-freqT = transpose(freq)
+freqT = loadPerRun("freq", globalCalibRun)
 
 // reuses globalCalibRun (the shared header selector, _calib_run_selector.qmd)
 freqT_filtered_Tgt = freqT.filter(function(freqData) {
@@ -784,14 +792,18 @@ master_trips2 = pd.concat([master_trips, all_purps], ignore_index=True)
 # serializes as the bare JSON token `NaN` and breaks ojs_define's
 # JSON.parse() client-side (see report/1-tripgen.qmd's tripRates fix for
 # the full explanation). Swap NaN for None so it serializes as valid `null`.
-ojs_define(trips_master_data = master_trips2.astype(object).where(master_trips2.notna(), None))
+vs.write_per_run_json(repo_root, "distribution", "trips_master", master_trips2)  # rows with no calib_run (observed only) are dropped
 ```
 
 
 ```{ojs}
+tripsMasterRun = loadPerRun("trips_master", globalCalibRun)
+```
+
+```{ojs}
 // 1. Data Processing
 dc_final = {
-  const data = transpose(trips_master_data).filter(d => d.calib_run === globalCalibRun);
+  const data = tripsMasterRun.filter(d => d.calib_run === globalCalibRun);
   return data.map(d => ({
     ...d,
     tmeMod: d.mod,
@@ -1070,14 +1082,18 @@ mod_distrib_hbw_sum = vs.load_cached_per_run(repo_root, "mod_distrib_hbw_sum")
 
 ```{python}
 # export to ojs dataframes
-ojs_define(dist_sum_mod = dist_sum_mod_chart)
+vs.write_per_run_json(repo_root, "distribution", "dist_sum_mod", dist_sum_mod_chart)
 ojs_define(dist_sum_obs = dist_sum_obs_chart)
+```
+
+```{ojs}
+distSumModRun = loadPerRun("dist_sum_mod", globalCalibRun)
 ```
 
 ```{ojs}
 // 1. DATA PROCESSING & INPUTS
 dc = {
-  const modT = transpose(dist_sum_mod).filter(d => d.calib_run === globalCalibRun);
+  const modT = distSumModRun.filter(d => d.calib_run === globalCalibRun);
   const obsT = transpose(dist_sum_obs);
 
   return modT.map(m => {
@@ -1225,13 +1241,14 @@ mod_combined = pd.concat([mod_mc, mod_db], ignore_index=True)
 
 ```{python}
 # export to ojs dataframes
-ojs_define(dist_sum_mod2 = mod_combined)
+vs.write_per_run_json(repo_root, "distribution", "dist_sum_mod2", mod_combined)
 ojs_define(dist_sum_obs2 = obs_dist_hbw_sum)
 ojs_define(dist_sum_obs2_no_outliers = obs_dist_hbw_sum_no_outliers)
 ```
 
 ```{ojs}
 // 1. STABLE SELECTIONS
+distSumMod2Run = loadPerRun("dist_sum_mod2", globalCalibRun)
 vincs_list = Array.from(
   new Set(transpose(dist_sum_obs2).map(d => String(d.veh_inc).replace(/^HBW_/, "")))
 ).sort()
@@ -1250,7 +1267,7 @@ viewof vRemoveOutliers_2 = Inputs.toggle({
 
 // 2. DATA PROCESSING (Matches selected model source to selected observed data)
 dc_2 = {
-  const modT2 = transpose(dist_sum_mod2).filter(d => d.calib_run === globalCalibRun);
+  const modT2 = distSumMod2Run.filter(d => d.calib_run === globalCalibRun);
   const obsT2 = vRemoveOutliers_2
     ? transpose(dist_sum_obs2_no_outliers)
     : transpose(dist_sum_obs2);
