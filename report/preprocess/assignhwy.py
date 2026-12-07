@@ -798,12 +798,21 @@ def load_asgn_rounds(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.D
     """Gap history of every outer-loop round of the final assignment, one
     row per period x round x iteration (the model writes each round to
     Temp/5_AssignHwy/_Convergence - <period> - outer <n>.csv). Empty for
-    runs without the outer loop."""
-    rows = []
-    for path in sorted(Path(outputs_dir).glob("_Convergence - * - outer *.csv")):
+    runs without the outer loop. The model never deletes these files, so a
+    rerun that stops after fewer rounds leaves an earlier attempt's later
+    rounds behind (C97: PM rounds 3-5): a round file older than its period's
+    round 1 file is from an earlier attempt and is skipped."""
+    files = {}
+    for path in Path(outputs_dir).glob("_Convergence - * - outer *.csv"):
         m = _ROUND_FILE.search(path.name)
-        if not m or int(m.group(2)) < 1:
+        if m and int(m.group(2)) >= 1:
+            files[(m.group(1), int(m.group(2)))] = path
+    rows = []
+    for (period, rnd), path in sorted(files.items()):
+        first = files.get((period, 1))
+        if first is not None and path.stat().st_mtime < first.stat().st_mtime:
             continue
+        m = _ROUND_FILE.search(path.name)
         for line in path.read_text().splitlines():
             vals = [v.strip() for v in line.split(",")]
             if len(vals) < 5 or not vals[0]:
