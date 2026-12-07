@@ -525,7 +525,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content .early-tags table td:nth-child(-n+3) { white-space: nowrap; }
   #quarto-document-content .early-tags table td:nth-child(5) { font-size: 0.82rem; }
 </style>
-<div id="07de869f" class="cell" data-execution_count="1">
+<div id="06679c30" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -566,7 +566,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td><a href="#c96">C96</a></td>
 <td></td>
-<td>calib/C89</td>
+<td>calib/C89 ⟳</td>
 <td>9</td>
 <td>0</td>
 <td>Assignment convergence test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). The step-size test with the cost fi…</td>
@@ -574,9 +574,9 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td><a href="#c95">C95</a></td>
 <td></td>
-<td>calib/C89</td>
+<td>calib/C95 ⟳</td>
 <td>1</td>
-<td></td>
+<td>0</td>
 <td>C94 with mode choice calibration turned on (CALIB_MC: 1). Everything else as C94.</td>
 </tr>
 <tr class="even">
@@ -1436,7 +1436,7 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 <h2 class="anchored" data-anchor-id="c96">C96</h2>
 <p>Assignment convergence test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). The step-size test with the cost fixed: every period (AM, MD, PM, EV) uses the volume-weighted generalized cost the paths are built on as the equilibrium step-size cost, weighting only non-negative class volumes so it stays a true average of the class costs. Earlier attempts counted slightly negative class volumes left by the equilibrium combination: on six nearly unused EV ramps the weighted sum divided by a total of ~0.003 gave step-size costs of ~680,000 minutes, and the iteration-4 restart loaded them (EV gap 447). HOT tolls and ramp penalties held at the network’s values; no outer loop; stock toll calculation; at most 20 iterations per period. EV’s gap target is 0.0001, as for the other periods (stock: 0.00001, never reached). Medium and heavy trucks see the same congested time as autos (AsgnFreezeTrk_FinAsgn: their speed penalty and the county truck factor’s share of time held at the feedback-loop values), so every term in the paths’ cost is either the shared congested time or fixed: Cube’s documented multiclass setup (volume-weighted COST, no volume-dependent LW terms). Tests whether the gap measured on that cost still shows the stock run’s sudden last-iteration drops (AM in C94 and C97). Replaces the earlier C96 attempts (one with a step-size cost bug, one without the truck change); their records stay in run_info/. Everything before the final assignment is C94’s. C94’s own description: Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly, 4.217 -&gt; 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -&gt; 1.90.</p>
 <p><strong>TDM:</strong> <code>calib/C89</code> (commit <code>537a9a3d</code>)</p>
-<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
 <p><strong>General parameter changes vs C95:</strong></p>
 <ul>
 <li><code>AsgnFreezeCtrl_FinAsgn</code>: <code>1</code> <em>(new)</em></li>
@@ -1455,17 +1455,23 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 <li><code>start_at_label</code>: <code>STEP0</code> → <code>STEP5_02</code></li>
 <li><code>start_from_copy</code>: <code>None</code> → <code>C94</code></li>
 </ul>
-<p><strong>SFAC/CFAC (network speed/capacity factors) vs C94:</strong> no changes.</p>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C95:</strong> no changes.</p>
 </section>
 <section id="c95" class="level2">
 <h2 class="anchored" data-anchor-id="c95">C95</h2>
 <p>C94 with mode choice calibration turned on (CALIB_MC: 1). Everything else as C94.</p>
-<p><strong>TDM:</strong> <code>calib/C89</code> (commit <code>537a9a3d</code>)</p>
-<p><em>Same TDM commit as the previous run (no model code change).</em></p>
+<p><strong>TDM:</strong> <code>calib/C95</code> (commit <code>f3547d5a</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>f3547d5a Collapse mode choice CRT 35-45 and 45+ distance bins into GT35</li>
+<li>aae2083a Merge pull request #207 from WFRCAnalytics/feature/195-facility-based-metrics</li>
+<li>87b86bb2 Revert “Increase drive-to-CRT RUNFACTORS”</li>
+</ul>
 <p><strong>General parameter changes vs C94:</strong></p>
 <ul>
 <li><code>CALIB_MC</code>: <code>0</code> → <code>1</code></li>
 </ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C94:</strong> no changes.</p>
 </section>
 <section id="c94" class="level2">
 <h2 class="anchored" data-anchor-id="c94">C94</h2>
