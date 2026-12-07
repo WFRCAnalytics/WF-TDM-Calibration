@@ -50,19 +50,9 @@ ojs_define(scData=sc_df, scRunOrder=calib_runs, scTol=sc_tol, scNotes=sc_notes,
 {{< include _calib_run_selector.qmd >}}
 {{< include _chart_theme.qmd >}}
 
-This page answers two questions for the calibration run picked in the header:
+Results are for the run picked in the header. **Validation checks** compare model results with observed counts, surveys, ridership, and speeds; for now all are calibration checks, since the same data adjusted the model (Practice Guide 3.1). **Conformity checks** cover the methods 40 CFR 93.122(b) requires. The **convergence gate** first asks whether the run settled (Practice Guide 2.4).
 
-1. **How closely does the run match observed data?** Each **validation check** compares a model result with observed data from counts, surveys, ridership, or speeds. For now these work as calibration checks: the same data were used to adjust the model, so agreement shows fit, not independent accuracy (Practice Guide 3.1). No independent validation data exist yet.
-2. **Does the model meet the air quality conformity requirements?** 40 CFR 93.122(b) sets what a travel model must do before its results can be used for regional emissions analysis. It requires methods (validation against counts, capacity-sensitive assignment, feedback, and so on), not accuracy targets. Each **conformity check** is one of those requirements.
-
-Before either, the **convergence gate** at the top of the Summary asks whether the run settled: the distribution feedback loop and the final assignment reached their stopping tests. It isn't counted with the validation checks, since it compares the model with itself, not with observed data. A run that hasn't settled gets a warning (Practice Guide 2.4).
-
-Both kinds of check use one status scale: <span class="sc-status"><span class="sc-dot" style="background:#0aac23;color:#ffffff">✓</span>**Good**</span>, <span class="sc-status"><span class="sc-dot" style="background:#fbb315;color:#0b0b0b">▲</span>**Watch**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#dc3c3d;color:#ffffff">✕</span>**Off**</span>, plus <span class="sc-status"><span class="sc-dot" style="background:#ffffff;color:#6b6662;border:1px solid #a9a7a5">–</span>**Not available**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">→</span>**Outside the TDM**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">·</span>**n too small**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">○</span>**Not rated**</span>. [Learn more about status definitions](#sc-pop-status){.sc-pop-open}
-
-
-A conformity requirement can be met while related checks are Off. The Summary lists those, since interagency consultation may still ask about them.
-
-Percent differences are (model − target) ÷ target; share differences are in percentage points. Tolerances, levels, group minimums, and their sources are in `data/scorecard_tolerances.yaml`; conformity status is in `data/scorecard_conformity.yaml`. Each check's table links to its step page for the detail.
+Status: <span class="sc-status"><span class="sc-dot" style="background:#0aac23;color:#ffffff">✓</span>**Good**</span>, <span class="sc-status"><span class="sc-dot" style="background:#fbb315;color:#0b0b0b">▲</span>**Watch**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#dc3c3d;color:#ffffff">✕</span>**Off**</span>, plus <span class="sc-status"><span class="sc-dot" style="background:#ffffff;color:#6b6662;border:1px solid #a9a7a5">–</span>**Not available**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">→</span>**Outside the TDM**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">·</span>**n too small**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">○</span>**Not rated**</span>. [Status definitions](#sc-pop-status){.sc-pop-open} · Differences are (model − target) ÷ target, or percentage points for shares. Tolerances: `data/scorecard_tolerances.yaml`; conformity: `data/scorecard_conformity.yaml`.
 
 ```{ojs}
 //| echo: false
@@ -256,7 +246,7 @@ stageHistory = stage => {
 ::: {#sc-pop-levels .sc-pop}
 [Levels]{.sc-pop-title}
 
-Following the Practice Guide (3.2), validation results are reported at two levels. **Level 1** covers the scales the model claims to be reliable at: the region, counties, and major corridors. These are the headline results, each with a target set before results are known, and they go in the body of the Validation Report. **Level 2** breaks those results down further, for example by period, area type, vehicle class, or smaller groups. It's supporting evidence that shows where the fit is weaker, not a claim that the model is accurate at that finer scale, so it goes in the report's appendix. The Summary and Validation Checks show Level 1; Validation Check Detail shows both.
+Practice Guide 3.2. **Level 1**: the region, counties, and major corridors, the scales the model claims, with targets set in advance (Validation Report body). **Level 2**: the same results broken down by period, area type, vehicle class, or smaller groups, showing where fit is weaker (appendix). Summary and Validation Checks show Level 1; Validation Check Detail shows both.
 :::
 
 ```{=html}
@@ -284,7 +274,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 ## Summary
 
-The convergence gate comes first: whether the run settled. Below it, Level 1 results for the selected run ([Learn more about levels](#sc-pop-levels){.sc-pop-open}). Each tile counts validation checks and conformity requirements separately. The lists below name what missed.
+Convergence gate, then Level 1 results ([levels](#sc-pop-levels){.sc-pop-open}). Tiles count validation and conformity checks separately; the lists name what missed.
 
 ```{ojs}
 //| echo: false
@@ -379,7 +369,7 @@ scNotes.length === 0 ? md`` : htl.html`<div class="sc-banner sc-banner-note">Som
 
 ## Validation Checks
 
-The Level 1 checks for the selected run, one line per check: what would go in the body of the Validation Report (report section 4, "Calibration checks by model stage") if this run were adopted by a release. Validation Check Detail below has every group, Level 1 and Level 2, by model step.
+Level 1 checks, one line each: the body of the Validation Report if a release adopts this run.
 
 ```{ojs}
 //| echo: false
@@ -430,13 +420,11 @@ scMissingL1 = {
 }
 ```
 
-Every check here is a **calibration check**: its observed data (counts, surveys, the Google speeds) were used to adjust the model, so agreement shows fit, not independent accuracy (Practice Guide 3.1). **No independent validation exists yet.** Candidates: another count year, held-out count stations, UDOT probe speeds, UTA route-level ridership.
-
-A Level 1 check with no data at all (speeds by facility class) is listed above as not available yet, with what it would take, rather than left out. Screenlines here use HPMS segment volumes as the observed side: many are estimates, so they are a weaker test than the count stations.
+**No independent validation exists yet.** Candidates: another count year, held-out count stations, UDOT probe speeds, and UTA route-level ridership. Screenlines use HPMS segment volumes, many of them estimates, so they are a weaker test than the count stations.
 
 ## Conformity Checks
 
-The travel model requirements for regional emissions analysis in 40 CFR 93.122(b), and how the TDM meets each. The status is about the method: the rule requires the procedure, not accuracy thresholds. The last column shows the selected run's results on the scorecard checks that cover the requirement. Requirements and status: `data/scorecard_conformity.yaml`.
+How the TDM meets each 40 CFR 93.122(b) requirement. Status rates the method, not accuracy; the last column shows this run's related checks, which can be Off while the requirement is met.
 
 ```{ojs}
 //| echo: false
@@ -469,7 +457,7 @@ htl.html`<p class="sc-counts">${aqCounts.map(c => htl.html`<span class="sc-count
   })}</tbody></table>`
 ```
 
-**HPMS reconciliation factors** (40 CFR 93.122(b)(3)): HPMS VMT ÷ model VMT for the selected run, on an AADT basis with local roads excluded. If this run is adopted, conformity analysis can apply these base-year factors to forecast-year model VMT.
+**HPMS reconciliation factors** (40 CFR 93.122(b)(3)): HPMS VMT ÷ model VMT (AADT, local roads excluded), applied to forecast VMT if this run is adopted.
 
 ```{ojs}
 //| echo: false
@@ -482,7 +470,7 @@ aqFactors.length === 0 ? md`*No VMT results for ${globalCalibRun}.*` : htl.html`
 
 ## Validation Check Detail
 
-Every check for the selected run, by model step, Level 1 and Level 2. Each bar shows the step's status counts; open it for the checks and their history across runs.
+Every check, Level 1 and 2, by step. Open a bar for its checks and their history.
 
 ### Households and Auto Ownership
 
@@ -521,7 +509,7 @@ stageSection("Highway Assignment")
 
 ## Trend by Check
 
-Pick a check to see its difference across runs, one panel per county, purpose, mode, or period. The green band is the **Good** tolerance and the amber band is **Watch**. The header's run is ringed. A gray panel marked **· n too small** has too few observations (count stations or survey records) to rate in any run, so read its swings as noise, not a trend; where only some runs fall short, those runs' dots are hollow gray.
+Difference across runs, one panel per group. Green band: Good; amber: Watch; the header's run is ringed. Gray panels (**· n too small**) have too few observations to rate; hollow gray dots mark runs that fall short.
 
 ```{ojs}
 //| echo: false
