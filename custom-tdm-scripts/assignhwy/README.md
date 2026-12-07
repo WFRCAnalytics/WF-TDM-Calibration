@@ -261,7 +261,9 @@ All changes live in this folder, generated from the pinned TDM files by `_build_
 | `AsgnHOTTollFix_FinAsgn` | 0: zone volume accumulated across iterations, period volume vs hourly thresholds | 1: zone volume counted fresh each iteration, as hourly volume per lane |
 | `AsgnOuterIters_FinAsgn` | 1: a single assignment | Up to that many outer-loop rounds (at most 10), prices updated between rounds |
 | `AsgnOuterTolToll_FinAsgn` | 5 cents | Outer loop stops when no toll is further than this from what its round's volumes call for |
-| `AsgnOuterTolRamp_FinAsgn` | 0.1 minute | Outer loop stops when no ramp penalty is further than this from what its round's volumes call for |
+| `AsgnOuterTolRamp_FinAsgn` | 0.1 minute | A ramp whose penalty is further than this from what its round's volumes call for counts as off |
+| `AsgnOuterPctRamp_FinAsgn` | 1 percent | Outer loop stops only when at most this share of ramps is off |
+| `AsgnOuterMaxRamp_FinAsgn` | 0.5 minute | ... and no ramp is further off than this |
 | `AsgnOuterGapEarly_FinAsgn` | 0: every round to the full gap target | Rounds before the prices settle run to this looser gap (e.g. 0.001); once a round leaves the prices within tolerance, one more round runs to the full target, as does the last allowed round |
 | `AsgnMaxIters_FinAsgn` | 100 | Most equilibrium iterations per assignment (per outer round) |
 

@@ -102,12 +102,15 @@ def current_state(tdm_path: Path, requested_ref: str) -> TdmVersionState:
     return _inspect_head(tdm_path, requested_ref, dirty=is_dirty(tdm_path))
 
 
-def resolve_version(repo_root: Path, tdm_path: Path, ref: str) -> TdmVersionState:
+def resolve_version(repo_root: Path, tdm_path: Path, ref: str, allow_dirty: bool = False) -> TdmVersionState:
     """Checks out `ref` in the TDM submodule and returns the actual resolved
     state. Raises VersionResolutionError if the ref does not exist or the
     working tree is dirty either before or after checkout -- except that
     untracked files alone are allowed when HEAD is already at `ref` (no
-    checkout happens then; the state is recorded dirty=True)."""
+    checkout happens then; the state is recorded dirty=True). allow_dirty
+    (`run --allow-dirty`) extends that to tracked changes too -- e.g. files a
+    CALIB_MC run rewrote under 1_Inputs/ -- still only when HEAD is already at
+    `ref`, so nothing is checked out over them; any other target still refuses."""
     ensure_initialized(repo_root, tdm_path)
 
     dirty_msg = (
@@ -121,8 +124,11 @@ def resolve_version(repo_root: Path, tdm_path: Path, ref: str) -> TdmVersionStat
         # commit: no checkout is needed, so nothing can be clobbered -- proceed
         # without one, recording dirty=True. Tracked changes, or a different
         # target commit, still refuse.
-        if has_tracked_changes(tdm_path):
-            raise VersionResolutionError(dirty_msg)
+        if has_tracked_changes(tdm_path) and not allow_dirty:
+            raise VersionResolutionError(
+                dirty_msg + " (Tracked files changed; `run --allow-dirty` proceeds anyway "
+                "if HEAD is already at the requested ref.)"
+            )
         _git(["fetch", "--all", "--tags", "--force", "--quiet"], cwd=tdm_path)
         try:
             target = _git(["rev-parse", f"{ref}^{{commit}}"], cwd=tdm_path)
@@ -132,7 +138,7 @@ def resolve_version(repo_root: Path, tdm_path: Path, ref: str) -> TdmVersionStat
             )
         if target != _git(["rev-parse", "HEAD"], cwd=tdm_path):
             raise VersionResolutionError(
-                dirty_msg + f" (Only untracked files, but '{ref}' is not the commit checked out.)"
+                dirty_msg + f" ('{ref}' is not the commit checked out, so a checkout would be needed.)"
             )
         return _inspect_head(tdm_path, ref, dirty=True)
 

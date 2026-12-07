@@ -762,7 +762,8 @@ def load_asgn_convergence(calib_run: str, outputs_dir: Path, repo_root: Path) ->
 
 # ---- final assignment outer loop (C96 on) -----------------------------------
 ASGN_OUTER_FILE = "_OuterLoop - Final Assign.csv"
-ASGN_OUTER_COLS = ["calib_run", "period", "round", "max_toll_change", "max_ramp_change"]
+ASGN_OUTER_COLS = ["calib_run", "period", "round", "max_toll_change", "max_ramp_change",
+                   "ramps_off", "ramps"]  # ramps_off / ramps: from the 1%-of-ramps stop rule on (blank before)
 ASGN_ROUND_COLS = ["calib_run", "period", "round", "iter", "step", "rgap", "rgap_target"]
 _ROUND_FILE = re.compile(r"_Convergence - (\w+) - outer (\d+)\.csv$")
 

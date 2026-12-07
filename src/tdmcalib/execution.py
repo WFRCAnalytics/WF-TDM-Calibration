@@ -453,7 +453,7 @@ def _finish(repo_root, framework, target: _Target, run_metadata: dict) -> dict:
 
 def run(
     repo_root: Path, calib_run_id: str, force: bool = False, start_at_label: str = None,
-    driver_script: str = None,
+    driver_script: str = None, allow_dirty: bool = False,
 ) -> dict:
     """
     Executes one full attempt of a calibration run: resolve version, render
@@ -482,7 +482,8 @@ def run(
     it afterward -- the override is attempt-scoped and recorded on this
     attempt's own run_info/{run_id}.json (driver_script_override) instead.
     """
-    return _execute(repo_root, _calib_target(repo_root, calib_run_id), force, start_at_label, driver_script)
+    return _execute(repo_root, _calib_target(repo_root, calib_run_id), force, start_at_label, driver_script,
+                    allow_dirty=allow_dirty)
 
 
 def run_scenario(
@@ -499,6 +500,7 @@ def run_scenario(
 
 def _execute(
     repo_root: Path, target: _Target, force: bool, start_at_label: str, driver_script: str,
+    allow_dirty: bool = False,
 ) -> dict:
     framework = cfg.load_framework_config(repo_root)
     calib_run = target.config
@@ -530,7 +532,7 @@ def _execute(
     fw_commit = md.framework_commit(repo_root)
 
     # --- version resolution (hard failure stops everything before execution) ---
-    version_state = sub.resolve_version(repo_root, tdm_path, requested_ref)
+    version_state = sub.resolve_version(repo_root, tdm_path, requested_ref, allow_dirty=allow_dirty)
 
     # --- render Control Center (hard failure on unknown override keys) ---
     baseline = cc.load_baseline(

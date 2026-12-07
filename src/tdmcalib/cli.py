@@ -189,13 +189,22 @@ def sync_tdm_cmd(calib_run_id):
         "driver_script and having to remember to revert it afterward."
     ),
 )
-def run_cmd(calib_run_id, force, start_at_label, driver_script):
+@click.option(
+    "--allow-dirty",
+    is_flag=True,
+    help=(
+        "Proceed even if the TDM submodule has tracked local changes (e.g. files a CALIB_MC "
+        "run rewrote), as long as it is already at the run's tdm_ref: nothing is checked out "
+        "over them, and the attempt is recorded dirty. Still refuses if a checkout is needed."
+    ),
+)
+def run_cmd(calib_run_id, force, start_at_label, driver_script, allow_dirty):
     """Run a single calibration run end to end."""
     repo_root = find_repo_root()
     try:
         result = ex.run(
             repo_root, calib_run_id, force=force,
-            start_at_label=start_at_label, driver_script=driver_script,
+            start_at_label=start_at_label, driver_script=driver_script, allow_dirty=allow_dirty,
         )
     except tdmcalibError as e:
         click.echo(f"[FAIL] {calib_run_id}: {e}", err=True)

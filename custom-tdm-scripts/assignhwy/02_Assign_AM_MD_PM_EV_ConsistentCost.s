@@ -251,7 +251,9 @@ RelGapCriteria = RGAPCriteria_FinAsgn
 ;HOT tolls & managed motorway ramp penalties are held fixed within each round's equilibrium
 ;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
 ;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
-;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
+;every toll is within AsgnOuterTolToll_FinAsgn cents of what its volumes call for, at most
+;AsgnOuterPctRamp_FinAsgn percent of ramps are more than AsgnOuterTolRamp_FinAsgn minutes off, and no
+;ramp is more than AsgnOuterMaxRamp_FinAsgn minutes off.
 ;Stepped gap targets (AsgnOuterGapEarly_FinAsgn > 0): rounds run to that looser target while the prices
 ;are still moving; once a round leaves them within tolerance, one more round runs to the full target
 ;(RelGapCriteria) and the loop stops after it if the prices still hold. Every round from then on, and the
@@ -522,11 +524,13 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
                 ;links writes them by link index), so check every link: unchanged links give _d = 0
                 _d = RPENUPD - AM_RAMPPEN
                 _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                if (ABS(_d)>@AsgnOuterTolRamp_FinAsgn@) _nRampOff = _nRampOff + 1
                 _used = AM_RAMPPEN
                 AM_RAMPPEN = AM_RAMPPEN + _w * _d
 
                 ;each ramp's penalty this round: used, what its volumes call for, carried into the next round
                 if (RMPGPID>0 | MANFWYID>0 | _used>0 | RPENUPD>0)
+                    _nRamp = _nRamp + 1   ;ramps counted for AsgnOuterPctRamp_FinAsgn
                     PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop_RampPen - Final Assign.csv', APPEND=T, CSV=T,
                         LIST='AM', @AsgnOL@(3.0), A(8.0), B(8.0), RMPGPID(6.0), MANFWYID(6.0), _used(8.3), RPENUPD(8.3), AM_RAMPPEN(8.3)
                 endif
@@ -534,9 +538,11 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
 
             PHASE=SUMMARY
                 PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop - Final Assign.csv', APPEND=T, CSV=T,
-                    LIST='AM', @AsgnOL@(3.0), _maxdToll(10.2), _maxdRamp(10.3)
+                    LIST='AM', @AsgnOL@(3.0), _maxdToll(10.2), _maxdRamp(10.3), _nRampOff(8.0), _nRamp(8.0)
                 LOG VAR=_maxdToll
                 LOG VAR=_maxdRamp
+                LOG VAR=_nRampOff
+                LOG VAR=_nRamp
             ENDPHASE
         ENDRUN
 
@@ -544,7 +550,9 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
 
         ;this round's assignment already used (near) fixed-point values: keep it as the final one if it
         ;ran to the full target; otherwise run one more round to the full target
-        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)
+        ;tolls: every one within the tolerance; ramps: at most AsgnOuterPctRamp_FinAsgn percent more than
+        ;AsgnOuterTolRamp_FinAsgn off, and none more than AsgnOuterMaxRamp_FinAsgn off
+        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterMaxRamp_FinAsgn & NETWORK._nRampOff<=AsgnOuterPctRamp_FinAsgn/100*NETWORK._nRamp)
             if (AsgnTight=1)
                 BREAK
             endif
@@ -594,7 +602,9 @@ RelGapCriteria = RGAPCriteria_FinAsgn
 ;HOT tolls & managed motorway ramp penalties are held fixed within each round's equilibrium
 ;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
 ;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
-;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
+;every toll is within AsgnOuterTolToll_FinAsgn cents of what its volumes call for, at most
+;AsgnOuterPctRamp_FinAsgn percent of ramps are more than AsgnOuterTolRamp_FinAsgn minutes off, and no
+;ramp is more than AsgnOuterMaxRamp_FinAsgn minutes off.
 ;Stepped gap targets (AsgnOuterGapEarly_FinAsgn > 0): rounds run to that looser target while the prices
 ;are still moving; once a round leaves them within tolerance, one more round runs to the full target
 ;(RelGapCriteria) and the loop stops after it if the prices still hold. Every round from then on, and the
@@ -865,11 +875,13 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
                 ;links writes them by link index), so check every link: unchanged links give _d = 0
                 _d = RPENUPD - MD_RAMPPEN
                 _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                if (ABS(_d)>@AsgnOuterTolRamp_FinAsgn@) _nRampOff = _nRampOff + 1
                 _used = MD_RAMPPEN
                 MD_RAMPPEN = MD_RAMPPEN + _w * _d
 
                 ;each ramp's penalty this round: used, what its volumes call for, carried into the next round
                 if (RMPGPID>0 | MANFWYID>0 | _used>0 | RPENUPD>0)
+                    _nRamp = _nRamp + 1   ;ramps counted for AsgnOuterPctRamp_FinAsgn
                     PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop_RampPen - Final Assign.csv', APPEND=T, CSV=T,
                         LIST='MD', @AsgnOL@(3.0), A(8.0), B(8.0), RMPGPID(6.0), MANFWYID(6.0), _used(8.3), RPENUPD(8.3), MD_RAMPPEN(8.3)
                 endif
@@ -877,9 +889,11 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
 
             PHASE=SUMMARY
                 PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop - Final Assign.csv', APPEND=T, CSV=T,
-                    LIST='MD', @AsgnOL@(3.0), _maxdToll(10.2), _maxdRamp(10.3)
+                    LIST='MD', @AsgnOL@(3.0), _maxdToll(10.2), _maxdRamp(10.3), _nRampOff(8.0), _nRamp(8.0)
                 LOG VAR=_maxdToll
                 LOG VAR=_maxdRamp
+                LOG VAR=_nRampOff
+                LOG VAR=_nRamp
             ENDPHASE
         ENDRUN
 
@@ -887,7 +901,9 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
 
         ;this round's assignment already used (near) fixed-point values: keep it as the final one if it
         ;ran to the full target; otherwise run one more round to the full target
-        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)
+        ;tolls: every one within the tolerance; ramps: at most AsgnOuterPctRamp_FinAsgn percent more than
+        ;AsgnOuterTolRamp_FinAsgn off, and none more than AsgnOuterMaxRamp_FinAsgn off
+        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterMaxRamp_FinAsgn & NETWORK._nRampOff<=AsgnOuterPctRamp_FinAsgn/100*NETWORK._nRamp)
             if (AsgnTight=1)
                 BREAK
             endif
@@ -936,7 +952,9 @@ RelGapCriteria = RGAPCriteria_FinAsgn
 ;HOT tolls & managed motorway ramp penalties are held fixed within each round's equilibrium
 ;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
 ;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
-;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
+;every toll is within AsgnOuterTolToll_FinAsgn cents of what its volumes call for, at most
+;AsgnOuterPctRamp_FinAsgn percent of ramps are more than AsgnOuterTolRamp_FinAsgn minutes off, and no
+;ramp is more than AsgnOuterMaxRamp_FinAsgn minutes off.
 ;Stepped gap targets (AsgnOuterGapEarly_FinAsgn > 0): rounds run to that looser target while the prices
 ;are still moving; once a round leaves them within tolerance, one more round runs to the full target
 ;(RelGapCriteria) and the loop stops after it if the prices still hold. Every round from then on, and the
@@ -1207,11 +1225,13 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
                 ;links writes them by link index), so check every link: unchanged links give _d = 0
                 _d = RPENUPD - PM_RAMPPEN
                 _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                if (ABS(_d)>@AsgnOuterTolRamp_FinAsgn@) _nRampOff = _nRampOff + 1
                 _used = PM_RAMPPEN
                 PM_RAMPPEN = PM_RAMPPEN + _w * _d
 
                 ;each ramp's penalty this round: used, what its volumes call for, carried into the next round
                 if (RMPGPID>0 | MANFWYID>0 | _used>0 | RPENUPD>0)
+                    _nRamp = _nRamp + 1   ;ramps counted for AsgnOuterPctRamp_FinAsgn
                     PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop_RampPen - Final Assign.csv', APPEND=T, CSV=T,
                         LIST='PM', @AsgnOL@(3.0), A(8.0), B(8.0), RMPGPID(6.0), MANFWYID(6.0), _used(8.3), RPENUPD(8.3), PM_RAMPPEN(8.3)
                 endif
@@ -1219,9 +1239,11 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
 
             PHASE=SUMMARY
                 PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop - Final Assign.csv', APPEND=T, CSV=T,
-                    LIST='PM', @AsgnOL@(3.0), _maxdToll(10.2), _maxdRamp(10.3)
+                    LIST='PM', @AsgnOL@(3.0), _maxdToll(10.2), _maxdRamp(10.3), _nRampOff(8.0), _nRamp(8.0)
                 LOG VAR=_maxdToll
                 LOG VAR=_maxdRamp
+                LOG VAR=_nRampOff
+                LOG VAR=_nRamp
             ENDPHASE
         ENDRUN
 
@@ -1229,7 +1251,9 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
 
         ;this round's assignment already used (near) fixed-point values: keep it as the final one if it
         ;ran to the full target; otherwise run one more round to the full target
-        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)
+        ;tolls: every one within the tolerance; ramps: at most AsgnOuterPctRamp_FinAsgn percent more than
+        ;AsgnOuterTolRamp_FinAsgn off, and none more than AsgnOuterMaxRamp_FinAsgn off
+        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterMaxRamp_FinAsgn & NETWORK._nRampOff<=AsgnOuterPctRamp_FinAsgn/100*NETWORK._nRamp)
             if (AsgnTight=1)
                 BREAK
             endif
@@ -1278,7 +1302,9 @@ RelGapCriteria = RGAPCriteria_FinAsgn   ;CUSTOM: same target as the other period
 ;HOT tolls & managed motorway ramp penalties are held fixed within each round's equilibrium
 ;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
 ;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
-;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
+;every toll is within AsgnOuterTolToll_FinAsgn cents of what its volumes call for, at most
+;AsgnOuterPctRamp_FinAsgn percent of ramps are more than AsgnOuterTolRamp_FinAsgn minutes off, and no
+;ramp is more than AsgnOuterMaxRamp_FinAsgn minutes off.
 ;Stepped gap targets (AsgnOuterGapEarly_FinAsgn > 0): rounds run to that looser target while the prices
 ;are still moving; once a round leaves them within tolerance, one more round runs to the full target
 ;(RelGapCriteria) and the loop stops after it if the prices still hold. Every round from then on, and the
@@ -1551,11 +1577,13 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
                 ;links writes them by link index), so check every link: unchanged links give _d = 0
                 _d = RPENUPD - EV_RAMPPEN
                 _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                if (ABS(_d)>@AsgnOuterTolRamp_FinAsgn@) _nRampOff = _nRampOff + 1
                 _used = EV_RAMPPEN
                 EV_RAMPPEN = EV_RAMPPEN + _w * _d
 
                 ;each ramp's penalty this round: used, what its volumes call for, carried into the next round
                 if (RMPGPID>0 | MANFWYID>0 | _used>0 | RPENUPD>0)
+                    _nRamp = _nRamp + 1   ;ramps counted for AsgnOuterPctRamp_FinAsgn
                     PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop_RampPen - Final Assign.csv', APPEND=T, CSV=T,
                         LIST='EV', @AsgnOL@(3.0), A(8.0), B(8.0), RMPGPID(6.0), MANFWYID(6.0), _used(8.3), RPENUPD(8.3), EV_RAMPPEN(8.3)
                 endif
@@ -1563,9 +1591,11 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
 
             PHASE=SUMMARY
                 PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop - Final Assign.csv', APPEND=T, CSV=T,
-                    LIST='EV', @AsgnOL@(3.0), _maxdToll(10.2), _maxdRamp(10.3)
+                    LIST='EV', @AsgnOL@(3.0), _maxdToll(10.2), _maxdRamp(10.3), _nRampOff(8.0), _nRamp(8.0)
                 LOG VAR=_maxdToll
                 LOG VAR=_maxdRamp
+                LOG VAR=_nRampOff
+                LOG VAR=_nRamp
             ENDPHASE
         ENDRUN
 
@@ -1573,7 +1603,9 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
 
         ;this round's assignment already used (near) fixed-point values: keep it as the final one if it
         ;ran to the full target; otherwise run one more round to the full target
-        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)
+        ;tolls: every one within the tolerance; ramps: at most AsgnOuterPctRamp_FinAsgn percent more than
+        ;AsgnOuterTolRamp_FinAsgn off, and none more than AsgnOuterMaxRamp_FinAsgn off
+        if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterMaxRamp_FinAsgn & NETWORK._nRampOff<=AsgnOuterPctRamp_FinAsgn/100*NETWORK._nRamp)
             if (AsgnTight=1)
                 BREAK
             endif

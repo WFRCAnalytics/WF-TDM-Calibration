@@ -54,7 +54,9 @@ AsgnHOTTollFix_FinAsgn  = 0
 AsgnMaxIters_FinAsgn      = 100
 AsgnOuterIters_FinAsgn    = 1
 AsgnOuterTolToll_FinAsgn  = 5      ; cents (the HOT toll rounding increment)
-AsgnOuterTolRamp_FinAsgn  = 0.1    ; minutes (the ramp penalty rounding)
+AsgnOuterTolRamp_FinAsgn  = 0.1    ; minutes: a ramp further than this from what its volumes call for counts as off
+AsgnOuterPctRamp_FinAsgn  = 1      ; percent of ramps that may be off (more than AsgnOuterTolRamp_FinAsgn)
+AsgnOuterMaxRamp_FinAsgn  = 0.5    ; minutes: no ramp may be further off than this
 ; Stepped gap targets for the outer loop, as the feedback loop steps its own: rounds before the prices settle
 ; run to this looser relative gap; once a round leaves them within tolerance, one more round runs to the full
 ; target (RGAPCriteria_FinAsgn), as does the last allowed round. 0 = every round to the full target.
