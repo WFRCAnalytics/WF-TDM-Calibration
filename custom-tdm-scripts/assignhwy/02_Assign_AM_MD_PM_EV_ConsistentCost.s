@@ -509,14 +509,27 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
                 if (HOT_ZONEID>0 & HOT_CHRGPT>0)
                     _d = TPENUPD - HOT_CHRGAM
                     _maxdToll = MAX(_maxdToll, ABS(_d))
+                    _usedT = HOT_CHRGAM
                     HOT_CHRGAM = HOT_CHRGAM + _w * _d
+
+                    ;each HOT charge link's toll this round (cents): used, what its volumes call for,
+                    ;carried into the next round
+                    PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop_HOTTolls - Final Assign.csv', APPEND=T, CSV=T,
+                        LIST='AM', @AsgnOL@(3.0), A(8.0), B(8.0), HOT_ZONEID(6.0), _usedT(8.2), TPENUPD(8.2), HOT_CHRGAM(8.2)
                 endif
 
                 ;ramp penalties sit on the ramp links (the managed-motorway logic on MANFWYID mainline
                 ;links writes them by link index), so check every link: unchanged links give _d = 0
                 _d = RPENUPD - AM_RAMPPEN
                 _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                _used = AM_RAMPPEN
                 AM_RAMPPEN = AM_RAMPPEN + _w * _d
+
+                ;each ramp's penalty this round: used, what its volumes call for, carried into the next round
+                if (RMPGPID>0 | MANFWYID>0 | _used>0 | RPENUPD>0)
+                    PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop_RampPen - Final Assign.csv', APPEND=T, CSV=T,
+                        LIST='AM', @AsgnOL@(3.0), A(8.0), B(8.0), RMPGPID(6.0), MANFWYID(6.0), _used(8.3), RPENUPD(8.3), AM_RAMPPEN(8.3)
+                endif
             ENDPHASE
 
             PHASE=SUMMARY
@@ -839,14 +852,27 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
                 if (HOT_ZONEID>0 & HOT_CHRGPT>0)
                     _d = TPENUPD - HOT_CHRGMD
                     _maxdToll = MAX(_maxdToll, ABS(_d))
+                    _usedT = HOT_CHRGMD
                     HOT_CHRGMD = HOT_CHRGMD + _w * _d
+
+                    ;each HOT charge link's toll this round (cents): used, what its volumes call for,
+                    ;carried into the next round
+                    PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop_HOTTolls - Final Assign.csv', APPEND=T, CSV=T,
+                        LIST='MD', @AsgnOL@(3.0), A(8.0), B(8.0), HOT_ZONEID(6.0), _usedT(8.2), TPENUPD(8.2), HOT_CHRGMD(8.2)
                 endif
 
                 ;ramp penalties sit on the ramp links (the managed-motorway logic on MANFWYID mainline
                 ;links writes them by link index), so check every link: unchanged links give _d = 0
                 _d = RPENUPD - MD_RAMPPEN
                 _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                _used = MD_RAMPPEN
                 MD_RAMPPEN = MD_RAMPPEN + _w * _d
+
+                ;each ramp's penalty this round: used, what its volumes call for, carried into the next round
+                if (RMPGPID>0 | MANFWYID>0 | _used>0 | RPENUPD>0)
+                    PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop_RampPen - Final Assign.csv', APPEND=T, CSV=T,
+                        LIST='MD', @AsgnOL@(3.0), A(8.0), B(8.0), RMPGPID(6.0), MANFWYID(6.0), _used(8.3), RPENUPD(8.3), MD_RAMPPEN(8.3)
+                endif
             ENDPHASE
 
             PHASE=SUMMARY
@@ -1168,14 +1194,27 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
                 if (HOT_ZONEID>0 & HOT_CHRGPT>0)
                     _d = TPENUPD - HOT_CHRGPM
                     _maxdToll = MAX(_maxdToll, ABS(_d))
+                    _usedT = HOT_CHRGPM
                     HOT_CHRGPM = HOT_CHRGPM + _w * _d
+
+                    ;each HOT charge link's toll this round (cents): used, what its volumes call for,
+                    ;carried into the next round
+                    PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop_HOTTolls - Final Assign.csv', APPEND=T, CSV=T,
+                        LIST='PM', @AsgnOL@(3.0), A(8.0), B(8.0), HOT_ZONEID(6.0), _usedT(8.2), TPENUPD(8.2), HOT_CHRGPM(8.2)
                 endif
 
                 ;ramp penalties sit on the ramp links (the managed-motorway logic on MANFWYID mainline
                 ;links writes them by link index), so check every link: unchanged links give _d = 0
                 _d = RPENUPD - PM_RAMPPEN
                 _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                _used = PM_RAMPPEN
                 PM_RAMPPEN = PM_RAMPPEN + _w * _d
+
+                ;each ramp's penalty this round: used, what its volumes call for, carried into the next round
+                if (RMPGPID>0 | MANFWYID>0 | _used>0 | RPENUPD>0)
+                    PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop_RampPen - Final Assign.csv', APPEND=T, CSV=T,
+                        LIST='PM', @AsgnOL@(3.0), A(8.0), B(8.0), RMPGPID(6.0), MANFWYID(6.0), _used(8.3), RPENUPD(8.3), PM_RAMPPEN(8.3)
+                endif
             ENDPHASE
 
             PHASE=SUMMARY
@@ -1499,14 +1538,27 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
                 if (HOT_ZONEID>0 & HOT_CHRGPT>0)
                     _d = TPENUPD - HOT_CHRGEV
                     _maxdToll = MAX(_maxdToll, ABS(_d))
+                    _usedT = HOT_CHRGEV
                     HOT_CHRGEV = HOT_CHRGEV + _w * _d
+
+                    ;each HOT charge link's toll this round (cents): used, what its volumes call for,
+                    ;carried into the next round
+                    PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop_HOTTolls - Final Assign.csv', APPEND=T, CSV=T,
+                        LIST='EV', @AsgnOL@(3.0), A(8.0), B(8.0), HOT_ZONEID(6.0), _usedT(8.2), TPENUPD(8.2), HOT_CHRGEV(8.2)
                 endif
 
                 ;ramp penalties sit on the ramp links (the managed-motorway logic on MANFWYID mainline
                 ;links writes them by link index), so check every link: unchanged links give _d = 0
                 _d = RPENUPD - EV_RAMPPEN
                 _maxdRamp = MAX(_maxdRamp, ABS(_d))
+                _used = EV_RAMPPEN
                 EV_RAMPPEN = EV_RAMPPEN + _w * _d
+
+                ;each ramp's penalty this round: used, what its volumes call for, carried into the next round
+                if (RMPGPID>0 | MANFWYID>0 | _used>0 | RPENUPD>0)
+                    PRINT FILE='@ScenarioDir@\5_AssignHwy\0_ConvergeReports\_OuterLoop_RampPen - Final Assign.csv', APPEND=T, CSV=T,
+                        LIST='EV', @AsgnOL@(3.0), A(8.0), B(8.0), RMPGPID(6.0), MANFWYID(6.0), _used(8.3), RPENUPD(8.3), EV_RAMPPEN(8.3)
+                endif
             ENDPHASE
 
             PHASE=SUMMARY
