@@ -154,12 +154,23 @@ def _try_collect_fb_tolls(source_folder, staging, voyager_exe, repo_root, max_fi
     (feedback_tolls.py), into staging. Returns (entries, error)."""
     from tdmcalib import feedback_tolls
 
+    entries, errors = [], []
+    max_bytes = int(max_file_size_mb * 1024 * 1024)
     try:
         dest = feedback_tolls.export(source_folder, staging, voyager_exe)
+        entries.append(out._manifest_entry(
+            {"relative_path": f"Temp/3_Distribute/<n>_tmp.net:{feedback_tolls.OUT_NAME}", "entry_type": "fb_tolls"},
+            dest, repo_root, max_bytes))
     except Exception as e:  # noqa: BLE001 -- recorded in metadata, not swallowed silently
-        return [], f"Feedback loop HOT toll export failed: {e}"
-    entry = {"relative_path": f"Temp/3_Distribute/<n>_tmp.net:{feedback_tolls.OUT_NAME}", "entry_type": "fb_tolls"}
-    return [out._manifest_entry(entry, dest, repo_root, int(max_file_size_mb * 1024 * 1024))], None
+        errors.append(f"Feedback loop HOT toll export failed: {e}")
+    try:
+        dest = feedback_tolls.export_links(source_folder, staging)
+        entries.append(out._manifest_entry(
+            {"relative_path": f"0_InputProcessing/c_Hwy*.dbf:{feedback_tolls.LINKS_NAME}", "entry_type": "hot_links"},
+            dest, repo_root, max_bytes))
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"HOT link geometry export failed: {e}")
+    return entries, " ".join(errors) or None
 
 
 def _try_collect_true_gap(source_folder, staging, voyager_exe, repo_root, max_file_size_mb):

@@ -923,6 +923,21 @@ def load_fb_tolls(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.Data
     return d[FB_TOLL_COLS].sort_values(["period", "HOT_ZONEID", "loop"]).reset_index(drop=True)
 
 
+HOT_LINKS_FILE = "_HOT_Links.csv"
+HOT_LINK_COLS = ["calib_run", "HOT_ZONEID", "A", "B", "STREET", "lon_a", "lat_a", "lon_b", "lat_b"]
+
+
+def load_hot_links(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.DataFrame:
+    """The run's HOT lane links (FT 38) with end coordinates (src/tdmcalib/feedback_tolls.py
+    export_links), for the HOT toll map. Empty for runs without the export."""
+    path = Path(outputs_dir) / HOT_LINKS_FILE
+    if not path.is_file():
+        return pd.DataFrame(columns=HOT_LINK_COLS)
+    d = pd.read_csv(path, keep_default_na=False)
+    d["calib_run"] = calib_run
+    return d[HOT_LINK_COLS]
+
+
 # ---- true relative gap of the final assignment ------------------------------
 TRUE_GAP_FILE = "_TrueGap - Final Assign.csv"
 TRUE_GAP_COLS = ["calib_run", "period", "group", "tstt", "sptt", "gap"]

@@ -33,6 +33,8 @@ from pathlib import Path
 from tdmcalib.network_utils import _run_voyager_script
 
 OUT_NAME = "_HOT_Tolls - Feedback Loop.csv"
+LINKS_NAME = "_HOT_Links.csv"   # HOT lane links with end coordinates, for the report's toll map
+LINK_FIELDS = ["HOT_ZONEID", "A", "B", "STREET", "lon_a", "lat_a", "lon_b", "lat_b"]
 PERIODS = ("AM", "MD", "PM", "EV")
 FIELDS = ["loop", "period", "HOT_ZONEID", "gp_speed", "toll", "tdm_toll"]
 GP_FT = set(range(22, 27)) | set(range(32, 37))
@@ -97,6 +99,34 @@ def _loop_nets(scenario_folder: Path) -> dict:
         if m and int(m.group(1)) > 0:
             nets[int(m.group(1))] = f
     return dict(sorted(nets.items()))
+
+
+def export_links(scenario_folder: Path, dest_dir: Path) -> Path:
+    """Writes dest_dir/_HOT_Links.csv: every HOT lane link (FT 38, HOT_ZONEID > 0) of the
+    run's highway network (0_InputProcessing/c_HwyLink_withBusRailLinks.dbf) with its end
+    nodes' longitude/latitude (c_HwyNodes.dbf, UTM zone 12N, NAD83), for the toll map."""
+    from dbfread import DBF
+    from pyproj import Transformer
+
+    ip = Path(scenario_folder) / "0_InputProcessing"
+    to_ll = Transformer.from_crs("EPSG:26912", "EPSG:4326", always_xy=True)
+    xy = {r["N"]: (r["X"], r["Y"]) for r in DBF(str(ip / "c_HwyNodes.dbf"))}
+    rows = []
+    for r in DBF(str(ip / "c_HwyLink_withBusRailLinks.dbf")):
+        if r["FT"] != 38 or not r["HOT_ZONEID"] or r["A"] not in xy or r["B"] not in xy:
+            continue
+        (xa, ya), (xb, yb) = to_ll.transform(*xy[r["A"]]), to_ll.transform(*xy[r["B"]])
+        rows.append([int(r["HOT_ZONEID"]), r["A"], r["B"], (r["STREET"] or "").strip(),
+                     round(xa, 6), round(ya, 6), round(xb, 6), round(yb, 6)])
+    if not rows:
+        raise RuntimeError(f"No HOT lane links (FT 38) in {ip / 'c_HwyLink_withBusRailLinks.dbf'}")
+    dest = Path(dest_dir) / LINKS_NAME
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with open(dest, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(LINK_FIELDS)
+        w.writerows(rows)
+    return dest
 
 
 def export(scenario_folder: Path, dest_dir: Path, voyager_exe: str) -> Path:

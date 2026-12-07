@@ -396,10 +396,17 @@ def collect_hot_tolls_cmd(ctx, calib_run_id):
             continue
         done.append(mod.OUT_NAME)
         click.echo(f"[OK]   {calib_run_id}: {mod.OUT_NAME}")
+    try:
+        feedback_tolls.export_links(folder, target)
+        done.append(feedback_tolls.LINKS_NAME)
+        click.echo(f"[OK]   {calib_run_id}: {feedback_tolls.LINKS_NAME}")
+    except Exception as e:  # noqa: BLE001
+        click.echo(f"[FAIL] {calib_run_id}: {feedback_tolls.LINKS_NAME}: {e}", err=True)
+        failed = True
     if target is staging and done:
         out.promote(staging, run_dir, done, repo_root, spec["max_file_size_mb"])
     if done:
-        _build_cache_or_exit(repo_root, calib_run_id, "hot_tolls,toll_rounds,fb_tolls")
+        _build_cache_or_exit(repo_root, calib_run_id, "hot_tolls,toll_rounds,fb_tolls,hot_links")
     if failed:
         sys.exit(1)
 
