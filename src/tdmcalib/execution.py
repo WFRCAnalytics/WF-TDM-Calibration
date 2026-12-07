@@ -149,6 +149,19 @@ def _try_collect_ramp_penalties(source_folder, staging, voyager_exe, repo_root, 
     return [out._manifest_entry(entry, dest, repo_root, int(max_file_size_mb * 1024 * 1024))], None
 
 
+def _try_collect_true_gap(source_folder, staging, voyager_exe, repo_root, max_file_size_mb):
+    """Non-fatal: the true relative gap of each period's final assignment (gap_check.py),
+    into staging. Returns (entries, error)."""
+    from tdmcalib import gap_check
+
+    try:
+        dest = gap_check.export(source_folder, staging, repo_root, voyager_exe)
+    except Exception as e:  # noqa: BLE001 -- recorded in metadata, not swallowed silently
+        return [], f"True gap check failed: {e}"
+    entry = {"relative_path": f"Temp/5_AssignHwy/tmp_*.net:{gap_check.OUT_NAME}", "entry_type": "true_gap"}
+    return [out._manifest_entry(entry, dest, repo_root, int(max_file_size_mb * 1024 * 1024))], None
+
+
 def _curate_two_tier(
     repo_root, framework, tdm_path, calib_run_id, general_parameter_overrides,
     source_folder, full_inventory, output_spec, run_dir, status, error,
@@ -176,8 +189,11 @@ def _curate_two_tier(
     ramp_curated, ramp_error = _try_collect_ramp_penalties(
         source_folder, staging, local_layer.get("Voyager_EXE"), repo_root, output_spec["max_file_size_mb"]
     )
-    curated = out.mark_staged(curated + mc_curated + hot_curated + ramp_curated)
-    for e in (mc_error, hot_error, ramp_error):
+    gap_curated, gap_error = _try_collect_true_gap(
+        source_folder, staging, local_layer.get("Voyager_EXE"), repo_root, output_spec["max_file_size_mb"]
+    )
+    curated = out.mark_staged(curated + mc_curated + hot_curated + ramp_curated + gap_curated)
+    for e in (mc_error, hot_error, ramp_error, gap_error):
         if e:
             error = (error + " " if error else "") + e
     curated += out.promote(

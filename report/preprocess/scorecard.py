@@ -522,8 +522,24 @@ def assignment_convergence(repo_root, tol):
         + last["rgap_target"].map(lambda v: f"{v:.5f}".rstrip("0")),
         "")
     last = last.assign(group=last["period"], model=last["rgap"], target=np.nan)
+    # The true gap (src/tdmcalib/gap_check.py) replaces Cube's where a run has it: Cube's
+    # reported gap is not a true gap in this multiclass setup and can drop below the target
+    # on one iteration without converging (custom-tdm-scripts/assignhwy/README.md).
+    try:
+        tg = vs.load_cached_per_run(repo_root, "true_gap")
+        tg = tg[tg["group"] == "All"][["calib_run", "period", "gap"]]
+    except Exception:  # noqa: BLE001 -- no run has the check yet
+        tg = pd.DataFrame(columns=["calib_run", "period", "gap"])
+    last = last.merge(tg, on=["calib_run", "period"], how="left")
+    has = last["gap"].notna()
+    cube = last["rgap"].map(lambda v: f"{v:.6f}".rstrip("0"))
+    last["note"] = np.where(
+        has, "True gap (independent check). Cube reported " + cube + ".",
+        "Cube's reported gap: no independent check for this run, and Cube's can read low without converging."
+        + np.where(stalled.to_numpy(), " " + last["note"], ""))
+    last["model"] = np.where(has, last["gap"], last["rgap"])
     return _rows(last, "asgn_rgap", "Highway Assignment", 4,
-                 "Final assignment relative gap by period, last iteration", "gap",
+                 "Final assignment relative gap by period (true gap where checked)", "gap",
                  "convergence.html", tol, group_order=_order(PERIOD_ORDER))
 
 

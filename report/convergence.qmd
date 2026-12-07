@@ -12,6 +12,7 @@ execute:
 #   fb_convergence   -- distribution.load_fb_convergence (feedback loop)
 #   fb_asgn_convergence -- distribution.load_fb_asgn_convergence (feedback-loop assignments)
 #   asgn_convergence -- assignhwy.load_asgn_convergence (final assignment, last round)
+#   true_gap         -- assignhwy.load_true_gap (independent check of the final gap)
 #   asgn_outer_loop  -- assignhwy.load_asgn_outer_loop (outer loop, C96 on)
 #   asgn_rounds      -- assignhwy.load_asgn_rounds (each outer-loop round's gaps)
 #   toll_rounds      -- assignhwy.load_toll_rounds (each HOT zone's toll per round)
@@ -58,6 +59,10 @@ def _cached(name):
 _m = re.search(r"^\s*MinRampPen\s*=\s*([\d.]+)",
                (repo_root / "tdm/1_Inputs/0_GlobalData/GeneralParameters.block").read_text(errors="ignore"), re.M)
 min_ramp_pen = float(_m.group(1)) if _m else 0.25
+
+# true relative gap of the final assignment (src/tdmcalib/gap_check.py), total per period
+_tg = _cached("true_gap")
+ojs_define(trueGap=_tg[_tg["group"] == "All"][["calib_run", "period", "gap"]] if len(_tg) else _tg)
 
 rp = _cached("ramp_penalties")
 rr = _cached("ramp_rounds")
@@ -480,6 +485,8 @@ mcConvCells.length === 0 ? html`` : html`
 
 The final assignment is a user-equilibrium assignment for each period. Each iteration moves part of the traffic (the step size) toward the currently fastest paths; the relative gap measures how far the result still is from equilibrium. Cube stops a period when the gap reaches the model's target (0.0001 in every period; runs before C96 asked 0.00001 of EV, which it never reached) or when the step size has been 0 for three iterations in a row, meaning the assignment has stopped improving. The volumes and speeds emissions use come from this assignment (40 CFR 93.122(b)(1)(iv), (b)(2)). For a run with the outer loop, this is its last round.
 
+**Cube's gap is not a true gap here.** It values the paths each class chooses on its own generalized cost at one cost per link, so it can fall below the target on a single iteration without the assignment converging (`custom-tdm-scripts/assignhwy/README.md`). The **true gap** (◆) is an independent check run on the finished assignment (`src/tdmcalib/gap_check.py`): each class's own cost on its final volumes against its cheapest paths at those costs. Judge convergence by it where a run has it.
+
 ```{ojs}
 acAll = rowsOf(asgnConv)
 acRun = acAll.filter(d => d.calib_run === globalCalibRun)
@@ -488,6 +495,9 @@ acLastRows = rows => d3.rollups(rows, v => v.find(d => d.iter === d3.max(v, x =>
 stopReason = d => d.rgap <= d.rgap_target ? "Met target"
   : d.step === 0 ? "Stopped improving (step size 0)" : "Stopped short of target"
 acRunLast = acLastRows(acRun).sort((a, b) => periodOrder.indexOf(a.period) - periodOrder.indexOf(b.period))
+tgAll = rowsOf(trueGap)
+tgOf = (run, period) => tgAll.find(d => d.calib_run === run && d.period === period)?.gap
+tgRun = acRunLast.filter(d => tgOf(d.calib_run, d.period) != null).map(d => ({...d, true_gap: tgOf(d.calib_run, d.period)}))
 ```
 
 ::: {.panel-tabset}
@@ -508,18 +518,23 @@ acRun.length === 0 ? md`*No final assignment convergence captured for ${globalCa
     Plot.dot(acRun.filter(d => d.rgap > 0), {x: "iter", y: "rgap", fill: "period", r: 2.5, tip: true,
       title: d => `${d.period} iteration ${d.iter}\nrelative gap ${fmtGap(d.rgap)} (target ${fmtGap(d.rgap_target)})\nstep size ${d.step}`}),
     Plot.text(acRun.filter(d => d.rgap > 0), Plot.selectLast({x: "iter", y: "rgap", z: "period", text: "period", dx: 8, textAnchor: "start", fontSize: 10})),
+    Plot.dot(tgRun, {x: "iter", y: "true_gap", fill: "period", stroke: "white", strokeWidth: 1.5, symbol: "diamond", r: 7, tip: true,
+      title: d => `${d.period}: true gap ${fmtGap(d.true_gap)} at the end (Cube reported ${fmtGap(d.rgap)})`}),
   ]
 })
 ```
 
-Dashed lines are each period's target. An ✕ marks an iteration with step size 0.
+Dashed lines are each period's target. An ✕ marks an iteration with step size 0. A ◆ is the period's true gap at the end of the assignment.
 
 ###### Final assignment: last iteration
 
 ```{ojs}
 acRunLast.length === 0 ? html`` : simpleTable(
-  ["Period", "Iterations", "Relative gap", "Target", "Last step size", "How it stopped"],
-  acRunLast.map(d => [d.period, d.iter, fmtGap(d.rgap), fmtGap(d.rgap_target), d.step,
+  ["Period", "Iterations", "Cube's gap", "True gap", "Target", "Last step size", "How Cube stopped"],
+  acRunLast.map(d => [d.period, d.iter, fmtGap(d.rgap),
+    tgOf(d.calib_run, d.period) == null ? "–" : (tgOf(d.calib_run, d.period) <= d.rgap_target ? fmtGap(tgOf(d.calib_run, d.period))
+      : html`<span style="color:${themeDanger}; font-weight:600">✕ ${fmtGap(tgOf(d.calib_run, d.period))}</span>`),
+    fmtGap(d.rgap_target), d.step,
     stopReason(d) === "Met target" ? stopReason(d) : html`<span style="color:${themeDanger}; font-weight:600">✕ ${stopReason(d)}</span>`]))
 ```
 
@@ -545,17 +560,19 @@ acFinal.length === 0 ? md`*No run has final assignment convergence captured yet.
 ${stopReason(d)}`}),
     Plot.dot(acFinal.filter(d => d.rgap > d.rgap_target), {x: "calib_run", y: "rgap", r: 6, fill: "transparent", tip: true,
       title: d => `${d.calib_run} ${d.period}: relative gap ${fmtGap(d.rgap)} after ${d.iter} iterations\n${stopReason(d)}`}),
+    Plot.dot(tgAll.filter(d => acRunsAll.includes(d.calib_run) && d.gap > 0), {x: "calib_run", y: "gap", fill: "period", stroke: "white", strokeWidth: 1.5, symbol: "diamond", r: 6, tip: true,
+      title: d => `${d.calib_run} ${d.period}: true gap ${fmtGap(d.gap)}`}),
   ]
 })
 ```
 
-An ✕ marks a period that ended above its target.
+Circles and ✕ are Cube's final gap (✕: above its target); a ◆ is the true gap, where the run has it.
 
 :::
 
 ## Final Assignment Step: Outer Loop
 
-The final assignment updates HOT lane tolls and managed-motorway ramp penalties from the volumes as it iterates. With those prices changing every iteration, the equilibrium keeps moving and the step size can collapse to 0 before the gap target is reached. From C96, the final assignment runs in rounds for each period instead (`custom-tdm-scripts/assignhwy/`). Within a round the tolls and ramp penalties are held fixed, so the assignment can converge. Between rounds, the tolls and penalties that round's volumes call for are averaged into the ones used next (method of successive averages). A period stops when the largest change is under 5 cents and 0.1 minutes (`AsgnOuterTolToll_FinAsgn`, `AsgnOuterTolRamp_FinAsgn`), or at `AsgnOuterIters_FinAsgn` rounds. Each period has its own loop; periods don't affect each other in the final assignment. In the base year no links are managed motorways, so only the HOT tolls move. The stock toll calculation puts every HOT toll at the $2.00 maximum (see [Final HOT Lane Tolls](4-assignhwy.qmd#final-hot-lane-tolls)), so in C96 round 1 moved each toll from its input value to $2.00 and round 2 had nothing left to change.
+The final assignment updates HOT lane tolls and managed-motorway ramp penalties from the volumes as it iterates. With those prices changing every iteration, the equilibrium keeps moving and the step size can collapse to 0 before the gap target is reached. From C96, the final assignment runs in rounds for each period instead (`custom-tdm-scripts/assignhwy/`). Within a round the tolls and ramp penalties are held fixed, so the assignment can converge. Between rounds, the tolls and penalties that round's volumes call for are averaged into the ones used next (method of successive averages). Each round compares every toll and ramp penalty it used with what its volumes call for (before averaging); a period stops when no toll is more than 5 cents and no ramp penalty more than 0.1 minute off (`AsgnOuterTolToll_FinAsgn`, `AsgnOuterTolRamp_FinAsgn`), or at `AsgnOuterIters_FinAsgn` rounds. Each period has its own loop; periods don't affect each other in the final assignment. In the base year no links are managed motorways, so only the HOT tolls move. The stock toll calculation puts every HOT toll at the $2.00 maximum (see [Final HOT Lane Tolls](4-assignhwy.qmd#final-hot-lane-tolls)), so in C96 round 1 moved each toll from its input value to $2.00 and round 2 had nothing left to change.
 
 ```{ojs}
 olRun = rowsOf(asgnOuter).filter(d => d.calib_run === globalCalibRun)
@@ -572,18 +589,18 @@ viewof olPeriod = olPeriods.length === 0 ? html`` : Inputs.select(olPeriods, {la
 
 ::: {.panel-tabset}
 
-###### Final assignment: toll change by round
+###### Final assignment: toll gap by round
 
 ```{ojs}
 olRun.length === 0 ? html`` : Plot.plot({
   width: 950, height: 280, marginLeft: 60, marginTop: 30, marginRight: 50,
   style: plotStyle,
   x: { label: "Outer-loop round", tickFormat: "d", ticks: d3.max(olRun, d => d.round) },
-  y: { label: "Largest change in a HOT toll from the previous round (cents)", grid: true, zero: true },
+  y: { label: "Largest gap between a HOT toll used and what the round's volumes call for (cents)", grid: true, zero: true },
   color: { ...periodColor, legend: true },
   marks: [
     Plot.ruleY([5], {stroke: themeNeutral, strokeDasharray: "4,3"}),
-    Plot.text([5], {y: d => d, x: 1, text: () => "stop: under 5 cents", dy: -7, textAnchor: "start", fill: themeNeutral}),
+    Plot.text([5], {y: d => d, x: 1, text: () => "stop: 5 cents or less", dy: -7, textAnchor: "start", fill: themeNeutral}),
     Plot.line(olRun, {x: "round", y: "max_toll_change", stroke: "period", strokeWidth: 2}),
     Plot.dot(olRun, {x: "round", y: "max_toll_change", fill: "period", r: 4, tip: true,
       title: d => `${d.period} round ${d.round}\nlargest HOT toll change ${d.max_toll_change} cents\nlargest ramp penalty change ${d.max_ramp_change} min`}),
@@ -593,7 +610,7 @@ olRun.length === 0 ? html`` : Plot.plot({
 
 ```{ojs}
 olRun.length === 0 ? html`` : simpleTable(
-  ["Period", "Round", "Largest HOT toll change (cents)", "Largest ramp penalty change (min)"],
+  ["Period", "Round", "Largest HOT toll off (cents)", "Largest ramp penalty off (min)"],
   [...olRun].sort((a, b) => periodOrder.indexOf(a.period) - periodOrder.indexOf(b.period) || a.round - b.round)
     .map(d => [d.period, d.round, d.max_toll_change, d.max_ramp_change]))
 ```

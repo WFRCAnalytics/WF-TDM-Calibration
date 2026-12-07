@@ -396,6 +396,40 @@ def collect_hot_tolls_cmd(ctx, calib_run_id):
     _build_cache_or_exit(repo_root, calib_run_id, "hot_tolls,toll_rounds")
 
 
+@main.command("collect-true-gap")
+@click.option("--run", "calib_run_id", required=True)
+@click.pass_context
+def collect_true_gap_cmd(ctx, calib_run_id):
+    """Backfill runs/<calib-run-id>/_TrueGap - Final Assign.csv: the true relative gap of
+    each period's final assignment (src/tdmcalib/gap_check.py), for a run curated before
+    `run`/`import-manual-run` computed it. Runs Cube on the run's loaded networks
+    (Temp/5_AssignHwy/tmp_<period>.net), so its Temp folder must still be there; about 2
+    minutes per period. Rebuilds the true_gap report cache; re-render the report."""
+    from tdmcalib import gap_check
+    from tdmcalib import outputs as out
+
+    repo_root = ctx.obj["repo_root"]
+    framework = cfg.load_framework_config(repo_root)
+    calib_run = cfg.load_calibration_run(repo_root, calib_run_id)
+    tdm_path = repo_root / framework["tdm_submodule_path"]
+    run_dir = repo_root / "runs" / calib_run_id
+    spec = cfg.resolved_output_spec(framework, calib_run)
+    staging = run_dir / spec["staging_dir"]
+    target = staging if staging.is_dir() else run_dir
+    try:
+        gap_check.export(
+            ex.run_folder_path(tdm_path, framework, calib_run_id), target, repo_root,
+            framework.get("_local", {}).get("Voyager_EXE"),
+        )
+    except Exception as e:  # noqa: BLE001
+        click.echo(f"[FAIL] {calib_run_id}: {e}", err=True)
+        sys.exit(1)
+    if target is staging:
+        out.promote(staging, run_dir, [gap_check.OUT_NAME], repo_root, spec["max_file_size_mb"])
+    click.echo(f"[OK]   {calib_run_id}: {gap_check.OUT_NAME}")
+    _build_cache_or_exit(repo_root, calib_run_id, "true_gap")
+
+
 @main.command("collect-ramp-penalties")
 @click.option("--run", "calib_run_id", required=True)
 @click.pass_context

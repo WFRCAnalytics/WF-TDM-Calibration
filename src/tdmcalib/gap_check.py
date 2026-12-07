@@ -92,75 +92,140 @@ def _block(src: str, work: Path) -> str:
     return b
 
 
-def _script(scen: Path, repo: Path, work: Path, period: str, block: Path) -> str:
+def _params(scen: Path, repo: Path, period: str) -> str:
+    """The parameter files the 02 script reads, and the values it sets before READing the block."""
+    return (
+        f"READ FILE = '{scen}\\_ControlCenter.block'\n"
+        f"READ FILE = '{repo}\\custom-tdm-scripts\\CustomGeneralParameters.block'\n"
+        f"READ FILE = '{repo}\\tdm\\1_Inputs\\0_GlobalData\\GeneralParameters.block'\n"
+        f"READ FILE = '{scen}\\_GeneralParametersOverrides.block'\n"
+        f"ModelDir = '{repo}\\tdm\\'\n"
+        f"ScenarioDir = '{scen}\\'\n"
+        f"PrdTag = '{period}'\n"
+        f"AsgnGenCostPrd = AsgnGenCost_FinAsgn_{period}\n"
+        "RelGapCriteria = RGAPCriteria_FinAsgn\n"
+        "AsgnOL = 0\n"
+        "ScenarioY = ';'\nScenarioN = ' '\nSGRPY = ';'\nSGRPN = ' '\n"
+    )
+
+
+def _highway(scen: Path, repo: Path, period: str, neti: Path, neto: Path, include: str, block: Path) -> str:
+    return (
+        f"\nRUN PGM=HIGHWAY  MSG='Gap check {period}'\n"
+        f"    FILEI NETI     = '{neti}'\n"
+        f"          TURNPENI = '{scen}\\0_InputProcessing\\turnpenalties.txt'\n"
+        f"          MATI[1]  = '{scen}\\5_AssignHwy\\1_ODTables\\pa_{MATS[period]}_managed.mtx'\n"
+        f"          MATI[2]  = '{scen}\\5_AssignHwy\\1_ODTables\\ap_{MATS[period]}_managed.mtx'\n"
+        f"          LOOKUPI[1] = '{repo}\\tdm\\1_Inputs\\0_GlobalData\\5_Assignment\\MM_Ramp_Penalty_Lookup.csv'\n"
+        f"          LOOKUPI[2] = '{scen}\\0_InputProcessing\\RampGP_Connection.csv'\n"
+        f"          LOOKUPI[3] = '{repo}\\tdm\\1_Inputs\\0_GlobalData\\5_Assignment\\MM_Max_Ramp_Penalty.csv'\n"
+        f"    FILEO NETO     = '{neto}',\n"
+        f"        INCLUDE={include}\n"
+        "    ZONES   = @UsedZones@\n"
+        "    ZONEMSG = 100\n"
+        f"        whatperiod = {PERIODS[period]}\n"
+        f"        READ FILE = '{block}'\n"
+        "ENDRUN\n"
+    )
+
+
+# assignment outputs on a loaded network (_1: the network's first assignment)
+_OUT_FIELDS = (["V_1", "TIME_1", "VC_1", "CSPD_1", "VDT_1", "VHT_1", "VT_1"]
+               + [f"V{k}_1" for k in range(1, 31)] + [f"V{k}T_1" for k in range(1, 31)])
+_LW_FIELDS = ["LW_RPEN_1", "LW_TPEN_1", "LW_SPD_AUTO_1", "LW_TRKSPD_MD_1", "LW_TRKSPD_HV_1", "LW_TIME_AUTO_1",
+              "LW_TRKTIME_MD_1", "LW_TRKTIME_HV_1", "LW_TPEN_UPD_1", "LW_RPEN_UPD_1"]
+_LW_INCLUDE = ("lw.RPen, lw.TPen, lw.Spd_Auto, lw.TrkSpd_MD, lw.TrkSpd_HV, lw.Time_Auto, lw.TrkTime_MD, "
+               "lw.TrkTime_HV, lw.TPen_Upd, lw.RPen_Upd")
+
+
+def _redirect(b: str, work: Path) -> str:
+    """Every file the block writes goes to the work folder."""
+    b = re.sub(r"PRINT FILE='@ScenarioDir@\\Temp\\5_AssignHwy\\", lambda m: f"PRINT FILE='{work}\\", b)
+    assert "PRINT FILE='@ScenarioDir@" not in b
+    return b
+
+
+def rerun(scenario_folder: Path, period: str, repo_root: Path, voyager_exe: str, work: Path, maxiters: int,
+          rgap: float = None) -> Path:
+    """Reruns scenario_folder's last {period} final-assignment round (its network: the
+    loaded one with the assignment's outputs removed) with the iteration limit at
+    maxiters, in work/. Returns the loaded network, fields named as on tmp_<period>.net;
+    work/'_Convergence - <period>.csv' has its per-iteration gaps. rgap overrides the
+    gap target (e.g. 1e-9 to run all maxiters iterations)."""
+    scen, repo, work = Path(scenario_folder).resolve(), Path(repo_root).resolve(), Path(work).resolve()
+    work.mkdir(parents=True, exist_ok=True)
+    src = (repo / "custom-tdm-scripts" / "assignhwy" / "4pd_mainbody_managedlanes_ConsistentCost.block").read_text()
+    b = src.replace("MAXITERS    = @AsgnMaxIters_FinAsgn@", f"MAXITERS    = {maxiters}")
+    assert f"MAXITERS    = {maxiters}" in b
+    block = work / "rerun.block"
+    block.write_text(_redirect(b, work))
     net = scen / "Temp" / "5_AssignHwy" / f"tmp_{period}.net"
-    vfields = [f"V{k}_1" for k in range(1, 31)] + [f"V{k}T_1" for k in range(1, 31)]
-    drop = ["V_1", "TIME_1", "VC_1", "CSPD_1", "VDT_1", "VHT_1", "VT_1"] + vfields
+    neti, neto = work / "rerun_in.net", work / f"rerun_{period}.net"
+    script = work / "rerun.s"
+    script.write_text(
+        _params(scen, repo, period)
+        + (f"RelGapCriteria = {rgap}\n" if rgap is not None else "")
+        + f"\nRUN PGM=NETWORK  MSG='Rerun {period}: the last round input network'\n"
+        + f"    FILEI LINKI[1] = '{net}'\n"
+        + f"    FILEO NETO = '{neti}',\n"
+        + f"        EXCLUDE={', '.join(_OUT_FIELDS + _LW_FIELDS)}\n"
+        + "ENDRUN\n"
+        + _highway(scen, repo, period, neti, neto, _LW_INCLUDE, block))
+    _run_voyager_script(script, work / "rerun.bat", voyager_exe)
+    if not neto.is_file():
+        raise RuntimeError(f"Cube wrote no rerun network (see {work})")
+    return neto
+
+
+def _script(scen: Path, repo: Path, work: Path, period: str, block: Path, net: Path) -> str:
     keep_final = "\n".join(f"        FV{k} = V{k}_1" for k in range(1, 31))
     costs_out = ", ".join(f"lw.{GC[c]}" for c in COSTS)
-    return f"""
-READ FILE = '{scen}\\_ControlCenter.block'
-READ FILE = '{repo}\\custom-tdm-scripts\\CustomGeneralParameters.block'
-READ FILE = '{repo}\\tdm\\1_Inputs\\0_GlobalData\\GeneralParameters.block'
-READ FILE = '{scen}\\_GeneralParametersOverrides.block'
-ModelDir = '{repo}\\tdm\\'
-ScenarioDir = '{scen}\\'
-PrdTag = '{period}'
-AsgnOL = 0
-AsgnGenCostPrd = 0
-RelGapCriteria = 0.0001
-ScenarioY = ';'
-ScenarioN = ' '
-SGRPY = ';'
-SGRPN = ' '
-
-RUN PGM=NETWORK  MSG='Gap check {period}: final times, tolls, ramp penalties and volumes'
-    FILEI LINKI[1] = '{net}'
-    FILEO NETO = '{work}\\gapcheck_in.net',
-        EXCLUDE={", ".join(drop)}
-    PHASE=LINKMERGE
-        GAPTIME = TIME_1
-        GAPTPEN = LW_TPEN_1
-        GAPRPEN = LW_RPEN_1
-{keep_final}
-    ENDPHASE
-ENDRUN
-
-RUN PGM=HIGHWAY  MSG='Gap check {period}: all-or-nothing at final costs'
-    FILEI NETI     = '{work}\\gapcheck_in.net'
-          TURNPENI = '{scen}\\0_InputProcessing\\turnpenalties.txt'
-          MATI[1]  = '{scen}\\5_AssignHwy\\1_ODTables\\pa_{MATS[period]}_managed.mtx'
-          MATI[2]  = '{scen}\\5_AssignHwy\\1_ODTables\\ap_{MATS[period]}_managed.mtx'
-          LOOKUPI[1] = '{repo}\\tdm\\1_Inputs\\0_GlobalData\\5_Assignment\\MM_Ramp_Penalty_Lookup.csv'
-          LOOKUPI[2] = '{scen}\\0_InputProcessing\\RampGP_Connection.csv'
-          LOOKUPI[3] = '{repo}\\tdm\\1_Inputs\\0_GlobalData\\5_Assignment\\MM_Max_Ramp_Penalty.csv'
-    FILEO NETO     = '{work}\\gapcheck_out.net',
-        INCLUDE={costs_out.strip()}
-    ZONES   = @UsedZones@
-    ZONEMSG = 100
-        whatperiod = {PERIODS[period]}
-        READ FILE = '{block}'
-ENDRUN
-"""
+    return (
+        _params(scen, repo, period)
+        + f"\nRUN PGM=NETWORK  MSG='Gap check {period}: final times, tolls, ramp penalties and volumes'\n"
+        + f"    FILEI LINKI[1] = '{net}'\n"
+        + f"    FILEO NETO = '{work}\\gapcheck_in.net',\n"
+        + f"        EXCLUDE={', '.join(_OUT_FIELDS)}\n"
+        + "    PHASE=LINKMERGE\n"
+        + "        GAPTIME = TIME_1\n        GAPTPEN = LW_TPEN_1\n        GAPRPEN = LW_RPEN_1\n"
+        + keep_final + "\n"
+        + "    ENDPHASE\n"
+        + "ENDRUN\n"
+        + _highway(scen, repo, period, work / "gapcheck_in.net", work / "gapcheck_out.net", costs_out, block))
 
 
-def check(scenario_folder: Path, period: str, repo_root: Path, voyager_exe: str, keep: Path = None) -> dict:
-    """Independent relative gap of scenario_folder's final {period} assignment. Returns
-    {"gap", "tstt", "sptt", "by_cost": {cost: (tstt, sptt)}}."""
+def _pce(repo: Path) -> tuple:
+    txt = (repo / "tdm" / "1_Inputs" / "0_GlobalData" / "GeneralParameters.block").read_text(errors="ignore")
+    md = re.search(r"^\s*PCE_MD\s*=\s*([\d.]+)", txt, re.M)
+    hv = re.search(r"^\s*PCE_HV\s*=\s*([\d.]+)", txt, re.M)
+    return float(md.group(1)), float(hv.group(1))
+
+
+def check(scenario_folder: Path, period: str, repo_root: Path, voyager_exe: str, keep: Path = None,
+          net: Path = None) -> dict:
+    """Independent relative gap of scenario_folder's final {period} assignment (or of the
+    loaded network `net`, e.g. from rerun()). Returns {"gap", "tstt", "sptt",
+    "by_cost": {cost: (tstt, sptt)}, "cube_time", "cube_gencost"}: cube_* are Cube's
+    relative gap formula, sum_a COST_a * (V_a - AON_a) / sum_a COST_a * V_a over total
+    PCE volumes, with COST = TIME (stock) or the PCE-weighted average of the class costs
+    (AsgnGenCost_FinAsgn = 1), and AON the classes' all-or-nothing loads at the same
+    final costs. With `keep`, an earlier assignment there is reused."""
     import pandas as pd
     from dbfread import DBF
 
     scen, repo = Path(scenario_folder).resolve(), Path(repo_root).resolve()
+    net = Path(net).resolve() if net else scen / "Temp" / "5_AssignHwy" / f"tmp_{period}.net"
     src = (repo / "custom-tdm-scripts" / "assignhwy" / "4pd_mainbody_managedlanes_ConsistentCost.block").read_text()
     with tempfile.TemporaryDirectory(prefix=f"gapcheck_{period}_", ignore_cleanup_errors=True) as w:
         work = Path(keep or w).resolve()
         work.mkdir(parents=True, exist_ok=True)
-        block = work / "gapcheck.block"
-        block.write_text(_block(src, work))
-        script = work / "gapcheck.s"
-        script.write_text(_script(scen, repo, work, period, block))
-        _run_voyager_script(script, work / "gapcheck.bat", voyager_exe)
         out = work / "gapcheck_out.net"
+        if not out.is_file():
+            block = work / "gapcheck.block"
+            block.write_text(_block(src, work))
+            script = work / "gapcheck.s"
+            script.write_text(_script(scen, repo, work, period, block, net))
+            _run_voyager_script(script, work / "gapcheck.bat", voyager_exe)
         if not out.is_file():
             raise RuntimeError(f"Cube wrote no gap-check network (see {work})")
         # Cube numbers an assignment's output fields with the next unused suffix (_1, _2, ...)
@@ -170,8 +235,8 @@ def check(scenario_folder: Path, period: str, repo_root: Path, voyager_exe: str,
         n = m.group(1).decode()
         dbf = work / "gapcheck_out.dbf"
         exp = work / "export.s"
-        fields = ", ".join(["A", "B"] + [f"FV{k}" for k in range(1, 31)] + [f"V{k}_{n}" for k in range(1, 31)]
-                           + [f"LW_{GC[c]}_{n}" for c in COSTS])
+        fields = ", ".join(["A", "B", "GAPTIME"] + [f"FV{k}" for k in range(1, 31)]
+                           + [f"V{k}_{n}" for k in range(1, 31)] + [f"LW_{GC[c]}_{n}" for c in COSTS])
         exp.write_text(f"RUN PGM=NETWORK\n    FILEI LINKI[1] = '{out}'\n    FILEO LINKO = '{dbf}', INCLUDE={fields}\nENDRUN\n")
         _run_voyager_script(exp, work / "export.bat", voyager_exe)
         d = pd.DataFrame(iter(DBF(str(dbf))))
@@ -183,4 +248,50 @@ def check(scenario_folder: Path, period: str, repo_root: Path, voyager_exe: str,
         by[c] = (a + t, b + s)
     tstt = sum(v[0] for v in by.values())
     sptt = sum(v[1] for v in by.values())
-    return {"gap": (tstt - sptt) / tstt, "tstt": tstt, "sptt": sptt, "by_cost": by}
+
+    # Cube's formula, on total PCE volumes
+    pce_md, pce_hv = _pce(repo)
+    pce = {k: (pce_md if k in (27, 29) else pce_hv if k in (28, 30) else 1.0) for k in range(1, 31)}
+    vol = sum(pce[k] * d[f"FV{k}"] for k in pce)
+    aon = sum(pce[k] * d[f"V{k}_{n}"] for k in pce)
+    wsum = sum(pce[k] * d[f"FV{k}"].clip(lower=0) for k in pce)
+    wcost = sum(pce[k] * d[f"FV{k}"].clip(lower=0) * d[f"LW_{GC[CLASS_COST[k]]}_{n}"] for k in pce)
+    gen = (wcost / wsum.where(wsum >= 0.01)).fillna(d[f"LW_{GC['COST_Auto_Wrk']}_{n}"])
+
+    def cube(cost):
+        return float((cost * (vol - aon)).sum() / (cost * vol).sum())
+
+    return {"gap": (tstt - sptt) / tstt, "tstt": tstt, "sptt": sptt, "by_cost": by,
+            "cube_time": cube(d["GAPTIME"]), "cube_gencost": cube(gen)}
+
+
+OUT_NAME = "_TrueGap - Final Assign.csv"
+OUT_FIELDS = ["period", "group", "tstt", "sptt", "gap"]
+
+
+def export(scenario_folder: Path, dest_dir: Path, repo_root: Path, voyager_exe: str) -> Path:
+    """Writes dest_dir/_TrueGap - Final Assign.csv: the true relative gap of each
+    period's final assignment (check()), total (group "All") and by path cost, from the
+    loaded networks Temp/5_AssignHwy/tmp_<period>.net. Returns its path. Raises if no
+    period network exists. About 2 minutes per period."""
+    import csv
+
+    temp = Path(scenario_folder) / "Temp" / "5_AssignHwy"
+    periods = [p for p in PERIODS if (temp / f"tmp_{p}.net").is_file()]
+    if not periods:
+        raise FileNotFoundError(f"No final assignment period networks (tmp_<period>.net) in {temp}")
+    if not voyager_exe:
+        raise RuntimeError("Voyager_EXE is not set (config/local.yaml): needed to run the gap check")
+    rows = []
+    for p in periods:
+        r = check(scenario_folder, p, repo_root, voyager_exe)
+        rows.append([p, "All", r["tstt"], r["sptt"], r["gap"]])
+        for c, (t, s) in r["by_cost"].items():
+            rows.append([p, c, t, s, (t - s) / t if t else 0.0])
+    dest = Path(dest_dir) / OUT_NAME
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with open(dest, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(OUT_FIELDS)
+        w.writerows(rows)
+    return dest

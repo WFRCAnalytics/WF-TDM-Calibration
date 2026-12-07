@@ -56,6 +56,7 @@ LOADERS = {
     "screenline_model": assignhwy.load_screenline_model,
     "screenline_lookup": assignhwy.load_screenline_lookup,
     "asgn_convergence": assignhwy.load_asgn_convergence,
+    "true_gap": assignhwy.load_true_gap,
     "hot_tolls": assignhwy.load_hot_tolls,
     "toll_rounds": assignhwy.load_toll_rounds,
     "ramp_penalties": assignhwy.load_ramp_penalties,

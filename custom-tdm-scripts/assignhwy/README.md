@@ -149,11 +149,13 @@ The base year has no managed-motorway links, so in practice only the HOT tolls m
 1. Inner loop: assign with prices fixed.
 2. Recalculate the tolls and penalties that loop's volumes call for.
 3. Average them into the current prices with weight 1/round: round 1 takes the new values in full, later rounds blend them in.
-4. Stop when no toll changes by more than 5 cents and no ramp penalty by more than 0.1 minute, or at the round limit.
+4. Stop when every toll is within 5 cents of what the round's volumes call for, and every ramp penalty within the ramp tolerance, or at the round limit. The test compares the called-for value with the one the round used, before averaging, so a small averaging weight can't make it pass early.
 
 Each round starts from the feedback loop's congested times, as the stock assignment does; only the prices carry over between rounds.
 
 **Stepped gap targets.** As the feedback loop steps its own targets (0.01, 0.01, 0.001, then 0.0001), the outer loop can run its early rounds to a looser gap (`AsgnOuterGapEarly_FinAsgn`, e.g. 0.001): they only need volumes good enough to update the prices, which will change again. Once a round leaves the prices within tolerance, one more round runs to the full target and the loop stops after it if the prices still hold; the last allowed round also uses the full target. This saves run time; it does not address the stalls, which happen at a step size of 0 whatever the target. Because each round restarts from the feedback-loop times, the final round still converges from the start.
+
+**PM tolls in C98.** The largest difference between the toll a round used and what its volumes called for was 65¢, 0, 10¢, then 6.7¢ (`_OuterLoop - Final Assign.csv`). Round 2, at the loose 0.001 target, called for the tolls it used, so round 3 ran to the full target, and its volumes called for tolls up to 10¢ different. The volumes of a loosely converged round are not a reliable test that prices have settled: PM's HOT zones sit near the steep top of the toll curve (zones 145, 150, 155, 250, and 260 near 1,430 vehicles per lane-hour, zone 255 at the maximum), where small volume differences move the toll a lot. By the last round the tolls had settled: each zone's toll was within 5¢ of what its volumes called for, and only zone 260 differed at all (175¢ used, 180¢ called for). That meets the 5¢ tolerance, so a higher round limit would have stopped PM at round 5 anyway. C99 (round limit 10) tests that. PM's poor true gap (0.00098) is therefore not the tolls: its final round stopped after 16 iterations, at one of Cube's false drops below the target.
 
 **Result.** Freezing prices (first C96 attempt, stock step) left MD and EV stalled at nearly C94's gaps (MD 0.00049, EV 0.00144), so moving prices are not the cause of the stalls. It is still the documented way to price HOT lanes in an equilibrium.
 
@@ -221,7 +223,7 @@ The stock script asks EV for 0.00001, ten times tighter than the other periods, 
 
 ## HOT lanes are not used in the feedback loop, by design
 
-The feedback loop's highway assignments do not use HOT lanes. Mode choice has not run yet at that point, so the model does not know which trips are carpools and which are drive-alone trips that would pay a toll. The TDM accounts for the HOT lanes with added capacity on the freeway mainline lanes instead. After the feedback loop, mode choice's auto skims price HOT lanes at the network's input tolls (`03_Skim_auto.s` reads `HOT_CHRG<period>`), and the final assignment applies its own calculated toll (problem 3).
+The feedback loop's highway assignments do not use HOT lanes. Mode choice has not run yet at that point, so the model does not know which trips are carpools and which are drive-alone trips that would pay a toll. The TDM accounts for the HOT lanes with added capacity on the freeway mainline lanes instead. After the feedback loop, `3_Distribute/2_EstimateHOTspeedtoll.s` sets each HOT zone's toll from the average general-purpose lane speed in the zone, a logistic curve fitted to UDOT data: toll = `HOT_Toll_Min` + (`HOT_Toll_Max` − `HOT_Toll_Min`) / (1 + e^(−0.15 × (48 − speed))), rounded to 5¢ (half the range at 48 mph; near the maximum below about 30 mph, near the minimum above about 65 mph). `HOT_Toll_Min`/`HOT_Toll_Max` are 25/200¢ in the base year and 25/300¢ in the Needs years. The tolls go into `HOT_CHRG<period>` on `Distrib_Network__Summary.net`. Mode choice's auto skims price HOT lanes at them (`03_Skim_auto.s`), and the final assignment starts from them (`start_toll` in `_HOT_Tolls - Final Assign.csv`), then sets its own from HOT-lane volumes (problem 3). So the model uses two toll rules: speed-based for mode choice, volume-based in the final assignment. The general-purpose speeds come from feedback-loop assignments without HOT lanes.
 
 ## Test runs
 
@@ -235,7 +237,7 @@ C96 and C97 cap each final assignment (each outer round) at 20 iterations (`Asgn
 | C97 (1st) | Time | Frozen | Up to 5 | On | — | Tolls settle; gaps as C94 |
 | C97 (2nd) | Time | Frozen | Up to 5 | On | On | Tolls settle in 2 rounds everywhere; AM drops at iteration 15; MD stalls lower (0.00023–0.00041); PM at the cap (0.0013); EV stalls (0.00142) |
 | C96 (3rd) | Generalized | Frozen | — | — | On | MD meets target (0.000051, no step 0); AM 0.00025 at the cap, steady; PM meets target through a drop; EV stalls at 0.00048 |
-| C98 | Generalized | Frozen | Up to 5 | On | On | Every fix, stepped targets (0.001, then 0.0001), stock 100-iteration limit. Stepped targets work. AM and MD tolls settle in 2 rounds (3 with the full-target round); PM tolls keep moving 5–10¢ and hit the 5-round limit; EV identical to C96. True gaps: AM 0.00022, MD 0.00026, PM 0.00098, EV 0.00012 (Cube: three met the target through drops, EV stalled) |
+| C98 | Generalized | Frozen | Up to 5 | On | On | Every fix, stepped targets (0.001, then 0.0001), stock 100-iteration limit. Stepped targets work. AM and MD tolls settle in 2 rounds (3 with the full-target round); PM hits the 5-round limit, but its final round's tolls are settled (see "PM tolls in C98"); EV identical to C96. True gaps: AM 0.00022, MD 0.00026, PM 0.00098, EV 0.00012 (Cube: three met the target through drops, EV stalled) |
 
 ## The switches
 
@@ -248,8 +250,8 @@ All changes live in this folder, generated from the pinned TDM files by `_build_
 | `AsgnFreezeTrk_FinAsgn` | 0: truck penalty and county factor follow congested time every iteration | 1: trucks see the autos' congested time; truck terms held at their starting values |
 | `AsgnHOTTollFix_FinAsgn` | 0: zone volume accumulated across iterations, period volume vs hourly thresholds | 1: zone volume counted fresh each iteration, as hourly volume per lane |
 | `AsgnOuterIters_FinAsgn` | 1: a single assignment | Up to that many outer-loop rounds (at most 10), prices updated between rounds |
-| `AsgnOuterTolToll_FinAsgn` | 5 cents | Outer loop stops when no toll changes by more than this |
-| `AsgnOuterTolRamp_FinAsgn` | 0.1 minute | Outer loop stops when no ramp penalty changes by more than this |
+| `AsgnOuterTolToll_FinAsgn` | 5 cents | Outer loop stops when no toll is further than this from what its round's volumes call for |
+| `AsgnOuterTolRamp_FinAsgn` | 0.1 minute | Outer loop stops when no ramp penalty is further than this from what its round's volumes call for |
 | `AsgnOuterGapEarly_FinAsgn` | 0: every round to the full gap target | Rounds before the prices settle run to this looser gap (e.g. 0.001); once a round leaves the prices within tolerance, one more round runs to the full target, as does the last allowed round |
 | `AsgnMaxIters_FinAsgn` | 100 | Most equilibrium iterations per assignment (per outer round) |
 
@@ -263,11 +265,10 @@ Outputs that come with the changes: the applied tolls per HOT link (`src/tdmcali
 
 ## Next steps
 
-1. **Judge convergence by the true gap.** Run `gap_check` after every final assignment (curation, and the outer loop's stopping test), and rate the scorecard's convergence gate on it instead of Cube's gap.
-2. **PM tolls.** In C98 they kept moving 5–10¢ a round and PM's true gap (0.00098) is the worst of the four periods. Look at why the PM toll calculation doesn't settle under averaging.
-3. **What true gap to ask for.** No period reached 0.0001 by the true measure. EV is closest (0.00012); AM and MD sit near 0.0002–0.0003 after their full-target rounds. Decide on a target for the true gap, and whether more iterations get there.
-4. **Update truck terms between outer rounds**, so trucks' penalties follow the converged congestion.
-5. **Take the settled changes to the TDM repo** (problems 1, 3, 4, and 5), on a branch there.
+1. **Judge convergence by the true gap.** Done: curation runs `gap_check` after every final assignment (`_TrueGap - Final Assign.csv`; `tdmcalib collect-true-gap` backfills older runs), the scorecard's assignment convergence check is rated on it, and the Model Convergence page shows it (◆) beside Cube's gap. The outer loop's own stopping test still uses Cube's gap: running the check inside the model would change how runs compute and is a separate decision.
+2. **PM tolls.** Answered for C98: the final round's tolls are settled (see "PM tolls in C98" under problem 2). What a loose-target round tells the stop test is the open part. C99 records every round's tolls and ramp penalties, so the round-by-round movement can be checked directly.
+3. **What true gap to ask for, and how to stop at it.** No period reached 0.0001 by the true measure; the runs that "met" it stopped at Cube's false drops, after as few as 16 iterations (C98 PM). A rerun of C98 PM's last round to 40 and 100 iterations, with Cube's target set out of reach, shows whether more iterations get the true gap down. Options to decide between afterward: a minimum iteration count, a stricter Cube target, or the true gap in the stopping test. Each changes how runs compute, so none is adopted without a decision.
+4. **Warm start (proposed, not adopted).** Seeding a calibration run's final assignment with the previous run's converged tolls and ramp penalties would save outer rounds (about 2 instead of 3–5), but makes the run depend on another run's output, so the seed would have to be declared in its YAML and recorded in `run_info`. For forecasts, the payoff is in the feedback loops (a TDM change), and scenarios compared with each other should share a seed, since stopping within 5¢ makes the end point depend slightly on the start. It saves run time; it doesn't improve the true gap.
 
 ## Sources
 

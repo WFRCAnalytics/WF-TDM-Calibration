@@ -375,7 +375,7 @@ ccs_pct_rmse:                    # CCS daily %RMSE by county
 
 asgn_rgap:                       # final highway assignment relative gap by period, last iteration
   step: "Final Highway Assignment"
-  output: "Relative gap at the last iteration, by period"
+  output: "Relative gap by period: the true gap (independent check, src/tdmcalib/gap_check.py) where the run has it, otherwise Cube's last reported gap"
   compared_with: "The TDM's gap target (0.0001, every period)"
   meaning: "How fully the final assignment converged. A high gap means volumes and speeds would still shift with more iterations, so small differences between runs can be noise."
   measure: value

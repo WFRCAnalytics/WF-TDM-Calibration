@@ -904,6 +904,23 @@ def load_toll_rounds(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.D
     return out[TOLL_ROUND_COLS].sort_values(["period", "HOT_ZONEID", "round"]).reset_index(drop=True)
 
 
+# ---- true relative gap of the final assignment ------------------------------
+TRUE_GAP_FILE = "_TrueGap - Final Assign.csv"
+TRUE_GAP_COLS = ["calib_run", "period", "group", "tstt", "sptt", "gap"]
+
+
+def load_true_gap(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.DataFrame:
+    """The true relative gap of each period's final assignment (src/tdmcalib/gap_check.py):
+    every class's own generalized cost x (final volume - all-or-nothing volume at the final
+    costs), group "All" for the total and one row per path cost. Cube's reported gap is not
+    a true gap in this multiclass setup (custom-tdm-scripts/assignhwy/README.md). Empty for
+    runs without it."""
+    path = Path(outputs_dir) / TRUE_GAP_FILE
+    if not path.is_file():
+        return pd.DataFrame(columns=TRUE_GAP_COLS)
+    return pd.read_csv(path).assign(calib_run=calib_run)[TRUE_GAP_COLS].reset_index(drop=True)
+
+
 # ---- ramp penalties by stage and by outer-loop round ------------------------
 RAMP_PEN_FILE = "_RampPen - By Stage.csv"
 RAMP_ROUNDS_FILE = "_OuterLoop_RampPen - Final Assign.csv"
