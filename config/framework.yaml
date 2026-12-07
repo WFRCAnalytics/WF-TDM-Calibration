@@ -119,6 +119,7 @@ outputs:
     - "_HOT_Tolls - Final Assign.csv"
     - "_RampPen - By Stage.csv"
     - "_OuterLoop_RampPen - Final Assign.csv"
+    - "_OuterLoop_HOTTolls - Final Assign.csv"
     - "_Convergence - * - outer *.csv"
     - "py_LogFile - mc_HBW_dest_choice.txt"
     - "_Convergence - FB * - *.csv"
@@ -162,6 +163,8 @@ outputs:
     # Each ramp's penalty per period x outer-loop round: used, what the round's
     # volumes call for, and carried into the next round (C98 on). Small, so committed.
     - datafile: "5_AssignHwy/0_ConvergeReports/_OuterLoop_RampPen - Final Assign.csv"
+    # Each HOT charge link's toll per period x outer-loop round, same layout (C99 on).
+    - datafile: "5_AssignHwy/0_ConvergeReports/_OuterLoop_HOTTolls - Final Assign.csv"
     # HBW destination choice's log: its attraction-balancing iterations
     # ("Iteration n: x% of zones converged.") are written only here. Small,
     # so also committed.

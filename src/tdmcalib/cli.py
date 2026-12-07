@@ -393,7 +393,7 @@ def collect_hot_tolls_cmd(ctx, calib_run_id):
     if target is staging:
         out.promote(staging, run_dir, [hot_tolls.OUT_NAME], repo_root, spec["max_file_size_mb"])
     click.echo(f"[OK]   {calib_run_id}: {hot_tolls.OUT_NAME}")
-    _build_cache_or_exit(repo_root, calib_run_id, "hot_tolls")
+    _build_cache_or_exit(repo_root, calib_run_id, "hot_tolls,toll_rounds")
 
 
 @main.command("collect-ramp-penalties")

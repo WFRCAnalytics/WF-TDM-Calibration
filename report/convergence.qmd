@@ -14,6 +14,7 @@ execute:
 #   asgn_convergence -- assignhwy.load_asgn_convergence (final assignment, last round)
 #   asgn_outer_loop  -- assignhwy.load_asgn_outer_loop (outer loop, C96 on)
 #   asgn_rounds      -- assignhwy.load_asgn_rounds (each outer-loop round's gaps)
+#   toll_rounds      -- assignhwy.load_toll_rounds (each HOT zone's toll per round)
 #   dc_convergence   -- modechoice.load_dc_convergence (HBW destination choice)
 #   mc_const_iter / mc_convergence -- modechoice.load_mc_* (CALIB_MC = 1 runs)
 import sys
@@ -32,6 +33,7 @@ ojs_define(fbConv=vs.load_cached_per_run(repo_root, "fb_convergence"))
 ojs_define(asgnConv=vs.load_cached_per_run(repo_root, "asgn_convergence"))
 ojs_define(asgnOuter=vs.load_cached_per_run(repo_root, "asgn_outer_loop"))
 ojs_define(asgnRounds=vs.load_cached_per_run(repo_root, "asgn_rounds"))
+ojs_define(tollRounds=vs.load_cached_per_run(repo_root, "toll_rounds"))
 ojs_define(dcConv=vs.load_cached_per_run(repo_root, "dc_convergence"))
 ojs_define(mcConstIter=vs.load_cached_per_run(repo_root, "mc_const_iter"))
 ojs_define(mcConvergence=vs.load_cached_per_run(repo_root, "mc_convergence"))
@@ -619,6 +621,39 @@ rdSel.length === 0 ? html`` : Plot.plot({
     Plot.text(rdSel, Plot.selectLast({x: "iter", y: "rgap", z: "roundLabel", text: "roundLabel", dx: 8, textAnchor: "start", fontSize: 10})),
   ]
 })
+```
+
+###### Final assignment: HOT toll by zone and round
+
+```{ojs}
+trRun = rowsOf(tollRounds).filter(d => d.calib_run === globalCalibRun)
+trSel = trRun.filter(d => d.period === olPeriod).map(d => ({...d, zone: `Zone ${d.HOT_ZONEID}`, dollars: d.toll / 100}))
+trRounds = [...new Set(trSel.map(d => d.round))].sort((a, b) => a - b)
+trLast = d3.max(rdRun.filter(d => d.period === olPeriod), d => d.round)
+trSel.length === 0 ? md`*${globalCalibRun} has no HOT tolls by round${olPeriod ? ` for ${olPeriod}` : ""}.*` : Plot.plot({
+  width: 950, height: 340, marginLeft: 60, marginTop: 30, marginRight: 70,
+  style: plotStyle,
+  x: { label: "Outer-loop round", tickFormat: "d", ticks: trLast, domain: [1, Math.max(2, trLast)] },
+  y: { label: "Highest toll in the zone ($)", grid: true, zero: true, tickFormat: "$.2f" },
+  marks: [
+    Plot.line(trSel, {x: "round", y: "dollars", z: "zone", stroke: themeNeutral, strokeOpacity: 0.6, strokeWidth: 2}),
+    Plot.dot(trSel, {x: "round", y: "dollars", fill: themeModel, r: 4, tip: true,
+      title: d => `${d.period} ${d.zone}, round ${d.round}\ncharged ${d3.format("$.2f")(d.dollars)}` +
+        (d.called_for != null && !isNaN(d.called_for) ? `\nits volumes call for ${d3.format("$.2f")(d.called_for / 100)}` : "") +
+        `\n${d.links} charge link${d.links === 1 ? "" : "s"}`}),
+  ]
+})
+```
+
+```{ojs}
+trSel.length === 0 ? html`` : simpleTable(
+  ["HOT zone", ...d3.range(1, trLast + 1).map(r => `Round ${r}`)],
+  d3.sort(d3.groups(trSel, d => d.HOT_ZONEID), g => g[0]).map(([z, rows]) =>
+    [z, ...d3.range(1, trLast + 1).map(r => { const x = rows.find(d => d.round === r); return x ? d3.format("$.2f")(x.dollars) : "–" })]))
+```
+
+```{ojs}
+trSel.length === 0 ? html`` : md`The toll each round's assignment charged in each HOT zone (the highest on any of its charge links; one grey line per zone, named in the table below); tolls are held fixed within a round. Hover a point for the toll that round's volumes call for, where recorded. Every round is recorded from C99; for earlier runs round 1 is the toll the final assignment started from (set by the distribution feedback loop) and the last round the toll on its network, so a run with more than two rounds shows a dash for the ones between.`
 ```
 
 :::

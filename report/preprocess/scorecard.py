@@ -501,7 +501,7 @@ def feedback(repo_root, tol):
     head = fb[fb["group"].isin(["Trip-table cells", "Links, daily"])]
     page = "convergence.html"
     rows = _rows(head, "fb_convergence", "Trip Distribution", 2,
-                 "Feedback loop convergence, final iteration (share converged)", "share", page, tol,
+                 "Distribution feedback loop convergence, final iteration (share converged)", "share", page, tol,
                  group_order=_order(["Trip-table cells", "Links, daily"]))
     return rows
 
@@ -550,7 +550,7 @@ def build(repo_root: Path, bq_client=None):
         ("Average trip length", lambda: avg_trip_length(repo_root, tol)),
         ("Trip-length coincidence ratio", lambda: tlf_coincidence(repo_root, tol)),
         ("Intrazonal share", lambda: intrazonal_share(repo_root, tol)),
-        ("Feedback loop convergence", lambda: feedback(repo_root, tol)),
+        ("Distribution feedback loop convergence", lambda: feedback(repo_root, tol)),
         ("Mode shares", lambda: mode_shares(repo_root, tol)),
         ("Transit trips and boardings", lambda: transit(repo_root, tol)),
         ("Transit access mode", lambda: transit_access(repo_root, tol)),

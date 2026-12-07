@@ -832,12 +832,14 @@ def load_asgn_rounds(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.D
 
 # ---- HOT tolls the final assignment applied ---------------------------------
 HOT_TOLLS_FILE = "_HOT_Tolls - Final Assign.csv"
-HOT_TOLLS_COLS = ["period", "A", "B", "HOT_ZONEID", "input_toll", "applied_toll"]
+HOT_TOLLS_COLS = ["period", "A", "B", "HOT_ZONEID", "start_toll", "input_toll", "applied_toll"]
 
 
 def load_hot_tolls(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.DataFrame:
     """HOT charge links' tolls (cents) by period: input_toll is the network's
-    HOT_CHRG<period> (set between feedback loops from corridor speeds),
+    HOT_CHRG<period> (set between feedback loops from corridor speeds; with the
+    outer loop, the last round's averaged toll), start_toll the one the final
+    assignment started from (blank in exports made before it was added),
     applied_toll what the final assignment ended up charging (lw.TPen on the
     period's loaded network) -- exported by src/tdmcalib/hot_tolls.py. Empty
     for runs without the export (Temp/ networks gone, or before it existed)."""
@@ -845,7 +847,61 @@ def load_hot_tolls(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.Dat
     if not path.is_file():
         return pd.DataFrame(columns=HOT_TOLLS_COLS)
     df = pd.read_csv(path)
+    if "start_toll" not in df.columns:
+        df["start_toll"] = float("nan")
     return df[HOT_TOLLS_COLS].reset_index(drop=True)
+
+
+TOLL_ROUNDS_FILE = "_OuterLoop_HOTTolls - Final Assign.csv"
+TOLL_ROUND_COLS = ["calib_run", "period", "HOT_ZONEID", "round", "toll", "called_for", "links"]
+
+
+def load_toll_rounds(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.DataFrame:
+    """Each HOT zone's toll (cents, the most on any of its charge links) per period x
+    final-assignment outer-loop round: toll is what the round's assignment charged
+    (tolls are held fixed within a round), called_for what the round's volumes call
+    for (blank where not recorded). Runs from C99 record every round
+    (_OuterLoop_HOTTolls - Final Assign.csv, all but a period's last round when it
+    hits the round limit); for the rest, round 1 is the toll the final assignment
+    started from and the last round the toll on its network (_HOT_Tolls - Final
+    Assign.csv), so a run with more than two rounds has its middle ones missing.
+    Empty for runs without the outer loop's round records (before C96)."""
+    rounds = load_asgn_rounds(calib_run, outputs_dir, repo_root)
+    if rounds.empty:
+        return pd.DataFrame(columns=TOLL_ROUND_COLS)
+    last = rounds.groupby("period")["round"].max().to_dict()
+    hot = load_hot_tolls(calib_run, outputs_dir, repo_root)
+    links = []  # period, A, B, HOT_ZONEID, round, toll, called_for
+    path = Path(outputs_dir) / TOLL_ROUNDS_FILE
+    if path.is_file():
+        rec = pd.read_csv(path, header=None, skipinitialspace=True,
+                          names=["period", "round", "A", "B", "HOT_ZONEID", "toll", "called_for", "next"])
+        rec["period"] = rec["period"].astype(str).str.strip()
+        rec = rec.dropna(subset=["round"]).reset_index(drop=True)
+        rec["round"] = rec["round"].astype(int)
+        for _, g in rec.groupby("period", sort=False):
+            # keep the last attempt: it starts where round 1 follows a later round
+            starts = g.index[(g["round"] == 1) & (g["round"].shift(fill_value=99) != 1)]
+            g = g.loc[starts[-1]:] if len(starts) else g
+            links.append(g[["period", "A", "B", "HOT_ZONEID", "round", "toll", "called_for"]])
+    have = pd.concat(links) if links else pd.DataFrame(columns=["period", "round"])
+    for period, n in last.items():
+        h = hot[hot["period"] == period]
+        done = set(have.loc[have["period"] == period, "round"])
+        for rnd, col in ((1, "start_toll"), (n, "input_toll")):
+            if rnd in done or h.empty or h[col].isna().all():
+                continue
+            links.append(h.assign(round=rnd, toll=h[col], called_for=float("nan"))
+                         [["period", "A", "B", "HOT_ZONEID", "round", "toll", "called_for"]])
+            done.add(rnd)
+    if not links:
+        return pd.DataFrame(columns=TOLL_ROUND_COLS)
+    d = pd.concat(links)
+    d = d[d["round"] <= d["period"].map(last).fillna(0)]
+    out = (d.groupby(["period", "HOT_ZONEID", "round"])
+            .agg(toll=("toll", "max"), called_for=("called_for", "max"), links=("A", "size"))
+            .reset_index().assign(calib_run=calib_run))
+    return out[TOLL_ROUND_COLS].sort_values(["period", "HOT_ZONEID", "round"]).reset_index(drop=True)
 
 
 # ---- ramp penalties by stage and by outer-loop round ------------------------

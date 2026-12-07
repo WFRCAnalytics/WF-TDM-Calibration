@@ -9,7 +9,13 @@ Voyager's binary format, so Cube's NETWORK program exports the HOT charge
 links to DBF, and this writes one CSV for the run:
 
     _HOT_Tolls - Final Assign.csv
-    period, A, B, HOT_ZONEID, input_toll, applied_toll   (cents)
+    period, A, B, HOT_ZONEID, start_toll, input_toll, applied_toll   (cents)
+
+start_toll is the toll the final assignment started from (HOT_CHRG{period} on
+Temp/5_AssignHwy/StartNetwork4Assignment_tmp.net, set by the feedback loop). It
+differs from input_toll only with the outer loop (C96 on), where the last
+round's network carries the averaged toll: then start_toll is round 1's toll and
+input_toll the last round's. Blank when the start network is gone.
 
 curate() runs it after the model outputs are staged (execution.py); it is
 non-fatal there. Temp/ is the TDM's scratch folder, so a run whose Temp/ was
@@ -23,11 +29,23 @@ from tdmcalib.network_utils import _run_voyager_script
 
 OUT_NAME = "_HOT_Tolls - Final Assign.csv"
 PERIODS = ("AM", "MD", "PM", "EV")
-FIELDS = ["period", "A", "B", "HOT_ZONEID", "input_toll", "applied_toll"]
+FIELDS = ["period", "A", "B", "HOT_ZONEID", "start_toll", "input_toll", "applied_toll"]
+START_NET = "StartNetwork4Assignment_tmp.net"
 
 
-def _script(nets: dict, dbfs: dict) -> str:
+def _script(nets: dict, dbfs: dict, start: Path = None, start_dbf: Path = None) -> str:
     steps = []
+    if start:
+        tolls = ", ".join(f"HOT_CHRG{p}" for p in PERIODS)
+        steps.append(
+            "RUN PGM=NETWORK\n"
+            f'    FILEI LINKI[1] = "{start.resolve()}"\n'
+            f'    FILEO LINKO = "{start_dbf.resolve()}", INCLUDE=A, B, {tolls}\n'
+            "    PHASE=LINKMERGE\n"
+            "        if (HOT_ZONEID=0 | HOT_CHRGPT=0) DELETE\n"
+            "    ENDPHASE\n"
+            "ENDRUN\n"
+        )
     for p, net in nets.items():
         steps.append(
             "RUN PGM=NETWORK\n"
@@ -59,14 +77,22 @@ def export(scenario_folder: Path, dest_dir: Path, voyager_exe: str) -> Path:
     with tempfile.TemporaryDirectory(prefix="hottolls_", ignore_cleanup_errors=True) as work:
         work = Path(work)
         dbfs = {p: work / f"hot_{p}.dbf" for p in nets}
+        start = temp / START_NET if (temp / START_NET).is_file() else None
+        start_dbf = work / "hot_start.dbf"
         script = work / "_export_hot_tolls.s"
-        script.write_text(_script(nets, dbfs))
+        script.write_text(_script(nets, dbfs, start, start_dbf))
         _run_voyager_script(script, work / "_export_hot_tolls.bat", voyager_exe)
+        starts = {}
+        if start and start_dbf.is_file():
+            for r in DBF(str(start_dbf)):
+                starts[(r["A"], r["B"])] = r
         for p in nets:
             if not dbfs[p].is_file():
                 raise RuntimeError(f"Cube wrote no HOT toll export for {p} (see {script})")
             for r in DBF(str(dbfs[p])):
-                rows.append([p, r["A"], r["B"], r["HOT_ZONEID"], r["INTOLL"], r["APPTOLL"]])
+                s0 = starts.get((r["A"], r["B"]))
+                rows.append([p, r["A"], r["B"], r["HOT_ZONEID"], s0[f"HOT_CHRG{p}"] if s0 else "",
+                             r["INTOLL"], r["APPTOLL"]])
     dest = Path(dest_dir) / OUT_NAME
     dest.parent.mkdir(parents=True, exist_ok=True)
     with open(dest, "w", newline="") as f:
