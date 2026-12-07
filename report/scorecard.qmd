@@ -50,7 +50,11 @@ ojs_define(scData=sc_df, scRunOrder=calib_runs, scTol=sc_tol, scNotes=sc_notes,
 {{< include _calib_run_selector.qmd >}}
 {{< include _chart_theme.qmd >}}
 
-Results are for the run picked in the header. **Validation checks** compare model results with observed counts, surveys, ridership, and speeds. Each is tagged (Practice Guide 3.1): a **calibration check** when the same data adjusted the model, so agreement shows fit, or **independent validation** when they didn't, such as the count stations' daily volumes (daily volume was calibrated to HPMS VMT). **Conformity checks** cover the travel model methods 40 CFR 93.122(b) requires for air quality conformity (regional emissions analysis). The **convergence gate** first asks whether the run settled (Practice Guide 2.4).
+The scorecard rates the run picked in the header in three parts:
+
+- **Convergence gate:** did the run settle? (Practice Guide 2.4)
+- **Validation checks:** model results against observed counts, surveys, ridership, and speeds. Each is either a **calibration check** (the data was used to adjust the model, so agreement shows fit) or **independent validation** (it wasn't). (Practice Guide 3.1)
+- **Conformity checks:** the travel model methods required for air quality conformity. (40 CFR 93.122(b))
 
 Status: <span class="sc-status"><span class="sc-dot" style="background:#0aac23;color:#ffffff">✓</span>**Good**</span>, <span class="sc-status"><span class="sc-dot" style="background:#fbb315;color:#0b0b0b">▲</span>**Watch**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#dc3c3d;color:#ffffff">✕</span>**Off**</span>, plus <span class="sc-status"><span class="sc-dot" style="background:#ffffff;color:#6b6662;border:1px solid #a9a7a5">–</span>**Not available**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">→</span>**Outside the TDM**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">·</span>**n too small**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">○</span>**Not rated**</span>. [Status definitions](#sc-pop-status){.sc-pop-open} · Differences are (model − target) ÷ target, or percentage points for shares. Tolerances: `data/scorecard_tolerances.yaml`; conformity: `data/scorecard_conformity.yaml`.
 
