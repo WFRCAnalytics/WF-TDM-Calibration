@@ -105,7 +105,7 @@ trip_rates_county:               # each county's trips per household, all purpos
 # ---- Trip distribution ---------------------------------------------------
 avg_trip_length:
   step: "Trip Distribution"
-  output: "Average trip length (miles), by purpose, final feedback iteration"
+  output: "Average trip length (miles), by purpose, final distribution feedback loop iteration"
   compared_with: "Distribution trip-length target"
   meaning: "Whether trips are the right length. Too long inflates VMT; too short keeps trips local and pushes more of them intrazonal."
   measure: pct_diff
@@ -199,9 +199,9 @@ transit_access_mode:             # share of transit trips by access mode (walk /
   label: calibration check
   source: "WFRC judgment (draft, for review; FHWA 2010 sets no mode choice criteria)"
 
-fb_convergence:                  # feedback loop, final iteration: trip-table cells + daily links converged
-  step: "Trip Distribution (feedback loop)"
-  output: "Final feedback iteration: share of trip-table cells and of daily link volumes that stopped changing"
+fb_convergence:                  # distribution feedback loop, final iteration: trip-table cells + daily links converged
+  step: "Trip Distribution (distribution feedback loop)"
+  output: "Final distribution feedback loop iteration: share of trip-table cells and of daily link volumes that stopped changing"
   compared_with: "The TDM's own stopping test (95%)"
   meaning: "Whether congested times and trip tables have settled. Low values mean results depend on when the loop stopped, not on the inputs."
   measure: value_min
@@ -209,7 +209,7 @@ fb_convergence:                  # feedback loop, final iteration: trip-table ce
   watch: 0.90
   level: 1
   label: model check
-  source: "The TDM's own feedback stopping test (95% of trip-table cells and of daily links); watch: WFRC judgment. Shows 40 CFR 93.122(b)(1)(v)"
+  source: "The TDM's own distribution feedback loop stopping test (95% of trip-table cells and of daily links); watch: WFRC judgment. Shows 40 CFR 93.122(b)(1)(v)"
 
 # ---- Highway assignment --------------------------------------------------
 vmt:                             # VMT by county + Region vs HPMS (local roads excluded: HPMS has no local target)

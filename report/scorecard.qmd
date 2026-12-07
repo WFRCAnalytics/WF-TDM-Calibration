@@ -55,7 +55,7 @@ This page answers two questions for the calibration run picked in the header:
 1. **How closely does the run match observed data?** Each **validation check** compares a model result with observed data from counts, surveys, ridership, or speeds. For now these work as calibration checks: the same data were used to adjust the model, so agreement shows fit, not independent accuracy (Practice Guide 3.1). No independent validation data exist yet.
 2. **Does the model meet the air quality conformity requirements?** 40 CFR 93.122(b) sets what a travel model must do before its results can be used for regional emissions analysis. It requires methods (validation against counts, capacity-sensitive assignment, feedback, and so on), not accuracy targets. Each **conformity check** is one of those requirements.
 
-Before either, the **convergence gate** at the top of the Summary asks whether the run settled: the feedback loop and the final assignment reached their stopping tests. It isn't counted with the validation checks, since it compares the model with itself, not with observed data. A run that hasn't settled gets a warning (Practice Guide 2.4).
+Before either, the **convergence gate** at the top of the Summary asks whether the run settled: the distribution feedback loop and the final assignment reached their stopping tests. It isn't counted with the validation checks, since it compares the model with itself, not with observed data. A run that hasn't settled gets a warning (Practice Guide 2.4).
 
 Both kinds of check use one status scale: **✓ Good**, **▲ Watch**, and **✕ Off**, plus **– Not available**, **→ Outside the TDM**, **· n too small**, and **○ Not rated**. [Learn more about status definitions](#sc-pop-status){.sc-pop-open}
 
@@ -100,7 +100,7 @@ shortIndicator = ({
   vmt_ftclass: "VMT (freeway / non-freeway)",
   ccs_volume_period: "CCS volume (period)",
   ccs_pct_rmse_period: "CCS %RMSE (period)",
-  fb_convergence: "Feedback convergence",
+  fb_convergence: "Distribution feedback loop convergence",
   asgn_rgap: "Final assignment gap",
   ccs_volume_class: "CCS volume (class)",
   ccs_pct_rmse_band: "CCS %RMSE (band)",
@@ -301,7 +301,7 @@ scConvGate = {
   const ag = d3.sort(scRunConv.filter(d => d.indicator_key === "asgn_rgap"), d => d.group_order);
   return htl.html`<div class="sc-banner sc-gate sc-gate-${state}">
     <div><strong>${statusInfo[state].glyph} ${head}</strong> <a href="convergence.html">Model Convergence page →</a></div>
-    ${fb.length ? htl.html`<div class="sc-gate-line"><span class="sc-gate-what">Feedback loop, final iteration (stop at 95%):</span> ${fb.map(mini)}</div>` : ""}
+    ${fb.length ? htl.html`<div class="sc-gate-line"><span class="sc-gate-what">Distribution feedback loop, final iteration (stop at 95%):</span> ${fb.map(mini)}</div>` : ""}
     ${ag.length ? htl.html`<div class="sc-gate-line"><span class="sc-gate-what">Final assignment relative gap (target 0.0001):</span> ${ag.map(mini)}</div>` : ""}
     ${state === "good" ? "" : htl.html`<div class="sc-muted">A run that hasn't settled can still be read, but small differences from other runs may be noise rather than the change being tested.</div>`}
   </div>`;
