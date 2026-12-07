@@ -43,11 +43,6 @@ ojs_define(mcConvergence=vs.load_cached_per_run(repo_root, "mc_convergence"))
 ```
 
 ```{python}
-# Ramp penalties (src/tdmcalib/ramp_penalties.py, assignhwy.load_ramp_penalties /
-# load_ramp_rounds): every ramp link by period at each stage of the selected run goes to one
-# file per run (data/perrun/convergence/), loaded for the selected run only; across runs, the
-# page carries a per-run summary and only the ramps whose final penalty differs between runs.
-import re
 import pandas as pd
 
 
@@ -58,44 +53,10 @@ def _cached(name):
         return pd.DataFrame()
 
 
-_m = re.search(r"^\s*MinRampPen\s*=\s*([\d.]+)",
-               (repo_root / "tdm/1_Inputs/0_GlobalData/GeneralParameters.block").read_text(errors="ignore"), re.M)
-min_ramp_pen = float(_m.group(1)) if _m else 0.25
-
 # true relative gap of the final assignment (src/tdmcalib/gap_check.py), total per period
 _tg = _cached("true_gap")
 ojs_define(trueGap=_tg[_tg["group"] == "All"][["calib_run", "period", "gap"]] if len(_tg) else _tg)
 
-rp = _cached("ramp_penalties")
-rr = _cached("ramp_rounds")
-names = _cached("sfac_cfac")
-if not names.empty:
-    names = names[["calib_run", "A", "B", "STREET"]].drop_duplicates(["calib_run", "A", "B"])
-rp_summary, rp_runs = pd.DataFrame(), pd.DataFrame()
-if not rp.empty:
-    if not names.empty:
-        rp = rp.merge(names, on=["calib_run", "A", "B"], how="left")
-    rp["STREET"] = rp.get("STREET", pd.Series(index=rp.index, dtype=object)).fillna("")
-    stage_cols = sorted([c for c in rp.columns if c.startswith("fb_")], key=lambda c: int(c[3:])) + \
-        [c for c in ("final_start", "final_applied") if c in rp.columns]
-    rp = rp[["calib_run", "period", "A", "B", "STREET", "RMPGPID", "MANFWYID"] + stage_cols]
-    vs.write_per_run_json(repo_root, "convergence", "ramp_pen", rp)
-    long = rp.melt(id_vars=["calib_run", "period", "A", "B"], value_vars=stage_cols,
-                   var_name="stage", value_name="pen").dropna(subset=["pen"])
-    rp_summary = long.groupby(["calib_run", "period", "stage"], as_index=False).agg(
-        ramps=("pen", "size"), zero=("pen", lambda s: int((s == 0).sum())),
-        at_min=("pen", lambda s: int(((s - min_ramp_pen).abs() < 1e-6).sum())),
-        above=("pen", lambda s: int((s > min_ramp_pen + 1e-6).sum())),
-        mean=("pen", "mean"), max=("pen", "max"))
-    fin = rp.dropna(subset=["final_applied"]) if "final_applied" in rp.columns else pd.DataFrame()
-    if not fin.empty:
-        var = fin.groupby(["period", "A", "B"])["final_applied"].transform("nunique") > 1
-        rp_runs = fin[var][["calib_run", "period", "A", "B", "STREET", "RMPGPID", "final_applied"]]
-if not rr.empty:
-    vs.write_per_run_json(repo_root, "convergence", "ramp_rounds", rr)
-ojs_define(rampSummary=rp_summary, rampAcrossRuns=rp_runs, minRampPen=min_ramp_pen,
-           rampRunsWithData=sorted(rp["calib_run"].unique().tolist()) if not rp.empty else [],
-           rampRoundRuns=sorted(rr["calib_run"].unique().tolist()) if not rr.empty else [])
 ```
 
 {{< include _calib_run_selector.qmd >}}
@@ -574,7 +535,7 @@ Circles and ✕ are Cube's final gap (✕: above its target); a ◆ is the true 
 
 ## Final Assignment Step: Outer Loop
 
-The final assignment updates HOT lane tolls and managed-motorway ramp penalties from the volumes as it iterates. With those prices changing every iteration, the equilibrium keeps moving and the step size can collapse to 0 before the gap target is reached. From C96, the final assignment runs in rounds for each period instead (`custom-tdm-scripts/assignhwy/`). Within a round the tolls and ramp penalties are held fixed, so the assignment can converge. Between rounds, the tolls and penalties that round's volumes call for are averaged into the ones used next (method of successive averages). Each round compares every toll and ramp penalty it used with what its volumes call for (before averaging); a period stops when no toll is more than 5 cents and no ramp penalty more than 0.1 minute off (`AsgnOuterTolToll_FinAsgn`, `AsgnOuterTolRamp_FinAsgn`), or at `AsgnOuterIters_FinAsgn` rounds. Each period has its own loop; periods don't affect each other in the final assignment. In the base year no links are managed motorways, so only the HOT tolls move. The stock toll calculation puts every HOT toll at the $2.00 maximum (see [Final HOT Lane Tolls](4-assignhwy.qmd#final-hot-lane-tolls)), so in C96 round 1 moved each toll from its input value to $2.00 and round 2 had nothing left to change.
+The final assignment updates HOT lane tolls and managed-motorway ramp penalties from the volumes as it iterates. With those prices changing every iteration, the equilibrium keeps moving and the step size can collapse to 0 before the gap target is reached. From C96, the final assignment runs in rounds for each period instead (`custom-tdm-scripts/assignhwy/`). Within a round the tolls and ramp penalties are held fixed, so the assignment can converge. Between rounds, the tolls and penalties that round's volumes call for are averaged into the ones used next (method of successive averages). Each round compares every toll and ramp penalty it used with what its volumes call for (before averaging); a period stops when no toll is more than 5 cents and no ramp penalty more than 0.1 minute off (`AsgnOuterTolToll_FinAsgn`, `AsgnOuterTolRamp_FinAsgn`), or at `AsgnOuterIters_FinAsgn` rounds. Each period has its own loop; periods don't affect each other in the final assignment. In the base year no links are managed motorways, so only the HOT tolls move, and this page shows tolls only. Ramp penalties still count in the stopping test and are still exported with every run (`_RampPen - By Stage.csv`, `_OuterLoop_RampPen - Final Assign.csv`) for forecast years, where managed motorways make them move. The stock toll calculation puts every HOT toll at the $2.00 maximum (see [Final HOT Lane Tolls](4-assignhwy.qmd#final-hot-lane-tolls)), so in C96 round 1 moved each toll from its input value to $2.00 and round 2 had nothing left to change.
 
 ```{ojs}
 olRun = rowsOf(asgnOuter).filter(d => d.calib_run === globalCalibRun)
@@ -605,16 +566,16 @@ olRun.length === 0 ? html`` : Plot.plot({
     Plot.text([5], {y: d => d, x: 1, text: () => "stop: 5 cents or less", dy: -7, textAnchor: "start", fill: themeNeutral}),
     Plot.line(olRun, {x: "round", y: "max_toll_change", stroke: "period", strokeWidth: 2}),
     Plot.dot(olRun, {x: "round", y: "max_toll_change", fill: "period", r: 4, tip: true,
-      title: d => `${d.period} round ${d.round}\nlargest HOT toll change ${d.max_toll_change} cents\nlargest ramp penalty change ${d.max_ramp_change} min`}),
+      title: d => `${d.period} round ${d.round}\nlargest HOT toll off ${d.max_toll_change} cents`}),
   ]
 })
 ```
 
 ```{ojs}
 olRun.length === 0 ? html`` : simpleTable(
-  ["Period", "Round", "Largest HOT toll off (cents)", "Largest ramp penalty off (min)"],
+  ["Period", "Round", "Largest HOT toll off (cents)"],
   [...olRun].sort((a, b) => periodOrder.indexOf(a.period) - periodOrder.indexOf(b.period) || a.round - b.round)
-    .map(d => [d.period, d.round, d.max_toll_change, d.max_ramp_change]))
+    .map(d => [d.period, d.round, d.max_toll_change]))
 ```
 
 ```{ojs}
@@ -694,127 +655,3 @@ hsRows.length === 0 ? html`` : simpleTable(
 ```{ojs}
 hsRows.length === 0 ? html`` : md`One grey line per HOT zone (the highest toll on any of its charge links). Final round 1 charges the tolls from the last feedback loop. Every final round is recorded from C99; for earlier runs only the first and last rounds are, so a dash marks the rounds between. Hover a point for the zone's general-purpose speed (feedback loop) or the toll its volumes call for (final assignment).`
 ```
-
-## Ramp Penalties
-
-A ramp penalty is extra time (minutes, weighted ×2 in path cost) on a freeway ramp, standing in for ramp meters and merge delay. Network processing puts the minimum, `MinRampPen` (0.25 minutes), on ramp links; each distribution feedback loop then sets every ramp's penalty from that loop's assignment, and the final assignment starts from the last loop's values. Only ramps feeding a managed motorway (`MANFWYID`) rise above the minimum, as the freeway downstream congests, so in the base year, which has no managed motorways, every ramp stays at 0 or the minimum. With the outer loop (C98 on), each round's penalties are recorded too. The export reads the run's networks after it finishes (`src/tdmcalib/ramp_penalties.py`; `tdmcalib collect-ramp-penalties` backfilled C80–C97).
-
-```{ojs}
-rpLoad = (name, run) => d3.json(`data/perrun/convergence/${name}/${run}.json`).then(transpose).catch(() => [])
-rpRun = rpLoad("ramp_pen", globalCalibRun)
-rrRun = rpLoad("ramp_rounds", globalCalibRun)
-rpStageCols = rpRun.length === 0 ? [] : Object.keys(rpRun[0]).filter(k => /^fb_\d+$|^final_/.test(k) && rpRun.some(d => d[k] != null))
-rpStageLabel = k => k === "final_start" ? "Final: start" : k === "final_applied" ? "Final: applied" : `Loop ${k.slice(3)}`
-rpRampLabel = d => `${d.STREET && d.STREET !== "Blank" ? d.STREET + " " : ""}${d.A}–${d.B} (group ${d.RMPGPID}${d.MANFWYID > 0 ? `, managed motorway ${d.MANFWYID}` : ""})`
-rpChanges = d => new Set(rpStageCols.map(k => d[k])).size > 1
-fmtMin = v => v == null ? "–" : (+v).toFixed(2)
-rpRun.length === 0 ? md`*No ramp penalties captured for ${globalCalibRun}.*` : md``
-```
-
-```{ojs}
-viewof rpPeriod = rpRun.length === 0 ? html`` : Inputs.select(periodOrder.filter(p => rpRun.some(d => d.period === p)), {label: "Period:"})
-```
-
-```{ojs}
-rpPer = rpRun.filter(d => d.period === rpPeriod)
-rpChanging = rpPer.filter(rpChanges)
-viewof rpShow = rpRun.length === 0 ? html`` : Inputs.radio(["Ramps that change", "All ramps"],
-  {label: "List:", value: rpChanging.length > 0 ? "Ramps that change" : "All ramps"})
-```
-
-```{ojs}
-rpList = (rpShow === "All ramps" ? rpPer : rpChanging).map(d => ({...d, label: rpRampLabel(d)}))
-  .sort((a, b) => d3.max(rpStageCols, k => b[k]) - d3.max(rpStageCols, k => a[k]) || a.label.localeCompare(b.label))
-viewof rpPick = rpRun.length === 0 ? html`` : Inputs.select(rpList, {label: "Ramps:", multiple: 8, format: d => d.label,
-  value: rpList.slice(0, 6)})
-```
-
-::: {.panel-tabset}
-
-###### Ramp penalties: by stage
-
-```{ojs}
-rpLong = rows => rows.flatMap(d => rpStageCols.filter(k => d[k] != null).map(k => ({...d, stage: rpStageLabel(k), pen: d[k]})))
-rpStageDomain = rpStageCols.map(rpStageLabel)
-rpRun.length === 0 ? html`` : Plot.plot({
-  width: 950, height: 360, marginLeft: 60, marginTop: 30, marginRight: 20, marginBottom: 40,
-  style: plotStyle,
-  x: { label: null, domain: rpStageDomain, padding: 0.3 },
-  y: { label: "Ramp penalty (minutes)", grid: true, zero: true },
-  color: { legend: true, domain: rpPick.map(d => d.label) },
-  marks: [
-    Plot.ruleY([minRampPen], {stroke: themeNeutral, strokeDasharray: "4,3"}),
-    Plot.text([minRampPen], {y: d => d, x: rpStageDomain[0], text: () => `minimum ${minRampPen}`, dy: -7, dx: -20, textAnchor: "start", fill: themeNeutral}),
-    Plot.line(rpLong(rpPer), {x: "stage", y: "pen", z: d => `${d.A}-${d.B}`, stroke: themeLinkGrey, strokeOpacity: 0.25, strokeWidth: 1}),
-    Plot.line(rpLong(rpPick), {x: "stage", y: "pen", z: "label", stroke: "label", strokeWidth: 2.5}),
-    Plot.dot(rpLong(rpPick), {x: "stage", y: "pen", fill: "label", r: 4, tip: true,
-      title: d => `${d.label}\n${d.stage}: ${fmtMin(d.pen)} min`}),
-  ]
-})
-```
-
-```{ojs}
-rpRun.length === 0 ? html`` : md`Grey lines are every ramp in ${rpPeriod}; colored lines are the ramps picked above. ${rpChanging.length} of ${rpPer.length} ramps change during ${globalCalibRun}'s ${rpPeriod} stages${rpChanging.length > 0 && rpChanging.every(d => d.fb_0 === 0) ? " (all of them from 0 before the first feedback loop)" : ""}.`
-```
-
-```{ojs}
-rpSumRun = rowsOf(rampSummary).filter(d => d.calib_run === globalCalibRun && d.period === rpPeriod)
-  .sort((a, b) => rpStageCols.indexOf(a.stage) - rpStageCols.indexOf(b.stage))
-rpSumRun.length === 0 ? html`` : simpleTable(
-  ["Stage", "Ramps", "At 0", `At the minimum (${minRampPen})`, "Above the minimum", "Mean (min)", "Max (min)"],
-  rpSumRun.map(d => [rpStageLabel(d.stage), d.ramps, d.zero, d.at_min, d.above, fmtMin(d.mean), fmtMin(d.max)]))
-```
-
-###### Ramp penalties: by outer-loop round
-
-```{ojs}
-rrPer = rrRun.filter(d => d.period === rpPeriod).map(d => ({...d, label: rpRampLabel({...d, STREET: (rpPer.find(r => r.A === d.A && r.B === d.B) || {}).STREET})}))
-rrPickKeys = new Set((rpPick || []).map(d => `${d.A}-${d.B}`))
-rrSel = rrPer.filter(d => rrPickKeys.has(`${d.A}-${d.B}`))
-rrRun.length === 0 ? md`*${globalCalibRun} has no per-round ramp penalties: they're recorded from C98, in runs with the outer loop.*`
-: Plot.plot({
-  width: 950, height: 340, marginLeft: 60, marginTop: 30, marginRight: 20,
-  style: plotStyle,
-  x: { label: "Outer-loop round", tickFormat: "d", ticks: d3.max(rrPer, d => d.round) },
-  y: { label: "Ramp penalty used in the round (minutes)", grid: true, zero: true },
-  color: { legend: true, domain: rpPick.map(d => d.label) },
-  marks: [
-    Plot.line(rrPer, {x: "round", y: "used", z: d => `${d.A}-${d.B}`, stroke: themeLinkGrey, strokeOpacity: 0.25, strokeWidth: 1}),
-    Plot.line(rrSel, {x: "round", y: "used", z: "label", stroke: "label", strokeWidth: 2.5}),
-    Plot.dot(rrSel, {x: "round", y: "used", fill: "label", r: 4, tip: true,
-      title: d => `${d.label}\nround ${d.round}: used ${fmtMin(d.used)}, volumes call for ${fmtMin(d.updated)}, next round ${fmtMin(d.next)} min`}),
-  ]
-})
-```
-
-```{ojs}
-rrRun.length === 0 ? html`` : md`A period's last round isn't shown: no round follows it, so its penalties aren't updated. Largest change per round is in the outer-loop table above.`
-```
-
-###### Ramp penalties: across runs
-
-```{ojs}
-raAll = rowsOf(rampAcrossRuns).filter(d => d.period === rpPeriod).map(d => ({...d, label: rpRampLabel(d)}))
-raRuns = rampRunsWithData.slice().sort(runSort)
-raAll.length === 0
-  ? md`*Every ramp's final ${rpPeriod} penalty is the same in all ${raRuns.length} runs with ramp penalties captured (${raRuns[0] ?? ""}–${raRuns.at(-1) ?? ""}).*`
-  : Plot.plot({
-  width: 950, height: 340, marginLeft: 60, marginTop: 30, marginBottom: 45,
-  style: plotStyle,
-  x: { label: null, domain: raRuns, tickRotate: -45 },
-  y: { label: "Final applied ramp penalty (minutes)", grid: true, zero: true },
-  color: { legend: true },
-  marks: [
-    Plot.ruleX([globalCalibRun], {stroke: themeLinkGrey, strokeWidth: 12}),
-    Plot.line(raAll, {x: "calib_run", y: "final_applied", stroke: "label", strokeWidth: 2}),
-    Plot.dot(raAll, {x: "calib_run", y: "final_applied", fill: "label", r: 4, tip: true,
-      title: d => `${d.label}\n${d.calib_run}: ${fmtMin(d.final_applied)} min`}),
-  ]
-})
-```
-
-```{ojs}
-raAll.length === 0 ? html`` : md`Only ramps whose final ${rpPeriod} penalty differs between runs are shown.`
-```
-
-:::
