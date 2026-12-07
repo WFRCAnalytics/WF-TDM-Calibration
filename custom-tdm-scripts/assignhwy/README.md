@@ -117,6 +117,8 @@ The base year has no managed-motorway links, so in practice only the HOT tolls m
 
 Each round starts from the feedback loop's congested times, as the stock assignment does; only the prices carry over between rounds.
 
+**Stepped gap targets.** As the feedback loop steps its own targets (0.01, 0.01, 0.001, then 0.0001), the outer loop can run its early rounds to a looser gap (`AsgnOuterGapEarly_FinAsgn`, e.g. 0.001): they only need volumes good enough to update the prices, which will change again. Once a round leaves the prices within tolerance, one more round runs to the full target and the loop stops after it if the prices still hold; the last allowed round also uses the full target. This saves run time; it does not address the stalls, which happen at a step size of 0 whatever the target. Because each round restarts from the feedback-loop times, the final round still converges from the start.
+
 **Result.** Freezing prices (first C96 attempt, stock step) left MD and EV stalled at nearly C94's gaps (MD 0.00049, EV 0.00144), so moving prices are not the cause of the stalls. It is still the documented way to price HOT lanes in an equilibrium.
 
 ## Problem 3: every HOT toll ends at the $2.00 maximum
@@ -208,6 +210,7 @@ All changes live in this folder, generated from the pinned TDM files by `_build_
 | `AsgnOuterIters_FinAsgn` | 1: a single assignment | Up to that many outer-loop rounds (at most 10), prices updated between rounds |
 | `AsgnOuterTolToll_FinAsgn` | 5 cents | Outer loop stops when no toll changes by more than this |
 | `AsgnOuterTolRamp_FinAsgn` | 0.1 minute | Outer loop stops when no ramp penalty changes by more than this |
+| `AsgnOuterGapEarly_FinAsgn` | 0: every round to the full gap target | Rounds before the prices settle run to this looser gap (e.g. 0.001); once a round leaves the prices within tolerance, one more round runs to the full target, as does the last allowed round |
 | `AsgnMaxIters_FinAsgn` | 100 | Most equilibrium iterations per assignment (per outer round) |
 
 Files in this folder:

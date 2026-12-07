@@ -9,7 +9,8 @@
 ;      (AsgnOuterIters_FinAsgn; default 1 = one assignment, as stock). Per-round max changes:
 ;      5_AssignHwy\0_ConvergeReports\_OuterLoop - Final Assign.csv; per-round gap history:
 ;      Temp\5_AssignHwy\_Convergence - <period> - outer <round>.csv. The PM 1-hour
-;      assignment is not looped.
+;      assignment is not looped. With AsgnOuterGapEarly_FinAsgn > 0, rounds before the prices
+;      settle run to that looser gap target and the final round to the full one.
 ;   3. EV's relative gap target is RGAPCriteria_FinAsgn, as for the other periods (stock: / 10,
 ;      0.00001, which EV never reaches; not yet changed in the TDM repo).
 ;==============================================================================
@@ -251,12 +252,28 @@ RelGapCriteria = RGAPCriteria_FinAsgn
 ;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
 ;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
 ;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
+;Stepped gap targets (AsgnOuterGapEarly_FinAsgn > 0): rounds run to that looser target while the prices
+;are still moving; once a round leaves them within tolerance, one more round runs to the full target
+;(RelGapCriteria) and the loop stops after it if the prices still hold. Every round from then on, and the
+;last allowed round, use the full target. 0 = every round uses the full target.
 AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
 AsgnGenCostPrd = AsgnGenCost_FinAsgn_AM   ;step-size cost switch the block reads, for this period
+AsgnRelGapFull = RelGapCriteria
+AsgnTight = 0
+if (AsgnOuterGapEarly_FinAsgn<=AsgnRelGapFull)
+    AsgnTight = 1
+endif
 LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIters_FinAsgn below
 
     if (AsgnOL>AsgnOuterIters_FinAsgn)
         BREAK
+    endif
+
+    ;this round's gap target (the block reads RelGapCriteria)
+    if (AsgnTight=1 | AsgnOL>=AsgnOuterIters_FinAsgn)
+        RelGapCriteria = AsgnRelGapFull
+    else
+        RelGapCriteria = AsgnOuterGapEarly_FinAsgn
     endif
 
     RUN PGM=HIGHWAY   MSG='Final Assign: AM period trip assignment'
@@ -512,15 +529,20 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
 
         AsgnNetIn = AsgnNetOut
 
-        ;this round's assignment already used (near) fixed-point values: keep it as the final one
+        ;this round's assignment already used (near) fixed-point values: keep it as the final one if it
+        ;ran to the full target; otherwise run one more round to the full target
         if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)
-            BREAK
+            if (AsgnTight=1)
+                BREAK
+            endif
+            AsgnTight = 1
         endif
 
     endif
 
 ENDLOOP
 AsgnOL = 0
+RelGapCriteria = AsgnRelGapFull
 
 
 
@@ -560,12 +582,28 @@ RelGapCriteria = RGAPCriteria_FinAsgn
 ;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
 ;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
 ;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
+;Stepped gap targets (AsgnOuterGapEarly_FinAsgn > 0): rounds run to that looser target while the prices
+;are still moving; once a round leaves them within tolerance, one more round runs to the full target
+;(RelGapCriteria) and the loop stops after it if the prices still hold. Every round from then on, and the
+;last allowed round, use the full target. 0 = every round uses the full target.
 AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
 AsgnGenCostPrd = AsgnGenCost_FinAsgn_MD   ;step-size cost switch the block reads, for this period
+AsgnRelGapFull = RelGapCriteria
+AsgnTight = 0
+if (AsgnOuterGapEarly_FinAsgn<=AsgnRelGapFull)
+    AsgnTight = 1
+endif
 LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIters_FinAsgn below
 
     if (AsgnOL>AsgnOuterIters_FinAsgn)
         BREAK
+    endif
+
+    ;this round's gap target (the block reads RelGapCriteria)
+    if (AsgnTight=1 | AsgnOL>=AsgnOuterIters_FinAsgn)
+        RelGapCriteria = AsgnRelGapFull
+    else
+        RelGapCriteria = AsgnOuterGapEarly_FinAsgn
     endif
 
     RUN PGM=HIGHWAY   MSG='Final Assign: MD period trip assignment'
@@ -821,15 +859,20 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
 
         AsgnNetIn = AsgnNetOut
 
-        ;this round's assignment already used (near) fixed-point values: keep it as the final one
+        ;this round's assignment already used (near) fixed-point values: keep it as the final one if it
+        ;ran to the full target; otherwise run one more round to the full target
         if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)
-            BREAK
+            if (AsgnTight=1)
+                BREAK
+            endif
+            AsgnTight = 1
         endif
 
     endif
 
 ENDLOOP
 AsgnOL = 0
+RelGapCriteria = AsgnRelGapFull
 
 
 
@@ -868,12 +911,28 @@ RelGapCriteria = RGAPCriteria_FinAsgn
 ;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
 ;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
 ;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
+;Stepped gap targets (AsgnOuterGapEarly_FinAsgn > 0): rounds run to that looser target while the prices
+;are still moving; once a round leaves them within tolerance, one more round runs to the full target
+;(RelGapCriteria) and the loop stops after it if the prices still hold. Every round from then on, and the
+;last allowed round, use the full target. 0 = every round uses the full target.
 AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
 AsgnGenCostPrd = AsgnGenCost_FinAsgn_PM   ;step-size cost switch the block reads, for this period
+AsgnRelGapFull = RelGapCriteria
+AsgnTight = 0
+if (AsgnOuterGapEarly_FinAsgn<=AsgnRelGapFull)
+    AsgnTight = 1
+endif
 LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIters_FinAsgn below
 
     if (AsgnOL>AsgnOuterIters_FinAsgn)
         BREAK
+    endif
+
+    ;this round's gap target (the block reads RelGapCriteria)
+    if (AsgnTight=1 | AsgnOL>=AsgnOuterIters_FinAsgn)
+        RelGapCriteria = AsgnRelGapFull
+    else
+        RelGapCriteria = AsgnOuterGapEarly_FinAsgn
     endif
 
     RUN PGM=HIGHWAY   MSG='Final Assign: PM period trip assignment'
@@ -1129,15 +1188,20 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
 
         AsgnNetIn = AsgnNetOut
 
-        ;this round's assignment already used (near) fixed-point values: keep it as the final one
+        ;this round's assignment already used (near) fixed-point values: keep it as the final one if it
+        ;ran to the full target; otherwise run one more round to the full target
         if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)
-            BREAK
+            if (AsgnTight=1)
+                BREAK
+            endif
+            AsgnTight = 1
         endif
 
     endif
 
 ENDLOOP
 AsgnOL = 0
+RelGapCriteria = AsgnRelGapFull
 
 
 
@@ -1176,12 +1240,28 @@ RelGapCriteria = RGAPCriteria_FinAsgn   ;CUSTOM: same target as the other period
 ;(AsgnFreezeCtrl_FinAsgn=1), then set for the next round from what the control logic gives at that
 ;round's converged volumes, averaged with the current values (weight 1/round). Stops early once
 ;they change by no more than AsgnOuterTolToll_FinAsgn cents / AsgnOuterTolRamp_FinAsgn minutes.
+;Stepped gap targets (AsgnOuterGapEarly_FinAsgn > 0): rounds run to that looser target while the prices
+;are still moving; once a round leaves them within tolerance, one more round runs to the full target
+;(RelGapCriteria) and the loop stops after it if the prices still hold. Every round from then on, and the
+;last allowed round, use the full target. 0 = every round uses the full target.
 AsgnNetIn = ScenarioDir + 'Temp\5_AssignHwy\StartNetwork4Assignment_tmp.net'
 AsgnGenCostPrd = AsgnGenCost_FinAsgn_EV   ;step-size cost switch the block reads, for this period
+AsgnRelGapFull = RelGapCriteria
+AsgnTight = 0
+if (AsgnOuterGapEarly_FinAsgn<=AsgnRelGapFull)
+    AsgnTight = 1
+endif
 LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIters_FinAsgn below
 
     if (AsgnOL>AsgnOuterIters_FinAsgn)
         BREAK
+    endif
+
+    ;this round's gap target (the block reads RelGapCriteria)
+    if (AsgnTight=1 | AsgnOL>=AsgnOuterIters_FinAsgn)
+        RelGapCriteria = AsgnRelGapFull
+    else
+        RelGapCriteria = AsgnOuterGapEarly_FinAsgn
     endif
 
     RUN PGM=HIGHWAY   MSG='Final Assign: EV period trip assignment'
@@ -1439,15 +1519,20 @@ LOOP AsgnOL=1, 10   ;Cube needs a literal bound: 10 rounds at most, AsgnOuterIte
 
         AsgnNetIn = AsgnNetOut
 
-        ;this round's assignment already used (near) fixed-point values: keep it as the final one
+        ;this round's assignment already used (near) fixed-point values: keep it as the final one if it
+        ;ran to the full target; otherwise run one more round to the full target
         if (NETWORK._maxdToll<=AsgnOuterTolToll_FinAsgn & NETWORK._maxdRamp<=AsgnOuterTolRamp_FinAsgn)
-            BREAK
+            if (AsgnTight=1)
+                BREAK
+            endif
+            AsgnTight = 1
         endif
 
     endif
 
 ENDLOOP
 AsgnOL = 0
+RelGapCriteria = AsgnRelGapFull
 
 
 
