@@ -415,7 +415,9 @@ def screenlines(repo_root, tol):
     cutoff = tol["screenlines"].get("min_volume", 200000)
     cordon = d["ScreenlineID"].astype(str).str.startswith("4.")
     major = (~cordon) & (d["target"] >= cutoff)
-    d["group"] = np.where(cordon, d["ScreenlineID"] + " (university cordon)", d["ScreenlineID"])
+    names = ah.screenline_names(repo_root)
+    label = d["ScreenlineID"].map(lambda i: f"{i} {names[i]}" if i in names else i)
+    d["group"] = np.where(cordon, label + " (university cordon)", label)
     d1 = d[major]
     tot = d1.groupby("calib_run", as_index=False)[["model", "target", "n"]].sum().assign(group="All major screenlines")
     order1 = ["All major screenlines"] + sorted(d1["group"].unique(), key=lambda g: -d1.loc[d1["group"] == g, "target"].iloc[0])

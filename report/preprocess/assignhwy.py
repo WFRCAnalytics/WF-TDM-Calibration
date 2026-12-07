@@ -1045,6 +1045,26 @@ def normalize_screenline_id(value):
         return text
 
 
+def screenline_names(repo_root: Path) -> dict:
+    """ScreenlineID ('1.02') -> the name people use for it: config/screenlines.yaml's
+    `name` for the TDM screenlines, config/college_cordons.yaml's `label` for the
+    university cordons (4.xx). IDs with no name are left out."""
+    import yaml
+
+    names = {}
+    for fname, key, field in (("screenlines.yaml", "screenlines", "name"),
+                              ("college_cordons.yaml", "cordons", "label")):
+        path = Path(repo_root) / "config" / fname
+        if not path.is_file():
+            continue
+        with open(path, encoding="utf-8-sig") as f:
+            for e in (yaml.safe_load(f) or {}).get(key, []) or []:
+                name = str(e.get(field) or "").strip()
+                if name:
+                    names[normalize_screenline_id(e["screenline"])] = name
+    return names
+
+
 def screenline_model_long(screenline_model: pd.DataFrame) -> pd.DataFrame:
     """Summary_Screenline.csv (cache screenline_model, any runs) -> long
     ScreenlineID x calib_run x vehType -> Modeled (daily)."""

@@ -3366,7 +3366,13 @@ screenline_compare["Pct_Diff"] = np.where(
 )
 screenline_compare = screenline_compare.merge(screenline_counties, on="ScreenlineID", how="left")
 screenline_compare["COUNTY_NAME"] = screenline_compare["COUNTY_NAME"].fillna("Other")
-screenline_compare["Screenline_Label"] = screenline_compare["ScreenlineID"].astype(str)
+# Names from config/screenlines.yaml (and college_cordons.yaml for the 4.xx cordons)
+screenline_name_map = ah.screenline_names(repo_root)
+screenline_compare["ScreenlineName"] = screenline_compare["ScreenlineID"].map(screenline_name_map).fillna("")
+screenline_compare["Screenline_Label"] = (
+    screenline_compare["ScreenlineID"].astype(str)
+    + np.where(screenline_compare["ScreenlineName"] != "", " " + screenline_compare["ScreenlineName"], "")
+)
 screenline_compare["ScreenlineKey"] = screenline_compare["ScreenlineID"].map(normalize_screenline_id)
 
 # Screenline geometry (static reference, not run-specific).
@@ -3390,6 +3396,7 @@ gdf_screenlines["ScreenlineID"] = gdf_screenlines[screenline_id_col].map(normali
 gdf_screenlines["ScreenlineKey"] = gdf_screenlines["ScreenlineID"]
 gdf_screenlines = gdf_screenlines.merge(screenline_counties, on="ScreenlineID", how="left")
 gdf_screenlines["COUNTY_NAME"] = gdf_screenlines["COUNTY_NAME"].fillna("Other")
+gdf_screenlines["ScreenlineName"] = gdf_screenlines["ScreenlineID"].map(screenline_name_map).fillna("")
 
 gdf_screenline_points = gdf_screenlines.copy()
 gdf_screenline_points["geometry"] = gdf_screenline_points.geometry.representative_point()
@@ -3725,16 +3732,22 @@ screenlineMap = {
       }
     })
 
+    // hover label: screenline ID and name (config/screenlines.yaml), with its % difference
+    const hoverPopup = new maplibreglScreenline.Popup({ closeButton: false, closeOnClick: false, offset: 10 })
     for (const layerId of ["screenlines-line", "screenline-points-circle"]) {
       map.on("mousemove", layerId, (e) => {
         if (!e.features.length) return
         const id = e.features[0].properties._screenlineId
+        const nm = e.features[0].properties.ScreenlineName
+        const st = screenlineStatsMap.get(id)
+        hoverPopup.setLngLat(e.lngLat).setHTML(`<b>Screenline ${id}</b>${nm ? `<br>${nm}` : ""}` +
+          (st ? `<br>${st.Pct_Diff == null ? "no observed volume" : `${st.Pct_Diff > 0 ? "+" : ""}${(st.Pct_Diff * 100).toFixed(1)}% vs observed`}` : "")).addTo(map)
         if (id === hoveredId) return
         resetStyles()
         highlightId(id)
         map.getCanvas().style.cursor = "pointer"
       })
-      map.on("mouseleave", layerId, () => { resetStyles(); map.getCanvas().style.cursor = "" })
+      map.on("mouseleave", layerId, () => { resetStyles(); hoverPopup.remove(); map.getCanvas().style.cursor = "" })
       map.on("click", layerId, (e) => {
         if (e.features.length) setSelected(e.features[0].properties._screenlineId)
       })
@@ -3887,11 +3900,13 @@ screenlineDetailView = {
     return html`<p style="color:#666;"><em>Click a screenline on the map to see its volumes by functional class.</em></p>`
   }
   const county = screenline_compare.find(d => String(d.ScreenlineKey) === screenlineSelected)?.COUNTY_NAME ?? ""
+  const slName = screenline_compare.find(d => String(d.ScreenlineKey) === screenlineSelected)?.ScreenlineName ?? ""
+  const slTitle = `Screenline ${screenlineSelected}${slName ? ` ${slName}` : ""}`
   if (!screenlineSelectedSegs.length) {
-    return html`<p><strong>Screenline ${screenlineSelected}</strong>: no crossing segments with ${globalCalibRun} model output.</p>`
+    return html`<p><strong>${slTitle}</strong>: no crossing segments with ${globalCalibRun} model output.</p>`
   }
   return html`<div>
-    <h5 style="margin-top:1rem;">Screenline ${screenlineSelected}${county ? ` (${county})` : ""}: ${globalCalibRun}, by functional class</h5>
+    <h5 style="margin-top:1rem;">${slTitle}${county ? ` (${county})` : ""}: ${globalCalibRun}, by functional class</h5>
     ${screenlineBreakdownView(screenlineSelectedSegs)}
   </div>`
 }
