@@ -50,7 +50,7 @@ ojs_define(scData=sc_df, scRunOrder=calib_runs, scTol=sc_tol, scNotes=sc_notes,
 {{< include _calib_run_selector.qmd >}}
 {{< include _chart_theme.qmd >}}
 
-Results are for the run picked in the header. **Validation checks** compare model results with observed counts, surveys, ridership, and speeds; for now all are calibration checks, since the same data adjusted the model (Practice Guide 3.1). **Conformity checks** cover the travel model methods 40 CFR 93.122(b) requires for air quality conformity (regional emissions analysis). The **convergence gate** first asks whether the run settled (Practice Guide 2.4).
+Results are for the run picked in the header. **Validation checks** compare model results with observed counts, surveys, ridership, and speeds. Each is tagged (Practice Guide 3.1): a **calibration check** when the same data adjusted the model, so agreement shows fit, or **independent validation** when they didn't, such as the count stations' daily volumes (daily volume was calibrated to HPMS VMT). **Conformity checks** cover the travel model methods 40 CFR 93.122(b) requires for air quality conformity (regional emissions analysis). The **convergence gate** first asks whether the run settled (Practice Guide 2.4).
 
 Status: <span class="sc-status"><span class="sc-dot" style="background:#0aac23;color:#ffffff">✓</span>**Good**</span>, <span class="sc-status"><span class="sc-dot" style="background:#fbb315;color:#0b0b0b">▲</span>**Watch**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#dc3c3d;color:#ffffff">✕</span>**Off**</span>, plus <span class="sc-status"><span class="sc-dot" style="background:#ffffff;color:#6b6662;border:1px solid #a9a7a5">–</span>**Not available**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">→</span>**Outside the TDM**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">·</span>**n too small**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">○</span>**Not rated**</span>. [Status definitions](#sc-pop-status){.sc-pop-open} · Differences are (model − target) ÷ target, or percentage points for shares. Tolerances: `data/scorecard_tolerances.yaml`; conformity: `data/scorecard_conformity.yaml`.
 
@@ -148,6 +148,12 @@ statusBadge = (s, title) => {
   return htl.html`<span class="sc-status" title=${title ?? ""}><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${i.label}</span>`;
 }
 levelTag = level => htl.html`<span class="sc-level sc-level-${level}">Level ${level}</span>`
+// Practice Guide 3.1 comparison label, from data/scorecard_tolerances.yaml
+kindTag = label => label === "independent validation"
+  ? htl.html`<span class="sc-kind sc-kind-ind" title="Observed data not used in calibration">Independent validation</span>`
+  : label === "calibration check"
+    ? htl.html`<span class="sc-kind sc-kind-cal" title="Model was calibrated to these observations: agreement shows fit, not independent accuracy">Calibration check</span>`
+    : ""
 
 trendCell = d => {
   if (d.trend === "new" || !d.prev_run) return htl.html`<span class="sc-muted">first run</span>`;
@@ -163,7 +169,7 @@ stageTable = stage => {
   return htl.html`<table class="sc-table">
     <thead><tr><th>Check</th><th class="num">Model</th><th class="num">Target</th><th class="num">Difference</th><th>Status</th><th>Since previous run</th></tr></thead>
     <tbody>${indicators.flatMap(([key, rs]) => [
-      htl.html`<tr class="sc-ind"><td colspan="6">${levelTag(rs[0].level)} ${rs[0].indicator} <a href="${rs[0].page}">details →</a>
+      htl.html`<tr class="sc-ind"><td colspan="6">${levelTag(rs[0].level)} ${kindTag(rs[0].label)} ${rs[0].indicator} <a href="${rs[0].page}">details →</a>
         <div class="sc-tol">${tolText(key, null)}${(scTol[key]?.by_group) ? " (some groups differ; hover a status)" : ""} · ${scTol[key]?.source ?? ""}</div></td></tr>`,
       ...d3.sort(rs, d => d.group_order, d => d.period).map(d => htl.html`<tr>
         <td>${rowLabel(d)}${d.n != null ? htl.html` <span class="sc-muted">(n = ${d3.format(",")(d.n)})</span>` : ""}${d.note ? htl.html`<div class="sc-note">${d.note}</div>` : ""}</td>
@@ -385,13 +391,13 @@ scHeadline = d3.groups(scRunVal.filter(d => d.level === 1), d => d.indicator_key
   const counts = Object.fromEntries(statusOrder.map(s => [s, rs.filter(d => d.status === s).length]));
   const rated = rs.filter(d => d.status === "good" || d.status === "watch" || d.status === "off");
   const worst = d3.greatest(rated, (a, b) => d3.ascending(statusRank[a.status], statusRank[b.status]) || d3.ascending(badness(a), badness(b)));
-  return {key, stage: rs[0].stage, stage_order: rs[0].stage_order, indicator: rs[0].indicator, page: rs[0].page, counts, worst};
+  return {key, stage: rs[0].stage, stage_order: rs[0].stage_order, indicator: rs[0].indicator, page: rs[0].page, label: rs[0].label, counts, worst};
 })
 scRun.length === 0 ? md`` : htl.html`<table class="sc-table sc-headline">
   <thead><tr><th>Step</th><th>Check</th><th>Groups</th><th>Furthest from target</th><th>Tolerance</th></tr></thead>
   <tbody>${d3.sort(scHeadline, d => d.stage_order).map((h, i, all) => htl.html`<tr>
     <td>${i === 0 || all[i - 1].stage !== h.stage ? h.stage : ""}</td>
-    <td>${h.indicator} <a href="${h.page}">→</a></td>
+    <td>${h.indicator} <a href="${h.page}">→</a> ${kindTag(h.label)}</td>
     <td class="sc-counts">${["good", "watch", "off", "small n", "not rated"].filter(s => h.counts[s] > 0).map(s =>
       htl.html`<div class="sc-count">${statusBadge(s)}&nbsp;${h.counts[s]}</div>`)}</td>
     <td>${h.worst ? htl.html`${rowLabel(h.worst)}: ${fmtScore(h.worst.measure, h.worst.score)}` : htl.html`<span class="sc-muted">–</span>`}</td>
@@ -420,7 +426,7 @@ scMissingL1 = {
 }
 ```
 
-**No independent validation exists yet.** Candidates: another count year, held-out count stations, UDOT probe speeds, and UTA route-level ridership. Screenlines use HPMS segment volumes, many of them estimates, so they are a weaker test than the count stations.
+**Independent validation:** the count stations' daily volumes, by county, functional class, and volume band, were not a calibration target (daily volume was calibrated to HPMS VMT). Their period volumes are calibration checks, since the period split was calibrated to them. Other candidates: another count year, UDOT probe speeds, and UTA route-level ridership. Screenlines use HPMS segment volumes, many of them estimates, so they are a weaker test than the count stations.
 
 ## Validation Check Detail
 
@@ -647,6 +653,9 @@ a.sc-pop-open { white-space: nowrap; }
             border: 1px solid #c2c2c2; margin-right: 0.35em; vertical-align: 0.1em; }
 .sc-level-1 { background: #0b0b0b; color: #ffffff; border-color: #0b0b0b; }
 .sc-level-2 { background: #ffffff; color: #4a4643; }
+.sc-kind { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 0 0.4em; border-radius: 3px; white-space: nowrap; }
+.sc-kind-ind { background: #e6f4ea; color: #0b5d1e; border: 1px solid #0b5d1e; }
+.sc-kind-cal { background: #f4f3f2; color: #4a4643; border: 1px solid #a9a7a5; }
 .sc-banner { border-left: 4px solid #7f7a76; background: #f4f3f2; padding: 0.5rem 0.9rem; margin: 0.5rem 0 1rem; border-radius: 3px; }
 .sc-banner-draft { border-left-color: #fbb315; }
 .sc-banner-release { border-left-color: #0aac23; }

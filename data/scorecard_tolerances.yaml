@@ -22,10 +22,14 @@
 #   by_group  overrides good / watch (and source) for specific groups
 #   level     1 = Validation Report body, 2 = appendix / interactive view
 #             (Practice Guide 3.2, "Levels by topic")
-#   label     Practice Guide 3.1 comparison label. Every check here is a
-#             "calibration check": its observed data were used to adjust the
-#             model (the Google speeds included -- they informed the freeway and
-#             express speed factors). No independent validation exists yet.
+#   label     Practice Guide 3.1 comparison label: "calibration check" when the
+#             observed data were used to adjust the model (HPMS VMT, the survey
+#             targets, CCS period shares, and the Google speeds, which informed
+#             the freeway and express speed factors), "independent validation"
+#             when they were not. CCS daily volumes were not a calibration
+#             target (daily volume was calibrated to HPMS VMT), so the CCS daily
+#             checks are independent validation; CCS by period depends on the
+#             period split, calibrated to CCS, so those stay calibration checks.
 #   step / output / compared_with / meaning
 #             plain-language description shown under Trend by Check's dropdown
 #             for the selected check: the model step and output it reads, what
@@ -282,7 +286,7 @@ ccs_volume_class:                # CCS daily volume by functional class + all st
   good: 0.10
   watch: 0.15
   level: 1
-  label: calibration check
+  label: independent validation   # CCS daily volumes were not a calibration target (HPMS VMT was)
   min_n: 10
   source: "FDOT volume-over-count, divided / undivided arterials (+/-10% / 15%)"
   by_group:
@@ -316,7 +320,7 @@ ccs_pct_rmse_band:               # CCS daily %RMSE by observed volume band + all
   good: 0.35
   watch: 0.45
   level: 1
-  label: calibration check
+  label: independent validation   # CCS daily volumes were not a calibration target (HPMS VMT was)
   min_n: 15                      # %RMSE is unstable on few stations: 15, above the Practice Guide's suggested 10
   source: "FDOT areawide %RMSE (35% preferable / 45% acceptable)"
   by_group:
@@ -349,7 +353,7 @@ ccs_volume:                      # CCS daily volume by county
   good: 0.10
   watch: 0.15
   level: 2
-  label: calibration check
+  label: independent validation   # CCS daily volumes were not a calibration target (HPMS VMT was)
   min_n: 10
   source: WFRC judgment
   by_group:
@@ -365,7 +369,7 @@ ccs_pct_rmse:                    # CCS daily %RMSE by county
   good: 0.35
   watch: 0.45
   level: 2
-  label: calibration check
+  label: independent validation   # CCS daily volumes were not a calibration target (HPMS VMT was)
   min_n: 15                      # %RMSE is unstable on few stations: 15, above the Practice Guide's suggested 10
   source: "FDOT areawide %RMSE (35% / 45%) applied per county"
 
