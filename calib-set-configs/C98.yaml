@@ -1,4 +1,4 @@
-#========================================================================================
+﻿#========================================================================================
 # calib-set-configs/C98.yaml
 #
 # This run declares no outputs section of its own -- it uses
@@ -24,7 +24,7 @@ description: >
   (AsgnHOTTollFix_FinAsgn, as C97); outer loop of up to 5 rounds updating tolls and ramp
   penalties between equilibria; and stepped gap targets (AsgnOuterGapEarly_FinAsgn 0.001: rounds
   run to 0.001 while the prices are still moving, then a final round to 0.0001). EV's gap target
-  is 0.0001, as for the other periods. At most 20 iterations per assignment (test cap).
+  is 0.0001, as for the other periods. Stock 100-iteration limit per assignment (no test cap).
   Everything before the final assignment is C94's. C94's own description:
 
   Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the
@@ -88,7 +88,7 @@ general_parameter_overrides: # C94 settings, plus the final assignment switches 
   AsgnHOTTollFix_FinAsgn: 1   # C98: HOT tolls from hourly per-lane zone volumes (default 0 = stock)
   AsgnOuterIters_FinAsgn: 5   # C98: up to 5 outer loop rounds per period
   AsgnOuterGapEarly_FinAsgn: 0.001  # C98: rounds before the prices settle run to 0.001; final round to 0.0001
-  AsgnMaxIters_FinAsgn: 20    # test cap: at most 20 equilibrium iterations per assignment (stock 100)
+  AsgnMaxIters_FinAsgn: 100   # C98: stock limit, no test cap
 
   CALIB_MC: 0 # calibrating mode choice
 
