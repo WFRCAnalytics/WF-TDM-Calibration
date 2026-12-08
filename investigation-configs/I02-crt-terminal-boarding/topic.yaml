@@ -1,0 +1,33 @@
+#========================================================================================
+# investigation-configs/I02-crt-terminal-boarding/topic.yaml
+#
+# One investigation topic: the question, its runs (I02.##.yaml beside this
+# file; results in investigations/I02-crt-terminal-boarding/), and where it
+# stands. The folder name starts with the topic's series (I02); its runs are
+# I02.01, I02.02, ...
+#========================================================================================
+topic_id: I02-crt-terminal-boarding
+title: "CRT End-of-Line Boarding"
+question: >-
+  FrontRunner's south terminal, Provo Central, gets 43% of its counted weekday
+  boardings in C95 (851 vs 1,983), and the shortfall is drive access (253
+  modeled vs 966 in the 2024 on-board survey), while the next station, Orem
+  Central, is high on drive access (1,090 vs 508). The north terminal, Ogden
+  Central, matches its count, but Roy and Clearfield are 18-31% high. Does a
+  boarding benefit at the terminal stations, in CRT in-vehicle minutes, move
+  drive-access riders to the terminals without overshooting Ogden? Two forms:
+  a lower wait weight at the terminals (the train waits at the platform and
+  leaves on schedule; CRT_TermWaitFactor), and a credit on drive-access links
+  to terminal lots (CRT_TermDriveCredit). Both act on path (station) choice,
+  not on the mode choice utilities.
+status: open   # open | closed
+conclusion: >-
+  Not run yet.
+adopted_in: null   # first calibration run (C##) or TDM release that adopts the result
+write_up: custom-tdm-scripts/crt-terminal/README.md
+scenario_sets: []
+history: >-
+  Planned 2026-12-08 from C95's station boardings. Each run is a copy of C96
+  rerun from STEP4_04 (drive-access links) through mode choice, transit
+  assignment, and the mode choice reports, then stopped (StopAfterModeChoice=1):
+  no final highway assignment.

@@ -61,3 +61,20 @@ AsgnOuterMaxRamp_FinAsgn  = 0.5    ; minutes: no ramp may be further off than th
 ; run to this looser relative gap; once a round leaves them within tolerance, one more round runs to the full
 ; target (RGAPCriteria_FinAsgn), as does the last allowed round. 0 = every round to the full target.
 AsgnOuterGapEarly_FinAsgn = 0
+
+; CRT end-of-line (terminal) boarding benefit, investigation I02-crt-terminal-boarding
+; (custom-tdm-scripts/crt-terminal/, driver __HailMary_..._NoTAZMetrics_CRTTerminal.s). Defaults = stock.
+; CRT_TermNodes: the terminal stations' nodes (2023: Provo Central 50024, Ogden Central 10046).
+;                A forecast with a different end of the line lists its own.
+; CRT_TermDriveCredit: CRT in-vehicle minutes credited to driving to a terminal lot; the drive-access
+;                link is ranked and costed at drive time - credit / CRT_DriveRunFactor. 0 = stock.
+; CRT_DriveRunFactor: the drive-access weight in the CRT factor files (RUNFACTOR[80]); the build checks 2.7.
+; CRT_TermWaitFactor: wait weight at the terminal stations in the CRT skims (stock 2.0 at every node).
+;                0 = stock (no terminal line).
+CRT_TermNodes        = '50024,10046'
+CRT_TermDriveCredit  = 0
+CRT_DriveRunFactor   = 2.7
+CRT_TermWaitFactor   = 0
+; StopAfterModeChoice = 1: the _CRTTerminal driver ends a run after STEP4 (mode choice, transit
+; assignment, and reports), as a success. 0 = the full model.
+StopAfterModeChoice  = 0

@@ -1,0 +1,138 @@
+#========================================================================================
+# investigation-configs/I02-crt-terminal-boarding/I02.04.yaml
+#
+# Investigation I02-crt-terminal-boarding (topic.yaml beside this file;
+# custom-tdm-scripts/crt-terminal/README.md). Control Center and General
+# Parameter overrides are C96's (calib-set-configs/C96.yaml), except mode
+# choice calibration is off.
+#========================================================================================
+calib_run_id: I02.04
+author: ""
+short_description: "Terminal drive credit 10 min (Provo, Ogden)"
+description: >
+  CRT end-of-line boarding test, base year 2023. Option B: 10 CRT in-vehicle minutes credited to driving to the terminal lots (Provo Central 50024, Ogden Central 10046): links ranked and costed at drive time - 10 / 2.7.
+
+tdm_ref: "calib/C96"
+baseline_control_center: "_ControlCenter - Base_2023.block"
+
+# C96's driver plus the CRT terminal switches (STEP4_04 drive-access links, STEP4_05 transit
+# skims) and StopAfterModeChoice.
+driver_script: "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_CRTTerminal.s"
+# A copy of C96's finished run, rerun from the drive-access links (STEP4_04) through mode choice.
+start_from_copy: C96
+start_at_label: "STEP4_04"
+
+control_center_overrides:
+  UserName: "Bill Hereth"
+  UserCompany: "WFRC"
+  runId: "_"
+  Run_vizTool: 0  # C91: vizTool off (not needed for calibration review; saves run time)
+  # tdm_ref calib/C75 renamed the master network files to add a
+  # "_sfac_cfac" suffix (commit a9190bff) without updating the baseline
+  # Control Center block's MasterPrefix to match -- override it here rather
+  # than editing tdm/.
+  MasterPrefix: "../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac"  # C94: same master network as C92 (not C93's frontage network)
+  SpdFactor: "SFAC_C94"
+  CapFactor: "CFAC_C94"
+  # C94: university cordon screenlines (4.xx), built by custom-tdm-scripts/univ-cordons/.
+  # Relative to tdm/1_Inputs/6_Segment/Screenlines/ (ip_UpdateNetwork_WalkBuffers.py).
+  Screenline_shp: "../../../../custom-tdm-inputs/Screenlines/CVM_Screenlines_V10b_Univ.shp"
+  # 16 cores (the baseline default). C75/C76 crashed at 16 with F(105) across the
+  # DistributeIntrastep skim workers, and C76-C78 ran at 8 instead; C90 then completed
+  # cleanly at 16 (runs/C90/run_info/20261202-172824-20c7.json) after its 12-core attempts
+  # crashed with F(105) and an 8-core attempt ran out of temp disk space. Drop back to 8
+  # if F(105) returns.
+  CoresAvailable: 16
+
+# calibFac_LT_*/calibFac_MD_*/calibFac_HV_* and the truck-cost/ramp-penalty
+# factors below are GeneralParameters.block keys (tdm/1_Inputs/0_GlobalData/),
+# not Control Center keys -- a separate override mechanism, since
+# GeneralParameters.block is shared across every calibration run's working
+# folder rather than templated per run (see src/tdmcalib/general_parameters.py).
+
+general_parameter_overrides: # C96's, with mode choice calibration off, plus the CRT terminal switches (I02.04)
+  # CRT terminal boarding (custom-tdm-scripts/crt-terminal/; CustomGeneralParameters.block defaults = stock)
+  StopAfterModeChoice: 1   # end after STEP4 (mode choice); no final assignment
+  CRT_TermNodes: "50024,10046"   # Provo Central, Ogden Central
+  CRT_TermDriveCredit: 10   # I02.04: CRT IVT minutes credited to the drive to a terminal lot
+  calibFac_mc_transit_share: 1.29 # increase by 5% to meet transit share target
+  CALIB_MC: 0 # I02: constants held fixed, so the runs differ only in the terminal switches
+
+  # C89/C90: Weber County trip production factors (HH Travel Survey comparison;
+  # targeted, not overfit). Custom parameters -- read only by
+  # custom-tdm-scripts/tripgen/1_TripGen_CountyAdj.s; default 1.00.
+  calibFac_tg_prod_WE_HBW: 1.15
+  calibFac_tg_prod_WE_NHBW: 1.15
+  calibFac_tg_prod_WE_NHBNW: 1.10
+  calibFac_tg_prod_WE_HBOth: 0.90
+  calibFac_tg_prod_WE_HBShp: 0.90
+  OneWayBump_Spd: 1.0
+  OneWayBump_Cap: 1.0
+
+  # C91: freeflow speed calibration factors raised from C90 -- speeds running low.
+  # Expwy/Fwy ~2% (x1.02, rounded); ArtColLoc +4.4% to make arterials a bit more attractive.
+  # Expwy/Fwy are custom parameters read only by custom-tdm-scripts/netproc/ (the
+  # stock calibFac_ff_spd_ExpwyFwy is ignored there); ArtColLoc is the stock key.
+  calibFac_ff_spd_ArtColLoc: 0.94  # FT 2-7;   C90 0.90 (GeneralParameters.block default) -> 0.94 (+4.4%, a bit more than the others to make arterials/collectors/locals more attractive)
+  calibFac_ff_spd_Expwy: 0.94      # FT 12-15; C90 0.92 x 1.02, rounded
+  calibFac_ff_spd_Fwy: 0.90        # FT 20-42; C90 0.88 x 1.02, rounded
+
+  # C86: CV trip gen calibFacs = C85 (GeneralParameters.block default) value x
+  # region-wide factor (LT 1.606, MD 1.044, HV 1.007; target VMT / modeled
+  # AADT-equivalent VMT, C85). LT absorbs the entire PC/LT VMT gap (PC fixed).
+  calibFac_LT_BE: 1.847   # 1.15 x 1.606
+  calibFac_LT_WE: 4.500   # C94: bumped up slightly from C90-C93's 4.217
+  calibFac_LT_DA: 1.703   # 1.06 x 1.606
+  calibFac_LT_SL: 1.606   # 1.00 x 1.606
+  calibFac_LT_UT: 1.606   # 1.00 x 1.606
+
+  calibFac_MD_BE: 0.762   # 0.73 x 1.044
+  calibFac_MD_WE: 0.752   # 0.72 x 1.044
+  calibFac_MD_DA: 2.610   # 2.50 x 1.044
+  calibFac_MD_SL: 0.960   # 0.92 x 1.044
+  calibFac_MD_UT: 1.200   # 1.15 x 1.044
+
+  calibFac_HV_BE: 3.021   # 3.00 x 1.007
+  calibFac_HV_WE: 2.114   # 2.10 x 1.007
+  calibFac_HV_DA: 0.856   # 0.85 x 1.007
+  calibFac_HV_SL: 3.121   # 3.10 x 1.007
+  calibFac_HV_UT: 0.826   # 0.82 x 1.007
+
+  # C92: external station volume factors, passenger/light (PL) only, +0.05 from the
+  # GeneralParameters.block defaults (not overridden in C86-C91). MD/HV unchanged.
+  calibFac_Ext_PL_3604: 1.90  # I-15 Box Elder;      default 1.82
+  calibFac_Ext_PL_3609: 1.15  # I-84 Weber (Canyon);  default 1.10
+
+# Mode choice only: the run stops after STEP4, and the copied folder's final assignment
+# files are C96's, so none of them are curated (final_assignment: false also skips the
+# HOT toll, ramp penalty, and true gap collectors). Skims add the drive-access time and
+# distance tabs, to check the credit leaves the skimmed (real) drive time unchanged.
+outputs:
+  final_assignment: false
+  include:
+    - datafile: "_Log/py_LogFile - mc_HBW_dest_choice.txt"
+    - datafile: "4_ModeChoice/5_DistrictSummary/DISTLRG_PA_AllPurp.csv"
+    - datafile: "4_ModeChoice/2_DetailedTripMatrices/IMZ_TripTotals.csv"
+    - datafile: "4_ModeChoice/3_TransitAssign/_transit_brding_summary_node.csv"
+    - datafile: "4_ModeChoice/3_TransitAssign/_transit_rider_summary_link.csv"
+    - datafile: "4_ModeChoice/4_Shares/*RegionShares_Ok.csv"
+    - datafile: "4_ModeChoice/4_Shares/*RegionShares_Pk.csv"
+    - datafile: "Temp/4_ModeChoice/FAC_8_CRT_*.FAC"
+    - matrix: "4_ModeChoice/2_DetailedTripMatrices/AllTrips_Pk.MTX"
+      tabs: [wCRT, dCRT]
+      format: omx
+    - matrix: "4_ModeChoice/2_DetailedTripMatrices/AllTrips_Ok.MTX"
+      tabs: [wCRT, dCRT]
+      format: omx
+    - matrix: "4_ModeChoice/1a_Skims/skm_w8_Pk.MTX"
+      tabs: [D8, T8, INITWAIT]
+      format: omx
+    - matrix: "4_ModeChoice/1a_Skims/skm_w8_Ok.MTX"
+      tabs: [D8, T8, INITWAIT]
+      format: omx
+    - matrix: "4_ModeChoice/1a_Skims/skm_d8_Pk.MTX"
+      tabs: [D8, T8, INITWAIT, DRIVETIME, DRIVEDIST]
+      format: omx
+    - matrix: "4_ModeChoice/1a_Skims/skm_d8_Ok.MTX"
+      tabs: [D8, T8, INITWAIT, DRIVETIME, DRIVEDIST]
+      format: omx
