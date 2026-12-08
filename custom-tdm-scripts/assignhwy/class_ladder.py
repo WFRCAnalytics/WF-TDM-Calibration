@@ -49,7 +49,7 @@ BASE = "I01.04"
 RUN = "I01.05"
 BLOCK = REPO / "custom-tdm-scripts" / "assignhwy" / "4pd_mainbody_managedlanes_ConsistentCost.block"
 OUT = REPO / "investigations" / "I01-final-assignment" / RUN
-MAXITERS = 100
+MAXITERS = 50  # 100 (I01.04's) for step 1 MD only, run before the cap was lowered
 
 STEPS = {
     1: ("One class, travel time only", {"AOC_Auto": 0, "RampPenWeight": 0}),
@@ -60,7 +60,7 @@ STEPS = {
     6: ("+ light trucks", {}),
     7: ("+ medium and heavy trucks (every stock class, I01.04)", {}),
 }
-STEP_FIELDS = ["step", "label", "period", "iterations", "ended", "first_step0_iter", "cube_gap",
+STEP_FIELDS = ["step", "label", "period", "max_iterations", "iterations", "ended", "first_step0_iter", "cube_gap",
                "cube_gap_min", "true_gap", "cube_gencost_gap", "tstt", "minutes"]
 ITER_FIELDS = ["step", "period", "iteration", "lambda", "balance", "rgap"]
 
@@ -110,6 +110,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--steps", default="1-7")
     ap.add_argument("--periods", default="MD,EV")
+    ap.add_argument("--append", action="store_true",
+                    help="keep the rows already in the output CSVs (resume a ladder)")
     a = ap.parse_args()
     steps, periods = _steps(a.steps), a.periods.split(",")
 
@@ -130,6 +132,14 @@ def main():
             "block_sha256": hashlib.sha256(BLOCK.read_bytes()).hexdigest(),
             "started_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"), "finished_at": None}
     step_rows, iter_rows = [], []
+    if a.append:
+        for path, rows in ((OUT / "class_ladder_steps.csv", step_rows), (OUT / "class_ladder_iterations.csv", iter_rows)):
+            if path.is_file():
+                with open(path, newline="") as f:
+                    rows += list(csv.DictReader(f))
+        old = OUT / "class_ladder_meta.json"
+        if old.is_file():
+            meta["earlier"] = json.loads(old.read_text())
 
     def save():
         _write(OUT / "class_ladder_steps.csv", STEP_FIELDS, step_rows)
@@ -148,7 +158,7 @@ def main():
             conv = _conv(work, p)
             r = gap_check.check(scen, p, REPO, voyager, keep=work / "gapcheck", net=net, params=params)
             step0 = next((c["iteration"] for c in conv if c["lambda"] == 0), None)
-            row = {"step": s, "label": label, "period": p, "iterations": conv[-1]["iteration"],
+            row = {"step": s, "label": label, "period": p, "max_iterations": MAXITERS, "iterations": conv[-1]["iteration"],
                    "ended": _ended(conv), "first_step0_iter": step0, "cube_gap": conv[-1]["rgap"],
                    "cube_gap_min": min(c["rgap"] for c in conv), "true_gap": r["gap"],
                    "cube_gencost_gap": r["cube_gencost"], "tstt": r["tstt"],
