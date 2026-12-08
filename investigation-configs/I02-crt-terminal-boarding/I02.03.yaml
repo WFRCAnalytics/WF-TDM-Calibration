@@ -20,6 +20,7 @@ baseline_control_center: "_ControlCenter - Base_2023.block"
 driver_script: "../../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_CRTTerminal.s"
 # A copy of C96's finished run, rerun from the drive-access links (STEP4_04) through mode choice.
 start_from_copy: C96
+lock_down_copy: true   # folder already seeded from C96 (2026-12-08); reruns reuse it, no recopy
 start_at_label: "STEP4_04"
 
 control_center_overrides:
