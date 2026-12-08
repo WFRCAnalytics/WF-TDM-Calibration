@@ -101,6 +101,16 @@ def test_not_rated_group_keeps_values_without_status():
     assert rows["HBW"]["status"] == "good"
 
 
+def test_by_group_measure_abs_diff():
+    # IX judged in trips/HH: +0.02 is good at +-0.05, though it is +13% (off at +-10% / 15%)
+    tol = {"trip_rates": {"measure": "pct_diff", "good": 0.10, "watch": 0.15, "level": 1,
+                          "label": "calibration check", "source": "WFRC",
+                          "by_group": {"IX": {"measure": "abs_diff", "good": 0.05, "watch": 0.10}}}}
+    assert sc.judge("trip_rates", "IX", 0.17, 0.15, tol) == ("abs_diff", pytest.approx(0.02), "good")
+    assert sc.judge("trip_rates", "IX", 0.23, 0.15, tol)[2] == "watch"
+    assert sc.judge("trip_rates", "HBW", 1.30, 1.15, tol) == ("pct_diff", pytest.approx(0.130434, rel=1e-4), "watch")
+
+
 def test_not_rated_period_group_pair():
     # "HBC / Drive Alone" excuses that purpose's mode only; HBC Transit and other purposes stay rated
     tol = {"mode_share_purpose": {"measure": "share_pts", "good": 2.5, "watch": 4.5, "level": 1,

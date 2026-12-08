@@ -81,17 +81,21 @@ def not_rated_reason(key: str, group: str, period: str, tolerances: dict):
 
 
 def judge(key: str, group: str, model, target, tolerances: dict, n=None):
-    """(measure, score, status) for one row. score is signed (pct diff or
-    share points) except for `value` / `value_min` measures. status compares
+    """(measure, score, status) for one row. score is signed (pct diff,
+    share points, or the difference in the check's own units) except for
+    `value` / `value_min` measures. A by_group entry may set its own measure
+    (e.g. abs_diff for a group too small for a percentage). status compares
     |score| (or the value) against the group's good / watch limits; a group
     with fewer than the check's min_n observations is "small n"."""
     tol = tolerances[key]
     lim = limits(key, group, tolerances)
-    measure = tol["measure"]
+    measure = lim.get("measure", tol["measure"])
     if measure == "pct_diff":
         score = (model - target) / target if target else np.nan
     elif measure == "share_pts":
         score = (model - target) * 100
+    elif measure == "abs_diff":
+        score = model - target
     else:
         score = model
     if score is None or not np.isfinite(score):

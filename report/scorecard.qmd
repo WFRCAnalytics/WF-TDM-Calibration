@@ -129,11 +129,13 @@ limitsFor = (key, group) => {
 fmtLimit = (measure, v) => v == null ? "–"
   : measure === "pct_diff" ? `±${d3.format(".0f")(v * 100)}%`
   : measure === "share_pts" ? `±${v} pts`
+  : measure === "abs_diff" ? `±${v}`
   : measure === "value" ? `≤ ${d3.format(".0f")(v * 100)}%`
   : `≥ ${d3.format(".0f")(v * 100)}%`
 tolText = (key, group) => {
   const t = scTol[key], l = limitsFor(key, group);
-  return `Good ${fmtLimit(t.measure, l.good)}, Watch ${fmtLimit(t.measure, l.watch)}`;
+  const m = l.measure ?? t.measure;  // a by_group entry may set its own measure
+  return `Good ${fmtLimit(m, l.good)}, Watch ${fmtLimit(m, l.watch)}`;
 }
 // how far past its Good limit a row sits (0 = on target) -- for "furthest from target"
 badness = d => {
@@ -155,6 +157,7 @@ fmtValue = (unit, v) => v == null ? "–"
 fmtScore = (measure, s) => s == null ? "–"
   : measure === "pct_diff" ? d3.format("+.1%")(s)
   : measure === "share_pts" ? `${d3.format("+.1f")(s)} pts`
+  : measure === "abs_diff" ? d3.format("+.2f")(s)
   : d3.format(".1%")(s)
 
 rowLabel = d => [d.group, d.period].filter(Boolean).join(" · ")
@@ -516,17 +519,19 @@ scTrendPanels = {
   const tol = scTol[scTrendKey];
   const runs = scRunsWithData;
   const panels = d3.sort(d3.groups(rows, rowLabel), ([, rs]) => d3.min(rs, d => d.group_order), ([k]) => k);
-  const pct = tol.measure !== "share_pts";
-  const tickFormat = tol.measure === "share_pts" ? (v => `${d3.format("+.0f")(v)}`) : tol.measure.startsWith("value") ? d3.format(".0%") : d3.format("+.0%");
   return htl.html`<div class="sc-panels">${panels.map(([name, rs]) => {
     const group = rs[0].group;
     const lim = {good: tol.good, watch: tol.watch, ...((tol.by_group ?? {})[group] ?? {})};
-    const extent = tol.measure === "value_min"
+    const measure = lim.measure ?? tol.measure;  // a by_group entry may set its own measure
+    const tickFormat = measure === "share_pts" ? (v => `${d3.format("+.0f")(v)}`)
+      : measure === "abs_diff" ? d3.format("+.2f")
+      : measure.startsWith("value") ? d3.format(".0%") : d3.format("+.0%");
+    const extent = measure === "value_min"
       ? d3.extent([...rs.map(d => d.score), lim.watch * 0.9, 1])
-      : d3.extent([...rs.map(d => d.score), lim.watch * 1.2, tol.measure === "value" ? 0 : -lim.watch * 1.2]);
-    const bands = tol.measure === "value_min"
+      : d3.extent([...rs.map(d => d.score), lim.watch * 1.2, measure === "value" ? 0 : -lim.watch * 1.2]);
+    const bands = measure === "value_min"
       ? [{y1: lim.good, y2: 1, f: "#0aac23"}, {y1: lim.watch, y2: lim.good, f: "#fbb315"}]
-      : tol.measure === "value"
+      : measure === "value"
       ? [{y1: 0, y2: lim.good, f: "#0aac23"}, {y1: lim.good, y2: lim.watch, f: "#fbb315"}]
       : [{y1: -lim.good, y2: lim.good, f: "#0aac23"}, {y1: lim.good, y2: lim.watch, f: "#fbb315"}, {y1: -lim.watch, y2: -lim.good, f: "#fbb315"}];
     const sel = rs.filter(d => d.calib_run === globalCalibRun);
@@ -543,7 +548,7 @@ scTrendPanels = {
     return htl.html`<div class="sc-panel${allSmall ? " sc-panel-smalln" : ""}"><div class="sc-panel-title">${name} ${badge}</div>${Plot.plot({
       width: 320, height: 170, marginLeft: 44, marginBottom: 34,
       x: {domain: runs, tickRotate: -90, label: null, tickFormat: (r, i) => runs.length > 20 && i % 3 ? "" : r},
-      y: {domain: extent, nice: true, tickFormat, label: tol.measure === "share_pts" ? "pts" : null, grid: true},
+      y: {domain: extent, nice: true, tickFormat, label: measure === "share_pts" ? "pts" : measure === "abs_diff" ? rs[0].unit : null, grid: true},
       marks: [
         allSmall ? null : Plot.rectY(bands, {x1: () => runs[0], x2: () => runs.at(-1), y1: "y1", y2: "y2", fill: "f", fillOpacity: 0.14}),
         Plot.ruleY([0], {stroke: "#c2c2c2"}),

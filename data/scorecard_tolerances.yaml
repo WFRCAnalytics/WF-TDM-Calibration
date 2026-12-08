@@ -15,11 +15,12 @@
 # Per check:
 #   measure   pct_diff  |model - target| / target            (0.05 = 5%)
 #             share_pts |model share - target share| in percentage points
+#             abs_diff  |model - target| in the check's own units (e.g. trips/HH)
 #             value     the check's own value, lower is better (e.g. %RMSE)
 #             value_min the check's own value, higher is better (e.g. coincidence ratio)
 #   good / watch   "good" within `good`, "watch" within `watch`, else "off".
 #                  Good = the preferred target, Watch = the acceptable limit.
-#   by_group  overrides good / watch (and source) for specific groups
+#   by_group  overrides good / watch (and source, and measure) for specific groups
 #   level     1 = Validation Report body, 2 = appendix / interactive view
 #             (Practice Guide 3.2, "Levels by topic")
 #   label     Practice Guide 3.1 comparison label: "calibration check" when the
@@ -92,6 +93,8 @@ trip_rates:                      # trips per household by purpose vs HTS 2023
   source: WFRC judgment (survey sample per purpose doesn't support tighter)
   by_group:
     All: {good: 0.05, watch: 0.10}
+    # IX is ~0.15 trips/HH, so a few hundredths swing the percentage widely: judged in trips/HH instead
+    IX: {measure: abs_diff, good: 0.05, watch: 0.10, source: "WFRC judgment, 2026-12-08: IX within 0.05 trips/HH (too few trips for a percentage)"}
 
 trip_rates_county:               # each county's trips per household, all purposes, vs HTS 2023
   step: "Trip Generation"

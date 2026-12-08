@@ -1,9 +1,11 @@
 <!--
 Scorecard checks for this page, at the top of every step page: each step page
 includes this file right after _calib_run_selector.qmd (it uses
-globalCalibRun). Lists the selected run's Watch and Off checks whose `page`
-(report/preprocess/scorecard.py) is this page, with counts of the rest and a
-link to the scorecard. Reads data/perrun/scorecard/checks/<run>.json, which
+globalCalibRun). For the selected run's checks whose `page`
+(report/preprocess/scorecard.py) is this page: tiles like the scorecard's
+Summary (a count per status, by level, and the change since the previous
+run), then a table of the Watch and Off checks with the rest collapsed under
+it, and a link to the scorecard. Reads data/perrun/scorecard/checks/<run>.json, which
 report/scorecard.qmd writes on render, so the numbers are the scorecard's own.
 -->
 
@@ -42,10 +44,12 @@ stepChecksBox = {
   const fmtScore = (m, s) => s == null ? "–"
     : m === "pct_diff" ? d3.format("+.1%")(s)
     : m === "share_pts" ? `${d3.format("+.1f")(s)} pts`
+    : m === "abs_diff" ? d3.format("+.2f")(s)
     : d3.format(".1%")(s);
   const fmtLimit = (m, v) => v == null ? "–"
     : m === "pct_diff" ? `±${d3.format(".0f")(v * 100)}%`
     : m === "share_pts" ? `±${v} pts`
+    : m === "abs_diff" ? `±${v}`
     : m === "value" ? `≤ ${d3.format(".0f")(v * 100)}%`
     : `≥ ${d3.format(".0f")(v * 100)}%`;
   const trend = d => !d.prev_run || d.trend === "new" ? "" :
@@ -53,20 +57,31 @@ stepChecksBox = {
 
   const flagged = d3.sort(rows.filter(d => d.status === "off" || d.status === "watch"),
     d => d.status === "off" ? 0 : 1, d => d.indicator, d => d.group_order, d => d.period);
-  const counts = ["off", "watch", "good", "small n", "not rated", "n/a"]
-    .map(s => [s, rows.filter(d => d.status === s).length]).filter(([, n]) => n > 0);
+
+  // Tiles, as on the scorecard's Summary but for this page's checks (all levels):
+  // one per status present, split by level, then the change since the previous run.
+  const byLevel = rs => [1, 2].map(l => [l, rs.filter(d => d.level === l).length]).filter(([, n]) => n > 0);
+  const statusTiles = ["good", "watch", "off", "small n", "not rated", "n/a"]
+    .map(s => [s, rows.filter(d => d.status === s)]).filter(([, rs]) => rs.length > 0)
+    .map(([s, rs]) => htl.html`<div class="stepchk-tile stepchk-tile-${s.replace(/[^a-z]/g, "")}">
+      <div class="stepchk-tile-label">${dot(s)}${info[s].label}</div>
+      <div class="stepchk-tile-n">${rs.length}</div>
+      <div class="stepchk-muted">${byLevel(rs).map(([l, n]) => `${n} Level ${l}`).join(" · ")}</div></div>`);
+  const prevRun = rows.find(d => d.prev_run && d.trend !== "new")?.prev_run;
+  const trendN = t => rows.filter(d => d.trend === t).length;
+  const trendTile = prevRun ? htl.html`<div class="stepchk-tile">
+      <div class="stepchk-tile-label">Since ${prevRun}</div>
+      <div class="stepchk-tile-trend"><span class="stepchk-trend stepchk-better">↑ ${trendN("better")}</span> better</div>
+      <div class="stepchk-tile-trend"><span class="stepchk-trend stepchk-worse">↓ ${trendN("worse")}</span> worse</div>
+      <div class="stepchk-tile-trend"><span class="stepchk-trend">= ${trendN("same")}</span> about the same${trendN("new") ? `, ${trendN("new")} new` : ""}</div></div>` : "";
+  const tiles = htl.html`<div class="stepchk-tiles">${statusTiles}${trendTile}</div>`;
 
   const head = htl.html`<div class="stepchk-head">
     <strong>Scorecard checks on this page · ${globalCalibRun}</strong>
-    <span class="stepchk-counts">${counts.map(([s, n]) => htl.html`<span class="stepchk-count">${dot(s)}${n} ${info[s].label}</span>`)}</span>
     <a href="scorecard.html">Full scorecard →</a></div>`;
-  if (flagged.length === 0) {
-    return htl.html`<div class="stepchk stepchk-ok">${head}<div class="stepchk-muted">No Watch or Off checks for ${globalCalibRun}.</div></div>`;
-  }
-  return htl.html`<div class="stepchk">${head}
-    <table class="stepchk-table">
+  const table = rs => htl.html`<table class="stepchk-table">
       <thead><tr><th>Status</th><th>Check</th><th class="num">Model</th><th class="num">Target</th><th class="num">Difference</th><th>Good / Watch</th><th>vs previous</th></tr></thead>
-      <tbody>${flagged.map(d => htl.html`<tr>
+      <tbody>${rs.map(d => htl.html`<tr>
         <td class="stepchk-status">${dot(d.status)}${info[d.status].label}</td>
         <td>${d.indicator}${[d.group, d.period].filter(Boolean).length ? htl.html` <span class="stepchk-muted">· ${[d.group, d.period].filter(Boolean).join(" · ")}</span>` : ""}${d.note ? htl.html`<div class="stepchk-note">${d.note}</div>` : ""}</td>
         <td class="num">${fmtValue(d.unit, d.model)}</td>
@@ -74,7 +89,20 @@ stepChecksBox = {
         <td class="num">${fmtScore(d.measure, d.score)}</td>
         <td class="stepchk-muted">${fmtLimit(d.measure, d.good_lim)} / ${fmtLimit(d.measure, d.watch_lim)}</td>
         <td>${trend(d)}</td></tr>`)}</tbody>
-    </table></div>`;
+    </table>`;
+
+  // Watch and Off are listed; the rest (Good, n too small, Not rated, ...) sit collapsed under them
+  const rest = d3.sort(rows.filter(d => d.status !== "off" && d.status !== "watch"),
+    d => ["good", "small n", "not rated", "n/a"].indexOf(d.status), d => d.indicator, d => d.group_order, d => d.period);
+  const restBox = rest.length === 0 ? "" : htl.html`<details class="stepchk-rest">
+    <summary>Show the other ${rest.length} check${rest.length === 1 ? "" : "s"} (${["good", "small n", "not rated", "n/a"]
+      .map(s => [s, rest.filter(d => d.status === s).length]).filter(([, n]) => n > 0)
+      .map(([s, n]) => `${n} ${info[s].label}`).join(", ")})</summary>
+    ${table(rest)}</details>`;
+  if (flagged.length === 0) {
+    return htl.html`<div class="stepchk stepchk-ok">${head}${tiles}<div class="stepchk-muted">No Watch or Off checks for ${globalCalibRun}.</div>${restBox}</div>`;
+  }
+  return htl.html`<div class="stepchk">${head}${tiles}${table(flagged)}${restBox}</div>`;
 }
 ```
 
@@ -85,8 +113,15 @@ stepChecksBox = {
 .stepchk-none { border-left-color: #c2c2c2; color: #6b6662; }
 .stepchk-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; margin-bottom: 0.4rem; }
 .stepchk-head a { margin-left: auto; font-size: 0.85rem; }
-.stepchk-counts { display: inline-flex; flex-wrap: wrap; gap: 0.8rem; }
-.stepchk-count { white-space: nowrap; }
+.stepchk-rest { margin-top: 0.5rem; }
+.stepchk-rest > summary { cursor: pointer; color: #6b6662; font-size: 0.85rem; }
+.stepchk-rest[open] > summary { margin-bottom: 0.3rem; }
+.stepchk-tiles { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.3rem 0 0.7rem; }
+.stepchk-tile { border: 1px solid rgba(11,11,11,0.10); border-radius: 6px; padding: 0.4rem 0.9rem; min-width: 6.5rem; }
+.stepchk-tile-label { white-space: nowrap; font-size: 0.85rem; }
+.stepchk-tile-n { font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stepchk-tile-trend { white-space: nowrap; font-size: 0.85rem; line-height: 1.45; }
+.stepchk-tile-trend .stepchk-trend { display: inline-block; min-width: 2.2em; font-variant-numeric: tabular-nums; }
 .stepchk-dot { display: inline-block; width: 1.25em; height: 1.25em; line-height: 1.25em; border-radius: 50%;
                text-align: center; font-size: 0.75em; margin-right: 0.35em; vertical-align: 0.1em; }
 .stepchk-table { border-collapse: collapse; width: 100%; }
