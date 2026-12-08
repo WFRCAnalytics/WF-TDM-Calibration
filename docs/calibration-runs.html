@@ -435,7 +435,7 @@ ul.task-list li input[type="checkbox"] {
       <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./report/investigations/final-assignment.html" class="sidebar-item-text sidebar-link">
+  <a href="./report/investigations/I01-final-assignment.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Investigation: Final Assignment Convergence</span></a>
   </div>
 </li>
@@ -539,7 +539,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content .early-tags table td:nth-child(-n+3) { white-space: nowrap; }
   #quarto-document-content .early-tags table td:nth-child(5) { font-size: 0.82rem; }
 </style>
-<div id="b8f03bb3" class="cell" data-execution_count="1">
+<div id="a5eaac66" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -558,7 +558,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>calib/C96 ⟳</td>
 <td>1</td>
-<td></td>
+<td>0</td>
 <td>C95 with a 5% increase in the transit share calibration factor (calibFac_mc_transit_share 1.23 -&gt; 1.29) and mode choice calibration on (CALIB_MC: 1), starting from C95’s calibrated constants (calib/C96). A copy of C95…</td>
 </tr>
 <tr class="even">
@@ -1397,6 +1397,7 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 <li><code>start_at_label</code>: <code>STEP0</code> → <code>STEP4_11</code></li>
 <li><code>start_from_copy</code>: <code>None</code> → <code>C95</code></li>
 </ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C95:</strong> no changes.</p>
 </section>
 <section id="c95" class="level2">
 <h2 class="anchored" data-anchor-id="c95">C95</h2>
@@ -1646,8 +1647,9 @@ yaml: CapFactor CFAC_C83-&gt;CFAC_C84; SpdFactor SFAC_C83-&gt;SFAC_C84
 
 C96-C99 (freed 2026-12-07)
 The final-assignment test runs first numbered C96-C99 moved to investigations I01-I04
-(investigation-configs/final-assignment/, results in investigations/final-assignment/;
-scenario set C99-needs -&gt; I04-needs). Commits before 2026-12-07 use the old IDs. C96-C99
+(investigation-configs/I01-final-assignment/, results in investigations/I01-final-assignment/;
+scenario set C99-needs -&gt; I04-needs); on 2026-12-08 they became I01.01-I01.04 (scenario set
+I01.04-needs) when investigation IDs became &lt;topic series&gt;.&lt;run&gt;. Commits before 2026-12-07 use the old IDs. C96-C99
 are free for calibration runs after C95.</code></pre>
 </section>
 <section id="c83" class="level2">
