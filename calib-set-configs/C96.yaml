@@ -13,46 +13,23 @@
 #========================================================================================
 calib_run_id: C96
 author: ""
-short_description: "C94 + gen-cost step size, trucks share auto time"
+short_description: "C95 constants + transit share x1.05"
 description: >
-  Assignment convergence test, base year 2023. A copy of C94's finished run, rerun from the
-  final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md).
-  The step-size test with the cost fixed: every period (AM, MD, PM, EV) uses the
-  volume-weighted generalized cost the paths are built on as the equilibrium step-size cost,
-  weighting only non-negative class volumes so it stays a true average of the class costs.
-  Earlier attempts counted slightly negative class volumes left by the equilibrium combination:
-  on six nearly unused EV ramps the weighted sum divided by a total of ~0.003 gave step-size
-  costs of ~680,000 minutes, and the iteration-4 restart loaded them (EV gap 447). HOT tolls
-  and ramp penalties held at the network's values; no outer loop; stock toll calculation; at
-  most 20 iterations per period. EV's gap target is 0.0001, as for the other periods (stock:
-  0.00001, never reached). Medium and heavy trucks see the same congested time as autos
-  (AsgnFreezeTrk_FinAsgn: their speed penalty and the county truck factor's share of time held at
-  the feedback-loop values), so every term in the paths' cost is either the shared congested time
-  or fixed: Cube's documented multiclass setup (volume-weighted COST, no volume-dependent LW
-  terms). Tests whether the gap measured on that cost still shows the stock run's sudden
-  last-iteration drops (AM in C94 and C97).
-  Replaces the earlier C96 attempts (one with a step-size cost bug, one without the truck change);
-  their records stay in run_info/.
-  Everything before the final assignment is C94's. C94's own description:
+  Calibration iteration C96, base year 2023. C95 with a 5% increase in the transit share
+  calibration factor (calibFac_mc_transit_share 1.23 -> 1.29) and mode choice calibration on
+  (CALIB_MC: 1), starting from C95's calibrated constants (calib/C96). A copy of C95's run,
+  rerun from STEP4_11. Everything else as C95.
 
-  Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the
-  WFv1000_MasterNet_20260430_sfac_cfac master network (C93's frontage network and its
-  FT_FRNTG23 functional types are not carried forward; FT is the Control Center default
-  FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was
-  SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway
-  split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come
-  from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly,
-  4.217 -> 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -> 1.90.
-
-tdm_ref: "calib/C89"
+tdm_ref: "calib/C96"
 baseline_control_center: "_ControlCenter - Base_2023.block"
 
-# C96: C94's driver plus the custom final assignment (custom-tdm-scripts/assignhwy/), started
-# at the final assignment on a copy of C94's finished folder.
-driver_script: "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_ConsistentAsgn.s"
-start_from_copy: C94
-lock_down_copy: true  # the folder already holds the C94 copy (first attempt); skip re-copying 34 GB
-start_at_label: "STEP5_02"  # final assignment only, on the C94 copy (deliberately partial)
+# C91: copy of C90's driver with TAZ-based metrics (STEP5_09) commented out to save run time.
+driver_script: "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics.s"
+# C96: a copy of C95's finished run, rerun from mode choice (STEP4_11), where the transit
+# share factor applies. Steps before it are C95's, including the HBW logsums and destination
+# choice (STEP4_06-07), which C95 computed with its starting constants.
+start_from_copy: C95
+start_at_label: "STEP4_11"
 
 control_center_overrides:
   UserName: "Bill Hereth"
@@ -69,15 +46,12 @@ control_center_overrides:
   # C94: university cordon screenlines (4.xx), built by custom-tdm-scripts/univ-cordons/.
   # Relative to tdm/1_Inputs/6_Segment/Screenlines/ (ip_UpdateNetwork_WalkBuffers.py).
   Screenline_shp: "../../../../custom-tdm-inputs/Screenlines/CVM_Screenlines_V10b_Univ.shp"
-  # Starting at 8 from the outset (not 16, the baseline default) -- C75 and
-  # C76 both crashed at 16 (F(105) across all DistributeIntrastep skim
-  # workers, working theory: a resource leak accumulating across repeated
-  # DistributeIntrastep calls within one continuous Voyager process), and
-  # C76's retry at 8 completed cleanly end to end
-  # (runs/C76/run_info/20261121-031128-df25.json). C77 and C78 also both
-  # completed cleanly at 8. Revert to the baseline (remove this override)
-  # once a real fix exists upstream.
-  CoresAvailable: 16  # C90 completed cleanly at 16 (runs/C90/run_info/20261202-172824-20c7.json); its 12-core attempts crashed with F(105) and a later 8-core attempt ran out of temp disk space
+  # 16 cores (the baseline default). C75/C76 crashed at 16 with F(105) across the
+  # DistributeIntrastep skim workers, and C76-C78 ran at 8 instead; C90 then completed
+  # cleanly at 16 (runs/C90/run_info/20261202-172824-20c7.json) after its 12-core attempts
+  # crashed with F(105) and an 8-core attempt ran out of temp disk space. Drop back to 8
+  # if F(105) returns.
+  CoresAvailable: 16
 
 # calibFac_LT_*/calibFac_MD_*/calibFac_HV_* and the truck-cost/ramp-penalty
 # factors below are GeneralParameters.block keys (tdm/1_Inputs/0_GlobalData/),
@@ -85,18 +59,9 @@ control_center_overrides:
 # GeneralParameters.block is shared across every calibration run's working
 # folder rather than templated per run (see src/tdmcalib/general_parameters.py).
 
-general_parameter_overrides: # C94 settings, plus the final assignment switches (C96)
-  # custom parameters (custom-tdm-scripts/CustomGeneralParameters.block)
-  AsgnFreezeCtrl_FinAsgn: 1   # C96: HOT tolls / ramp penalties held at the network's values (default 0)
-  AsgnOuterIters_FinAsgn: 1   # C96: single assignment, no outer loop (default)
-  AsgnMaxIters_FinAsgn: 20    # test cap: at most 20 equilibrium iterations per assignment (stock 100)
-  AsgnGenCost_FinAsgn_AM: 1   # C96: step-size cost = generalized path cost (default 0 = TIME), every period
-  AsgnGenCost_FinAsgn_MD: 1
-  AsgnGenCost_FinAsgn_PM: 1
-  AsgnGenCost_FinAsgn_EV: 1
-  AsgnFreezeTrk_FinAsgn: 1    # C96: trucks share the autos' congested time (default 0)
-
-  CALIB_MC: 0 # calibrating mode choice
+general_parameter_overrides: # C95 settings, plus transit share factor x1.05 (C96)
+  calibFac_mc_transit_share: 1.29 # increase by 5% to meet transit share target
+  CALIB_MC: 1 # C96: calibrating mode choice
 
   # C89/C90: Weber County trip production factors (HH Travel Survey comparison;
   # targeted, not overfit). Custom parameters -- read only by

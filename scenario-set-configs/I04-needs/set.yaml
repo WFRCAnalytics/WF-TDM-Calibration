@@ -1,0 +1,21 @@
+scenario_set_id: I04-needs
+description: >-
+  The TDM's Needs forecast years (2036, 2046, 2055) on I04's setup: the C94
+  calibration with every final-assignment fix (consistent generalized-cost
+  step, frozen prices with an outer loop of up to 10 rounds, HOT toll fix,
+  truck fix, stepped gap targets). Replaces C94-needs, which ran the stock
+  final assignment and so carries the HOT toll bug (every toll at the
+  maximum). Uses the TDM's own Needs Control Centers.
+author: Bill Hereth
+base_run: I04
+
+# Every scenario inherits I04's tdm_ref (calib/C89), driver script, General
+# Parameter overrides (calibration factors and the final-assignment switches)
+# and Control Center overrides (custom master network, screenlines, cores).
+# start_from_copy / start_at_label are not inherited: each scenario runs in full.
+control_center_overrides:
+  # I04 points these at the base-year calibrated fields (SFAC_C94 /
+  # CFAC_C94); the Needs Control Centers use the network's future-year
+  # fields. Restore the Needs values here.
+  SpdFactor: "SFAC_FUT"
+  CapFactor: "CFAC_FUT"
