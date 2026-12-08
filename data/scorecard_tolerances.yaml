@@ -128,11 +128,11 @@ tlf_coincidence:                 # trip-length frequency coincidence ratio vs HT
   compared_with: "Distribution trip-length target"
   meaning: "How closely the whole spread of trip lengths overlaps the target (1.0 = identical), not just the average. A run can match the average and still miss the shape."
   measure: value_min
-  good: 0.70
-  watch: 0.60
+  good: 0.85
+  watch: 0.70
   level: 1
   label: calibration check
-  source: "FHWA 2010 6.2.4 (at least 70%); watch: WFRC judgment"
+  source: "WFRC judgment (2026-12-08): good at 85% or more, since every purpose clears FHWA's 70% easily (82-94%); FHWA 2010 6.2.4's minimum of 70% is now the watch limit (below it, off)"
 
 intrazonal_share:                # percent of trips intrazonal vs HTS 2023
   step: "Trip Distribution"
