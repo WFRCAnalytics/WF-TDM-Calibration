@@ -87,7 +87,7 @@ stepChecksBox = {
         <td class="num">${fmtValue(d.unit, d.model)}</td>
         <td class="num">${(d.measure ?? "").startsWith("value") ? "–" : fmtValue(d.unit, d.target)}</td>
         <td class="num">${fmtScore(d.measure, d.score)}</td>
-        <td class="stepchk-muted">${fmtLimit(d.measure, d.good_lim)} / ${fmtLimit(d.measure, d.watch_lim)}</td>
+        <td class="stepchk-muted"><a class="stepchk-limits" href="scorecard.html#sc-pop-limits" title=${d.source ?? ""}>${fmtLimit(d.measure, d.good_lim)} / ${fmtLimit(d.measure, d.watch_lim)}</a></td>
         <td>${trend(d)}</td></tr>`)}</tbody>
     </table>`;
 
@@ -113,6 +113,7 @@ stepChecksBox = {
 .stepchk-none { border-left-color: #c2c2c2; color: #6b6662; }
 .stepchk-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; margin-bottom: 0.4rem; }
 .stepchk-head a { margin-left: auto; font-size: 0.85rem; }
+a.stepchk-limits { color: inherit; text-decoration: underline dotted; }
 .stepchk-rest { margin-top: 0.5rem; }
 .stepchk-rest > summary { cursor: pointer; color: #6b6662; font-size: 0.85rem; }
 .stepchk-rest[open] > summary { margin-bottom: 0.3rem; }

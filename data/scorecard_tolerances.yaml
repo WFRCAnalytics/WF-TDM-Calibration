@@ -94,7 +94,7 @@ trip_rates:                      # trips per household by purpose vs HTS 2023
   by_group:
     All: {good: 0.05, watch: 0.10}
     # IX is ~0.15 trips/HH, so a few hundredths swing the percentage widely: judged in trips/HH instead
-    IX: {measure: abs_diff, good: 0.05, watch: 0.10, source: "WFRC judgment, 2026-12-08: IX within 0.05 trips/HH (too few trips for a percentage)"}
+    IX: {measure: abs_diff, good: 0.05, watch: 0.10, source: "WFRC judgment (2026-12-08): IX is about 0.15 trips/HH, so a few hundredths swing the percentage widely; judged in trips/HH instead, good within 0.05, watch 0.10"}
 
 trip_rates_county:               # each county's trips per household, all purposes, vs HTS 2023
   step: "Trip Generation"
@@ -160,14 +160,14 @@ mode_share_purpose:              # region mode share by purpose (daily) vs HTS 2
   watch: 4.5
   level: 1
   label: calibration check
-  source: "WFRC judgment (FHWA 2010 sets no mode choice criteria), 2026-12-08: good about 2-2.5 HTS 2023 standard errors (household bootstrap, 6,023 households)"
+  source: "HTS 2023 sampling error (2026-12-08): good about 2-2.5 standard errors of the survey share, watch about 4; drive alone and shared ride SE 0.7-1.2 pts (household bootstrap, 6,023 households; data/hts_mode_share_se.csv). FHWA 2010 sets no mode choice criteria."
   by_group:
-    Transit: {good: 0.5, watch: 1}             # OBS 2024
-    Non-Motorized: {good: 0.75, watch: 1.5}    # HTS SE 0.34-0.40 pts
+    Transit: {good: 0.5, watch: 1, source: "WFRC judgment; transit target from the On-Board Survey 2024 (unchanged 2026-12-08)"}
+    Non-Motorized: {good: 0.75, watch: 1.5, source: "HTS 2023 sampling error (2026-12-08): non-motorized SE 0.34-0.40 pts, so good 0.75 (~2 SE), watch 1.5 (~4 SE); was 0.5 / 1, tighter than the survey can measure (data/hts_mode_share_se.csv)"}
   not_rated:                     # HBC transit (OBS 2024) stays rated
-    "HBC / Drive Alone": "HTS 2023 college sample too small to rate (~340 trips, SE ~5 pts)"
-    "HBC / Shared Ride": "HTS 2023 college sample too small to rate (~240 trips, SE ~3 pts)"
-    "HBC / Non-Motorized": "HTS 2023 college sample too small to rate (~250 trips, SE ~6 pts)"
+    "HBC / Drive Alone": "HTS 2023 college sample too small to rate: 339 trips, SE 5.1 pts (data/hts_mode_share_se.csv)"
+    "HBC / Shared Ride": "HTS 2023 college sample too small to rate: 240 trips, SE 3.2 pts (data/hts_mode_share_se.csv)"
+    "HBC / Non-Motorized": "HTS 2023 college sample too small to rate: 253 trips, SE 5.7 pts (data/hts_mode_share_se.csv)"
 
 mode_share:                      # region mode share by period
   step: "Mode Choice"
@@ -179,10 +179,10 @@ mode_share:                      # region mode share by period
   watch: 4.5
   level: 2
   label: calibration check
-  source: "WFRC judgment, 2026-12-08: good about 2-2.5 HTS 2023 standard errors (household bootstrap)"
+  source: "HTS 2023 sampling error (2026-12-08): good about 2-2.5 standard errors of the survey share, watch about 4; drive alone and shared ride SE 0.7-1.2 pts (household bootstrap, 6,023 households; data/hts_mode_share_se.csv)"
   by_group:
-    Transit: {good: 0.5, watch: 1}
-    Non-Motorized: {good: 0.75, watch: 1.5}
+    Transit: {good: 0.5, watch: 1, source: "WFRC judgment; transit target from the On-Board Survey 2024 (unchanged 2026-12-08)"}
+    Non-Motorized: {good: 0.75, watch: 1.5, source: "HTS 2023 sampling error (2026-12-08): non-motorized SE 0.34-0.40 pts, so good 0.75 (~2 SE), watch 1.5 (~4 SE); was 0.5 / 1, tighter than the survey can measure (data/hts_mode_share_se.csv)"}
 
 transit_trips_boardings:         # linked trips and boardings by mode vs OBS 2024
   step: "Mode Choice and Transit Assignment"

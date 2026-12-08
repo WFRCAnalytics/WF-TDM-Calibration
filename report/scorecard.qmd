@@ -48,7 +48,7 @@ vs.write_per_run_json(
     repo_root, "scorecard", "checks",
     sc_df[["calib_run", "stage", "indicator_key", "indicator", "group", "group_order", "period",
            "unit", "model", "target", "measure", "score", "status", "level", "note", "page",
-           "prev_run", "prev_status", "trend"]].assign(
+           "prev_run", "prev_status", "trend", "source"]].assign(
         good_lim=[l["good"] for l in _lims], watch_lim=[l["watch"] for l in _lims]),
 )
 sc_conformity = sc.load_conformity(repo_root.resolve())
@@ -68,7 +68,7 @@ The scorecard rates the run picked in the header in three parts:
 - **Validation checks:** model results against observed counts, surveys, ridership, and speeds. Each is either a **calibration check** (the data was used to adjust the model, so agreement shows fit) or **independent validation** (it wasn't). (Practice Guide 3.1)
 - **Conformity checks:** the travel model methods required for air quality conformity. (40 CFR 93.122(b))
 
-Status: <span class="sc-status"><span class="sc-dot" style="background:#0aac23;color:#ffffff">✓</span>**Good**</span>, <span class="sc-status"><span class="sc-dot" style="background:#fbb315;color:#0b0b0b">▲</span>**Watch**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#dc3c3d;color:#ffffff">✕</span>**Off**</span>, plus <span class="sc-status"><span class="sc-dot" style="background:#ffffff;color:#6b6662;border:1px solid #a9a7a5">–</span>**Not available**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">→</span>**Outside the TDM**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">·</span>**n too small**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">○</span>**Not rated**</span>. [Status definitions](#sc-pop-status){.sc-pop-open} · Differences are (model − target) ÷ target, or percentage points for shares. Tolerances: `data/scorecard_tolerances.yaml`; conformity: `data/scorecard_conformity.yaml`.
+Status: <span class="sc-status"><span class="sc-dot" style="background:#0aac23;color:#ffffff">✓</span>**Good**</span>, <span class="sc-status"><span class="sc-dot" style="background:#fbb315;color:#0b0b0b">▲</span>**Watch**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#dc3c3d;color:#ffffff">✕</span>**Off**</span>, plus <span class="sc-status"><span class="sc-dot" style="background:#ffffff;color:#6b6662;border:1px solid #a9a7a5">–</span>**Not available**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">→</span>**Outside the TDM**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">·</span>**n too small**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">○</span>**Not rated**</span>. [Status definitions](#sc-pop-status){.sc-pop-open} · [Where the limits come from](#sc-pop-limits){.sc-pop-open} · Differences are (model − target) ÷ target, percentage points for shares, or the difference in the check's own units (IX trip rate). Tolerances: `data/scorecard_tolerances.yaml`; conformity: `data/scorecard_conformity.yaml`.
 
 ```{ojs}
 //| echo: false
@@ -189,7 +189,8 @@ stageTable = stage => {
     <thead><tr><th>Check</th><th class="num">Model</th><th class="num">Target</th><th class="num">Difference</th><th>Status</th><th>Since previous run</th></tr></thead>
     <tbody>${indicators.flatMap(([key, rs]) => [
       htl.html`<tr class="sc-ind"><td colspan="6">${levelTag(rs[0].level)} ${kindTag(rs[0].label)} ${rs[0].indicator} <a href="${rs[0].page}">details →</a>
-        <div class="sc-tol">${tolText(key, null)}${(scTol[key]?.by_group) ? " (some groups differ; hover a status)" : ""} · ${scTol[key]?.source ?? ""}</div></td></tr>`,
+        <div class="sc-tol">${tolText(key, null)} · ${scTol[key]?.source ?? ""} <a href="#sc-pop-limits" class="sc-pop-open">where limits come from</a></div>
+        ${Object.entries(scTol[key]?.by_group ?? {}).map(([g, l]) => htl.html`<div class="sc-tol sc-tol-group">${g}: ${tolText(key, g)}${l.source ? ` · ${l.source}` : ""}</div>`)}</td></tr>`,
       ...d3.sort(rs, d => d.group_order, d => d.period).map(d => htl.html`<tr>
         <td>${rowLabel(d)}${d.n != null ? htl.html` <span class="sc-muted">(n = ${d3.format(",")(d.n)})</span>` : ""}${d.note ? htl.html`<div class="sc-note">${d.note}</div>` : ""}</td>
         <td class="num">${fmtValue(d.unit, d.model)}</td>
@@ -274,6 +275,32 @@ stageHistory = stage => {
 Practice Guide 3.2. **Level 1**: the region, counties, and major corridors, the scales the model claims, with targets set in advance (Validation Report body). **Level 2**: the same results broken down by period, area type, vehicle class, or smaller groups, showing where fit is weaker (appendix). Summary and Validation Checks show Level 1; Validation Check Detail shows both.
 :::
 
+::: {#sc-pop-limits .sc-pop}
+[Where the limits come from]{.sc-pop-title}
+
+Each check's good / watch limits and their source are listed under the check, with any group that has its own limits on the lines below it. All are kept in `data/scorecard_tolerances.yaml`, whose git history records every change. Sources:
+
+- **FHWA 2010, FHWA 1997, FDOT:** published values (FHWA 2010 reports its values as examples, not standards, and sets none for trip generation, auto ownership, or mode choice).
+- **WFRC judgment:** no published value, set by WFRC, with the reason given.
+- **HTS 2023 sampling error** (mode shares, set 2026-12-08): a model share can't be judged more finely than the survey share it's compared with. Each survey share's standard error (SE) was estimated by resampling the survey's households (household bootstrap: 6,023 households, 200 replicates, trips kept with their household), by `report/preprocess/hts_mode_share_se.py`. Good is about 2–2.5 SE and watch about 4 SE. Drive alone and shared ride: SE 0.7–1.2 points, so good ±2.5, watch ±4.5. Non-motorized: SE 0.34–0.40 points, so good ±0.75, watch ±1.5. Transit shares come from the On-Board Survey 2024 and keep their earlier limits (±0.5 / ±1). The HBC rows from the household survey aren't rated: about 250–340 trips, SE 3–6 points.
+- **Absolute difference instead of percent** (IX trip rate, set 2026-12-08): IX is about 0.15 trips per household, so a few hundredths of a trip swing the percentage widely. It's judged in trips per household: good within 0.05, watch 0.10.
+
+```{python}
+#| echo: false
+#| output: asis
+# data/hts_mode_share_se.csv, written by report/preprocess/hts_mode_share_se.py
+import pandas as pd
+_se = pd.read_csv(repo_root / "data" / "hts_mode_share_se.csv")
+_rows = "".join(
+    f"<tr><td>{r.group} ({'purpose' if r.by == 'purpose' else 'period'})</td><td>{r.mode}</td>"
+    f"<td>{r.share_pct:.1f}%</td><td>{r.se_pts:.2f}</td><td>{r.n_trips:,}</td></tr>"
+    for r in _se.itertuples())
+print(f'<table class="sc-se-table"><caption>HTS 2023 mode shares (of non-transit trips) and their '
+      f'standard errors, in percentage points</caption><thead><tr><th>Group</th><th>Mode</th>'
+      f'<th>Survey share</th><th>SE (pts)</th><th>Trips</th></tr></thead><tbody>{_rows}</tbody></table>')
+```
+:::
+
 ```{=html}
 <script>
 // Popups: each .sc-pop div becomes a modal <dialog>, opened by links to its id.
@@ -289,10 +316,16 @@ document.addEventListener("DOMContentLoaded", () => {
     dlg.append(close, div);
     dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });  // backdrop
   });
-  document.querySelectorAll("a.sc-pop-open").forEach(a => a.addEventListener("click", e => {
-    const dlg = document.getElementById(a.getAttribute("href").slice(1));
-    if (dlg && dlg.showModal) { e.preventDefault(); dlg.showModal(); }
-  }));
+  // a link from another page (e.g. a step page's limits) to scorecard.html#<popup id> opens it
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target && target.showModal) target.showModal();
+});
+// one handler for every popup link, including those OJS cells draw after load
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a.sc-pop-open");
+  if (!a) return;
+  const dlg = document.getElementById(a.getAttribute("href").slice(1));
+  if (dlg && dlg.showModal) { e.preventDefault(); dlg.showModal(); }
 });
 </script>
 ```
@@ -670,6 +703,10 @@ a.sc-pop-open { white-space: nowrap; }
 .sc-note { font-size: 0.8rem; color: #6b6662; font-style: italic; max-width: 22rem; }
 .sc-note-inline { font-size: 0.85rem; color: #6b6662; font-style: italic; }
 .sc-tol { font-weight: 400; font-size: 0.8rem; color: #6b6662; }
+.sc-tol-group { padding-left: 1rem; }
+.sc-se-table { font-size: 0.85rem; margin: 0.4rem 0 0.8rem; }
+.sc-se-table th, .sc-se-table td { padding: 2px 10px; text-align: right; }
+.sc-se-table th:nth-child(-n+2), .sc-se-table td:nth-child(-n+2) { text-align: left; }
 .sc-level { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 0 0.4em; border-radius: 3px;
             border: 1px solid #c2c2c2; margin-right: 0.35em; vertical-align: 0.1em; }
 .sc-level-1 { background: #0b0b0b; color: #ffffff; border-color: #0b0b0b; }
