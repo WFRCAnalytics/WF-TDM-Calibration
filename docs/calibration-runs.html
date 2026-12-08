@@ -424,6 +424,23 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Commercial Vehicle Model Update</span></a>
   </div>
 </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Investigations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./report/investigations/final-assignment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Investigation: Final Assignment Convergence</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
     </ul>
     </div>
 </nav>
@@ -436,9 +453,6 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#releases" id="toc-releases" class="nav-link active" data-scroll-target="#releases">Releases</a></li>
   <li><a href="#earlier-calibration-tags" id="toc-earlier-calibration-tags" class="nav-link" data-scroll-target="#earlier-calibration-tags">Earlier Calibration Tags</a></li>
-  <li><a href="#c99" id="toc-c99" class="nav-link" data-scroll-target="#c99">C99</a></li>
-  <li><a href="#c98" id="toc-c98" class="nav-link" data-scroll-target="#c98">C98</a></li>
-  <li><a href="#c97" id="toc-c97" class="nav-link" data-scroll-target="#c97">C97</a></li>
   <li><a href="#c96" id="toc-c96" class="nav-link" data-scroll-target="#c96">C96</a></li>
   <li><a href="#c95" id="toc-c95" class="nav-link" data-scroll-target="#c95">C95</a></li>
   <li><a href="#c94" id="toc-c94" class="nav-link" data-scroll-target="#c94">C94</a></li>
@@ -525,7 +539,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content .early-tags table td:nth-child(-n+3) { white-space: nowrap; }
   #quarto-document-content .early-tags table td:nth-child(5) { font-size: 0.82rem; }
 </style>
-<div id="066e9c72" class="cell" data-execution_count="1">
+<div id="b8f03bb3" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -540,38 +554,14 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td><a href="#c99">C99</a></td>
-<td></td>
-<td>calib/C89</td>
-<td>1</td>
-<td>0</td>
-<td>Assignment test, base year 2023. C98 with the outer loop allowed up to 10 rounds per period (AsgnOuterIters_FinAsgn 10, was 5): in C98 the PM tolls were still moving 5-10 cents when PM hit the 5-round limit. First run…</td>
-</tr>
-<tr class="even">
-<td><a href="#c98">C98</a></td>
-<td></td>
-<td>calib/C89</td>
-<td>6</td>
-<td>0</td>
-<td>Assignment test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Every fix together, in Cube’s documented multic…</td>
-</tr>
-<tr class="odd">
-<td><a href="#c97">C97</a></td>
-<td></td>
-<td>calib/C89</td>
-<td>6</td>
-<td>0</td>
-<td>Assignment test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Tests the HOT toll fix on its own: AsgnHOTTollF…</td>
-</tr>
-<tr class="even">
 <td><a href="#c96">C96</a></td>
 <td></td>
-<td>calib/C89 ⟳</td>
-<td>9</td>
-<td>0</td>
-<td>Assignment convergence test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). The step-size test with the cost fi…</td>
+<td>calib/C96 ⟳</td>
+<td>1</td>
+<td></td>
+<td>C95 with a 5% increase in the transit share calibration factor (calibFac_mc_transit_share 1.23 -&gt; 1.29) and mode choice calibration on (CALIB_MC: 1), starting from C95’s calibrated constants (calib/C96). A copy of C95…</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c95">C95</a></td>
 <td></td>
 <td>calib/C95 ⟳</td>
@@ -579,7 +569,7 @@ ul.task-list li input[type="checkbox"] {
 <td>0</td>
 <td>C94 with mode choice calibration turned on (CALIB_MC: 1). Everything else as C94.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c94">C94</a></td>
 <td></td>
 <td>calib/C89</td>
@@ -587,7 +577,7 @@ ul.task-list li input[type="checkbox"] {
 <td>284</td>
 <td>Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), w…</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c93">C93</a></td>
 <td></td>
 <td>calib/C89</td>
@@ -595,7 +585,7 @@ ul.task-list li input[type="checkbox"] {
 <td>276</td>
 <td>Same as C92 except the new master network WFv1000_MasterNet_20260430_frontage (frontage road edits) with per-link speed/capacity factors SFAC_FRNTG/CFAC_FRNTG and functional type field FT_FRNTG23 (was FT_2023), and th…</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c92">C92</a></td>
 <td></td>
 <td>calib/C89</td>
@@ -603,7 +593,7 @@ ul.task-list li input[type="checkbox"] {
 <td>383</td>
 <td>Same as C91 (same TDM ref, network file, freeflow speed calibration factors ArtColLoc 0.94 / Expwy 0.94 / Fwy 0.90, vizTool off, _NoTAZMetrics driver, trip gen and truck factors) except per-link speed/capacity factors…</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c91">C91</a></td>
 <td></td>
 <td>calib/C89</td>
@@ -611,7 +601,7 @@ ul.task-list li input[type="checkbox"] {
 <td>0</td>
 <td>Same as C90 (same TDM ref, network, SFAC_C90/CFAC_C90, split expressway/freeway driver, trip gen and truck factors) except all three model-wide freeflow speed calibration factors are raised to counter speeds running l…</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c90">C90</a></td>
 <td></td>
 <td>calib/C89</td>
@@ -619,7 +609,7 @@ ul.task-list li input[type="checkbox"] {
 <td>94</td>
 <td>Starts from C89 (same TDM ref, region-wide CV trip gen calibration, C89 model-wide setup) with these changes: (1) new SFAC/CFAC (SFAC_C90/CFAC_C90); (2) the model-wide freeway/expressway freeflow speed factor calibFac…</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c89">C89</a></td>
 <td></td>
 <td>calib/C89 ⟳</td>
@@ -627,7 +617,7 @@ ul.task-list li input[type="checkbox"] {
 <td>0</td>
 <td>Starts from C88 (identical to C88 – same TDM ref, same SFAC/CFAC, region-wide CV trip gen calibration, and the C88 model-wide freeway speed adjustment calibFac_ff_spd_ExpwyFwy 0.90) except for a targeted Weber County…</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c88">C88</a></td>
 <td></td>
 <td>calib/C85</td>
@@ -635,7 +625,7 @@ ul.task-list li input[type="checkbox"] {
 <td>0</td>
 <td>Starts from C86 (not C87 – the C87 county MD/HV tweaks are not carried forward): identical to C86 (region-wide CV trip gen calibration, same TDM ref, same SFAC/CFAC) except for a model-wide freeway speed adjustment,…</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c87">C87</a></td>
 <td></td>
 <td>calib/C85</td>
@@ -643,7 +633,7 @@ ul.task-list li input[type="checkbox"] {
 <td>0</td>
 <td>Same as C86 (region-wide CV trip gen calibration) plus county-specific MD/HV calibFac adjustments from C86’s remaining VMT gaps vs.&nbsp;AADT-based county targets: Salt Lake HV x1.086, Davis HV x0.941, Utah MD and HV x0.94…</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c86">C86</a></td>
 <td></td>
 <td>calib/C85</td>
@@ -651,7 +641,7 @@ ul.task-list li input[type="checkbox"] {
 <td>0</td>
 <td>Region-wide commercial vehicle trip generation calibration to county-wide VMT targets (AADT-based: modeled AWDT VMT / FAC_WDAVG), PC held constant. Scales every county’s calibFac_LT_* by 1.606, calibFac_MD_* by 1.044,…</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c85">C85</a></td>
 <td></td>
 <td>calib/C85</td>
@@ -659,7 +649,7 @@ ul.task-list li input[type="checkbox"] {
 <td>0</td>
 <td>Remove one-way bump factors (OneWayBump_Spd and OneWayBump_Cap) that were added in C84 to try to fix a mode choice calibration issue, since they are no longer needed after the mode choice calibration was fixed in C84.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c84">C84</a></td>
 <td></td>
 <td>calib/C84 ⟳</td>
@@ -667,7 +657,7 @@ ul.task-list li input[type="checkbox"] {
 <td>281</td>
 <td>SFAC/CFAC round 12; drive-to-CRT runfactors up</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c83">C83</a></td>
 <td></td>
 <td>calib/sfac-cfac ⟳</td>
@@ -675,7 +665,7 @@ ul.task-list li input[type="checkbox"] {
 <td>372</td>
 <td>SFAC/CFAC round 11</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c82">C82</a></td>
 <td></td>
 <td>calib/sfac-cfac ⟳</td>
@@ -683,7 +673,7 @@ ul.task-list li input[type="checkbox"] {
 <td>539</td>
 <td>SFAC/CFAC round 10</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c81">C81</a></td>
 <td></td>
 <td>calib/sfac-cfac</td>
@@ -691,7 +681,7 @@ ul.task-list li input[type="checkbox"] {
 <td>96</td>
 <td>SFAC/CFAC round 9</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c80">C80</a></td>
 <td></td>
 <td>calib/sfac-cfac</td>
@@ -699,7 +689,7 @@ ul.task-list li input[type="checkbox"] {
 <td>33</td>
 <td>SFAC/CFAC round 8</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c79">C79</a></td>
 <td></td>
 <td>calib/sfac-cfac</td>
@@ -707,7 +697,7 @@ ul.task-list li input[type="checkbox"] {
 <td>368</td>
 <td>SFAC/CFAC round 7</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c78">C78</a></td>
 <td></td>
 <td>calib/sfac-cfac</td>
@@ -715,7 +705,7 @@ ul.task-list li input[type="checkbox"] {
 <td>495</td>
 <td>SFAC/CFAC round 6</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c77">C77</a></td>
 <td></td>
 <td>calib/sfac-cfac</td>
@@ -723,7 +713,7 @@ ul.task-list li input[type="checkbox"] {
 <td>560</td>
 <td>SFAC/CFAC round 5</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c76">C76</a></td>
 <td></td>
 <td>calib/sfac-cfac</td>
@@ -731,7 +721,7 @@ ul.task-list li input[type="checkbox"] {
 <td>397</td>
 <td>SFAC/CFAC round 4</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c75">C75</a></td>
 <td></td>
 <td>calib/sfac-cfac ⟳</td>
@@ -739,7 +729,7 @@ ul.task-list li input[type="checkbox"] {
 <td>260</td>
 <td>SFAC/CFAC round 3; network from this repo</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c74">C74</a></td>
 <td></td>
 <td>calib/C74 ⟳</td>
@@ -747,7 +737,7 @@ ul.task-list li input[type="checkbox"] {
 <td>416</td>
 <td>SFAC/CFAC round 2</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c73">C73</a></td>
 <td></td>
 <td>calib/C73 ⟳</td>
@@ -755,7 +745,7 @@ ul.task-list li input[type="checkbox"] {
 <td>506</td>
 <td>SFAC/CFAC round 1</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c72">C72</a></td>
 <td></td>
 <td>calib/C72 ⟳</td>
@@ -763,7 +753,7 @@ ul.task-list li input[type="checkbox"] {
 <td>432</td>
 <td>No-SFAC/CFAC baseline; MC calibration off</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c71">C71</a></td>
 <td></td>
 <td>calib/C71 ⟳</td>
@@ -771,7 +761,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>MC calibration; factors moved into TDM</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c70">C70</a></td>
 <td>★ beta.2</td>
 <td>calib/C70 ⟳</td>
@@ -779,7 +769,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>MC calibration from C69; transit share x1.23</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c69">C69</a></td>
 <td></td>
 <td>calib/C69 ⟳</td>
@@ -787,7 +777,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>MC calibration from C68; CRT runfactors up</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c68">C68</a></td>
 <td></td>
 <td>calib/C68</td>
@@ -795,7 +785,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>Fine-tune MD/HV; I-84 Morgan ext up</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c67">C67</a></td>
 <td></td>
 <td>calib/C67</td>
@@ -803,7 +793,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>Weber LT up; county MD/HV down</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c66">C66</a></td>
 <td></td>
 <td>calib/C66 ⟳</td>
@@ -811,7 +801,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>C65 MC constants in TDM; truck/ext tweaks</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c65">C65</a></td>
 <td></td>
 <td>calib/C65 ⟳</td>
@@ -819,7 +809,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>MC calibration; Weber LT up; ext tweaks</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c64">C64</a></td>
 <td></td>
 <td>calib/C64</td>
@@ -827,7 +817,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>Starts from C61’s calibration factors (not C62/C63’s freeway capacity/speed changes) and adjusts truck-related factors: calibFac_Ext_PL_3604 raised 1.50-&gt;1.60 (I-15 Box Elder – still low on freeway for PC/LT trucks),…</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c63">C63</a></td>
 <td></td>
 <td>calib/C63 ⟳</td>
@@ -835,7 +825,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>Tests new calibFac_cap_ArtColLoc TDM factor (0.95, 5%) (feature/cap-calib-factor, calib/C63 – mirrors the existing calibFac_ff_spd_* mechanism but for capacity/CAP1HR1LN) to test whether arterial/collector/local capa…</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c62">C62</a></td>
 <td></td>
 <td>calib/C62</td>
@@ -843,7 +833,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>Tests calibFac_ff_spd_ExpwyFwy (new TDM factor covering FT 12-15 expressways and FT 20-42 freeways/managed-motorways/ramps) at 0.95 – a 5% freeflow speed reduction – to see whether freeway/expressway free-flow speed…</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c61">C61</a></td>
 <td></td>
 <td>calib/C61 ⟳</td>
@@ -851,7 +841,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>Tests calibFac_ff_spd_ExpwyFwy (new TDM factor covering FT 12-15 expressways and FT 20-42 freeways/managed-motorways/ramps) at 0.95 – a 5% freeflow speed reduction – to see whether freeway/expressway free-flow speed…</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c60">C60</a></td>
 <td></td>
 <td>calib/C60 ⟳</td>
@@ -859,7 +849,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>Ramp penalty weight 2.5 to cut fwy volume</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c59">C59</a></td>
 <td></td>
 <td>calib/C59 ⟳</td>
@@ -867,7 +857,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>From C57; arterial freeflow speed x0.90</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c58">C58</a></td>
 <td></td>
 <td>calib/C58</td>
@@ -875,7 +865,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>Test: reset CV/truck/ext factors (rejected)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c57">C57</a></td>
 <td></td>
 <td>calib/C57</td>
@@ -883,7 +873,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>Lower ramp truck penalty; add I-80 Summit ext</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c56">C56</a></td>
 <td></td>
 <td>calib/C56 ⟳</td>
@@ -891,7 +881,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>Truck cost factors now applied; retune MD/HV</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c55">C55</a></td>
 <td></td>
 <td>calib/C55</td>
@@ -899,7 +889,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>Cut Davis MD/HV factors; add I-15 Juab ext</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c54">C54</a></td>
 <td></td>
 <td>calib/C54 ⟳</td>
@@ -907,7 +897,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>First external station factors</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c53">C53</a></td>
 <td></td>
 <td>calib/C53</td>
@@ -915,7 +905,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>Retune county LT/MD/HV CV factors</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c52">C52</a></td>
 <td></td>
 <td>calib/C52</td>
@@ -923,7 +913,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>First county CV and truck cost/ramp factors</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="#c51">C51</a></td>
 <td></td>
 <td>calib/C51 ⟳</td>
@@ -931,7 +921,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>TDM adds county CV factors (not yet set)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#c50">C50</a></td>
 <td></td>
 <td>calib/C50</td>
@@ -1389,73 +1379,24 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 </div>
 <p>C20 was never tagged. C23DC through C23DCmc4 are mode choice sub-iterations that branch off C23. C38 through C49 all tested the collapsed transit segmentation (drive and walk only) that C36 introduced. ★ = the run a TDM release was tagged on.</p>
 </section>
-<section id="c99" class="level2">
-<h2 class="anchored" data-anchor-id="c99">C99</h2>
-<p>Assignment test, base year 2023. C98 with the outer loop allowed up to 10 rounds per period (AsgnOuterIters_FinAsgn 10, was 5): in C98 the PM tolls were still moving 5-10 cents when PM hit the 5-round limit. First run to record each round’s HOT tolls and ramp penalties. As C98: a copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Every fix together, in Cube’s documented multiclass setup: the step-size and gap cost is the volume-weighted generalized cost the paths use, in every period (AsgnGenCost_FinAsgn_*, as C96); trucks share the autos’ congested time (AsgnFreezeTrk_FinAsgn, as C96 and C97); HOT tolls and ramp penalties fixed within each equilibrium (AsgnFreezeCtrl_FinAsgn); HOT toll fix (AsgnHOTTollFix_FinAsgn, as C97); outer loop of up to 10 rounds updating tolls and ramp penalties between equilibria; and stepped gap targets (AsgnOuterGapEarly_FinAsgn 0.001: rounds run to 0.001 while the prices are still moving, then a final round to 0.0001). EV’s gap target is 0.0001, as for the other periods. Stock 100-iteration limit per assignment (no test cap). Everything before the final assignment is C94’s. C94’s own description: Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly, 4.217 -&gt; 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -&gt; 1.90.</p>
-<p><strong>TDM:</strong> <code>calib/C89</code> (commit <code>537a9a3d</code>)</p>
-<p><em>Same TDM commit as the previous run (no model code change).</em></p>
-<p><strong>General parameter changes vs C98:</strong></p>
-<ul>
-<li><code>AsgnOuterIters_FinAsgn</code>: <code>5</code> → <code>10</code></li>
-</ul>
-<p><strong>SFAC/CFAC (network speed/capacity factors) vs C98:</strong> no changes.</p>
-</section>
-<section id="c98" class="level2">
-<h2 class="anchored" data-anchor-id="c98">C98</h2>
-<p>Assignment test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Every fix together, in Cube’s documented multiclass setup: the step-size and gap cost is the volume-weighted generalized cost the paths use, in every period (AsgnGenCost_FinAsgn_*, as C96); trucks share the autos’ congested time (AsgnFreezeTrk_FinAsgn, as C96 and C97); HOT tolls and ramp penalties fixed within each equilibrium (AsgnFreezeCtrl_FinAsgn); HOT toll fix (AsgnHOTTollFix_FinAsgn, as C97); outer loop of up to 5 rounds updating tolls and ramp penalties between equilibria; and stepped gap targets (AsgnOuterGapEarly_FinAsgn 0.001: rounds run to 0.001 while the prices are still moving, then a final round to 0.0001). EV’s gap target is 0.0001, as for the other periods. Stock 100-iteration limit per assignment (no test cap). Everything before the final assignment is C94’s. C94’s own description: Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly, 4.217 -&gt; 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -&gt; 1.90.</p>
-<p><strong>TDM:</strong> <code>calib/C89</code> (commit <code>537a9a3d</code>)</p>
-<p><em>Same TDM commit as the previous run (no model code change).</em></p>
-<p><strong>General parameter changes vs C97:</strong></p>
-<ul>
-<li><code>AsgnGenCost_FinAsgn_AM</code>: <code>0</code> → <code>1</code></li>
-<li><code>AsgnGenCost_FinAsgn_EV</code>: <code>0</code> → <code>1</code></li>
-<li><code>AsgnGenCost_FinAsgn_MD</code>: <code>0</code> → <code>1</code></li>
-<li><code>AsgnGenCost_FinAsgn_PM</code>: <code>0</code> → <code>1</code></li>
-<li><code>AsgnMaxIters_FinAsgn</code>: <code>20</code> → <code>100</code></li>
-<li><code>AsgnOuterGapEarly_FinAsgn</code>: <code>0.001</code> <em>(new)</em></li>
-</ul>
-<p><strong>SFAC/CFAC (network speed/capacity factors) vs C97:</strong> no changes.</p>
-</section>
-<section id="c97" class="level2">
-<h2 class="anchored" data-anchor-id="c97">C97</h2>
-<p>Assignment test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). Tests the HOT toll fix on its own: AsgnHOTTollFix_FinAsgn (zone volume counted fresh each iteration, as hourly volume per lane; stock sends every toll to the 200-cent maximum) with the outer loop (up to 5 rounds, tolls and ramp penalties fixed within each equilibrium and updated between them), but the stock step-size cost (travel time) in every period, so the toll result isn’t mixed up with the step-size test (C96). At most 20 iterations per assignment. Trucks share the autos’ congested time (AsgnFreezeTrk_FinAsgn): the medium and heavy truck speed penalty and the county truck factor’s share of time are held at their starting (feedback-loop) values, so every class’s cost is the shared congested time plus terms fixed within the assignment, the standard multiclass equilibrium (Dafermos 1972). Stock recomputes both from congested speed every iteration, which gives trucks their own congestion curve and is the suspected cause of the MD and EV stalls (2026-12-06 attempts: MD 0.00061, EV 0.00144). EV’s gap target is 0.0001, as for the other periods (stock: 0.00001). Replaces the earlier C97 attempts; their records stay in run_info/. Everything before the final assignment is C94’s. C94’s own description: Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly, 4.217 -&gt; 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -&gt; 1.90.</p>
-<p><strong>TDM:</strong> <code>calib/C89</code> (commit <code>537a9a3d</code>)</p>
-<p><em>Same TDM commit as the previous run (no model code change).</em></p>
-<p><strong>General parameter changes vs C96:</strong></p>
-<ul>
-<li><code>AsgnGenCost_FinAsgn_AM</code>: <code>1</code> → <code>0</code></li>
-<li><code>AsgnGenCost_FinAsgn_EV</code>: <code>1</code> → <code>0</code></li>
-<li><code>AsgnGenCost_FinAsgn_MD</code>: <code>1</code> → <code>0</code></li>
-<li><code>AsgnGenCost_FinAsgn_PM</code>: <code>1</code> → <code>0</code></li>
-<li><code>AsgnHOTTollFix_FinAsgn</code>: <code>1</code> <em>(new)</em></li>
-<li><code>AsgnOuterIters_FinAsgn</code>: <code>1</code> → <code>5</code></li>
-</ul>
-<p><strong>SFAC/CFAC (network speed/capacity factors) vs C96:</strong> no changes.</p>
-</section>
 <section id="c96" class="level2">
 <h2 class="anchored" data-anchor-id="c96">C96</h2>
-<p>Assignment convergence test, base year 2023. A copy of C94’s finished run, rerun from the final highway assignment (STEP5_02) with custom-tdm-scripts/assignhwy/ (see its README.md). The step-size test with the cost fixed: every period (AM, MD, PM, EV) uses the volume-weighted generalized cost the paths are built on as the equilibrium step-size cost, weighting only non-negative class volumes so it stays a true average of the class costs. Earlier attempts counted slightly negative class volumes left by the equilibrium combination: on six nearly unused EV ramps the weighted sum divided by a total of ~0.003 gave step-size costs of ~680,000 minutes, and the iteration-4 restart loaded them (EV gap 447). HOT tolls and ramp penalties held at the network’s values; no outer loop; stock toll calculation; at most 20 iterations per period. EV’s gap target is 0.0001, as for the other periods (stock: 0.00001, never reached). Medium and heavy trucks see the same congested time as autos (AsgnFreezeTrk_FinAsgn: their speed penalty and the county truck factor’s share of time held at the feedback-loop values), so every term in the paths’ cost is either the shared congested time or fixed: Cube’s documented multiclass setup (volume-weighted COST, no volume-dependent LW terms). Tests whether the gap measured on that cost still shows the stock run’s sudden last-iteration drops (AM in C94 and C97). Replaces the earlier C96 attempts (one with a step-size cost bug, one without the truck change); their records stay in run_info/. Everything before the final assignment is C94’s. C94’s own description: Calibration iteration C94, base year 2023. Builds on C92, not C93: back on the WFv1000_MasterNet_20260430_sfac_cfac master network (C93’s frontage network and its FT_FRNTG23 functional types are not carried forward; FT is the Control Center default FT_2023), with new per-link speed/capacity factors SFAC_C94/CFAC_C94 (was SFAC_C92/CFAC_C92), modified in Davis and Weber counties to move the freeway/non-freeway split closer to target. University cordon screenlines (CVM_Screenlines_V10b_Univ.shp) come from the run itself, as in C93. Weber LT truck factor calibFac_LT_WE bumped up slightly, 4.217 -&gt; 4.500; I-15 Box Elder external PL factor calibFac_Ext_PL_3604 1.87 -&gt; 1.90.</p>
-<p><strong>TDM:</strong> <code>calib/C89</code> (commit <code>537a9a3d</code>)</p>
-<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p>C95 with a 5% increase in the transit share calibration factor (calibFac_mc_transit_share 1.23 -&gt; 1.29) and mode choice calibration on (CALIB_MC: 1), starting from C95’s calibrated constants (calib/C96). A copy of C95’s run, rerun from STEP4_11. Everything else as C95.</p>
+<p><strong>TDM:</strong> <code>calib/C96</code> (commit <code>ea80a78d</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>ea80a78d Update constants and prep for another calibration run</li>
+<li>047ed4a1 Calibrate mode choice</li>
+</ul>
 <p><strong>General parameter changes vs C95:</strong></p>
 <ul>
-<li><code>AsgnFreezeCtrl_FinAsgn</code>: <code>1</code> <em>(new)</em></li>
-<li><code>AsgnFreezeTrk_FinAsgn</code>: <code>1</code> <em>(new)</em></li>
-<li><code>AsgnGenCost_FinAsgn_AM</code>: <code>1</code> <em>(new)</em></li>
-<li><code>AsgnGenCost_FinAsgn_EV</code>: <code>1</code> <em>(new)</em></li>
-<li><code>AsgnGenCost_FinAsgn_MD</code>: <code>1</code> <em>(new)</em></li>
-<li><code>AsgnGenCost_FinAsgn_PM</code>: <code>1</code> <em>(new)</em></li>
-<li><code>AsgnMaxIters_FinAsgn</code>: <code>20</code> <em>(new)</em></li>
-<li><code>AsgnOuterIters_FinAsgn</code>: <code>1</code> <em>(new)</em></li>
-<li><code>CALIB_MC</code>: <code>1</code> → <code>0</code></li>
+<li><code>calibFac_mc_transit_share</code>: <code>1.29</code> <em>(new)</em></li>
 </ul>
 <p><strong>Other config changes:</strong></p>
 <ul>
-<li><code>driver_script</code>: <code>../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics.s</code> → <code>../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_ConsistentAsgn.s</code></li>
-<li><code>start_at_label</code>: <code>STEP0</code> → <code>STEP5_02</code></li>
-<li><code>start_from_copy</code>: <code>None</code> → <code>C94</code></li>
+<li><code>start_at_label</code>: <code>STEP0</code> → <code>STEP4_11</code></li>
+<li><code>start_from_copy</code>: <code>None</code> → <code>C95</code></li>
 </ul>
-<p><strong>SFAC/CFAC (network speed/capacity factors) vs C95:</strong> no changes.</p>
 </section>
 <section id="c95" class="level2">
 <h2 class="anchored" data-anchor-id="c95">C95</h2>
@@ -1701,7 +1642,13 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 </ul>
 <p><strong>Notes:</strong></p>
 <pre class="text"><code>model: tdm_ref calib/C84, TDM moved a2c1d189 -&gt; bb06f236 ("Increase drive-to-CRT RUNFACTORS")
-yaml: CapFactor CFAC_C83-&gt;CFAC_C84; SpdFactor SFAC_C83-&gt;SFAC_C84</code></pre>
+yaml: CapFactor CFAC_C83-&gt;CFAC_C84; SpdFactor SFAC_C83-&gt;SFAC_C84
+
+C96-C99 (freed 2026-12-07)
+The final-assignment test runs first numbered C96-C99 moved to investigations I01-I04
+(investigation-configs/final-assignment/, results in investigations/final-assignment/;
+scenario set C99-needs -&gt; I04-needs). Commits before 2026-12-07 use the old IDs. C96-C99
+are free for calibration runs after C95.</code></pre>
 </section>
 <section id="c83" class="level2">
 <h2 class="anchored" data-anchor-id="c83">C83</h2>

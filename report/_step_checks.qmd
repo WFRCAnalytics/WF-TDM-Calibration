@@ -1,0 +1,103 @@
+<!--
+Scorecard checks for this page, at the top of every step page: each step page
+includes this file right after _calib_run_selector.qmd (it uses
+globalCalibRun). Lists the selected run's Watch and Off checks whose `page`
+(report/preprocess/scorecard.py) is this page, with counts of the rest and a
+link to the scorecard. Reads data/perrun/scorecard/checks/<run>.json, which
+report/scorecard.qmd writes on render, so the numbers are the scorecard's own.
+-->
+
+```{ojs}
+//| echo: false
+stepChecksAll = d3.json(`data/perrun/scorecard/checks/${globalCalibRun}.json`).then(transpose).catch(() => null)
+```
+
+```{ojs}
+//| echo: false
+stepChecksBox = {
+  const page = decodeURIComponent(window.location.pathname.split("/").pop() || "");
+  if (stepChecksAll === null) {
+    return htl.html`<div class="stepchk stepchk-none">No scorecard results for ${globalCalibRun} yet (render the <a href="scorecard.html">Scorecard</a>).</div>`;
+  }
+  const rows = stepChecksAll.filter(d => (d.page ?? "").split("#")[0] === page);
+  if (rows.length === 0) return htl.html``;
+
+  const info = {
+    good:  {glyph: "✓", label: "Good",  fill: "#0aac23", ink: "#ffffff"},
+    watch: {glyph: "▲", label: "Watch", fill: "#fbb315", ink: "#0b0b0b"},
+    off:   {glyph: "✕", label: "Off",   fill: "#dc3c3d", ink: "#ffffff"},
+    "small n": {glyph: "·", label: "n too small", fill: "#d8d7d6", ink: "#0b0b0b"},
+    "not rated": {glyph: "○", label: "Not rated", fill: "#d8d7d6", ink: "#0b0b0b"},
+    "n/a": {glyph: "–", label: "Not available", fill: "#ffffff", ink: "#6b6662"}
+  };
+  const dot = s => { const i = info[s] ?? info["n/a"];
+    return htl.html`<span class="stepchk-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>`; };
+  // same formats as report/scorecard.qmd
+  const fmtValue = (unit, v) => v == null ? "–"
+    : (unit === "share" || unit === "%RMSE" || unit === "ratio") ? d3.format(".1%")(v)
+    : (unit === "trips/HH" || unit === "miles") ? d3.format(".2f")(v)
+    : unit === "mph" ? d3.format(".1f")(v)
+    : unit === "gap" ? d3.format(".5f")(v)
+    : d3.format(",.0f")(v);
+  const fmtScore = (m, s) => s == null ? "–"
+    : m === "pct_diff" ? d3.format("+.1%")(s)
+    : m === "share_pts" ? `${d3.format("+.1f")(s)} pts`
+    : d3.format(".1%")(s);
+  const fmtLimit = (m, v) => v == null ? "–"
+    : m === "pct_diff" ? `±${d3.format(".0f")(v * 100)}%`
+    : m === "share_pts" ? `±${v} pts`
+    : m === "value" ? `≤ ${d3.format(".0f")(v * 100)}%`
+    : `≥ ${d3.format(".0f")(v * 100)}%`;
+  const trend = d => !d.prev_run || d.trend === "new" ? "" :
+    htl.html`<span class="stepchk-trend stepchk-${d.trend}">${{better: "↑", worse: "↓", same: "="}[d.trend] ?? ""}</span> <span class="stepchk-muted">${d.prev_run}</span>`;
+
+  const flagged = d3.sort(rows.filter(d => d.status === "off" || d.status === "watch"),
+    d => d.status === "off" ? 0 : 1, d => d.indicator, d => d.group_order, d => d.period);
+  const counts = ["off", "watch", "good", "small n", "not rated", "n/a"]
+    .map(s => [s, rows.filter(d => d.status === s).length]).filter(([, n]) => n > 0);
+
+  const head = htl.html`<div class="stepchk-head">
+    <strong>Scorecard checks on this page · ${globalCalibRun}</strong>
+    <span class="stepchk-counts">${counts.map(([s, n]) => htl.html`<span class="stepchk-count">${dot(s)}${n} ${info[s].label}</span>`)}</span>
+    <a href="scorecard.html">Full scorecard →</a></div>`;
+  if (flagged.length === 0) {
+    return htl.html`<div class="stepchk stepchk-ok">${head}<div class="stepchk-muted">No Watch or Off checks for ${globalCalibRun}.</div></div>`;
+  }
+  return htl.html`<div class="stepchk">${head}
+    <table class="stepchk-table">
+      <thead><tr><th>Status</th><th>Check</th><th class="num">Model</th><th class="num">Target</th><th class="num">Difference</th><th>Good / Watch</th><th>vs previous</th></tr></thead>
+      <tbody>${flagged.map(d => htl.html`<tr>
+        <td class="stepchk-status">${dot(d.status)}${info[d.status].label}</td>
+        <td>${d.indicator}${[d.group, d.period].filter(Boolean).length ? htl.html` <span class="stepchk-muted">· ${[d.group, d.period].filter(Boolean).join(" · ")}</span>` : ""}${d.note ? htl.html`<div class="stepchk-note">${d.note}</div>` : ""}</td>
+        <td class="num">${fmtValue(d.unit, d.model)}</td>
+        <td class="num">${(d.measure ?? "").startsWith("value") ? "–" : fmtValue(d.unit, d.target)}</td>
+        <td class="num">${fmtScore(d.measure, d.score)}</td>
+        <td class="stepchk-muted">${fmtLimit(d.measure, d.good_lim)} / ${fmtLimit(d.measure, d.watch_lim)}</td>
+        <td>${trend(d)}</td></tr>`)}</tbody>
+    </table></div>`;
+}
+```
+
+```{=html}
+<style>
+.stepchk { border: 1px solid #e0dedc; border-left: 4px solid #fbb315; border-radius: 4px; padding: 10px 14px; margin: 0.5rem 0 1.5rem; font-size: 0.9rem; }
+.stepchk-ok { border-left-color: #0aac23; }
+.stepchk-none { border-left-color: #c2c2c2; color: #6b6662; }
+.stepchk-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; margin-bottom: 0.4rem; }
+.stepchk-head a { margin-left: auto; font-size: 0.85rem; }
+.stepchk-counts { display: inline-flex; flex-wrap: wrap; gap: 0.8rem; }
+.stepchk-count { white-space: nowrap; }
+.stepchk-dot { display: inline-block; width: 1.25em; height: 1.25em; line-height: 1.25em; border-radius: 50%;
+               text-align: center; font-size: 0.75em; margin-right: 0.35em; vertical-align: 0.1em; }
+.stepchk-table { border-collapse: collapse; width: 100%; }
+.stepchk-table th, .stepchk-table td { padding: 3px 8px; border-bottom: 1px solid #ecebea; text-align: left; vertical-align: top; }
+.stepchk-table th { font-weight: 600; font-size: 0.85rem; }
+.stepchk-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stepchk-status { white-space: nowrap; }
+.stepchk-muted { color: #6b6662; font-size: 0.85rem; }
+.stepchk-note { color: #6b6662; font-size: 0.8rem; }
+.stepchk-trend { font-weight: 600; }
+.stepchk-better { color: #006c10; }
+.stepchk-worse { color: #b42318; }
+</style>
+```

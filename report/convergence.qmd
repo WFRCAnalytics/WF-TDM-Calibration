@@ -13,8 +13,6 @@ execute:
 #   fb_asgn_convergence -- distribution.load_fb_asgn_convergence (feedback-loop assignments)
 #   asgn_convergence -- assignhwy.load_asgn_convergence (final assignment, last round)
 #   true_gap         -- assignhwy.load_true_gap (independent check of the final gap)
-#   asgn_outer_loop  -- assignhwy.load_asgn_outer_loop (outer loop, C96 on)
-#   asgn_rounds      -- assignhwy.load_asgn_rounds (each outer-loop round's gaps)
 #   toll_rounds      -- assignhwy.load_toll_rounds (each HOT zone's toll per round)
 #   fb_tolls         -- assignhwy.load_fb_tolls (each HOT zone's speed-based toll per feedback loop)
 #   hot_links        -- assignhwy.load_hot_links (HOT lane link end points, for the toll map)
@@ -34,8 +32,6 @@ calib_runs = vs.list_available_runs(repo_root)
 ojs_define(fbAsgn=vs.load_cached_per_run(repo_root, "fb_asgn_convergence"))
 ojs_define(fbConv=vs.load_cached_per_run(repo_root, "fb_convergence"))
 ojs_define(asgnConv=vs.load_cached_per_run(repo_root, "asgn_convergence"))
-ojs_define(asgnOuter=vs.load_cached_per_run(repo_root, "asgn_outer_loop"))
-ojs_define(asgnRounds=vs.load_cached_per_run(repo_root, "asgn_rounds"))
 ojs_define(tollRounds=vs.load_cached_per_run(repo_root, "toll_rounds"))
 ojs_define(fbTolls=vs.load_cached_per_run(repo_root, "fb_tolls"))
 ojs_define(hotLinks=vs.load_cached_per_run(repo_root, "hot_links"))
@@ -64,7 +60,9 @@ ojs_define(trueGap=_tg[_tg["group"] == "All"][["calib_run", "period", "gap"]] if
 {{< include _calib_run_selector.qmd >}}
 {{< include _chart_theme.qmd >}}
 
-Whether each iterative step of the model settled before its results were used. Four are part of every model run: the distribution feedback loop (with a highway assignment in each pass), HBW destination choice's attraction balancing, the final highway assignment, and (from C96) the final assignment's outer loop for HOT tolls and ramp penalties. The fifth, mode choice constant calibration, is calibration converging to its targets inside a `CALIB_MC = 1` run. The [Scorecard](scorecard.qmd) carries one line each for the feedback loop and the final assignment gap; this page shows how each run got there.
+Whether each iterative step of the model settled before its results were used. Three are part of every model run: the distribution feedback loop (with a highway assignment in each pass), HBW destination choice's attraction balancing, and the final highway assignment. The fourth, mode choice constant calibration, is calibration converging to its targets inside a `CALIB_MC = 1` run. The [Scorecard](scorecard.qmd) carries one line each for the feedback loop and the final assignment gap; this page shows how each run got there.
+
+{{< include _step_checks.qmd >}}
 
 ```{ojs}
 rowsOf = x => { try { return (x && transpose(x)) || [] } catch (e) { return [] } }
@@ -448,7 +446,7 @@ mcConvCells.length === 0 ? html`` : html`
 
 ## Final Assignment Step: Highway Assignment
 
-The final assignment is a user-equilibrium assignment for each period. Each iteration moves part of the traffic (the step size) toward the currently fastest paths; the relative gap measures how far the result still is from equilibrium. Cube stops a period when the gap reaches the model's target (0.0001 in every period; runs before C96 asked 0.00001 of EV, which it never reached) or when the step size has been 0 for three iterations in a row, meaning the assignment has stopped improving. The volumes and speeds emissions use come from this assignment (40 CFR 93.122(b)(1)(iv), (b)(2)). For a run with the outer loop, this is its last round.
+The final assignment is a user-equilibrium assignment for each period. Each iteration moves part of the traffic (the step size) toward the currently fastest paths; the relative gap measures how far the result still is from equilibrium. Cube stops a period when the gap reaches the model's target (0.0001 in AM, MD, and PM; 0.00001 in EV, which it never reaches) or when the step size has been 0 for three iterations in a row, meaning the assignment has stopped improving. The volumes and speeds emissions use come from this assignment (40 CFR 93.122(b)(1)(iv), (b)(2)).
 
 **Cube's gap is not a true gap here.** It values the paths each class chooses on its own generalized cost at one cost per link, so it can fall below the target on a single iteration without the assignment converging (`custom-tdm-scripts/assignhwy/README.md`). The **true gap** (◆) is an independent check run on the finished assignment (`src/tdmcalib/gap_check.py`): each class's own cost on its final volumes against its cheapest paths at those costs. Judge convergence by it where a run has it.
 
@@ -535,81 +533,11 @@ Circles and ✕ are Cube's final gap (✕: above its target); a ◆ is the true 
 
 :::
 
-## Final Assignment Step: Outer Loop
-
-The final assignment updates HOT lane tolls and managed-motorway ramp penalties from the volumes as it iterates. With those prices changing every iteration, the equilibrium keeps moving and the step size can collapse to 0 before the gap target is reached. From C96, the final assignment runs in rounds for each period instead (`custom-tdm-scripts/assignhwy/`). Within a round the tolls and ramp penalties are held fixed, so the assignment can converge. Between rounds, the tolls and penalties that round's volumes call for are averaged into the ones used next (method of successive averages). Each round compares every toll and ramp penalty it used with what its volumes call for (before averaging); a period stops when no toll is more than 5 cents and no ramp penalty more than 0.1 minute off (`AsgnOuterTolToll_FinAsgn`, `AsgnOuterTolRamp_FinAsgn`), or at `AsgnOuterIters_FinAsgn` rounds. Each period has its own loop; periods don't affect each other in the final assignment. In the base year no links are managed motorways, so only the HOT tolls move, and this page shows tolls only. Ramp penalties still count in the stopping test and are still exported with every run (`_RampPen - By Stage.csv`, `_OuterLoop_RampPen - Final Assign.csv`) for forecast years, where managed motorways make them move. The stock toll calculation puts every HOT toll at the $2.00 maximum (see [Final HOT Lane Tolls](4-assignhwy.qmd#final-hot-lane-tolls)), so in C96 round 1 moved each toll from its input value to $2.00 and round 2 had nothing left to change.
-
-```{ojs}
-olRun = rowsOf(asgnOuter).filter(d => d.calib_run === globalCalibRun)
-rdRun = rowsOf(asgnRounds).filter(d => d.calib_run === globalCalibRun)
-olPeriods = periodOrder.filter(p => rdRun.some(d => d.period === p))
-olRun.length + rdRun.length === 0
-  ? md`*${globalCalibRun} ran the final assignment once per period, without the outer loop.*`
-  : md``
-```
-
-```{ojs}
-viewof olPeriod = olPeriods.length === 0 ? html`` : Inputs.select(olPeriods, {label: "Period:"})
-```
-
-::: {.panel-tabset}
-
-###### Final assignment: toll gap by round
-
-```{ojs}
-olRun.length === 0 ? html`` : Plot.plot({
-  width: 950, height: 280, marginLeft: 60, marginTop: 30, marginRight: 50,
-  style: plotStyle,
-  x: { label: "Outer-loop round", tickFormat: "d", ticks: d3.max(olRun, d => d.round) },
-  y: { label: "Largest gap between a HOT toll used and what the round's volumes call for (cents)", grid: true, zero: true },
-  color: { ...periodColor, legend: true },
-  marks: [
-    Plot.ruleY([5], {stroke: themeNeutral, strokeDasharray: "4,3"}),
-    Plot.text([5], {y: d => d, x: 1, text: () => "stop: 5 cents or less", dy: -7, textAnchor: "start", fill: themeNeutral}),
-    Plot.line(olRun, {x: "round", y: "max_toll_change", stroke: "period", strokeWidth: 2}),
-    Plot.dot(olRun, {x: "round", y: "max_toll_change", fill: "period", r: 4, tip: true,
-      title: d => `${d.period} round ${d.round}\nlargest HOT toll off ${d.max_toll_change} cents`}),
-  ]
-})
-```
-
-```{ojs}
-olRun.length === 0 ? html`` : simpleTable(
-  ["Period", "Round", "Largest HOT toll off (cents)"],
-  [...olRun].sort((a, b) => periodOrder.indexOf(a.period) - periodOrder.indexOf(b.period) || a.round - b.round)
-    .map(d => [d.period, d.round, d.max_toll_change]))
-```
-
-```{ojs}
-olRun.length === 0 ? html`` : md`The change is between the prices a round's assignment used and the ones its own volumes call for. A period's last round has no row when it reached the round limit, since no further round follows it.`
-```
-
-###### Final assignment: gap by round
-
-```{ojs}
-rdSel = rdRun.filter(d => d.period === olPeriod && d.rgap > 0).map(d => ({...d, roundLabel: `Round ${d.round}`}))
-rdLabels = [...new Set(rdSel.map(d => d.roundLabel))]
-rdSel.length === 0 ? html`` : Plot.plot({
-  width: 950, height: 340, marginLeft: 60, marginTop: 30, marginRight: 70,
-  style: plotStyle,
-  x: { label: "Assignment iteration within the round", tickFormat: "d" },
-  y: { label: "Relative gap (log scale)", type: "log", grid: true, ticks: gapTicks, tickFormat: fmtGap },
-  color: { domain: rdLabels, range: [themeTargetLight, themeTarget, themeModel, themeAccent, themeTargetAlt, themeNeutral], legend: true },
-  marks: [
-    Plot.ruleY(rdSel.slice(0, 1), {y: "rgap_target", stroke: themeNeutral, strokeDasharray: "4,3"}),
-    Plot.line(rdSel, {x: "iter", y: "rgap", stroke: "roundLabel", strokeWidth: 2}),
-    Plot.dot(rdSel, {x: "iter", y: "rgap", fill: "roundLabel", r: 2.5, tip: true,
-      title: d => `${d.period} round ${d.round}, iteration ${d.iter}\nrelative gap ${fmtGap(d.rgap)}\nstep size ${d.step}`}),
-    Plot.text(rdSel, Plot.selectLast({x: "iter", y: "rgap", z: "roundLabel", text: "roundLabel", dx: 8, textAnchor: "start", fontSize: 10})),
-  ]
-})
-```
-
-:::
+The investigation runs I01–I04 tested an outer loop, a generalized-cost step size, and a HOT toll fix for this assignment. Their charts are on the investigation page, [Final Assignment Convergence](investigations/final-assignment.qmd), not here.
 
 ## HOT Lane Tolls by Stage
 
-The model sets HOT lane tolls two ways. **After the feedback loop** (speed-based): the feedback loop's assignments have no HOT lanes, so after the last loop the TDM sets each HOT zone's toll from the average speed on the zone's general-purpose freeway lanes, from the minimum toll at high speeds to the maximum below about 30 mph (`2_EstimateHOTspeedtoll.s`). These are the tolls mode choice sees, and the final assignment starts from them. The TDM computes them only after the last loop; the loop-by-loop values here apply the same rule to each loop's speeds (`src/tdmcalib/feedback_tolls.py`; the last loop matches the TDM's own tolls exactly). **In the final assignment** (volume-based): each outer-loop round charges fixed tolls, and its HOT lane volumes call for new ones, averaged into the next round (see the outer loop above). The two rules can disagree, so the jump from the last loop to the final assignment's rounds shows how far apart they are.
+The model sets HOT lane tolls two ways. **After the feedback loop** (speed-based): the feedback loop's assignments have no HOT lanes, so after the last loop the TDM sets each HOT zone's toll from the average speed on the zone's general-purpose freeway lanes, from the minimum toll at high speeds to the maximum below about 30 mph (`2_EstimateHOTspeedtoll.s`). These are the tolls mode choice sees, and the final assignment starts from them. The TDM computes them only after the last loop; the loop-by-loop values here apply the same rule to each loop's speeds (`src/tdmcalib/feedback_tolls.py`; the last loop matches the TDM's own tolls exactly). **In the final assignment** (volume-based): the HOT lane volumes call for new tolls. The two rules can disagree, so the jump from the last loop to the final assignment shows how far apart they are. (The investigation runs' outer loop charges the final tolls in rounds; see [Final Assignment Convergence](investigations/final-assignment.qmd).)
 
 ```{ojs}
 fbtRun = rowsOf(fbTolls).filter(d => d.calib_run === globalCalibRun)
@@ -655,7 +583,7 @@ hsRows.length === 0 ? html`` : simpleTable(
 ```
 
 ```{ojs}
-hsRows.length === 0 ? html`` : md`One grey line per HOT zone (the highest toll on any of its charge links). Final round 1 charges the tolls from the last feedback loop. Every final round is recorded from C99; for earlier runs only the first and last rounds are, so a dash marks the rounds between. Hover a point for the zone's general-purpose speed (feedback loop) or the toll its volumes call for (final assignment).`
+hsRows.length === 0 ? html`` : md`One grey line per HOT zone (the highest toll on any of its charge links). Final round 1 charges the tolls from the last feedback loop. Hover a point for the zone's general-purpose speed (feedback loop) or the toll its volumes call for (final assignment).`
 ```
 
 ```{ojs}

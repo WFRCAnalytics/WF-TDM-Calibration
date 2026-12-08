@@ -39,6 +39,18 @@ sc_tol = sc.load_tolerances(repo_root.resolve())
 sc_df, sc_notes = sc.build(repo_root.resolve(), bq_client)
 sc_df = sc.with_previous(sc_df, calib_runs, sc_tol)
 sc_df = sc_df.astype(object).where(sc_df.notna(), None)  # NaN -> null for OJS
+
+# Each run's checks, one file per run, for the Watch / Off box at the top of
+# every step page (report/_step_checks.qmd); good_lim / watch_lim are that
+# check group's limits (scorecard.py's limits()).
+_lims = [sc.limits(k, g, sc_tol) for k, g in zip(sc_df["indicator_key"], sc_df["group"])]
+vs.write_per_run_json(
+    repo_root, "scorecard", "checks",
+    sc_df[["calib_run", "stage", "indicator_key", "indicator", "group", "group_order", "period",
+           "unit", "model", "target", "measure", "score", "status", "level", "note", "page",
+           "prev_run", "prev_status", "trend"]].assign(
+        good_lim=[l["good"] for l in _lims], watch_lim=[l["watch"] for l in _lims]),
+)
 sc_conformity = sc.load_conformity(repo_root.resolve())
 ```
 

@@ -194,6 +194,7 @@ config_tdm_map = {
 
 {{< include _calib_run_selector.qmd >}}
 {{< include _chart_theme.qmd >}}
+{{< include _step_checks.qmd >}}
 
 ```{python}
 # ==============================================================================
@@ -709,9 +710,81 @@ mcIvtRun.length === 0
 </table>`
 ```
 
-### IVT Equivalents
+### Head Start in Minutes
 
-Constants expressed as minutes of in-vehicle time: −ASC ÷ β<sub>IVT</sub> for that purpose. A positive value favors the alternative as much as that many fewer minutes in the vehicle would. In this model each alternative's utility is its constants plus β<sub>IVT</sub> × IVT (and the other terms), all divided by the same product of nest parameters, so the ratio needs no nest adjustment and IVT equivalents add up across constants. *By alternative* totals every constant an alternative's utility includes. For example, SR3+ toll for a zero-vehicle household = toll + sr3 + shared (0veh); drive to CRT 15–25 mi = dCRT1525 + driveacc + transit. Drive alone, SR2, walk and walk to local bus are the reference alternatives, with no constant of their own. *By constant* shows each constant on its own. Constants come from the run's last calibration iteration when `CALIB_MC = 1`, otherwise from the TDM version the run pinned.
+Each mode's constant is a built-in preference the model adds for things travel time and cost don't capture. This converts it to **minutes of riding time**. **+25** means the model treats that mode as if the ride were 25 minutes shorter than it is; **−10** means 10 minutes longer. These are the constants that decide how much demand a *new* premium service or toll lane attracts in a forecast:
+
+- **Transit:** each service against local bus with the same access (walk or drive). Local bus has no constant of its own, so the bar is the whole difference.
+- **Auto:** toll and HOV lanes against regular lanes.
+
+```{ojs}
+viewof mcHsPurpose = Inputs.select(mcPurpOrder, {value: "HBW", label: "Purpose:"})
+viewof mcHsPeriod = Inputs.radio(mcPeriodOrder, {value: "Pk", label: "Period:", format: p => p === "Pk" ? "Peak" : "Off-peak"})
+```
+
+```{ojs}
+mcHsNames = new Map([
+  ["wEXP", ["Walk to transit (vs. walk to local bus)", "Express bus"]],
+  ["wBRT", ["Walk to transit (vs. walk to local bus)", "BRT"]],
+  ["wLRT", ["Walk to transit (vs. walk to local bus)", "TRAX (light rail)"]],
+  ["wCRTLT05", ["Walk to transit (vs. walk to local bus)", "FrontRunner, under 5 mi"]],
+  ["wCRT0515", ["Walk to transit (vs. walk to local bus)", "FrontRunner, 5–15 mi"]],
+  ["wCRT1525", ["Walk to transit (vs. walk to local bus)", "FrontRunner, 15–25 mi"]],
+  ["wCRT2535", ["Walk to transit (vs. walk to local bus)", "FrontRunner, 25–35 mi"]],
+  ["wCRTGT35", ["Walk to transit (vs. walk to local bus)", "FrontRunner, over 35 mi"]],
+  ["dEXP", ["Drive to transit (vs. drive to local bus)", "Express bus"]],
+  ["dBRT", ["Drive to transit (vs. drive to local bus)", "BRT"]],
+  ["dLRT", ["Drive to transit (vs. drive to local bus)", "TRAX (light rail)"]],
+  ["dCRTLT05", ["Drive to transit (vs. drive to local bus)", "FrontRunner, under 5 mi"]],
+  ["dCRT0515", ["Drive to transit (vs. drive to local bus)", "FrontRunner, 5–15 mi"]],
+  ["dCRT1525", ["Drive to transit (vs. drive to local bus)", "FrontRunner, 15–25 mi"]],
+  ["dCRT2535", ["Drive to transit (vs. drive to local bus)", "FrontRunner, 25–35 mi"]],
+  ["dCRTGT35", ["Drive to transit (vs. drive to local bus)", "FrontRunner, over 35 mi"]],
+  ["toll", ["Auto (vs. regular lanes)", "Toll lane"]],
+  ["hov", ["Auto (vs. regular lanes)", "HOV lane"]],
+])
+mcHsGroups = ["Walk to transit (vs. walk to local bus)", "Drive to transit (vs. drive to local bus)", "Auto (vs. regular lanes)"]
+mcHsRows = mcIvtRun
+  .filter(d => d.purpose === mcHsPurpose && d.period === mcHsPeriod)
+  .map(d => {
+    const base = d.asc_name.replace(/^asc_/, "").replace(/_(all|0veh|1veh|2veh)$/, "")
+    const n = mcHsNames.get(base)
+    return n ? {group: n[0], mode: n[1], minutes: d.ivt_raw, asc: d.asc_value, coef: d.ivt_coef} : null
+  })
+  .filter(Boolean)
+mcHsExtent = Math.max(10, d3.max(mcIvtRun.filter(d => mcHsNames.has(d.asc_name.replace(/^asc_/, "").replace(/_(all|0veh|1veh|2veh)$/, ""))), d => Math.abs(d.ivt_raw)) || 10)
+```
+
+```{ojs}
+mcHsRows.length === 0
+  ? md`*No mode choice constants captured for ${globalCalibRun} ${mcHsPurpose} ${mcHsPeriod}.*`
+  : html`${mcHsGroups.filter(g => mcHsRows.some(d => d.group === g)).map(g => {
+      const rows = mcHsRows.filter(d => d.group === g)
+      return html`<div style="margin-bottom:1.2em"><strong>${g}</strong>${Plot.plot({
+        width: 760, height: rows.length * 26 + 36, marginLeft: 170, marginRight: 50,
+        style: { backgroundColor: "transparent", fontSize: "0.9em", fontFamily: "Inter, system-ui, sans-serif" },
+        x: { label: "← treated as slower · minutes · treated as faster →", labelAnchor: "center", grid: true,
+             domain: [-mcHsExtent * 1.05, mcHsExtent * 1.05] },
+        y: { label: null, domain: rows.map(d => d.mode) },
+        marks: [
+          Plot.barX(rows, {y: "mode", x: "minutes", fill: d => d.minutes >= 0 ? themeModel : themeTarget,
+            insetTop: 3, insetBottom: 3, rx: 2, tip: true,
+            title: d => `${d.mode}: ${fmtMin(d.minutes)} min\nconstant ${d.asc.toFixed(4)} ÷ IVT coefficient ${d.coef}`}),
+          Plot.text(rows, {y: "mode", x: "minutes", text: d => `${fmtMin(d.minutes)} min`,
+            dx: d => d.minutes >= 0 ? 5 : -5, textAnchor: d => d.minutes >= 0 ? "start" : "end"}),
+          Plot.ruleX([0], {stroke: "currentColor"}),
+        ]
+      })}</div>`
+    })}`
+```
+
+```{ojs}
+mcHsRows.length === 0 ? md`` : md`*Not in these numbers:* premium services also get a boost where a zone is within walking distance of a premium stop (half weight for express, BRT, and core routes; full weight for TRAX and FrontRunner), and express and FrontRunner carry a trip-dependent penalty of up to about ${d3.format(".0f")(3.03 / Math.abs(mcHsRows[0].coef))} minutes that shrinks toward zero. Both depend on the trip, so a premium service's full head start differs from its constant.`
+```
+
+::: {.callout-note collapse="true" title="Every constant in minutes (detail)"}
+
+All constants, not only the comparisons above, for any purpose and period. Minutes = −constant ÷ the purpose's IVT coefficient (+ = mode favored). Every term in a mode's utility, constants included, is divided by the same nest parameters, so no nest adjustment is needed and minutes add up across constants. *By alternative* totals every constant an alternative includes (e.g. drive to FrontRunner 15–25 mi = dCRT1525 + driveacc + transit); *by constant* shows each one. Drive alone, SR2, walk, and walk to local bus are the reference alternatives, with no constant of their own.
 
 ```{ojs}
 viewof mcIvtView = Inputs.radio(
@@ -785,6 +858,8 @@ html`
   </tbody>
 </table>`
 ```
+
+:::
 
 :::
 
