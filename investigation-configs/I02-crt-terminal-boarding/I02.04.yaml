@@ -17,7 +17,7 @@ baseline_control_center: "_ControlCenter - Base_2023.block"
 
 # C96's driver plus the CRT terminal switches (STEP4_04 drive-access links, STEP4_05 transit
 # skims) and StopAfterModeChoice.
-driver_script: "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_CRTTerminal.s"
+driver_script: "../../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_CRTTerminal.s"
 # A copy of C96's finished run, rerun from the drive-access links (STEP4_04) through mode choice.
 start_from_copy: C96
 start_at_label: "STEP4_04"

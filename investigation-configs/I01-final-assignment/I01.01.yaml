@@ -49,7 +49,7 @@ baseline_control_center: "_ControlCenter - Base_2023.block"
 
 # I01.01: C94's driver plus the custom final assignment (custom-tdm-scripts/assignhwy/), started
 # at the final assignment on a copy of C94's finished folder.
-driver_script: "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_ConsistentAsgn.s"
+driver_script: "../../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_ConsistentAsgn.s"
 start_from_copy: C94
 lock_down_copy: true  # the folder already holds the C94 copy (first attempt); skip re-copying 34 GB
 start_at_label: "STEP5_02"  # final assignment only, on the C94 copy (deliberately partial)
