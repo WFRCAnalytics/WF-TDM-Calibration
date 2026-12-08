@@ -22,8 +22,18 @@ question: >-
   not on the mode choice utilities.
 status: open   # open | closed
 conclusion: >-
-  Not run yet.
-adopted_in: null   # first calibration run (C##) or TDM release that adopts the result
+  A lower wait weight at the terminals (I02.02, 1.0 at Provo Central and Ogden
+  Central) moves Provo-area drivers from Orem to Provo: Provo Central 827 ->
+  1,321 (count 1,983), Orem 1,534 -> 1,199 (count 1,307), drive access at Provo
+  235 -> 692 (OBS ~966). Ogden overshoots (1,142 -> 1,270, count 1,145). The
+  drive credits (I02.03, I02.04) move about the same riders, but the credit leaked
+  into the skimmed drive time (DRIVETIME 1.85 and 3.70 minutes lower to terminal
+  lots), so mode choice also saw a faster drive and those runs don't measure the
+  credit as designed. Adopted: the wait weight, as CRT_TermWaitFactor in
+  WF-TDM-Development (feature/crt-terminal-wait-weight, 204db875). Mode choice
+  constants still to be recalibrated with it (I02.05). Results and the mistake:
+  write_up.
+adopted_in: null   # first calibration run (C##) or TDM release that adopts the result; the wait weight is on a WF-TDM-Development branch, not yet in a run or release
 write_up: custom-tdm-scripts/crt-terminal/README.md
 scenario_sets: []
 history: >-
