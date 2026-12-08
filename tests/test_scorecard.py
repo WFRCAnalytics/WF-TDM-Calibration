@@ -101,6 +101,22 @@ def test_not_rated_group_keeps_values_without_status():
     assert rows["HBW"]["status"] == "good"
 
 
+def test_not_rated_period_group_pair():
+    # "HBC / Drive Alone" excuses that purpose's mode only; HBC Transit and other purposes stay rated
+    tol = {"mode_share_purpose": {"measure": "share_pts", "good": 2.5, "watch": 4.5, "level": 1,
+                                  "label": "calibration check", "source": "WFRC",
+                                  "not_rated": {"HBC / Drive Alone": "HTS college sample too small"}}}
+    df = pd.DataFrame({"calib_run": ["C1"] * 3, "period": ["HBC", "HBC", "HBW"],
+                       "group": ["Drive Alone", "Transit", "Drive Alone"],
+                       "model": [0.42, 0.183, 0.80], "target": [0.44, 0.180, 0.79]})
+    rows = {(r["period"], r["group"]): r
+            for r in sc._rows(df, "mode_share_purpose", "Mode Choice", 3, "x", "share", "p", tol)}
+    assert rows[("HBC", "Drive Alone")]["status"] == "not rated"
+    assert rows[("HBC", "Drive Alone")]["source"] == "HTS college sample too small"
+    assert rows[("HBC", "Transit")]["status"] == "good"
+    assert rows[("HBW", "Drive Alone")]["status"] == "good"
+
+
 def test_note_keeps_row_rated():
     tol = {"intrazonal_share": {"measure": "share_pts", "good": 3, "watch": 5, "level": 1,
                                 "label": "calibration check", "source": "FHWA",

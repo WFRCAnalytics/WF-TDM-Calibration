@@ -72,10 +72,12 @@ def limits(key: str, group: str, tolerances: dict) -> dict:
 
 def not_rated_reason(key: str, group: str, period: str, tolerances: dict):
     """The reason a group isn't rated (its target data aren't trusted), or
-    None. `not_rated` in the YAML maps a group or period value to the reason;
-    the row keeps its numbers but gets status "not rated"."""
+    None. `not_rated` in the YAML maps a group or period value, or a
+    "<period> / <group>" pair (e.g. "HBC / Drive Alone" for one purpose's
+    mode in mode_share_purpose), to the reason; the row keeps its numbers but
+    gets status "not rated"."""
     reasons = tolerances[key].get("not_rated") or {}
-    return reasons.get(group) or reasons.get(period)
+    return reasons.get(group) or reasons.get(period) or reasons.get(f"{period} / {group}")
 
 
 def judge(key: str, group: str, model, target, tolerances: dict, n=None):

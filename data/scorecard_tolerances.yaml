@@ -143,6 +143,8 @@ intrazonal_share:                # percent of trips intrazonal vs HTS 2023
   label: calibration check
   min_n: 50                      # unweighted HTS trips (Practice Guide 3.2 rule 3)
   source: "FHWA 2010 6.2.4 (within 3 points); watch: WFRC judgment"
+  not_rated:
+    HBC: "HTS 2023 college sample too small to rate (college trip generation kept at status quo for the same reason)"
 
 # ---- Mode choice and transit ---------------------------------------------
 mode_share_purpose:              # region mode share by purpose (daily) vs HTS 2023 + OBS 2024
@@ -151,14 +153,18 @@ mode_share_purpose:              # region mode share by purpose (daily) vs HTS 2
   compared_with: "HTS 2023 + transit On-Board Survey 2024"
   meaning: "Whether each purpose splits correctly among driving alone, carpooling, transit, and walking or biking. The calibrated mode choice constants should hold this close."
   measure: share_pts
-  good: 2
-  watch: 4
+  good: 2.5                      # Drive Alone, Shared Ride: HTS SE 0.7-1.2 pts
+  watch: 4.5
   level: 1
   label: calibration check
-  source: WFRC judgment (FHWA 2010 sets no mode choice criteria)
+  source: "WFRC judgment (FHWA 2010 sets no mode choice criteria), 2026-12-08: good about 2-2.5 HTS 2023 standard errors (household bootstrap, 6,023 households)"
   by_group:
-    Transit: {good: 0.5, watch: 1}
-    Non-Motorized: {good: 0.5, watch: 1}
+    Transit: {good: 0.5, watch: 1}             # OBS 2024
+    Non-Motorized: {good: 0.75, watch: 1.5}    # HTS SE 0.34-0.40 pts
+  not_rated:                     # HBC transit (OBS 2024) stays rated
+    "HBC / Drive Alone": "HTS 2023 college sample too small to rate (~340 trips, SE ~5 pts)"
+    "HBC / Shared Ride": "HTS 2023 college sample too small to rate (~240 trips, SE ~3 pts)"
+    "HBC / Non-Motorized": "HTS 2023 college sample too small to rate (~250 trips, SE ~6 pts)"
 
 mode_share:                      # region mode share by period
   step: "Mode Choice"
@@ -166,14 +172,14 @@ mode_share:                      # region mode share by period
   compared_with: "HTS 2023 + transit On-Board Survey 2024"
   meaning: "The same split by time of day, which shows whether peak and off-peak transit and carpool shares are both right."
   measure: share_pts
-  good: 2
-  watch: 4
+  good: 2.5                      # same basis as mode_share_purpose
+  watch: 4.5
   level: 2
   label: calibration check
-  source: WFRC judgment
+  source: "WFRC judgment, 2026-12-08: good about 2-2.5 HTS 2023 standard errors (household bootstrap)"
   by_group:
     Transit: {good: 0.5, watch: 1}
-    Non-Motorized: {good: 0.5, watch: 1}
+    Non-Motorized: {good: 0.75, watch: 1.5}
 
 transit_trips_boardings:         # linked trips and boardings by mode vs OBS 2024
   step: "Mode Choice and Transit Assignment"
