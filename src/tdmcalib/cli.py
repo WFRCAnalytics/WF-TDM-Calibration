@@ -20,6 +20,7 @@ from tdmcalib import prep
 from tdmcalib import scenarios as scen
 from tdmcalib import submodule as sub
 from tdmcalib.exceptions import tdmcalibError
+from tdmcalib import paths
 from tdmcalib.paths import find_repo_root
 
 
@@ -69,7 +70,7 @@ def check_release_cmd(ctx, calib_run_id, tag):
         try:
             result = releases.compare(
                 tdm_path, framework["general_parameters_path"], release_tag,
-                cfg.resolved_general_parameter_overrides(calib_run), repo_root / "runs" / run_id,
+                cfg.resolved_general_parameter_overrides(calib_run), paths.runs_dir(repo_root, run_id),
             )
         except ValueError as e:
             click.echo(f"[FAIL] {run_id} vs {release_tag}: {e}", err=True)
@@ -95,7 +96,8 @@ def validate_config(ctx, calib_run_id):
     """Validate calibration run configs against schema, and check every
     declared override key exists in its baseline Control Center file."""
     repo_root = ctx.obj["repo_root"]
-    calib_run_ids = [calib_run_id] if calib_run_id else cfg.list_calibration_run_ids(repo_root)
+    calib_run_ids = ([calib_run_id] if calib_run_id else
+                     cfg.list_calibration_run_ids(repo_root) + cfg.list_investigation_ids(repo_root))
     if not calib_run_ids:
         click.echo("No calibration runs found under calib-set-configs/.")
         return
@@ -106,7 +108,7 @@ def validate_config(ctx, calib_run_id):
         try:
             calib_run = cfg.load_calibration_run(repo_root, crid)
             _check_overrides(repo_root, framework, tdm_path, calib_run,
-                             repo_root / "calib-set-configs", f"calibration run '{crid}'")
+                             paths.calibration_runs_dir(repo_root, crid), f"calibration run '{crid}'")
             click.echo(f"[OK]   {crid}")
         except tdmcalibError as e:
             click.echo(f"[FAIL] {crid}: {e}", err=True)
@@ -299,7 +301,7 @@ def prep_cmd(ctx, calib_run_id):
     repo_root = ctx.obj["repo_root"]
     try:
         calib_run = cfg.load_calibration_run(repo_root, calib_run_id)
-        cr_dir = repo_root / "calib-set-configs"
+        cr_dir = paths.calibration_runs_dir(repo_root, calib_run_id)
         prep.run_prep_scripts(calib_run, cr_dir, calib_run_id)
     except tdmcalibError as e:
         click.echo(f"[FAIL] {calib_run_id}: {e}", err=True)
@@ -352,7 +354,7 @@ def collect_mc_constants_cmd(ctx, calib_run_id, tdm_commit):
         sys.exit(1)
     from tdmcalib import outputs as out
 
-    run_dir = repo_root / "runs" / calib_run_id
+    run_dir = paths.runs_dir(repo_root, calib_run_id)
     spec = cfg.resolved_output_spec(framework, calib_run)
     staging = run_dir / spec["staging_dir"]
     # written where the cache build reads (staging, or the run folder for a
@@ -389,7 +391,7 @@ def collect_hot_tolls_cmd(ctx, calib_run_id):
     framework = cfg.load_framework_config(repo_root)
     calib_run = cfg.load_calibration_run(repo_root, calib_run_id)
     tdm_path = repo_root / framework["tdm_submodule_path"]
-    run_dir = repo_root / "runs" / calib_run_id
+    run_dir = paths.runs_dir(repo_root, calib_run_id)
     spec = cfg.resolved_output_spec(framework, calib_run)
     staging = run_dir / spec["staging_dir"]
     target = staging if staging.is_dir() else run_dir
@@ -436,7 +438,7 @@ def collect_true_gap_cmd(ctx, calib_run_id):
     framework = cfg.load_framework_config(repo_root)
     calib_run = cfg.load_calibration_run(repo_root, calib_run_id)
     tdm_path = repo_root / framework["tdm_submodule_path"]
-    run_dir = repo_root / "runs" / calib_run_id
+    run_dir = paths.runs_dir(repo_root, calib_run_id)
     spec = cfg.resolved_output_spec(framework, calib_run)
     staging = run_dir / spec["staging_dir"]
     target = staging if staging.is_dir() else run_dir
@@ -470,7 +472,7 @@ def collect_ramp_penalties_cmd(ctx, calib_run_id):
     framework = cfg.load_framework_config(repo_root)
     calib_run = cfg.load_calibration_run(repo_root, calib_run_id)
     tdm_path = repo_root / framework["tdm_submodule_path"]
-    run_dir = repo_root / "runs" / calib_run_id
+    run_dir = paths.runs_dir(repo_root, calib_run_id)
     spec = cfg.resolved_output_spec(framework, calib_run)
     staging = run_dir / spec["staging_dir"]
     target = staging if staging.is_dir() else run_dir
@@ -520,7 +522,7 @@ def rebuild_cache_cmd(ctx, calib_run_id, only):
     framework = cfg.load_framework_config(repo_root)
     calib_run = cfg.load_calibration_run(repo_root, calib_run_id)
     spec = cfg.resolved_output_spec(framework, calib_run)
-    run_dir = repo_root / "runs" / calib_run_id
+    run_dir = paths.runs_dir(repo_root, calib_run_id)
     staging = run_dir / spec["staging_dir"]
     if not staging.is_dir():
         try:

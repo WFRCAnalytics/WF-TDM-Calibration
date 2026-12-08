@@ -30,6 +30,7 @@ from tdmcalib import mc_constants as mcc
 from tdmcalib import metadata as md
 from tdmcalib import model_log as mlog
 from tdmcalib import outputs as out
+from tdmcalib import paths
 from tdmcalib import postprocess as pp
 from tdmcalib import prep
 from tdmcalib import prn_log
@@ -406,8 +407,8 @@ def _calib_target(repo_root: Path, calib_run_id: str) -> _Target:
     return _Target(
         label=calib_run_id, record_id=calib_run_id,
         config=cfg.load_calibration_run(repo_root, calib_run_id),
-        config_dir=repo_root / "calib-set-configs",
-        run_dir=repo_root / "runs" / calib_run_id,
+        config_dir=paths.calibration_runs_dir(repo_root, calib_run_id),
+        run_dir=paths.runs_dir(repo_root, calib_run_id),
         folder_key=calib_run_id, archive_key=calib_run_id,
     )
 

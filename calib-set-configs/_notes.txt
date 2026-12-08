@@ -172,3 +172,9 @@ yaml: CapFactor CFAC_C82->CFAC_C83; SpdFactor SFAC_C82->SFAC_C83
 C84
 model: tdm_ref calib/C84, TDM moved a2c1d189 -> bb06f236 ("Increase drive-to-CRT RUNFACTORS")
 yaml: CapFactor CFAC_C83->CFAC_C84; SpdFactor SFAC_C83->SFAC_C84
+
+C96-C99 (freed 2026-12-07)
+The final-assignment test runs first numbered C96-C99 moved to investigations I01-I04
+(investigation-configs/final-assignment/, results in investigations/final-assignment/;
+scenario set C99-needs -> I04-needs). Commits before 2026-12-07 use the old IDs. C96-C99
+are free for calibration runs after C95.

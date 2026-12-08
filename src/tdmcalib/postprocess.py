@@ -106,8 +106,8 @@ def render_validation(repo_root: Path, framework: dict) -> dict:
 _PUBLISH_GROUPS = [
     (["tdm"], "Record tdm submodule pointer for {calib_run_id}"),
     (
-        ["calib-set-configs/{calib_run_id}.yaml", "runs/{calib_run_id}"],
-        "Add {calib_run_id} calibration run outputs",
+        ["{config_file}", "{run_dir}"],
+        "Add {calib_run_id} {kind} outputs",
     ),
     (["docs", "report/_pictures"], "Re-render reports with {calib_run_id}"),
 ]
@@ -145,13 +145,23 @@ def publish_to_git(
             ["git", *args], cwd=str(repo_root), capture_output=True, text=True
         )
 
+    from tdmcalib import paths as tp
+
+    # calib-set-configs/<id>.yaml + runs/<id>, or for an investigation
+    # investigation-configs/<topic>/<id>.yaml + investigations/<topic>/<id>
+    fields = {
+        "calib_run_id": calib_run_id,
+        "config_file": tp.repo_relative(repo_root, tp.calibration_run_file(repo_root, calib_run_id)),
+        "run_dir": tp.repo_relative(repo_root, tp.runs_dir(repo_root, calib_run_id)),
+        "kind": "investigation" if tp.is_investigation(calib_run_id) else "calibration run",
+    }
     committed = []
     skipped_render_failed = False
     for raw_paths, raw_message in _PUBLISH_GROUPS:
         if raw_paths == ["docs", "report/_pictures"] and render_status == "failed":
             skipped_render_failed = True
             continue
-        paths = [p.format(calib_run_id=calib_run_id) for p in raw_paths]
+        paths = [p.format(**fields) for p in raw_paths]
         paths = [p for p in paths if (repo_root / p).exists()]
         if not paths:
             continue
@@ -165,7 +175,7 @@ def publish_to_git(
                 "reason": f"git add failed: {add.stderr.strip()}",
                 "committed": committed,
             }
-        message = raw_message.format(calib_run_id=calib_run_id)
+        message = raw_message.format(**fields)
         message += "\n\nCo-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>"
         commit = _git(["commit", "-m", message])
         if commit.returncode != 0:

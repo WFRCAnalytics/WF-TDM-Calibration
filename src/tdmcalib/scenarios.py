@@ -26,6 +26,7 @@ Scenarios/<set>__<scenario>/, sits at the same depth as a calibration run's.
 from pathlib import Path
 
 from tdmcalib import config as cfg
+from tdmcalib import paths
 from tdmcalib.exceptions import ConfigValidationError
 
 CONFIG_DIR = "scenario-set-configs"
@@ -122,7 +123,7 @@ def resolve(repo_root: Path, set_id: str, scenario_id: str) -> dict:
     s = load_set(repo_root, set_id)
     sc = load_scenario(repo_root, set_id, scenario_id)
     base = cfg.load_calibration_run(repo_root, s["base_run"])
-    base_dir = repo_root / "calib-set-configs"
+    base_dir = paths.calibration_runs_dir(repo_root, s["base_run"])
     anchor = set_dir(repo_root, set_id)
 
     if sc.get("compare_to") and sc["compare_to"] not in list_scenario_ids(repo_root, set_id):

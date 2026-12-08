@@ -8,8 +8,8 @@
   "properties": {
     "calib_run_id": {
       "type": "string",
-      "pattern": "^C[0-9]{2,3}$",
-      "description": "Unique, stable ID for this calibration run (e.g. C50). Never reuse after retiring a run."
+      "pattern": "^(C[0-9A-Z]{2,3}|I[0-9]{2,3})$",
+      "description": "Unique, stable ID: C## for a calibration run (calib-set-configs/; after C99 come CAA, CAB, ...), I## for an investigation (investigation-configs/<topic>/; numbered across topics). Never reuse after retiring a run (C96-C99 were freed on 2026-12-07 by moving those runs to I01-I04)."
     },
     "description": {
       "type": "string"

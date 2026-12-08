@@ -16,6 +16,8 @@ import openmatrix as omx
 import pandas as pd
 from dbfread import DBF
 
+from report import _validation_scripts as vs
+
 TAZ_DBF = Path("data/0-hhdisag-autoown/WFv1000_TAZ.dbf")
 CV_MATS = ["II_LT", "II_MD", "II_HV"]
 
@@ -38,7 +40,7 @@ def ix_veh_occ(repo_root: Path, calib_run: str) -> float:
     from tdmcalib import metadata as md
 
     repo_root = Path(repo_root)
-    yp = repo_root / "calib-set-configs" / f"{calib_run}.yaml"
+    yp = vs.run_config_file(repo_root, calib_run)
     if yp.is_file():
         over = (yaml.safe_load(yp.read_text(encoding="utf-8")) or {}).get("general_parameter_overrides") or {}
         if IX_OCC_PARAM in over:

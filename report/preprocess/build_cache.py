@@ -102,7 +102,7 @@ def build(repo_root: Path, calib_run_id: str, only: list = None) -> dict:
     `only` limits the per-run side to those dataset names (e.g. the mc_*
     datasets after `tdmcalib collect-mc-constants`)."""
     outputs_dir = vs.resolve_run_inputs(repo_root, calib_run_id)
-    cache_dir = repo_root / "runs" / calib_run_id / "cache"
+    cache_dir = vs.run_results_dir(repo_root, calib_run_id) / "cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
 
     results = build_global(repo_root)

@@ -5,6 +5,57 @@ from pathlib import Path
 
 import numpy as np
 
+# Mirrors src/tdmcalib/paths.py (without importing the package): C## runs
+# live in calib-set-configs/ + runs/; I## investigations in
+# investigation-configs/<topic>/ + investigations/<topic>/. The calibration
+# report lists runs/ only, so investigations never appear in it; their own
+# pages (report/investigations/<topic>.qmd) list them with
+# list_investigation_runs().
+_INVESTIGATION_ID = re.compile(r"^I[0-9]{2,3}$")
+
+
+def is_investigation(run: str) -> bool:
+    return bool(_INVESTIGATION_ID.match(run or ""))
+
+
+def _investigation_topic(repo_root: Path, run: str) -> str:
+    hits = [p.parent.name for p in (repo_root / "investigation-configs").glob(f"*/{run}.yaml")]
+    hits = hits or [p.parent.name for p in (repo_root / "investigations").glob(f"*/{run}") if p.is_dir()]
+    if not hits:
+        raise FileNotFoundError(f"No investigation '{run}' under investigation-configs/<topic>/.")
+    return hits[0]
+
+
+def run_config_file(repo_root: Path, run: str) -> Path:
+    """calib-set-configs/<run>.yaml, or investigation-configs/<topic>/<run>.yaml."""
+    repo_root = Path(repo_root)
+    if is_investigation(run):
+        return repo_root / "investigation-configs" / _investigation_topic(repo_root, run) / f"{run}.yaml"
+    return repo_root / "calib-set-configs" / f"{run}.yaml"
+
+
+def run_results_dir(repo_root: Path, run: str) -> Path:
+    """runs/<run>/, or investigations/<topic>/<run>/."""
+    repo_root = Path(repo_root)
+    if is_investigation(run):
+        return repo_root / "investigations" / _investigation_topic(repo_root, run) / run
+    return repo_root / "runs" / run
+
+
+def list_investigation_runs(repo_root: Path, topic: str) -> list:
+    """The successful investigation runs under investigations/<topic>/, sorted."""
+    topic_dir = Path(repo_root) / "investigations" / topic
+    available = []
+    for d in sorted(topic_dir.glob("*")) if topic_dir.is_dir() else []:
+        if not (d.is_dir() and is_investigation(d.name)):
+            continue
+        try:
+            resolve_latest_run_outputs(repo_root, d.name)
+            available.append(d.name)
+        except FileNotFoundError:
+            pass
+    return available
+
 
 def resolve_latest_run_outputs(repo_root: Path, calib_run: str) -> Path:
     """Finds this calibration run's curated output dir (runs/{calib_run}/,
@@ -18,7 +69,7 @@ def resolve_latest_run_outputs(repo_root: Path, calib_run: str) -> Path:
     earlier attempt once succeeded. run_id sorts chronologically (a UTC
     timestamp prefix), so the lexicographically-last run_info/*.json is the
     latest attempt."""
-    calib_run_dir = repo_root / "runs" / calib_run
+    calib_run_dir = run_results_dir(repo_root, calib_run)
     attempts = sorted((calib_run_dir / "run_info").glob("*.json"))
     if attempts:
         with open(attempts[-1]) as f:
@@ -66,7 +117,7 @@ def _top_level_values(repo_root: Path, calib_runs: list, key: str) -> dict:
     dependency; runs without one are simply left out."""
     out = {}
     for run in calib_runs:
-        path = repo_root / "calib-set-configs" / f"{run}.yaml"
+        path = run_config_file(repo_root, run)
         if not path.is_file():
             continue
         for line in path.read_text(encoding="utf-8").splitlines():
@@ -166,7 +217,7 @@ def load_per_run(repo_root: Path, load_fn):
     return pd.concat(frames, ignore_index=True)
 
 
-def load_cached_per_run(repo_root: Path, name: str):
+def load_cached_per_run(repo_root: Path, name: str, runs: list = None):
     """Like load_per_run(), but reads pre-built per-run cache files
     (runs/{calib_run}/cache/{name}.parquet, written by
     report/preprocess/build_cache.py) instead of recomputing from raw
@@ -177,13 +228,15 @@ def load_cached_per_run(repo_root: Path, name: str):
     load_per_run(). Raises if every available run's cache for `name` is
     missing -- run `tdmcalib rebuild-cache --run <id>` to (re)build it.
     The cache is committed (runs/{calib_run}/cache/), so a fresh clone can
-    render every page without any run's raw outputs."""
+    render every page without any run's raw outputs. `runs` replaces the
+    default list (every available calibration run), e.g. with
+    list_investigation_runs() on an investigation page."""
     import pandas as pd
 
     frames = []
     missing = []
-    for calib_run in list_available_runs(repo_root):
-        cache_path = repo_root / "runs" / calib_run / "cache" / f"{name}.parquet"
+    for calib_run in (list_available_runs(repo_root) if runs is None else runs):
+        cache_path = run_results_dir(repo_root, calib_run) / "cache" / f"{name}.parquet"
         if not cache_path.is_file():
             missing.append(calib_run)
             continue
@@ -212,8 +265,16 @@ def write_per_run_json(repo_root: Path, page: str, name: str, df) -> None:
     render) and copied into docs/ via _quarto.yml's resources."""
     import pandas as pd
 
-    out = repo_root / "report" / PER_RUN_DATA_DIR / page / name
-    out.mkdir(parents=True, exist_ok=True)
+    outs = [repo_root / "report" / PER_RUN_DATA_DIR / page / name]
+    # Quarto copies resources into docs/ when a render starts, before this
+    # runs, so also write the site copy directly: a page reading another
+    # page's files (e.g. the step pages reading the scorecard's) sees this
+    # render's data, not the last one's.
+    if (repo_root / "docs" / "report").is_dir():
+        outs.append(repo_root / "docs" / "report" / PER_RUN_DATA_DIR / page / name)
+    for out in outs:
+        out.mkdir(parents=True, exist_ok=True)
+    out = outs[0]
     keep = set()
     for calib_run, g in df.groupby("calib_run", sort=False):
         g = g.reset_index(drop=True)
@@ -226,12 +287,14 @@ def write_per_run_json(repo_root: Path, page: str, name: str, df) -> None:
                 s = s.where(np.isfinite(s))  # inf -> null, as JSON has no inf
             s = s.astype(object).where(s.notna(), None)
             cols[str(c)] = [v.item() if hasattr(v, "item") else v for v in s.tolist()]
-        path = out / f"{calib_run}.json"
-        path.write_text(json.dumps(cols, allow_nan=False, separators=(",", ":"), default=str), encoding="utf8")
-        keep.add(path.name)
-    for f in out.glob("*.json"):
-        if f.name not in keep:
-            f.unlink()
+        text = json.dumps(cols, allow_nan=False, separators=(",", ":"), default=str)
+        for o in outs:
+            (o / f"{calib_run}.json").write_text(text, encoding="utf8")
+        keep.add(f"{calib_run}.json")
+    for o in outs:
+        for f in o.glob("*.json"):
+            if f.name not in keep:
+                f.unlink()
 
 
 STATIC_DATA_DIR = "data/static"  # relative to report/; served at docs/report/data/static/

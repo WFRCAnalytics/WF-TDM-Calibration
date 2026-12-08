@@ -80,6 +80,14 @@ def list_calibration_run_ids(repo_root: Path) -> list:
     return sorted(p.stem for p in d.glob("*.yaml"))
 
 
+def list_investigation_ids(repo_root: Path) -> list:
+    """Every investigation (investigation-configs/<topic>/I##.yaml), by ID."""
+    from tdmcalib.paths import INVESTIGATION_CONFIG_DIR, is_investigation
+
+    d = Path(repo_root) / INVESTIGATION_CONFIG_DIR
+    return sorted(p.stem for p in d.glob("*/*.yaml") if is_investigation(p.stem))
+
+
 def resolved_driver_script(calib_run: dict) -> str:
     """Path to the calibration run's declared _HailMary.s driver script.
     driver_script is required by calibration_run.schema.json -- there is no

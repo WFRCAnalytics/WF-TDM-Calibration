@@ -30,9 +30,9 @@ import yaml
 
 from tdmcalib import mc_constants as mcc
 from tdmcalib import metadata as md
+from report import _validation_scripts as vs
 
 FRAMEWORK_YAML = Path("config/framework.yaml")
-CONFIG_DIR = Path("calib-set-configs")
 EARLY_TAGS_CSV = Path("data/early_calibration_tags.csv")
 
 # (family, regex on the parameter name) -- first match wins
@@ -136,7 +136,7 @@ def build(repo_root: Path, runs: list, early=None) -> pd.DataFrame:
     early = [(t, c) for t, c in (early or []) if c]
     per_run = {t: (defaults_at(c), {}, {}) for t, c in early}
     for run in runs:
-        yp = repo_root / CONFIG_DIR / f"{run}.yaml"
+        yp = vs.run_config_file(repo_root, run)
         over, comments = overrides_with_comments(yp) if yp.is_file() else ({}, {})
         per_run[run] = (defaults_at(md.source_commit(repo_root, run)), over, comments)
 

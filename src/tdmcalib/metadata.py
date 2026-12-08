@@ -24,6 +24,8 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
+from tdmcalib import paths
+
 
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -164,13 +166,17 @@ def list_runs(repo_root: Path, calib_run_id: str = None) -> list:
     """The latest attempt for each calibration run under runs/, optionally
     filtered to one calibration run -- sorted by calib_run_id for a stable
     order. Full attempt history lives in each run_info/ but this, like the
-    old single-file layout, only ever surfaces the latest one."""
-    runs_root = repo_root / "runs"
-    if not runs_root.is_dir():
-        return []
-    calib_run_ids = (
-        [calib_run_id] if calib_run_id else sorted(p.name for p in runs_root.iterdir() if p.is_dir())
-    )
+    old single-file layout, only ever surfaces the latest one. Investigations
+    (investigations/<topic>/I##/) follow the calibration runs."""
+    repo_root = Path(repo_root)
+    if calib_run_id:
+        calib_run_ids = [calib_run_id]
+    else:
+        runs_root = repo_root / paths.CALIB_RESULTS_DIR
+        inv_root = repo_root / paths.INVESTIGATION_RESULTS_DIR
+        calib_run_ids = sorted(p.name for p in runs_root.iterdir() if p.is_dir()) if runs_root.is_dir() else []
+        calib_run_ids += sorted(p.name for p in inv_root.glob("*/*")
+                                if p.is_dir() and paths.is_investigation(p.name))
     found = []
     for crid in calib_run_ids:
         run = latest_run(repo_root, crid)
@@ -183,7 +189,7 @@ def list_attempts(repo_root: Path, calib_run_id: str) -> list:
     """Every attempt ever recorded for calib_run_id, oldest first -- the
     permanent audit trail runs/{calib_run_id}/run_info/ keeps regardless of
     outcome (see module docstring)."""
-    run_info_dir = repo_root / "runs" / calib_run_id / "run_info"
+    run_info_dir = paths.runs_dir(repo_root, calib_run_id) / "run_info"
     if not run_info_dir.is_dir():
         return []
     run_dir = run_info_dir.parent
@@ -191,7 +197,7 @@ def list_attempts(repo_root: Path, calib_run_id: str) -> list:
 
 
 def latest_run(repo_root: Path, calib_run_id: str) -> dict:
-    run_dir = repo_root / "runs" / calib_run_id
+    run_dir = paths.runs_dir(repo_root, calib_run_id)
     run_id = _latest_run_id(run_dir)
     return read(run_dir, run_id=run_id) if run_id else None
 

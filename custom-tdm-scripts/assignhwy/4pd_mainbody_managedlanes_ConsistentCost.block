@@ -1199,7 +1199,7 @@
                 ;and highest class cost. The equilibrium combination can leave a class slightly negative on a
                 ;nearly unused link; with those counted, a weighted sum divided by a total of ~0.003 gave
                 ;step-size costs of 680,000 minutes on six EV ramps, and the iteration-4 restart loaded them
-                ;(C96 2026-12-06, EV gap 447). Under 0.01 PCE in all, the link takes the auto work
+                ;(I01 2026-12-06, EV gap 447). Under 0.01 PCE in all, the link takes the auto work
                 ;generalized cost (time + distance cost + ramp penalty).
                 COST = TIME + @AsgnGenCostPrd@ * CmpNumRetNum((MAX(VOL[01],0) + MAX(VOL[02],0) + MAX(VOL[03],0) + MAX(VOL[04],0) + MAX(VOL[05],0) + MAX(VOL[06],0) + MAX(VOL[07],0) + MAX(VOL[08],0) + MAX(VOL[09],0) + MAX(VOL[10],0) + MAX(VOL[11],0) + MAX(VOL[12],0) + MAX(VOL[13],0) + MAX(VOL[14],0) + MAX(VOL[15],0) + MAX(VOL[16],0) + MAX(VOL[17],0) + MAX(VOL[18],0) + MAX(VOL[19],0) + MAX(VOL[20],0) + MAX(VOL[21],0) + MAX(VOL[22],0) + MAX(VOL[23],0) + MAX(VOL[24],0) + MAX(VOL[25],0) + MAX(VOL[26],0) + (MAX(VOL[27],0) + MAX(VOL[29],0)) * @PCE_MD@ + (MAX(VOL[28],0) + MAX(VOL[30],0)) * @PCE_HV@),'<',0.01,
                        li.DISTANCE * @AOC_Auto@ / @VOT_Auto_Wrk@ + lw.RPen * @RampPenWeight@,

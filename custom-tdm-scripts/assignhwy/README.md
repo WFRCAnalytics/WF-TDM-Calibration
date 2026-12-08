@@ -1,17 +1,19 @@
 # Final Highway Assignment: Convergence Findings and Fixes
 
+> Investigation **final-assignment** (`investigation-configs/final-assignment/`). Runs I01–I04 were numbered C96–C99 until 2026-12-07; commits before then use the old IDs. Charts: the report's [Final Assignment Convergence](https://wfrcanalytics.github.io/WF-TDM-Calibration/report/investigations/final-assignment.html) page.
+
 WF-TDM calibration · December 7, 2026 (updated as tests finish)
 
 ## Summary
 
-The midday (MD) and evening (EV) final highway assignments stall above their relative gap targets, and every HOT lane toll in the final assignment ends at the $2.00 maximum. This folder holds a custom copy of the final assignment with a fix for each problem found, each behind a switch that defaults to stock behavior. Test runs C96 and C97 rerun C94's final assignment only, so they differ from C94 and from each other only in these switches.
+The midday (MD) and evening (EV) final highway assignments stall above their relative gap targets, and every HOT lane toll in the final assignment ends at the $2.00 maximum. This folder holds a custom copy of the final assignment with a fix for each problem found, each behind a switch that defaults to stock behavior. Test runs I01 and I02 rerun C94's final assignment only, so they differ from C94 and from each other only in these switches.
 
 | # | Problem | Effect | Fix (switch) | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Step size and gap measured on travel time; paths built on generalized cost | MD and EV stall; Cube's reported gap is not a true gap (see "What the gap is telling us") | Step-size cost = the paths' volume-weighted generalized cost (`AsgnGenCost_FinAsgn_<period>`) | Tested (C96, C98): removes MD's stall; Cube's gap is still not a true gap, so convergence is judged with the independent check |
+| 1 | Step size and gap measured on travel time; paths built on generalized cost | MD and EV stall; Cube's reported gap is not a true gap (see "What the gap is telling us") | Step-size cost = the paths' volume-weighted generalized cost (`AsgnGenCost_FinAsgn_<period>`) | Tested (I01, I03): removes MD's stall; Cube's gap is still not a true gap, so convergence is judged with the independent check |
 | 2 | HOT tolls and ramp penalties recalculated inside every equilibrium iteration | Prices move under the assignment as it converges | Prices held fixed within an assignment (`AsgnFreezeCtrl_FinAsgn`); outer loop updates them between assignments (`AsgnOuterIters_FinAsgn`) | Tested: works, but doesn't remove the stalls |
 | 3 | HOT toll calculation | Every toll goes to the $2.00 maximum in every period | Zone volume counted fresh each iteration, as hourly per-lane volume (`AsgnHOTTollFix_FinAsgn`) | Tested: tolls settle in 2 to 4 outer rounds |
-| 4 | Trucks have their own congestion curve | The equilibrium problem stops being well posed; a likely cause of the stalls | Trucks see the autos' congested time (`AsgnFreezeTrk_FinAsgn`) | Tested (C96, C97): part of the documented setup; truck VMT within about 1% |
+| 4 | Trucks have their own congestion curve | The equilibrium problem stops being well posed; a likely cause of the stalls | Trucks see the autos' congested time (`AsgnFreezeTrk_FinAsgn`) | Tested (I01, I02): part of the documented setup; truck VMT within about 1% |
 | 5 | EV's gap target is 10 times tighter than the other periods' | EV never reaches 0.00001 | EV uses 0.0001, as the other periods do (no switch: always on in the custom script) | Done here; to be applied in the TDM repo |
 
 Problems 1, 3, 4, and 5 are TDM code. Once a combination is settled here, it belongs on a branch in the TDM repo; nothing under `tdm/` is edited from this repo.
@@ -43,7 +45,7 @@ The step size and the gap use only travel time (`COST = TIME`, the stock setting
 
 ### The stock gap often "converges" through one sudden drop
 
-The C97 AM assignment (round 1) shows the pattern:
+The I02 AM assignment (round 1) shows the pattern:
 
 | Iteration | Step size | Gap |
 | --- | --- | --- |
@@ -54,13 +56,13 @@ The C97 AM assignment (round 1) shows the pattern:
 
 A step of about 3% of the volume, the same size as the step before it that cut the gap by 20%, is followed by a 125-fold drop.
 
-This is not specific to C97. Across the stock final assignments in C80 to C95 (67 period runs):
+This is not specific to I02. Across the stock final assignments in C80 to C95 (67 period runs):
 
 - 41 met their target. In 29 of them the last step was under 1% of the volume, and in 24 the gap fell more than 5-fold at the last iteration (median 6.6-fold, up to 194-fold).
 - The same kind of drop happens mid-run, and then the gap bounces back. C94 PM went 0.0021 → 0.0003 → 0.0010 at iterations 11 to 13, and 0.0015 → 0.0002 → 0.0016 at iterations 17 to 19, on steps of about 2%. A run that happens to dip below the target on such an iteration stops there.
 - Away from those dips, the gap moves between 0.8 and 1.6 times its previous value at most iterations (interquartile range of the change, 1,036 non-final iterations).
 
-**Timing.** With a step of 0 the volumes don't change, so the gap at the next iteration is the same (MD in C94 and C97 sits at one value for three iterations). When a step-0 iteration shows a different gap from the one before it (C89 AM, iteration 21), the new value then holds. So the gap reported at an iteration describes the volumes left by the previous iteration's step. The C97 AM drop therefore belongs to iteration 14's 3% step, not to a step of 0.
+**Timing.** With a step of 0 the volumes don't change, so the gap at the next iteration is the same (MD in C94 and I02 sits at one value for three iterations). When a step-0 iteration shows a different gap from the one before it (C89 AM, iteration 21), the new value then holds. So the gap reported at an iteration describes the volumes left by the previous iteration's step. The I02 AM drop therefore belongs to iteration 14's 3% step, not to a step of 0.
 
 **What we take from it.** A gap that swings 5- to 10-fold on steps of 2% to 3%, and then swings back, is not a stable measure of distance from equilibrium. The independent check below shows why.
 
@@ -72,24 +74,24 @@ This is not specific to C97. Across the stock final assignments in C80 to C95 (6
 
 where c_ka is class k's own generalized cost on link a at the final congested times and applied tolls and ramp penalties, v_ka the final class volume, and aon_ka the class's all-or-nothing load on its cheapest paths at those costs. The cheapest paths come from Cube itself: a copy of the assignment block runs one iteration in a work folder with every class cost set from the loaded network. One period takes about 2 minutes. `gap_check.rerun()` reruns a period's last round stopped at a chosen iteration; the reruns reproduce the original iteration log to every digit, so the check can be lined up with Cube's numbers iteration by iteration.
 
-**What Cube's gap is.** With the stock (time) step-size cost, Cube's gap is link travel time × (total PCE volume − all-or-nothing PCE volume), over travel time × volume, where the all-or-nothing loads are on each class's generalized-cost paths. Computed that way on the same volumes, it reproduces Cube's value exactly (C97 AM, volumes after 13 iterations: 0.000579 both). Cube calculates it correctly, but it is a mixed measure: paths chosen on generalized cost and valued at time alone can sum to near zero, or below, while the classes are still well off their cheapest paths. That is the drop. With the generalized step-size cost (C96, C98) Cube's gap uses one volume-weighted average cost per link; it still drops (C96 PM 0.00083 → 0.000041, true gap 0.00089 → 0.00080), and our version of it falls the same way, though not to Cube's exact values.
+**What Cube's gap is.** With the stock (time) step-size cost, Cube's gap is link travel time × (total PCE volume − all-or-nothing PCE volume), over travel time × volume, where the all-or-nothing loads are on each class's generalized-cost paths. Computed that way on the same volumes, it reproduces Cube's value exactly (I02 AM, volumes after 13 iterations: 0.000579 both). Cube calculates it correctly, but it is a mixed measure: paths chosen on generalized cost and valued at time alone can sum to near zero, or below, while the classes are still well off their cheapest paths. That is the drop. With the generalized step-size cost (I01, I03) Cube's gap uses one volume-weighted average cost per link; it still drops (I01 PM 0.00083 → 0.000041, true gap 0.00089 → 0.00080), and our version of it falls the same way, though not to Cube's exact values.
 
 **True gaps at the end of each run:**
 
 | Run, period | Cube's final gap | True gap |
 | --- | --- | --- |
 | C94 AM (stock) | 0.000053 (drop) | 0.00047 |
-| C97 AM | 0.000013 (drop) | 0.00063 |
-| C96 PM | 0.000041 (drop) | 0.00063 |
-| C96 EV | 0.00049 (stalled) | 0.00012 |
-| C98 AM | 0.000012 (drop) | 0.00022 |
-| C98 MD | 0.000032 (drop) | 0.00026 |
-| C98 PM | 0.000095 | 0.00098 |
-| C98 EV | 0.00049 (stalled) | 0.00012 |
+| I02 AM | 0.000013 (drop) | 0.00063 |
+| I01 PM | 0.000041 (drop) | 0.00063 |
+| I01 EV | 0.00049 (stalled) | 0.00012 |
+| I03 AM | 0.000012 (drop) | 0.00022 |
+| I03 MD | 0.000032 (drop) | 0.00026 |
+| I03 PM | 0.000095 | 0.00098 |
+| I03 EV | 0.00049 (stalled) | 0.00012 |
 
 So: every drop below the target is an artifact; runs that "met" 0.0001 that way ended between 0.0002 and 0.0006. EV's "stall" is the reverse: Cube overstates it, and EV is close to the target. We judge convergence by the true gap from here on, not by Cube's.
 
-**More iterations, C98 PM.** Rerunning C98's last PM round from the same starting volumes and tolls (`gap_check.rerun`, Cube's own target set out of reach):
+**More iterations, I03 PM.** Rerunning I03's last PM round from the same starting volumes and tolls (`gap_check.rerun`, Cube's own target set out of reach):
 
 | Iterations | Cube's gap | True gap |
 | --- | --- | --- |
@@ -110,7 +112,7 @@ Bentley's "Using the Highway Program" and Examples 8 and 9 describe this case, c
 - `COST` should be the volume-weighted average of the class costs: "This allows HIGHWAY to compute the total cost and convergence measures based on the variable COST."
 - Under equilibrium assignment, `COST` "cannot contain LW variables that are function of volume changes."
 
-The stock script follows neither. Problem 1's fix is the first rule; problems 2 and 4's fixes make the second true (tolls, ramp penalties, and truck terms fixed within an assignment). C96's current run is the first with all three on.
+The stock script follows neither. Problem 1's fix is the first rule; problems 2 and 4's fixes make the second true (tolls, ramp penalties, and truck terms fixed within an assignment). I01's current run is the first with all three on.
 
 ## Problem 1: step size and path cost disagree
 
@@ -130,20 +132,20 @@ The stalls began with changes that make time-cheapest and cost-cheapest routes d
 
 The C88 and C93 links are inferences from timing, not tested causes.
 
-**Fix.** With `AsgnGenCost_FinAsgn_<period> = 1`, that period's step-size `COST` is the volume-weighted average of the classes' generalized costs. Only non-negative class volumes are counted: the equilibrium combination leaves slightly negative class volumes on a few nearly unused links, and the first C96 attempt divided by totals near 0 on six EV ramps, giving costs of about 680,000 minutes and an EV gap of 447. With the fix, an EV-only test in C96's folder stalled at 0.00048, with no sudden drop.
+**Fix.** With `AsgnGenCost_FinAsgn_<period> = 1`, that period's step-size `COST` is the volume-weighted average of the classes' generalized costs. Only non-negative class volumes are counted: the equilibrium combination leaves slightly negative class volumes on a few nearly unused links, and the first I01 attempt divided by totals near 0 on six EV ramps, giving costs of about 680,000 minutes and an EV gap of 447. With the fix, an EV-only test in I01's folder stalled at 0.00048, with no sudden drop.
 
-**Result (C96, with the truck fix, no outer loop or toll fix, 20-iteration cap).**
+**Result (I01, with the truck fix, no outer loop or toll fix, 20-iteration cap).**
 
-| Period | C96: generalized step | C97: time step (same truck fix) | C94: stock |
+| Period | I01: generalized step | I02: time step (same truck fix) | C94: stock |
 | --- | --- | --- | --- |
 | AM | 0.00025 at the cap; steady decline, no drop | Drop at iteration 15 (0.0006 → 0.000005) | Drop at iteration 20 |
 | MD | **Met target**, iteration 9 (0.000051); no step 0 | Step 0, stalled at 0.00023–0.00041 | Stalled at 0.00063 |
 | PM | Met target through a drop, iteration 19 | Cap, 0.0013 | Met through a drop |
 | EV | Step 0 from iteration 3, stalled at **0.00048** | Stalled at 0.00142 | Stalled at 0.00144 |
 
-The generalized step size removed MD's stall and cut EV's to a third; the truck fix alone (C97) did neither. This is Cube's documented setup, and the step-size cost the TDM should use. EV is the one period that still stalls.
+The generalized step size removed MD's stall and cut EV's to a third; the truck fix alone (I02) did neither. This is Cube's documented setup, and the step-size cost the TDM should use. EV is the one period that still stalls.
 
-**First C96 attempt (before that fix).** Every period was well above the time-based gaps: AM 0.0036 at best (0.0057 at iteration 20), MD 0.0031 at best (stalled at 0.0138), and PM 0.0014 at best (0.0138 at iteration 20). These used the faulty weighting, so they are not a clean result, but they suggest that on the cost the paths actually use, the assignment is further from equilibrium than the stock gap says.
+**First I01 attempt (before that fix).** Every period was well above the time-based gaps: AM 0.0036 at best (0.0057 at iteration 20), MD 0.0031 at best (stalled at 0.0138), and PM 0.0014 at best (0.0138 at iteration 20). These used the faulty weighting, so they are not a clean result, but they suggest that on the cost the paths actually use, the assignment is further from equilibrium than the stock gap says.
 
 ## Problem 2: prices change inside the equilibrium
 
@@ -165,9 +167,9 @@ Each round starts from the feedback loop's congested times, as the stock assignm
 
 **Stepped gap targets.** As the feedback loop steps its own targets (0.01, 0.01, 0.001, then 0.0001), the outer loop can run its early rounds to a looser gap (`AsgnOuterGapEarly_FinAsgn`, e.g. 0.001): they only need volumes good enough to update the prices, which will change again. Once a round leaves the prices within tolerance, one more round runs to the full target and the loop stops after it if the prices still hold; the last allowed round also uses the full target. This saves run time; it does not address the stalls, which happen at a step size of 0 whatever the target. Because each round restarts from the feedback-loop times, the final round still converges from the start.
 
-**PM tolls in C98.** The largest difference between the toll a round used and what its volumes called for was 65¢, 0, 10¢, then 6.7¢ (`_OuterLoop - Final Assign.csv`). Round 2, at the loose 0.001 target, called for the tolls it used, so round 3 ran to the full target, and its volumes called for tolls up to 10¢ different. The volumes of a loosely converged round are not a reliable test that prices have settled: PM's HOT zones sit near the steep top of the toll curve (zones 145, 150, 155, 250, and 260 near 1,430 vehicles per lane-hour, zone 255 at the maximum), where small volume differences move the toll a lot. By the last round the tolls had settled: each zone's toll was within 5¢ of what its volumes called for, and only zone 260 differed at all (175¢ used, 180¢ called for). That meets the 5¢ tolerance, so a higher round limit would have stopped PM at round 5 anyway. C99 (round limit 10) confirmed it: PM ran a fifth round, which changed only zone 260 (173¢ to 175¢), called for no toll more than 5¢ off, and stopped. AM, MD, and EV stopped at round 3 as in C98. C99's final networks, assignment statistics, and true gaps match C98's to full precision, so the round limit was not holding back convergence. (Oddly, the fifth round's gap history ends slightly differently from the fourth's, 0.0000954 against 0.0000972, though the saved PM network matches C98's byte for byte apart from its header; not yet explained.) PM's poor true gap (0.00098) is therefore not the tolls: its final round stopped after 16 iterations, at one of Cube's false drops below the target.
+**PM tolls in I03.** The largest difference between the toll a round used and what its volumes called for was 65¢, 0, 10¢, then 6.7¢ (`_OuterLoop - Final Assign.csv`). Round 2, at the loose 0.001 target, called for the tolls it used, so round 3 ran to the full target, and its volumes called for tolls up to 10¢ different. The volumes of a loosely converged round are not a reliable test that prices have settled: PM's HOT zones sit near the steep top of the toll curve (zones 145, 150, 155, 250, and 260 near 1,430 vehicles per lane-hour, zone 255 at the maximum), where small volume differences move the toll a lot. By the last round the tolls had settled: each zone's toll was within 5¢ of what its volumes called for, and only zone 260 differed at all (175¢ used, 180¢ called for). That meets the 5¢ tolerance, so a higher round limit would have stopped PM at round 5 anyway. I04 (round limit 10) confirmed it: PM ran a fifth round, which changed only zone 260 (173¢ to 175¢), called for no toll more than 5¢ off, and stopped. AM, MD, and EV stopped at round 3 as in I03. I04's final networks, assignment statistics, and true gaps match I03's to full precision, so the round limit was not holding back convergence. (Oddly, the fifth round's gap history ends slightly differently from the fourth's, 0.0000954 against 0.0000972, though the saved PM network matches I03's byte for byte apart from its header; not yet explained.) PM's poor true gap (0.00098) is therefore not the tolls: its final round stopped after 16 iterations, at one of Cube's false drops below the target.
 
-**Result.** Freezing prices (first C96 attempt, stock step) left MD and EV stalled at nearly C94's gaps (MD 0.00049, EV 0.00144), so moving prices are not the cause of the stalls. It is still the documented way to price HOT lanes in an equilibrium.
+**Result.** Freezing prices (first I01 attempt, stock step) left MD and EV stalled at nearly C94's gaps (MD 0.00049, EV 0.00144), so moving prices are not the cause of the stalls. It is still the documented way to price HOT lanes in an equilibrium.
 
 ## Problem 3: every HOT toll ends at the $2.00 maximum
 
@@ -189,7 +191,7 @@ Estimated from C94's final volumes before the run (16 HOT zones):
 | PM | 924 | $0.30–$1.80 | $2.00 | $0.25–$2.00 (one zone at the cap) |
 | EV | 230 | $0.30–$0.50 | $2.00 | $0.25 |
 
-**Result (first C97 attempt: toll fix, outer loop, stock step).** Tolls settled within the 5-cent tolerance in 2 rounds in AM, MD, and EV. PM was still moving 8.3 cents after round 4 and stopped at the 5-round limit. The largest change per round:
+**Result (first I02 attempt: toll fix, outer loop, stock step).** Tolls settled within the 5-cent tolerance in 2 rounds in AM, MD, and EV. PM was still moving 8.3 cents after round 4 and stopped at the 5-round limit. The largest change per round:
 
 | Period | Round 1 | Round 2 | Round 3 | Round 4 | Round 5 |
 | --- | --- | --- | --- | --- | --- |
@@ -212,7 +214,7 @@ truck cost = congested time + (fixed terms + truck penalty at start) × county f
 
 At the starting times this equals the stock truck cost exactly, so trucks start where they always have; only their response to congestion during the assignment changes. A later step could update the truck terms between outer rounds, as the tolls are.
 
-**Result (C97: toll fix, outer loop, stock step, truck fix).**
+**Result (I02: toll fix, outer loop, stock step, truck fix).**
 
 | Period | Round | Gap where it ended | How it ended |
 | --- | --- | --- | --- |
@@ -225,7 +227,7 @@ At the starting times this equals the stock truck cost exactly, so trucks start 
 | EV | 1 | 0.00142 | Step 0 from iteration 3 |
 | EV | 2 | 0.00142 | Step 0 from iteration 3 |
 
-Tolls settled in 2 rounds in every period (the first C97 attempt needed 5 in PM). On its own, with the time-based step, the truck fix lowers MD's stall but doesn't remove it, and leaves EV's unchanged. Truck VMT stays within about 1% of C94: medium trucks on freeways +1.1%, heavy trucks on freeways +0.1%, and every class total within 0.1%. So the fix doesn't call for retuning the county truck factors.
+Tolls settled in 2 rounds in every period (the first I02 attempt needed 5 in PM). On its own, with the time-based step, the truck fix lowers MD's stall but doesn't remove it, and leaves EV's unchanged. Truck VMT stays within about 1% of C94: medium trucks on freeways +1.1%, heavy trucks on freeways +0.1%, and every class total within 0.1%. So the fix doesn't call for retuning the county truck factors.
 
 ## Problem 5: EV's gap target
 
@@ -237,17 +239,17 @@ The feedback loop's highway assignments do not use HOT lanes. Mode choice has no
 
 ## Test runs
 
-C96 and C97 cap each final assignment (each outer round) at 20 iterations (`AsgnMaxIters_FinAsgn: 20`; stock 100) to show the direction and size of a change quickly; C98 on use the stock 100. Compare runs at the same iteration, not against the target, when a period reaches the cap. C96 and C97 are reused until a method is settled; every attempt's record stays in `runs/<id>/run_info/`.
+I01 and I02 cap each final assignment (each outer round) at 20 iterations (`AsgnMaxIters_FinAsgn: 20`; stock 100) to show the direction and size of a change quickly; I03 on use the stock 100. Compare runs at the same iteration, not against the target, when a period reaches the cap. I01 and I02 are reused until a method is settled; every attempt's record stays in `runs/<id>/run_info/`.
 
 | Run (attempt) | Step-size cost | Prices | Outer loop | Toll fix | Truck fix | Result |
 | --- | --- | --- | --- | --- | --- | --- |
 | C94 | Time | Recalculated each iteration | — | — | — | AM and PM meet target through last-iteration drops; MD 0.00063 and EV 0.00144 stall |
-| C96 (1st) | Time | Frozen | Up to 5 | — | — | MD and EV stall as C94 |
-| C96 (2nd) | Generalized, faulty weighting | Frozen | — | — | — | Gaps 0.0014–0.0138; EV 447 from the weighting bug |
-| C97 (1st) | Time | Frozen | Up to 5 | On | — | Tolls settle; gaps as C94 |
-| C97 (2nd) | Time | Frozen | Up to 5 | On | On | Tolls settle in 2 rounds everywhere; AM drops at iteration 15; MD stalls lower (0.00023–0.00041); PM at the cap (0.0013); EV stalls (0.00142) |
-| C96 (3rd) | Generalized | Frozen | — | — | On | MD meets target (0.000051, no step 0); AM 0.00025 at the cap, steady; PM meets target through a drop; EV stalls at 0.00048 |
-| C98 | Generalized | Frozen | Up to 5 | On | On | Every fix, stepped targets (0.001, then 0.0001), stock 100-iteration limit. Stepped targets work. AM and MD tolls settle in 2 rounds (3 with the full-target round); PM hits the 5-round limit, but its final round's tolls are settled (see "PM tolls in C98"); EV identical to C96. True gaps: AM 0.00022, MD 0.00026, PM 0.00098, EV 0.00012 (Cube: three met the target through drops, EV stalled) |
+| I01 (1st) | Time | Frozen | Up to 5 | — | — | MD and EV stall as C94 |
+| I01 (2nd) | Generalized, faulty weighting | Frozen | — | — | — | Gaps 0.0014–0.0138; EV 447 from the weighting bug |
+| I02 (1st) | Time | Frozen | Up to 5 | On | — | Tolls settle; gaps as C94 |
+| I02 (2nd) | Time | Frozen | Up to 5 | On | On | Tolls settle in 2 rounds everywhere; AM drops at iteration 15; MD stalls lower (0.00023–0.00041); PM at the cap (0.0013); EV stalls (0.00142) |
+| I01 (3rd) | Generalized | Frozen | — | — | On | MD meets target (0.000051, no step 0); AM 0.00025 at the cap, steady; PM meets target through a drop; EV stalls at 0.00048 |
+| I03 | Generalized | Frozen | Up to 5 | On | On | Every fix, stepped targets (0.001, then 0.0001), stock 100-iteration limit. Stepped targets work. AM and MD tolls settle in 2 rounds (3 with the full-target round); PM hits the 5-round limit, but its final round's tolls are settled (see "PM tolls in I03"); EV identical to I01. True gaps: AM 0.00022, MD 0.00026, PM 0.00098, EV 0.00012 (Cube: three met the target through drops, EV stalled) |
 
 ## The switches
 
@@ -273,13 +275,13 @@ Files in this folder:
 - `02_Assign_AM_MD_PM_EV_ConsistentCost.s`: the period assignments, each wrapped in the outer loop.
 - `4pd_mainbody_managedlanes_ConsistentCost.block`: the assignment block with the step-cost, freeze, truck, and toll-fix switches.
 
-Outputs that come with the changes: the applied tolls per HOT link (`src/tdmcalib/hot_tolls.py`; `tdmcalib collect-hot-tolls` backfills older runs), and, with the outer loop, each round's gap history and largest price change for the Model Convergence report page. Ramp penalties are exported per ramp link and period, after each feedback loop and in the final assignment (`src/tdmcalib/ramp_penalties.py`; `tdmcalib collect-ramp-penalties` backfills older runs), and, with the outer loop, per round (`_OuterLoop_RampPen - Final Assign.csv`, from C99); the Model Convergence page shows them by ramp. Likewise each HOT zone's toll per round (`_OuterLoop_HOTTolls - Final Assign.csv`, from C99; earlier runs show round 1 and the last round), on the same page. In the base year every ramp stays at 0 or `MinRampPen` (0.25 minutes): only ramps feeding a managed motorway rise above it. Each HOT zone's speed-based toll after every feedback loop is exported too (`src/tdmcalib/feedback_tolls.py`, `_HOT_Tolls - Feedback Loop.csv`; `tdmcalib collect-hot-tolls` backfills older runs): the TDM's own rule, applied to each loop's speeds, matching the TDM's tolls after the last loop exactly. The Model Convergence page shows each zone's toll from feedback loop 1 through the final assignment's last round.
+Outputs that come with the changes: the applied tolls per HOT link (`src/tdmcalib/hot_tolls.py`; `tdmcalib collect-hot-tolls` backfills older runs), and, with the outer loop, each round's gap history and largest price change for the Model Convergence report page. Ramp penalties are exported per ramp link and period, after each feedback loop and in the final assignment (`src/tdmcalib/ramp_penalties.py`; `tdmcalib collect-ramp-penalties` backfills older runs), and, with the outer loop, per round (`_OuterLoop_RampPen - Final Assign.csv`, from I04); the Model Convergence page shows them by ramp. Likewise each HOT zone's toll per round (`_OuterLoop_HOTTolls - Final Assign.csv`, from I04; earlier runs show round 1 and the last round), on the same page. In the base year every ramp stays at 0 or `MinRampPen` (0.25 minutes): only ramps feeding a managed motorway rise above it. Each HOT zone's speed-based toll after every feedback loop is exported too (`src/tdmcalib/feedback_tolls.py`, `_HOT_Tolls - Feedback Loop.csv`; `tdmcalib collect-hot-tolls` backfills older runs): the TDM's own rule, applied to each loop's speeds, matching the TDM's tolls after the last loop exactly. The Model Convergence page shows each zone's toll from feedback loop 1 through the final assignment's last round.
 
 ## Next steps
 
 1. **Judge convergence by the true gap.** Done: curation runs `gap_check` after every final assignment (`_TrueGap - Final Assign.csv`; `tdmcalib collect-true-gap` backfills older runs), the scorecard's assignment convergence check is rated on it, and the Model Convergence page shows it (◆) beside Cube's gap. The outer loop's own stopping test still uses Cube's gap: running the check inside the model would change how runs compute and is a separate decision.
-2. **PM tolls.** Answered for C98: the final round's tolls are settled (see "PM tolls in C98" under problem 2). What a loose-target round tells the stop test is the open part. C99 records every round's tolls and ramp penalties, so the round-by-round movement can be checked directly.
-3. **What true gap to ask for, and how to stop at it.** No period reached 0.0001 by the true measure; the runs that "met" it stopped at Cube's false drops, after as few as 16 iterations (C98 PM). A rerun of C98 PM's last round to 40 and 100 iterations, with Cube's target set out of reach, shows whether more iterations get the true gap down. Options to decide between afterward: a minimum iteration count, a stricter Cube target, or the true gap in the stopping test. Each changes how runs compute, so none is adopted without a decision.
+2. **PM tolls.** Answered for I03: the final round's tolls are settled (see "PM tolls in I03" under problem 2). What a loose-target round tells the stop test is the open part. I04 records every round's tolls and ramp penalties, so the round-by-round movement can be checked directly.
+3. **What true gap to ask for, and how to stop at it.** No period reached 0.0001 by the true measure; the runs that "met" it stopped at Cube's false drops, after as few as 16 iterations (I03 PM). A rerun of I03 PM's last round to 40 and 100 iterations, with Cube's target set out of reach, shows whether more iterations get the true gap down. Options to decide between afterward: a minimum iteration count, a stricter Cube target, or the true gap in the stopping test. Each changes how runs compute, so none is adopted without a decision.
 4. **Warm start (proposed, not adopted).** Seeding a calibration run's final assignment with the previous run's converged tolls and ramp penalties would save outer rounds (about 2 instead of 3–5), but makes the run depend on another run's output, so the seed would have to be declared in its YAML and recorded in `run_info`. For forecasts, the payoff is in the feedback loops (a TDM change), and scenarios compared with each other should share a seed, since stopping within 5¢ makes the end point depend slightly on the start. It saves run time; it doesn't improve the true gap.
 
 ## Sources
