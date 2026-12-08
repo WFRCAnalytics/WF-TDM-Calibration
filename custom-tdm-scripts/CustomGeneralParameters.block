@@ -61,6 +61,10 @@ AsgnOuterMaxRamp_FinAsgn  = 0.5    ; minutes: no ramp may be further off than th
 ; run to this looser relative gap; once a round leaves them within tolerance, one more round runs to the full
 ; target (RGAPCriteria_FinAsgn), as does the last allowed round. 0 = every round to the full target.
 AsgnOuterGapEarly_FinAsgn = 0
+; Class ladder (investigation I01.05, custom-tdm-scripts/assignhwy/class_ladder.py): 1-6 merge the final
+; assignment's demand into fewer classes, same total PCE demand (see the block's AsgnClassStep_FinAsgn
+; comment). Set only by class_ladder.py's work-folder reruns. 0 = stock classes.
+AsgnClassStep_FinAsgn     = 0
 
 ; CRT end-of-line (terminal) boarding benefit, investigation I02-crt-terminal-boarding
 ; (custom-tdm-scripts/crt-terminal/, driver __HailMary_..._NoTAZMetrics_CRTTerminal.s). Defaults = stock.

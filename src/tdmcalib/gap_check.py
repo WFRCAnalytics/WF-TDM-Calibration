@@ -109,6 +109,12 @@ def _params(scen: Path, repo: Path, period: str) -> str:
     )
 
 
+def _settings(params: dict = None) -> str:
+    """Parameter values set after the parameter files, e.g. {"AsgnClassStep_FinAsgn": 2}
+    (custom-tdm-scripts/assignhwy/class_ladder.py)."""
+    return "".join(f"{k} = {v}\n" for k, v in (params or {}).items())
+
+
 def _highway(scen: Path, repo: Path, period: str, neti: Path, neto: Path, include: str, block: Path) -> str:
     return (
         f"\nRUN PGM=HIGHWAY  MSG='Gap check {period}'\n"
@@ -146,12 +152,13 @@ def _redirect(b: str, work: Path) -> str:
 
 
 def rerun(scenario_folder: Path, period: str, repo_root: Path, voyager_exe: str, work: Path, maxiters: int,
-          rgap: float = None) -> Path:
+          rgap: float = None, params: dict = None) -> Path:
     """Reruns scenario_folder's last {period} final-assignment round (its network: the
     loaded one with the assignment's outputs removed) with the iteration limit at
     maxiters, in work/. Returns the loaded network, fields named as on tmp_<period>.net;
     work/'_Convergence - <period>.csv' has its per-iteration gaps. rgap overrides the
-    gap target (e.g. 1e-9 to run all maxiters iterations)."""
+    gap target (e.g. 1e-9 to run all maxiters iterations); params sets other parameters
+    (_settings)."""
     scen, repo, work = Path(scenario_folder).resolve(), Path(repo_root).resolve(), Path(work).resolve()
     work.mkdir(parents=True, exist_ok=True)
     src = (repo / "custom-tdm-scripts" / "assignhwy" / "4pd_mainbody_managedlanes_ConsistentCost.block").read_text()
@@ -164,6 +171,7 @@ def rerun(scenario_folder: Path, period: str, repo_root: Path, voyager_exe: str,
     script = work / "rerun.s"
     script.write_text(
         _params(scen, repo, period)
+        + _settings(params)
         + (f"RelGapCriteria = {rgap}\n" if rgap is not None else "")
         + f"\nRUN PGM=NETWORK  MSG='Rerun {period}: the last round input network'\n"
         + f"    FILEI LINKI[1] = '{net}'\n"
@@ -177,11 +185,12 @@ def rerun(scenario_folder: Path, period: str, repo_root: Path, voyager_exe: str,
     return neto
 
 
-def _script(scen: Path, repo: Path, work: Path, period: str, block: Path, net: Path) -> str:
+def _script(scen: Path, repo: Path, work: Path, period: str, block: Path, net: Path, params: dict = None) -> str:
     keep_final = "\n".join(f"        FV{k} = V{k}_1" for k in range(1, 31))
     costs_out = ", ".join(f"lw.{GC[c]}" for c in COSTS)
     return (
         _params(scen, repo, period)
+        + _settings(params)
         + f"\nRUN PGM=NETWORK  MSG='Gap check {period}: final times, tolls, ramp penalties and volumes'\n"
         + f"    FILEI LINKI[1] = '{net}'\n"
         + f"    FILEO NETO = '{work}\\gapcheck_in.net',\n"
@@ -202,14 +211,15 @@ def _pce(repo: Path) -> tuple:
 
 
 def check(scenario_folder: Path, period: str, repo_root: Path, voyager_exe: str, keep: Path = None,
-          net: Path = None) -> dict:
+          net: Path = None, params: dict = None) -> dict:
     """Independent relative gap of scenario_folder's final {period} assignment (or of the
     loaded network `net`, e.g. from rerun()). Returns {"gap", "tstt", "sptt",
     "by_cost": {cost: (tstt, sptt)}, "cube_time", "cube_gencost"}: cube_* are Cube's
     relative gap formula, sum_a COST_a * (V_a - AON_a) / sum_a COST_a * V_a over total
     PCE volumes, with COST = TIME (stock) or the PCE-weighted average of the class costs
     (AsgnGenCost_FinAsgn = 1), and AON the classes' all-or-nothing loads at the same
-    final costs. With `keep`, an earlier assignment there is reused."""
+    final costs. With `keep`, an earlier assignment there is reused. params sets other
+    parameters (_settings), as the assignment being checked had them."""
     import pandas as pd
     from dbfread import DBF
 
@@ -224,7 +234,7 @@ def check(scenario_folder: Path, period: str, repo_root: Path, voyager_exe: str,
             block = work / "gapcheck.block"
             block.write_text(_block(src, work))
             script = work / "gapcheck.s"
-            script.write_text(_script(scen, repo, work, period, block, net))
+            script.write_text(_script(scen, repo, work, period, block, net, params))
             _run_voyager_script(script, work / "gapcheck.bat", voyager_exe)
         if not out.is_file():
             raise RuntimeError(f"Cube wrote no gap-check network (see {work})")

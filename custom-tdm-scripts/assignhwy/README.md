@@ -251,6 +251,24 @@ I01.01 and I01.02 cap each final assignment (each outer round) at 20 iterations 
 | I01.01 (3rd) | Generalized | Frozen | — | — | On | MD meets target (0.000051, no step 0); AM 0.00025 at the cap, steady; PM meets target through a drop; EV stalls at 0.00048 |
 | I01.03 | Generalized | Frozen | Up to 5 | On | On | Every fix, stepped targets (0.001, then 0.0001), stock 100-iteration limit. Stepped targets work. AM and MD tolls settle in 2 rounds (3 with the full-target round); PM hits the 5-round limit, but its final round's tolls are settled (see "PM tolls in I01.03"); EV identical to I01.01. True gaps: AM 0.00022, MD 0.00026, PM 0.00098, EV 0.00012 (Cube: three met the target through drops, EV stalled) |
 
+### I01.05: class ladder (MD and EV)
+
+With every fix on (I01.04), EV's step size still drops to 0 at iteration 3, and MD and EV end above 0.0001 by the true gap. I01.05 asks which part of the multiclass setup brings that on. It reruns I01.04's last MD and EV round (same starting times, same settled tolls and ramp penalties, held fixed) with the demand merged into fewer classes, then adds one ingredient back per step:
+
+| Step | Classes | Path cost |
+| --- | --- | --- |
+| 1 | One: every trip, trucks at their PCE, no HOV or HOT lanes | Travel time only |
+| 2 | One | + distance cost |
+| 3 | One | + ramp penalties |
+| 4 | Work, personal, external (trucks in external at their PCE); no HOV or HOT lanes | Each class's own value of time |
+| 5 | + HOV, HOT, and toll classes, with their lane exclusions | + tolls |
+| 6 | + light trucks | Light-truck cost |
+| 7 | + medium and heavy trucks, with their lane restrictions: every stock class (I01.04) | Truck penalty and county factor (fixed) |
+
+Every step loads the same total PCE demand, so congestion is the same; everything else is I01.04's (generalized-cost step size, gap target 0.0001, at most 100 iterations). A step "breaks" if Cube's step size drops to 0 above the target, or if the true gap stays above 0.0001. In steps 1–6 the merged trucks may use truck-restricted lanes, a small difference.
+
+`class_ladder.py` runs it: the demand merge is the block's `AsgnClassStep_FinAsgn` switch (0 = stock), steps 1–2 also zero `AOC_Auto` and `RampPenWeight`, and the reruns and true gaps are `gap_check.rerun()` and `check()` in work folders under `tdm/Scenarios/I01.05/` (I01.04's folder is only read). It is not a `tdmcalib run`: results (`class_ladder_steps.csv`, `class_ladder_iterations.csv`, `class_ladder_meta.json`) go to `investigations/I01-final-assignment/I01.05/`, with no `run_info`.
+
 ## The switches
 
 All changes live in this folder, generated from the pinned TDM files by `_build_from_tdm.py`. A run uses them only through the `_ConsistentAsgn` driver script, and every switch defaults to stock behavior (`custom-tdm-scripts/CustomGeneralParameters.block`).
@@ -268,6 +286,7 @@ All changes live in this folder, generated from the pinned TDM files by `_build_
 | `AsgnOuterMaxRamp_FinAsgn` | 0.5 minute | ... and no ramp is further off than this |
 | `AsgnOuterGapEarly_FinAsgn` | 0: every round to the full gap target | Rounds before the prices settle run to this looser gap (e.g. 0.001); once a round leaves the prices within tolerance, one more round runs to the full target, as does the last allowed round |
 | `AsgnMaxIters_FinAsgn` | 100 | Most equilibrium iterations per assignment (per outer round) |
+| `AsgnClassStep_FinAsgn` | 0: stock classes | 1–6: the I01.05 class ladder's demand merge (set only by `class_ladder.py`) |
 
 Files in this folder:
 
