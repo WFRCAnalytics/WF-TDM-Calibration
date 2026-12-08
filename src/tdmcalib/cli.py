@@ -19,7 +19,7 @@ from tdmcalib import metadata as md
 from tdmcalib import prep
 from tdmcalib import scenarios as scen
 from tdmcalib import submodule as sub
-from tdmcalib.exceptions import tdmcalibError
+from tdmcalib.exceptions import ConfigValidationError, tdmcalibError
 from tdmcalib import paths
 from tdmcalib.paths import find_repo_root
 
@@ -144,6 +144,15 @@ def _check_overrides(repo_root, framework, tdm_path, conf, config_dir, label):
             gp_baseline, general_parameter_overrides, f"{label}.general_parameter_overrides"
         )
     cfg.resolved_output_spec(framework, conf)
+    # Same lookup as driver_script.stage_driver_script: the config's own folder
+    # (one level deeper for an investigation), then the TDM's defaults folder.
+    declared = conf.get("driver_script")
+    if declared and not ((Path(config_dir) / declared).is_file()
+                         or (tdm_path / framework["control_center_defaults_dir"] / declared).is_file()):
+        raise ConfigValidationError(
+            f"{label}.driver_script not found: '{declared}' (relative to {config_dir}, "
+            f"or a file in {framework['control_center_defaults_dir']})"
+        )
 
 
 @main.command("sync-tdm")
