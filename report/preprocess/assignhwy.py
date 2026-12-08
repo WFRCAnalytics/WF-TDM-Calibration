@@ -742,7 +742,7 @@ def load_asgn_convergence(calib_run: str, outputs_dir: Path, repo_root: Path) ->
         return pd.DataFrame(columns=ASGN_CONV_COLS)
     df = pd.read_csv(path, skipinitialspace=True, index_col=False)
     df.columns = [c.strip() for c in df.columns]
-    # Cube appends: a run started from a copy of another run's folder (I01 from
+    # Cube appends: a run started from a copy of another run's folder (I01.01 from
     # C94) carries that run's rows, then a repeated header and its own. Keep the
     # rows after the last header.
     hdr = df["PERIOD"].astype(str).str.strip() == "PERIOD"
@@ -760,7 +760,7 @@ def load_asgn_convergence(calib_run: str, outputs_dir: Path, repo_root: Path) ->
     return out[ASGN_CONV_COLS].reset_index(drop=True)
 
 
-# ---- final assignment outer loop (I01 on) -----------------------------------
+# ---- final assignment outer loop (I01.01 on) -----------------------------------
 ASGN_OUTER_FILE = "_OuterLoop - Final Assign.csv"
 ASGN_OUTER_COLS = ["calib_run", "period", "round", "max_toll_change", "max_ramp_change",
                    "ramps_off", "ramps"]  # ramps_off / ramps: from the 1%-of-ramps stop rule on (blank before)
@@ -801,7 +801,7 @@ def load_asgn_rounds(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.D
     Temp/5_AssignHwy/_Convergence - <period> - outer <n>.csv). Empty for
     runs without the outer loop. The model never deletes these files, so a
     rerun that stops after fewer rounds leaves an earlier attempt's later
-    rounds behind (I02: PM rounds 3-5): a round file older than its period's
+    rounds behind (I01.02: PM rounds 3-5): a round file older than its period's
     round 1 file is from an earlier attempt and is skipped."""
     files = {}
     for path in Path(outputs_dir).glob("_Convergence - * - outer *.csv"):
@@ -861,12 +861,12 @@ def load_toll_rounds(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.D
     """Each HOT zone's toll (cents, the most on any of its charge links) per period x
     final-assignment outer-loop round: toll is what the round's assignment charged
     (tolls are held fixed within a round), called_for what the round's volumes call
-    for (blank where not recorded). Runs from I04 record every round
+    for (blank where not recorded). Runs from I01.04 record every round
     (_OuterLoop_HOTTolls - Final Assign.csv, all but a period's last round when it
     hits the round limit); for the rest, round 1 is the toll the final assignment
     started from and the last round the toll on its network (_HOT_Tolls - Final
     Assign.csv), so a run with more than two rounds has its middle ones missing.
-    Empty for runs without the outer loop's round records (before I01)."""
+    Empty for runs without the outer loop's round records (before I01.01)."""
     rounds = load_asgn_rounds(calib_run, outputs_dir, repo_root)
     if rounds.empty:
         return pd.DataFrame(columns=TOLL_ROUND_COLS)
@@ -978,7 +978,7 @@ def load_ramp_penalties(calib_run: str, outputs_dir: Path, repo_root: Path) -> p
 
 def load_ramp_rounds(calib_run: str, outputs_dir: Path, repo_root: Path) -> pd.DataFrame:
     """Each ramp link's penalty per period x final-assignment outer-loop round
-    (custom-tdm-scripts/assignhwy/, I03 on): used by the round, what its volumes
+    (custom-tdm-scripts/assignhwy/, I01.03 on): used by the round, what its volumes
     call for (control logic), and carried into the next round. A period's last
     round has no rows (no round follows it). The model appends to this file, so
     only each period's last sequence starting at round 1 is kept, as in

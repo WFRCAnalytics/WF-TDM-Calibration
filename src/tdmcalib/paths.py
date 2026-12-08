@@ -6,16 +6,18 @@ Two kinds of run share one pipeline, told apart by ID:
 
   calibration run  C##  calib-set-configs/C##.yaml
                         -> runs/C##/
-  investigation    I##  investigation-configs/<topic>/I##.yaml
-                        -> investigations/<topic>/I##/
+  investigation    I##.##  investigation-configs/I##-<topic>/I##.##.yaml
+                           -> investigations/I##-<topic>/I##.##/
 
 An investigation runs, curates and records exactly like a calibration run,
 but its results live outside runs/, so the calibration report (which lists
 runs/) never shows it. Investigations are grouped by topic (one question,
-several runs, one report/investigations/<topic>.qmd); I numbers are unique
-across topics, so an ID alone finds its topic folder. I01-I04 were C96-C99
-before 2026-12-07; each moved run_info record keeps its old ID in
-`renamed_from`."""
+several runs, one report/investigations/I##-<topic>.qmd). Each topic folder
+starts with its series (I01-final-assignment); its runs are the series then
+a two-digit run number, so IDs sort as text: I01.01, I01.02, ... An ID's
+series alone finds its topic folder. I01.01-I01.04 were C96-C99 until
+2026-12-07, then I01-I04 until 2026-12-08; each moved run_info record keeps
+its first ID in `renamed_from` and the I## one in `renumbered_from`."""
 
 import re
 from pathlib import Path
@@ -27,7 +29,15 @@ CALIB_RESULTS_DIR = "runs"
 INVESTIGATION_CONFIG_DIR = "investigation-configs"
 INVESTIGATION_RESULTS_DIR = "investigations"
 
-_INVESTIGATION_ID = re.compile(r"^I[0-9]{2,3}$")
+_INVESTIGATION_ID = re.compile(r"^(I[0-9]{2})\.([0-9]{2})$")
+_TOPIC_DIR = re.compile(r"^(I[0-9]{2})-[a-z0-9][a-z0-9-]*$")
+
+
+def topic_series(topic_dir_name: str):
+    """The series a topic folder name starts with (I01-final-assignment ->
+    I01), or None if the name isn't I##-<lowercase-words>."""
+    m = _TOPIC_DIR.match(topic_dir_name or "")
+    return m.group(1) if m else None
 
 
 def find_repo_root(start: Path = None) -> Path:
@@ -44,21 +54,31 @@ def is_investigation(run_id: str) -> bool:
     return bool(run_id) and bool(_INVESTIGATION_ID.match(run_id))
 
 
+def investigation_series(run_id: str) -> str:
+    """The topic series an investigation ID belongs to: I01.03 -> I01."""
+    m = _INVESTIGATION_ID.match(run_id or "")
+    if not m:
+        raise tdmcalibError(f"'{run_id}' is not an investigation ID (I##.##, e.g. I01.03).")
+    return m.group(1)
+
+
 def investigation_topic(repo_root: Path, run_id: str) -> str:
-    """The topic folder holding investigation run_id: found from its config
-    (investigation-configs/<topic>/<id>.yaml), else from its results
-    (investigations/<topic>/<id>/)."""
+    """The topic folder holding investigation run_id: the folder named for its
+    series (I01.03 -> I01-<topic>), in investigation-configs/ or, failing
+    that, investigations/."""
     repo_root = Path(repo_root)
-    hits = [p.parent.name for p in (repo_root / INVESTIGATION_CONFIG_DIR).glob(f"*/{run_id}.yaml")]
-    if not hits:
-        hits = [p.parent.name for p in (repo_root / INVESTIGATION_RESULTS_DIR).glob(f"*/{run_id}") if p.is_dir()]
+    series = investigation_series(run_id)
+    hits = set()
+    for base in (INVESTIGATION_CONFIG_DIR, INVESTIGATION_RESULTS_DIR):
+        hits |= {p.name for p in (repo_root / base).glob(f"{series}-*")
+                 if p.is_dir() and topic_series(p.name) == series}
     if not hits:
         raise tdmcalibError(
-            f"No investigation '{run_id}' (expected {INVESTIGATION_CONFIG_DIR}/<topic>/{run_id}.yaml)."
+            f"No investigation topic for '{run_id}' (expected {INVESTIGATION_CONFIG_DIR}/{series}-<topic>/)."
         )
-    if len(set(hits)) > 1:
-        raise tdmcalibError(f"Investigation '{run_id}' is in more than one topic: {sorted(set(hits))}.")
-    return hits[0]
+    if len(hits) > 1:
+        raise tdmcalibError(f"Series {series} names more than one topic folder: {sorted(hits)}.")
+    return hits.pop()
 
 
 def calibration_runs_dir(repo_root: Path, calib_run_id: str = None) -> Path:

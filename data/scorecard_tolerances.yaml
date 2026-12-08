@@ -383,7 +383,7 @@ asgn_rgap:                       # final highway assignment relative gap by peri
   watch: 0.001
   level: 1                       # emissions use these volumes and speeds (40 CFR 93.122(b)(1)(iv), (b)(2))
   label: model check
-  source: "The TDM's final-assignment relative gap target (0.0001 in every period; the stock TDM asks 0.00001 of EV, which every calibration run through C95 uses; the custom assignment script (investigations I01 on) uses 0.0001); watch: WFRC judgment"
+  source: "The TDM's final-assignment relative gap target (0.0001 in every period; the stock TDM asks 0.00001 of EV, which every calibration run through C95 uses; the custom assignment script (investigations I01.01 on) uses 0.0001); watch: WFRC judgment"
 
 speeds:                          # average O-D speed by period vs Google 2023
   step: "Final Highway Assignment"

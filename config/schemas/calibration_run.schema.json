@@ -8,8 +8,8 @@
   "properties": {
     "calib_run_id": {
       "type": "string",
-      "pattern": "^(C[0-9A-Z]{2,3}|I[0-9]{2,3})$",
-      "description": "Unique, stable ID: C## for a calibration run (calib-set-configs/; after C99 come CAA, CAB, ...), I## for an investigation (investigation-configs/<topic>/; numbered across topics). Never reuse after retiring a run (C96-C99 were freed on 2026-12-07 by moving those runs to I01-I04)."
+      "pattern": "^(C[0-9A-Z]{2,3}|I[0-9]{2}\\.[0-9]{2})$",
+      "description": "Unique, stable ID: C## for a calibration run (calib-set-configs/; after C99 come CAA, CAB, ...), I##.## for an investigation (investigation-configs/<topic>/: the topic's series from its topic.yaml, then the run within it, e.g. I01.03). Never reuse after retiring a run (C96-C99 were freed on 2026-12-07 by moving those runs to investigations, now I01.01-I01.04)."
     },
     "description": {
       "type": "string"
@@ -84,6 +84,11 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "final_assignment": {
+          "type": "boolean",
+          "default": true,
+          "description": "false for a run that stops before the final highway assignment (e.g. StopAfterModeChoice=1): curation skips the collectors that read the final assignment's networks (HOT tolls, ramp penalties, true gap), which in a start_from_copy run would otherwise pick up the copied run's results."
+        },
         "include": {
           "type": "array",
           "items": {

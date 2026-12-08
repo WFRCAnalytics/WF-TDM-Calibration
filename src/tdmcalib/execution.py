@@ -208,18 +208,17 @@ def _curate_two_tier(
     mc_curated, mc_error = _try_collect_mc_constants(
         repo_root, framework, tdm_path, general_parameter_overrides, staging, output_spec
     )
-    hot_curated, hot_error = _try_collect_hot_tolls(
-        source_folder, staging, local_layer.get("Voyager_EXE"), repo_root, output_spec["max_file_size_mb"]
-    )
-    ramp_curated, ramp_error = _try_collect_ramp_penalties(
-        source_folder, staging, local_layer.get("Voyager_EXE"), repo_root, output_spec["max_file_size_mb"]
-    )
-    fbt_curated, fbt_error = _try_collect_fb_tolls(
-        source_folder, staging, local_layer.get("Voyager_EXE"), repo_root, output_spec["max_file_size_mb"]
-    )
-    gap_curated, gap_error = _try_collect_true_gap(
-        source_folder, staging, local_layer.get("Voyager_EXE"), repo_root, output_spec["max_file_size_mb"]
-    )
+    voyager, max_mb = local_layer.get("Voyager_EXE"), output_spec["max_file_size_mb"]
+    if output_spec.get("final_assignment", True):
+        hot_curated, hot_error = _try_collect_hot_tolls(source_folder, staging, voyager, repo_root, max_mb)
+        ramp_curated, ramp_error = _try_collect_ramp_penalties(source_folder, staging, voyager, repo_root, max_mb)
+        gap_curated, gap_error = _try_collect_true_gap(source_folder, staging, voyager, repo_root, max_mb)
+    else:
+        # outputs.final_assignment: false -- the run stopped before the final
+        # assignment; its networks, if any, are a copied run's
+        hot_curated = ramp_curated = gap_curated = []
+        hot_error = ramp_error = gap_error = None
+    fbt_curated, fbt_error = _try_collect_fb_tolls(source_folder, staging, voyager, repo_root, max_mb)
     curated = out.mark_staged(curated + mc_curated + hot_curated + ramp_curated + fbt_curated + gap_curated)
     for e in (mc_error, hot_error, ramp_error, fbt_error, gap_error):
         if e:

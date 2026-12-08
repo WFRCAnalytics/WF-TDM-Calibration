@@ -13,7 +13,7 @@ links to DBF, and this writes one CSV for the run:
 
 start_toll is the toll the final assignment started from (HOT_CHRG{period} on
 Temp/5_AssignHwy/StartNetwork4Assignment_tmp.net, set by the feedback loop). It
-differs from input_toll only with the outer loop (I01 on), where the last
+differs from input_toll only with the outer loop (I01.01 on), where the last
 round's network carries the averaged toll: then start_toll is round 1's toll and
 input_toll the last round's. Blank when the start network is gone.
 

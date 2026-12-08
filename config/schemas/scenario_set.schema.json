@@ -16,7 +16,7 @@
     "author": { "type": "string" },
     "base_run": {
       "type": "string",
-      "pattern": "^(C[0-9A-Z]{2,3}|I[0-9]{2,3})$",
+      "pattern": "^(C[0-9A-Z]{2,3}|I[0-9]{2}\\.[0-9]{2})$",
       "description": "Calibration run (calib-set-configs/<id>.yaml) whose model every scenario inherits: tdm_ref, baseline Control Center, driver script, Control Center and General Parameter overrides, input files."
     },
     "release": {

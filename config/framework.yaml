@@ -157,16 +157,16 @@ outputs:
     # 93.122(b)(1)(iv)). Small, so also committed.
     - datafile: "5_AssignHwy/0_ConvergeReports/_Stats - Final Assign.csv"
     # Final assignment outer loop (custom-tdm-scripts/assignhwy/, runs with
-    # AsgnOuterIters_FinAsgn > 1, I01 on): the largest HOT toll / ramp
+    # AsgnOuterIters_FinAsgn > 1, I01.01 on): the largest HOT toll / ramp
     # penalty change per period x round, and each round's own gap history
     # (_Stats - Final Assign.csv keeps only the last round's). No match on
     # other runs. Small, so also committed.
     - datafile: "5_AssignHwy/0_ConvergeReports/_OuterLoop - Final Assign.csv"
     - datafile: "Temp/5_AssignHwy/_Convergence - * - outer *.csv"
     # Each ramp's penalty per period x outer-loop round: used, what the round's
-    # volumes call for, and carried into the next round (I03 on). Small, so committed.
+    # volumes call for, and carried into the next round (I01.03 on). Small, so committed.
     - datafile: "5_AssignHwy/0_ConvergeReports/_OuterLoop_RampPen - Final Assign.csv"
-    # Each HOT charge link's toll per period x outer-loop round, same layout (I04 on).
+    # Each HOT charge link's toll per period x outer-loop round, same layout (I01.04 on).
     - datafile: "5_AssignHwy/0_ConvergeReports/_OuterLoop_HOTTolls - Final Assign.csv"
     # HBW destination choice's log: its attraction-balancing iterations
     # ("Iteration n: x% of zones converged.") are written only here. Small,

@@ -175,6 +175,7 @@ yaml: CapFactor CFAC_C83->CFAC_C84; SpdFactor SFAC_C83->SFAC_C84
 
 C96-C99 (freed 2026-12-07)
 The final-assignment test runs first numbered C96-C99 moved to investigations I01-I04
-(investigation-configs/final-assignment/, results in investigations/final-assignment/;
-scenario set C99-needs -> I04-needs). Commits before 2026-12-07 use the old IDs. C96-C99
+(investigation-configs/I01-final-assignment/, results in investigations/I01-final-assignment/;
+scenario set C99-needs -> I04-needs); on 2026-12-08 they became I01.01-I01.04 (scenario set
+I01.04-needs) when investigation IDs became <topic series>.<run>. Commits before 2026-12-07 use the old IDs. C96-C99
 are free for calibration runs after C95.

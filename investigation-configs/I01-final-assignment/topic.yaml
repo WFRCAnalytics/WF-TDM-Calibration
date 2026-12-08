@@ -1,0 +1,34 @@
+#========================================================================================
+# investigation-configs/I01-final-assignment/topic.yaml
+#
+# One investigation topic: the question, its runs (I01.##.yaml beside this
+# file; results in investigations/I01-final-assignment/), and where it stands.
+# Read by report/investigations/I01-final-assignment.qmd. The folder name
+# starts with the topic's series (I01); its runs are I01.01, I01.02, ...
+#========================================================================================
+topic_id: I01-final-assignment
+title: "Final Assignment Convergence"
+question: >-
+  Why do the midday and evening final highway assignments stall above their
+  relative gap targets, and why does every HOT lane toll end at the $2.00
+  maximum? Which changes to the final assignment make it converge to a
+  well-defined equilibrium, and when should it stop?
+status: open   # open | closed
+conclusion: >-
+  Not yet adopted. Every fix together (generalized-cost step size, prices
+  frozen within an equilibrium with an outer loop between, HOT toll fix,
+  trucks on the autos' congested time, stepped gap targets) is I01.04 and is the
+  setup new forecast scenarios use. Open: the stopping rule (ramp rule added
+  2026-12-07: at most 1% of ramps more than 0.1 min off, none more than
+  0.5 min) and what true gap to ask for.
+adopted_in: null   # first calibration run (C##) or TDM release that adopts the result
+write_up: custom-tdm-scripts/assignhwy/README.md
+scenario_sets:
+  - I01.04-needs      # Needs forecast years on I01.04's setup (vs stock C94-needs)
+history: >-
+  I01.01-I01.04 were calibration runs C96-C99 until 2026-12-07, when they
+  moved here so the calibration report covers calibration runs only, as
+  I01-I04; on 2026-12-08 investigation IDs became <topic series>.<run> and
+  they became I01.01-I01.04. Commits before those dates use the old IDs; each
+  run_info record keeps its C## ID in renamed_from and its I## ID in
+  renumbered_from.

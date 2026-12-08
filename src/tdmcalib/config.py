@@ -81,11 +81,39 @@ def list_calibration_run_ids(repo_root: Path) -> list:
 
 
 def list_investigation_ids(repo_root: Path) -> list:
-    """Every investigation (investigation-configs/<topic>/I##.yaml), by ID."""
+    """Every investigation (investigation-configs/<topic>/I##.##.yaml), by ID."""
     from tdmcalib.paths import INVESTIGATION_CONFIG_DIR, is_investigation
 
     d = Path(repo_root) / INVESTIGATION_CONFIG_DIR
     return sorted(p.stem for p in d.glob("*/*.yaml") if is_investigation(p.stem))
+
+
+def check_investigation_topics(repo_root: Path) -> list:
+    """Problems with the investigation topic folders: each is named
+    I##-<topic> with a series (I01, I02, ...) no other topic uses, holds a
+    topic.yaml, and names every run YAML <series>.<nn>. Empty when all is
+    well."""
+    from tdmcalib.paths import INVESTIGATION_CONFIG_DIR, investigation_series, is_investigation, topic_series
+
+    problems, seen = [], {}
+    for topic_dir in sorted(p for p in (Path(repo_root) / INVESTIGATION_CONFIG_DIR).glob("*") if p.is_dir()):
+        series = topic_series(topic_dir.name)
+        if not series:
+            problems.append(f"{topic_dir.name}: folder name must be I##-<topic> (e.g. I02-crt-terminal-boarding)")
+            continue
+        if not (topic_dir / "topic.yaml").is_file():
+            problems.append(f"{topic_dir.name}: no topic.yaml")
+        if series in seen:
+            problems.append(f"{topic_dir.name}: series {series} is already used by {seen[series]}")
+        seen[series] = topic_dir.name
+        for y in sorted(topic_dir.glob("*.yaml")):
+            if y.name == "topic.yaml":
+                continue
+            if not is_investigation(y.stem):
+                problems.append(f"{topic_dir.name}/{y.name}: not an investigation ID (expected {series}.<nn>.yaml)")
+            elif investigation_series(y.stem) != series:
+                problems.append(f"{topic_dir.name}/{y.name}: outside the topic's series {series}")
+    return problems
 
 
 def resolved_driver_script(calib_run: dict) -> str:
@@ -122,6 +150,10 @@ def resolved_output_spec(framework: dict, calib_run: dict) -> dict:
         # runs/{id}/{staging_dir}/ (gitignored, local -- the report cache's
         # input); only files matching `commit` are copied up into runs/{id}/
         # itself and committed, alongside the report cache.
+        # false: the run stops before the final assignment, so curation skips the
+        # collectors that read its networks (a copied run folder still holds the
+        # source run's).
+        "final_assignment": spec.get("final_assignment", True),
         "staging_dir": framework["outputs"].get("staging_dir", "_staging"),
         "commit": framework["outputs"].get("commit", []),
     }

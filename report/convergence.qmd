@@ -533,11 +533,11 @@ Circles and ✕ are Cube's final gap (✕: above its target); a ◆ is the true 
 
 :::
 
-The investigation runs I01–I04 tested an outer loop, a generalized-cost step size, and a HOT toll fix for this assignment. Their charts are on the investigation page, [Final Assignment Convergence](investigations/final-assignment.qmd), not here.
+The investigation runs I01.01–I01.04 tested an outer loop, a generalized-cost step size, and a HOT toll fix for this assignment. Their charts are on the investigation page, [Final Assignment Convergence](investigations/I01-final-assignment.qmd), not here.
 
 ## HOT Lane Tolls by Stage
 
-The model sets HOT lane tolls two ways. **After the feedback loop** (speed-based): the feedback loop's assignments have no HOT lanes, so after the last loop the TDM sets each HOT zone's toll from the average speed on the zone's general-purpose freeway lanes, from the minimum toll at high speeds to the maximum below about 30 mph (`2_EstimateHOTspeedtoll.s`). These are the tolls mode choice sees, and the final assignment starts from them. The TDM computes them only after the last loop; the loop-by-loop values here apply the same rule to each loop's speeds (`src/tdmcalib/feedback_tolls.py`; the last loop matches the TDM's own tolls exactly). **In the final assignment** (volume-based): the HOT lane volumes call for new tolls. The two rules can disagree, so the jump from the last loop to the final assignment shows how far apart they are. (The investigation runs' outer loop charges the final tolls in rounds; see [Final Assignment Convergence](investigations/final-assignment.qmd).)
+The model sets HOT lane tolls two ways. **After the feedback loop** (speed-based): the feedback loop's assignments have no HOT lanes, so after the last loop the TDM sets each HOT zone's toll from the average speed on the zone's general-purpose freeway lanes, from the minimum toll at high speeds to the maximum below about 30 mph (`2_EstimateHOTspeedtoll.s`). These are the tolls mode choice sees, and the final assignment starts from them. The TDM computes them only after the last loop; the loop-by-loop values here apply the same rule to each loop's speeds (`src/tdmcalib/feedback_tolls.py`; the last loop matches the TDM's own tolls exactly). **In the final assignment** (volume-based): the HOT lane volumes call for new tolls. The two rules can disagree, so the jump from the last loop to the final assignment shows how far apart they are. (The investigation runs' outer loop charges the final tolls in rounds; see [Final Assignment Convergence](investigations/I01-final-assignment.qmd).)
 
 ```{ojs}
 fbtRun = rowsOf(fbTolls).filter(d => d.calib_run === globalCalibRun)

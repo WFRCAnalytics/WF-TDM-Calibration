@@ -167,7 +167,7 @@ def list_runs(repo_root: Path, calib_run_id: str = None) -> list:
     filtered to one calibration run -- sorted by calib_run_id for a stable
     order. Full attempt history lives in each run_info/ but this, like the
     old single-file layout, only ever surfaces the latest one. Investigations
-    (investigations/<topic>/I##/) follow the calibration runs."""
+    (investigations/<topic>/I##.##/) follow the calibration runs."""
     repo_root = Path(repo_root)
     if calib_run_id:
         calib_run_ids = [calib_run_id]
@@ -175,8 +175,8 @@ def list_runs(repo_root: Path, calib_run_id: str = None) -> list:
         runs_root = repo_root / paths.CALIB_RESULTS_DIR
         inv_root = repo_root / paths.INVESTIGATION_RESULTS_DIR
         calib_run_ids = sorted(p.name for p in runs_root.iterdir() if p.is_dir()) if runs_root.is_dir() else []
-        calib_run_ids += sorted(p.name for p in inv_root.glob("*/*")
-                                if p.is_dir() and paths.is_investigation(p.name))
+        calib_run_ids += sorted((p.name for p in inv_root.glob("*/*")
+                                 if p.is_dir() and paths.is_investigation(p.name)))
     found = []
     for crid in calib_run_ids:
         run = latest_run(repo_root, crid)

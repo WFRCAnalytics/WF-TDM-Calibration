@@ -6,12 +6,13 @@ from pathlib import Path
 import numpy as np
 
 # Mirrors src/tdmcalib/paths.py (without importing the package): C## runs
-# live in calib-set-configs/ + runs/; I## investigations in
-# investigation-configs/<topic>/ + investigations/<topic>/. The calibration
-# report lists runs/ only, so investigations never appear in it; their own
-# pages (report/investigations/<topic>.qmd) list them with
+# live in calib-set-configs/ + runs/; I##.## investigations (topic series,
+# then run: I01.03) in investigation-configs/I##-<topic>/ +
+# investigations/I##-<topic>/. The calibration report lists runs/ only, so
+# investigations never appear in it; their own pages
+# (report/investigations/I##-<topic>.qmd) list them with
 # list_investigation_runs().
-_INVESTIGATION_ID = re.compile(r"^I[0-9]{2,3}$")
+_INVESTIGATION_ID = re.compile(r"^I[0-9]{2}\.[0-9]{2}$")
 
 
 def is_investigation(run: str) -> bool:
@@ -19,10 +20,12 @@ def is_investigation(run: str) -> bool:
 
 
 def _investigation_topic(repo_root: Path, run: str) -> str:
-    hits = [p.parent.name for p in (repo_root / "investigation-configs").glob(f"*/{run}.yaml")]
-    hits = hits or [p.parent.name for p in (repo_root / "investigations").glob(f"*/{run}") if p.is_dir()]
+    """The topic folder named for run's series: I01.03 -> I01-<topic>."""
+    series = run.split(".")[0]
+    hits = sorted({p.name for base in ("investigation-configs", "investigations")
+                   for p in (Path(repo_root) / base).glob(f"{series}-*") if p.is_dir()})
     if not hits:
-        raise FileNotFoundError(f"No investigation '{run}' under investigation-configs/<topic>/.")
+        raise FileNotFoundError(f"No investigation topic for '{run}' (investigation-configs/{series}-<topic>/).")
     return hits[0]
 
 

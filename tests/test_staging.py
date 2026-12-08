@@ -85,3 +85,29 @@ def test_resolve_run_inputs_prefers_staging(tmp_path):
         p.unlink()
     staging.rmdir()
     assert vs.resolve_run_inputs(tmp_path, "C99") == run_dir  # pre-staging layout
+
+
+def test_output_spec_final_assignment_flag():
+    framework = {"outputs": {"max_file_size_mb": 95}}
+    assert cfg.resolved_output_spec(framework, {})["final_assignment"] is True
+    assert cfg.resolved_output_spec(framework, {"outputs": {"final_assignment": False}})["final_assignment"] is False
+
+
+def test_curation_skips_final_assignment_collectors(tmp_path, monkeypatch):
+    """A run that stops after mode choice (outputs.final_assignment: false) never
+    runs the collectors that read the final assignment's networks: in a copied
+    run folder those are the source run's."""
+    from tdmcalib import execution as ex
+
+    called = []
+    for name in ("_try_collect_hot_tolls", "_try_collect_ramp_penalties", "_try_collect_true_gap",
+                 "_try_collect_fb_tolls"):
+        monkeypatch.setattr(ex, name, lambda *a, _n=name, **k: (called.append(_n), ([], None))[1])
+    monkeypatch.setattr(ex, "_try_collect_mc_constants", lambda *a, **k: ([], None))
+    monkeypatch.setattr(ex.out, "curate", lambda *a, **k: ("success", None, []))
+    monkeypatch.setattr(ex.out, "promote", lambda *a, **k: [])
+    monkeypatch.setattr(ex.out, "archive_staging", lambda *a, **k: None)
+    spec = cfg.resolved_output_spec({"outputs": {"max_file_size_mb": 95}}, {"outputs": {"final_assignment": False}})
+    run_dir = tmp_path / "investigations" / "I02-x" / "I02.01"
+    ex._curate_two_tier(tmp_path, {}, tmp_path / "tdm", "I02.01", {}, tmp_path / "src", [], spec, run_dir, "success", None)
+    assert called == ["_try_collect_fb_tolls"]

@@ -104,6 +104,10 @@ def validate_config(ctx, calib_run_id):
     framework = cfg.load_framework_config(repo_root)
     tdm_path = repo_root / framework["tdm_submodule_path"]
     had_error = False
+    if not calib_run_id:
+        for problem in cfg.check_investigation_topics(repo_root):
+            click.echo(f"[FAIL] investigation topic {problem}", err=True)
+            had_error = True
     for crid in calib_run_ids:
         try:
             calib_run = cfg.load_calibration_run(repo_root, crid)
