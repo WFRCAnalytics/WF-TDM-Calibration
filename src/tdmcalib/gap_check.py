@@ -129,6 +129,9 @@ def _highway(scen: Path, repo: Path, period: str, neti: Path, neto: Path, includ
         f"        INCLUDE={include}\n"
         "    ZONES   = @UsedZones@\n"
         "    ZONEMSG = 100\n"
+        # the zones across Cube Cluster's processes, as 02_Assign_AM_MD_PM_EV.s does (the
+        # cluster is started and DISTRIBUTE INTRASTEP set by the scenario's _ControlCenter.block)
+        "    DistributeIntrastep MaxProcesses=@CoresAvailable@\n"
         f"        whatperiod = {PERIODS[period]}\n"
         f"        READ FILE = '{block}'\n"
         "ENDRUN\n"

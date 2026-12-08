@@ -1,0 +1,41 @@
+#========================================================================================
+# calib-set-configs/C97.yaml
+#
+# This run declares no outputs section of its own -- it uses
+# config/framework.yaml's default outputs.include/max_file_size_mb.
+#========================================================================================
+calib_run_id: C97
+author: ""
+short_description: "CRT end-of-line wait weight, recalibrate MC"
+description: >
+  Calibration iteration C97, base year 2023. Mode choice recalibration (CALIB_MC: 1) with the
+  CRT end-of-line wait weight (CRT_TermWaitFactor 1.0 at the end-of-line stations of the CRT
+  lines, 2.0 elsewhere; investigation I02.02) and the drive access RUNFACTOR in the CRT drive
+  skims lowered 2.7 -> 2.5 (matching the CRT walk skims). Starts from C96's calibrated constants.
+  TDM calib/C97 also integrates C96's calibration into the base model (GeneralParameters.block,
+  Control Center, master network, and screenlines), so C96's overrides are now TDM defaults and
+  are not repeated here. A copy of C96's run, rerun from the transit skims (STEP4_05).
+
+tdm_ref: "calib/C97"
+baseline_control_center: "_ControlCenter - Base_2023.block"
+
+# C96's driver: CustomGeneralParameters.block, the county trip gen and split freeway speed
+# scripts (both now also in the TDM, with the same parameter values), and no TAZ metrics.
+driver_script: "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics.s"
+# A copy of C96's finished run, rerun from the transit skims (STEP4_05), where the CRT factor
+# files apply. Steps before it are C96's; the master network C96 ran with is the one now in
+# the TDM (1_Inputs/3_Highway/WFv1000_MasterNet_20260430_sfac_cfac.net, same bytes).
+start_from_copy: C96
+start_at_label: "STEP4_05"
+
+control_center_overrides:
+  UserName: "Bill Hereth"
+  UserCompany: "WFRC"
+  runId: "_"
+  Run_vizTool: 0  # C91: vizTool off (not needed for calibration review; saves run time)
+  # 16 cores (the baseline default); C90-C96 completed cleanly at 16. Drop back to 8 if
+  # F(105) returns.
+  CoresAvailable: 16
+
+general_parameter_overrides:
+  CALIB_MC: 1 # C97: calibrating mode choice, from C96's constants (the calib_const _0 files)

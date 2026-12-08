@@ -34,6 +34,7 @@ import csv
 import datetime as dt
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -50,6 +51,9 @@ RUN = "I01.05"
 BLOCK = REPO / "custom-tdm-scripts" / "assignhwy" / "4pd_mainbody_managedlanes_ConsistentCost.block"
 OUT = REPO / "investigations" / "I01-final-assignment" / RUN
 MAXITERS = 50  # 100 (I01.04's) for step 1 MD only, run before the cap was lowered
+# Cube Cluster processes per assignment iteration (gap_check: DistributeIntrastep, CoresAvailable);
+# steps 1 MD, 1 EV, and the first step 2 MD attempt ran on 1, before gap_check distributed them
+PROCESSES_BEFORE = 1
 
 STEPS = {
     1: ("One class, travel time only", {"AOC_Auto": 0, "RampPenWeight": 0}),
@@ -60,7 +64,7 @@ STEPS = {
     6: ("+ light trucks", {}),
     7: ("+ medium and heavy trucks (every stock class, I01.04)", {}),
 }
-STEP_FIELDS = ["step", "label", "period", "max_iterations", "iterations", "ended", "first_step0_iter", "cube_gap",
+STEP_FIELDS = ["step", "label", "period", "max_iterations", "processes", "iterations", "ended", "first_step0_iter", "cube_gap",
                "cube_gap_min", "true_gap", "cube_gencost_gap", "tstt", "minutes"]
 ITER_FIELDS = ["step", "period", "iteration", "lambda", "balance", "rgap"]
 
@@ -123,6 +127,8 @@ def main():
         if not (scen / "Temp" / "5_AssignHwy" / f"tmp_{p}.net").is_file():
             sys.exit(f"{BASE} has no {p} final assignment network")
     work_root = REPO / "tdm" / "Scenarios" / RUN
+    cores = re.search(r"^\s*CoresAvailable\s*=\s*(\d+)", (scen / "_ControlCenter.block").read_text(errors="ignore"), re.M)
+    processes = int(cores.group(1)) if cores else None
     OUT.mkdir(parents=True, exist_ok=True)
 
     meta = {"run": RUN, "base_folder": f"tdm/Scenarios/{BASE}", "steps": steps, "periods": periods,
@@ -137,6 +143,8 @@ def main():
             if path.is_file():
                 with open(path, newline="") as f:
                     rows += list(csv.DictReader(f))
+        for r in step_rows:
+            r.setdefault("processes", PROCESSES_BEFORE)
         old = OUT / "class_ladder_meta.json"
         if old.is_file():
             meta["earlier"] = json.loads(old.read_text())
@@ -158,7 +166,8 @@ def main():
             conv = _conv(work, p)
             r = gap_check.check(scen, p, REPO, voyager, keep=work / "gapcheck", net=net, params=params)
             step0 = next((c["iteration"] for c in conv if c["lambda"] == 0), None)
-            row = {"step": s, "label": label, "period": p, "max_iterations": MAXITERS, "iterations": conv[-1]["iteration"],
+            row = {"step": s, "label": label, "period": p, "max_iterations": MAXITERS, "processes": processes,
+                   "iterations": conv[-1]["iteration"],
                    "ended": _ended(conv), "first_step0_iter": step0, "cube_gap": conv[-1]["rgap"],
                    "cube_gap_min": min(c["rgap"] for c in conv), "true_gap": r["gap"],
                    "cube_gencost_gap": r["cube_gencost"], "tstt": r["tstt"],
