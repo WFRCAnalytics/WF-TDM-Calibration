@@ -1,0 +1,411 @@
+{
+  "schema_version": 1,
+  "calib_run_id": "I02.04",
+  "run_id": "20261208-182638-1320",
+  "status": "success",
+  "execution_mode": "cli",
+  "started_at": "2026-12-08T18:26:38.956522+00:00",
+  "finished_at": "2026-12-08T19:58:03.778979+00:00",
+  "framework_commit": "deb846405e4d400346108456bc935833ccf46a1d",
+  "tdm": {
+    "requested_ref": "calib/I02",
+    "resolved_commit": "7709e18527e34e0f141bcac5d251299f7e45ca61",
+    "resolved_tag": "calib/I02",
+    "branch": null,
+    "detached_head": true,
+    "dirty": false
+  },
+  "control_center": {
+    "baseline_file": "_ControlCenter - Base_2023.block",
+    "overrides": {
+      "UserName": "Bill Hereth",
+      "UserCompany": "WFRC",
+      "runId": "_",
+      "Run_vizTool": 0,
+      "MasterPrefix": "../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac",
+      "SpdFactor": "SFAC_C94",
+      "CapFactor": "CFAC_C94",
+      "Screenline_shp": "../../../../custom-tdm-inputs/Screenlines/CVM_Screenlines_V10b_Univ.shp",
+      "CoresAvailable": 16
+    },
+    "rendered_path": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\I02.04\\_ControlCenter.block",
+    "driver_script": "../../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_CRTTerminal.s",
+    "driver_script_override": false,
+    "start_at_label": "STEP4_04",
+    "start_at_override": false
+  },
+  "scenario_folder": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\I02.04",
+  "execution": {
+    "command": [
+      "cmd.exe",
+      "/c",
+      "M:\\GitHub\\WF-TDM-Calibration\\bin\\RunModel.bat",
+      "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\I02.04\\_ControlCenter.block",
+      "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\I02.04"
+    ],
+    "exit_code": 1,
+    "log_path": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\I02.04\\logs\\orchestrator_invocation.log",
+    "status_source": "model_log",
+    "model_log": {
+      "outcome": "success",
+      "crashed_step": null,
+      "started_at": "2026-12-08,  11:41:16",
+      "finished_at": "2026-12-08,  12:56:59",
+      "run_time": "001:15:43",
+      "exit_code_mismatch": true
+    }
+  },
+  "outputs": {
+    "inventory_count": 1274,
+    "inventory_total_bytes": 35772068662,
+    "curated": [
+      {
+        "relative_path": "4_ModeChoice/1a_Skims/skm_d8_Ok.mtx",
+        "size_bytes": 12891149,
+        "entry_type": "matrix",
+        "tabs": [
+          "D8",
+          "T8",
+          "INITWAIT",
+          "DRIVETIME",
+          "DRIVEDIST"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "2c5577b49e077e15a8170b5df8ec5395c12fc7f30b8455eee180003ac50181a9",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/skm_d8_Ok.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/1a_Skims/skm_d8_Pk.mtx",
+        "size_bytes": 13835614,
+        "entry_type": "matrix",
+        "tabs": [
+          "D8",
+          "T8",
+          "INITWAIT",
+          "DRIVETIME",
+          "DRIVEDIST"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "d54cdcff2cd5660a7f13405b658828baa96178f97344417ca88e27d3964867f7",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/skm_d8_Pk.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/1a_Skims/skm_w8_Ok.mtx",
+        "size_bytes": 3237739,
+        "entry_type": "matrix",
+        "tabs": [
+          "D8",
+          "T8",
+          "INITWAIT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "75dafc53594359522954f69a50a6e93169d667a3d2c5c81d1d36756062792dec",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/skm_w8_Ok.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/1a_Skims/skm_w8_Pk.mtx",
+        "size_bytes": 3796794,
+        "entry_type": "matrix",
+        "tabs": [
+          "D8",
+          "T8",
+          "INITWAIT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "2344ed5c73522e68e86c902bf856aea1f41262012e7a8b19c2e301be13e61143",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/skm_w8_Pk.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/2_DetailedTripMatrices/AllTrips_Ok.mtx",
+        "size_bytes": 3788892,
+        "entry_type": "matrix",
+        "tabs": [
+          "wCRT",
+          "dCRT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "6fea63423c7f87231d14f7129af9a936d1f4e73662e40c564d47182e2826668e",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/AllTrips_Ok.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/2_DetailedTripMatrices/AllTrips_Pk.mtx",
+        "size_bytes": 4270502,
+        "entry_type": "matrix",
+        "tabs": [
+          "wCRT",
+          "dCRT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "248d33fb8e046e5de618a216e2014f9fbca38c5ac4c4f89024dcbaa768236332",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/AllTrips_Pk.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/2_DetailedTripMatrices/IMZ_TripTotals.csv",
+        "size_bytes": 139,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "767ac161a707d3347a759b4b404f3a1f3121e7b537e5c601e1ab3b95e5ff7cde",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/IMZ_TripTotals.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/3_TransitAssign/_transit_brding_summary_node.csv",
+        "size_bytes": 12320081,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "b77945fc6c5c39e213319b43894b8b89e2c84747faed904a0d7759e69c9ad17f",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/_transit_brding_summary_node.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/3_TransitAssign/_transit_rider_summary_link.csv",
+        "size_bytes": 20978405,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "3122792fb182a66e86ae45994176dc97464f156945600a67338567d3ecb600b7",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/_transit_rider_summary_link.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/4_Shares/_RegionShares_Ok.csv",
+        "size_bytes": 8521,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "c937894950be948a5f35f8a48b7e1a9208fa96fa7dc37480e7b35954ecaa4865",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/_RegionShares_Ok.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/4_Shares/_RegionShares_Pk.csv",
+        "size_bytes": 8517,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "a2715928b58cbbdc777efd70a34eb9493b753d40dc94288e8ee1a6fc1050d893",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/_RegionShares_Pk.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/5_DistrictSummary/DISTLRG_PA_AllPurp.csv",
+        "size_bytes": 121815,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "e1975f37487f03fdbefa601fbf207d2a4d8c172bded7a12cee19117eabe84e0f",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/DISTLRG_PA_AllPurp.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "_Log/py_LogFile - mc_HBW_dest_choice.txt",
+        "size_bytes": 2475,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "246fe5e3523ae45cc3162b34f838cdd8a802239ee8c7284cf507036d52d62e1e",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/py_LogFile - mc_HBW_dest_choice.txt",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/FAC_8_CRT_drive.FAC",
+        "size_bytes": 3912,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "e1b1c610ad9d970856a0362fe4259277907d5082e405ca544745988097aa1c4c",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/FAC_8_CRT_drive.FAC",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/FAC_8_CRT_walk.FAC",
+        "size_bytes": 3911,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "14f62a42c60dde51c8ec381180b7a5e0fd0aff3185ec561baae17d94b1783e9c",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/FAC_8_CRT_walk.FAC",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/FAC_8_CRT_walk_flag.FAC",
+        "size_bytes": 3888,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "3cbc141e63b2e4e06dffafc28dd3e583e80e75973ec125670ae450465f1b8072",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/FAC_8_CRT_walk_flag.FAC",
+        "committed": false
+      },
+      {
+        "relative_path": "tdm:1_Inputs/0_GlobalData/4_ModeChoice/coeffs/mc_constants.csv",
+        "entry_type": "mc_constants",
+        "size_bytes": 7481,
+        "sha256": "83565725b372b6434925a5575d67013f1444d2e684f5bf83e6e229b915423705",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/mc_constants.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "tdm:1_Inputs/0_GlobalData/4_ModeChoice/coeffs/mc_coefficients.csv",
+        "entry_type": "mc_constants",
+        "size_bytes": 2533,
+        "sha256": "3676c1fb3c2ec1365dd1a4670e6c9bbd8053b3675307632af4520f6a2fe22673",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/mc_coefficients.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "tdm:1_Inputs/0_GlobalData/4_ModeChoice/coeffs/mc_nesting.csv",
+        "entry_type": "mc_constants",
+        "size_bytes": 190,
+        "sha256": "4ca79424d4c627299e964524bae56eb423a88ac0e39b0d6b209b746b36507d8c",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/mc_nesting.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/<n>_tmp.net:_HOT_Tolls - Feedback Loop.csv",
+        "entry_type": "fb_tolls",
+        "size_bytes": 5314,
+        "sha256": "141598f0046ae19b9c252098cba41af55666fa9f447f0886c91b9c1c8d26be67",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/_HOT_Tolls - Feedback Loop.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "0_InputProcessing/c_Hwy*.dbf:_HOT_Links.csv",
+        "entry_type": "hot_links",
+        "size_bytes": 34689,
+        "sha256": "624ef8094c04c82e00ca1bd2fdd6070c38da3fc460e94f86675d78ee8d8b0b2f",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_staging/_HOT_Links.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "_staging/_HOT_Links.csv",
+        "entry_type": "promoted",
+        "size_bytes": 34689,
+        "sha256": "624ef8094c04c82e00ca1bd2fdd6070c38da3fc460e94f86675d78ee8d8b0b2f",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_HOT_Links.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_HOT_Tolls - Feedback Loop.csv",
+        "entry_type": "promoted",
+        "size_bytes": 5314,
+        "sha256": "141598f0046ae19b9c252098cba41af55666fa9f447f0886c91b9c1c8d26be67",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_HOT_Tolls - Feedback Loop.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_RegionShares_Ok.csv",
+        "entry_type": "promoted",
+        "size_bytes": 8521,
+        "sha256": "c937894950be948a5f35f8a48b7e1a9208fa96fa7dc37480e7b35954ecaa4865",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_RegionShares_Ok.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_RegionShares_Pk.csv",
+        "entry_type": "promoted",
+        "size_bytes": 8517,
+        "sha256": "a2715928b58cbbdc777efd70a34eb9493b753d40dc94288e8ee1a6fc1050d893",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/_RegionShares_Pk.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/DISTLRG_PA_AllPurp.csv",
+        "entry_type": "promoted",
+        "size_bytes": 121815,
+        "sha256": "e1975f37487f03fdbefa601fbf207d2a4d8c172bded7a12cee19117eabe84e0f",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/DISTLRG_PA_AllPurp.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/IMZ_TripTotals.csv",
+        "entry_type": "promoted",
+        "size_bytes": 139,
+        "sha256": "767ac161a707d3347a759b4b404f3a1f3121e7b537e5c601e1ab3b95e5ff7cde",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/IMZ_TripTotals.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/mc_coefficients.csv",
+        "entry_type": "promoted",
+        "size_bytes": 2533,
+        "sha256": "3676c1fb3c2ec1365dd1a4670e6c9bbd8053b3675307632af4520f6a2fe22673",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/mc_coefficients.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/mc_constants.csv",
+        "entry_type": "promoted",
+        "size_bytes": 7481,
+        "sha256": "83565725b372b6434925a5575d67013f1444d2e684f5bf83e6e229b915423705",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/mc_constants.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/mc_nesting.csv",
+        "entry_type": "promoted",
+        "size_bytes": 190,
+        "sha256": "4ca79424d4c627299e964524bae56eb423a88ac0e39b0d6b209b746b36507d8c",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/mc_nesting.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/py_LogFile - mc_HBW_dest_choice.txt",
+        "entry_type": "promoted",
+        "size_bytes": 2475,
+        "sha256": "246fe5e3523ae45cc3162b34f838cdd8a802239ee8c7284cf507036d52d62e1e",
+        "repo_path": "investigations/I02-crt-terminal-boarding/I02.04/py_LogFile - mc_HBW_dest_choice.txt",
+        "committed": true
+      }
+    ]
+  },
+  "error": null,
+  "general_parameters": {
+    "overrides": {
+      "StopAfterModeChoice": 1,
+      "CRT_TermNodes": "50024,10046",
+      "CRT_TermDriveCredit": 10,
+      "calibFac_mc_transit_share": 1.29,
+      "CALIB_MC": 0,
+      "calibFac_tg_prod_WE_HBW": 1.15,
+      "calibFac_tg_prod_WE_NHBW": 1.15,
+      "calibFac_tg_prod_WE_NHBNW": 1.1,
+      "calibFac_tg_prod_WE_HBOth": 0.9,
+      "calibFac_tg_prod_WE_HBShp": 0.9,
+      "OneWayBump_Spd": 1.0,
+      "OneWayBump_Cap": 1.0,
+      "calibFac_ff_spd_ArtColLoc": 0.94,
+      "calibFac_ff_spd_Expwy": 0.94,
+      "calibFac_ff_spd_Fwy": 0.9,
+      "calibFac_LT_BE": 1.847,
+      "calibFac_LT_WE": 4.5,
+      "calibFac_LT_DA": 1.703,
+      "calibFac_LT_SL": 1.606,
+      "calibFac_LT_UT": 1.606,
+      "calibFac_MD_BE": 0.762,
+      "calibFac_MD_WE": 0.752,
+      "calibFac_MD_DA": 2.61,
+      "calibFac_MD_SL": 0.96,
+      "calibFac_MD_UT": 1.2,
+      "calibFac_HV_BE": 3.021,
+      "calibFac_HV_WE": 2.114,
+      "calibFac_HV_DA": 0.856,
+      "calibFac_HV_SL": 3.121,
+      "calibFac_HV_UT": 0.826,
+      "calibFac_Ext_PL_3604": 1.9,
+      "calibFac_Ext_PL_3609": 1.15
+    }
+  },
+  "seeded_from": {
+    "calib_run_id": "C96",
+    "run_id": "20261208-023726-ec57"
+  },
+  "raw_archive": {
+    "status": "skipped",
+    "reason": "raw_archive_dir not set in config/local.yaml"
+  }
+}
