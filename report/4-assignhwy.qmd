@@ -3282,6 +3282,19 @@ html`<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/mapl
 
 Screenlines aggregate volumes across every facility crossing a corridor into one crossing total, smoothing out segment-level count noise for a bigger-picture check on the model's overall travel pattern by corridor. Modeled totals come straight from the TDM's own per-run `Summary_Screenline.csv` (built by summing `Summary_SEGID.csv` up to each `ScreenlineID` via a segment-to-screenline crosswalk, with the crosswalk built during the TDM's network prep). Observed totals use the **HPMS segment-level volumes** (2023 AADT on each HPMS segment) already built into the target for the VMT comparison above: each segment's AADT is converted to an average-weekday volume (× weekday factor) and split by vehicle type, then summed to screenline level via that same crosswalk. Only segments with an HPMS volume contribute to the observed total. Because the observed target is a daily value, the comparison is daily only (no period breakdown). On the **Interactive Mapping** tab, click a screenline to break it down by functional class for the selected run and vehicle type. The breakdown shows modeled volume on uncounted segments separately, so overloading on lower-class roads isn't hidden by the higher-volume facilities in the screenline total.
 
+**How the scorecard rates a screenline.** Each screenline's modeled daily total is rated against its observed total. **Good** means within the NCHRP 255 maximum desirable deviation in total screenline volumes (FHWA 1997 Figure 7-2; FHWA 2010 Figure 9.9). That limit depends on the screenline's observed daily volume: bigger screenlines get a tighter one. The curve is stepped at the volumes it gives numbers for, and a screenline uses the limit of the band its observed volume falls in. **Watch** allows 10 more percentage points, because the observed totals are HPMS volumes and many of them are estimates. Past that, a screenline is **Off**: adjust the model, or document why it misses. The same limits apply to major and other screenlines. The total across every major screenline has no published limit and is held tighter: Good ±5%, Watch ±10%. FHWA 2010 calls these guidelines, not standards.
+
+| Observed daily volume | Good (NCHRP 255) | Watch | Off |
+|---|--:|--:|--:|
+| Under 50,000 | ±43% | ±53% | beyond ±53% |
+| 50,000–99,999 | ±31% | ±41% | beyond ±41% |
+| 100,000–149,999 | ±23% | ±33% | beyond ±33% |
+| 150,000–199,999 | ±19% | ±29% | beyond ±29% |
+| 200,000 and over | ±18% | ±28% | beyond ±28% |
+| Total of all major screenlines | ±5% | ±10% | beyond ±10% |
+
+: Screenline limits. The NCHRP 255 curve starts at 25,000; screenlines below it use the 25,000 limit. Limits are kept in `data/scorecard_tolerances.yaml`. {.striped}
+
 ```{python}
 # ---------------------------------------------------------
 # SCREENLINE COMPARISON. screenline_model_df (Summary_Screenline.csv) is a

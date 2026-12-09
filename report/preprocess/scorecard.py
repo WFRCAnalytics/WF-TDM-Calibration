@@ -63,11 +63,31 @@ def load_conformity(repo_root: Path) -> list:
     return yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else []
 
 
-def limits(key: str, group: str, tolerances: dict) -> dict:
-    """good / watch / source for one check's group (by_group overrides)."""
+def band_limit(bands, observed):
+    """The limit of the band `observed` falls in: bands are [lower bound, limit]
+    pairs, ascending, lower bound inclusive; below the first band, its limit."""
+    out = bands[0][1]
+    for lower, lim in bands:
+        if observed >= lower:
+            out = lim
+    return out
+
+
+def limits(key: str, group: str, tolerances: dict, observed=None) -> dict:
+    """good / watch / source for one check's group (by_group overrides). With
+    `watch_bands` (the screenlines: NCHRP 255 by observed volume), Watch is the
+    band limit at the row's observed value, unless the group sets its own
+    watch; with no observed value it falls back to the flat `watch`."""
     tol = tolerances[key]
-    return {"good": tol["good"], "watch": tol["watch"], "source": tol.get("source", ""),
-            **(tol.get("by_group") or {}).get(group, {})}
+    grp = (tol.get("by_group") or {}).get(group, {})
+    out = {"good": tol["good"], "watch": tol["watch"], "source": tol.get("source", ""), **grp}
+    # good_bands (the screenlines): Good is the band limit at the observed value,
+    # Watch that plus watch_margin -- unless the group sets its own good
+    bands = tol.get("good_bands")
+    if bands and "good" not in grp and observed is not None and np.isfinite(observed):
+        out["good"] = band_limit(bands, observed)
+        out["watch"] = round(out["good"] + tol.get("watch_margin", 0), 6)
+    return out
 
 
 def not_rated_reason(key: str, group: str, period: str, tolerances: dict):
@@ -88,7 +108,8 @@ def judge(key: str, group: str, model, target, tolerances: dict, n=None):
     |score| (or the value) against the group's good / watch limits; a group
     with fewer than the check's min_n observations is "small n"."""
     tol = tolerances[key]
-    lim = limits(key, group, tolerances)
+    lim = limits(key, group, tolerances,
+                 observed=target if isinstance(target, (int, float, np.number)) else None)
     measure = lim.get("measure", tol["measure"])
     if measure == "pct_diff":
         score = (model - target) / target if target else np.nan

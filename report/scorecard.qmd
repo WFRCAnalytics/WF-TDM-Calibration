@@ -43,7 +43,8 @@ sc_df = sc_df.astype(object).where(sc_df.notna(), None)  # NaN -> null for OJS
 # Each run's checks, one file per run, for the Watch / Off box at the top of
 # every step page (report/_step_checks.qmd); good_lim / watch_lim are that
 # check group's limits (scorecard.py's limits()).
-_lims = [sc.limits(k, g, sc_tol) for k, g in zip(sc_df["indicator_key"], sc_df["group"])]
+_lims = [sc.limits(k, g, sc_tol, observed=t if isinstance(t, (int, float)) else None)
+         for k, g, t in zip(sc_df["indicator_key"], sc_df["group"], sc_df["target"])]
 vs.write_per_run_json(
     repo_root, "scorecard", "checks",
     sc_df[["calib_run", "stage", "indicator_key", "indicator", "group", "group_order", "period",
@@ -121,10 +122,19 @@ shortIndicator = ({
   transit_access_mode: "Transit access"
 })
 
-// good / watch / source for one check's group -- scorecard.py's limits()
-limitsFor = (key, group) => {
+// good / watch / source for one check's group -- scorecard.py's limits(). With
+// good_bands (the screenlines), Good is the band limit at the row's observed value
+// and Watch that plus watch_margin, unless the group sets its own good.
+bandLimit = (bands, observed) => bands.reduce((out, [lower, lim]) => observed >= lower ? lim : out, bands[0][1])
+limitsFor = (key, group, observed) => {
   const t = scTol[key] ?? {};
-  return {good: t.good, watch: t.watch, source: t.source, ...((t.by_group ?? {})[group] ?? {})};
+  const grp = (t.by_group ?? {})[group] ?? {};
+  const out = {good: t.good, watch: t.watch, source: t.source, ...grp};
+  if (t.good_bands && grp.good == null && Number.isFinite(observed)) {
+    out.good = bandLimit(t.good_bands, observed);
+    out.watch = out.good + (t.watch_margin ?? 0);
+  }
+  return out;
 }
 fmtLimit = (measure, v) => v == null ? "–"
   : measure === "pct_diff" ? `±${d3.format(".0f")(v * 100)}%`
@@ -135,6 +145,9 @@ fmtLimit = (measure, v) => v == null ? "–"
 tolText = (key, group) => {
   const t = scTol[key], l = limitsFor(key, group);
   const m = l.measure ?? t.measure;  // a by_group entry may set its own measure
+  const grpGood = ((t.by_group ?? {})[group] ?? {}).good;
+  if (t.good_bands && grpGood == null)
+    return `Good by observed volume: ${t.good_bands.map(([lower, lim]) => `${fmtLimit(m, lim)} from ${d3.format(",")(lower)}`).join(", ")}; Watch ${Math.round((t.watch_margin ?? 0) * 100)} points past Good`;
   return `Good ${fmtLimit(m, l.good)}, Watch ${fmtLimit(m, l.watch)}`;
 }
 // how far past its Good limit a row sits (0 = on target) -- for "furthest from target"
@@ -261,8 +274,8 @@ stageHistory = stage => {
 | Status | Validation check | Conformity check |
 |---|---|---|
 | ✓ Good | Within tolerance | Method met |
-| ▲ Watch | Past tolerance, inside a wider band | Method partly met |
-| ✕ Off | Beyond the wider band | Not yet in place |
+| ▲ Watch | Past tolerance, inside a wider band. Noted; worth a short note if it persists across runs | Method partly met |
+| ✕ Off | Beyond the wider band. Adjust the model or document why (most limits are guidelines, not standards) | Not yet in place |
 | – Not available | No results for this run (its outputs weren't saved, or no observed data exist yet) | — |
 | → Outside the TDM | — | Handled outside the travel model (e.g. land use inputs) |
 | · n too small | Too few observations (count stations or survey records) to rate; value shown without a status | — |
@@ -554,7 +567,9 @@ scTrendPanels = {
   const panels = d3.sort(d3.groups(rows, rowLabel), ([, rs]) => d3.min(rs, d => d.group_order), ([k]) => k);
   return htl.html`<div class="sc-panels">${panels.map(([name, rs]) => {
     const group = rs[0].group;
-    const lim = {good: tol.good, watch: tol.watch, ...((tol.by_group ?? {})[group] ?? {})};
+    // the selected run's observed value sets a banded Watch (screenlines)
+    const obs = (rs.find(d => d.calib_run === globalCalibRun) ?? rs.at(-1)).target;
+    const lim = limitsFor(scTrendKey, group, obs);
     const measure = lim.measure ?? tol.measure;  // a by_group entry may set its own measure
     const tickFormat = measure === "share_pts" ? (v => `${d3.format("+.0f")(v)}`)
       : measure === "abs_diff" ? d3.format("+.2f")

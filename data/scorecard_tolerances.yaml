@@ -20,6 +20,13 @@
 #             value_min the check's own value, higher is better (e.g. coincidence ratio)
 #   good / watch   "good" within `good`, "watch" within `watch`, else "off".
 #                  Good = the preferred target, Watch = the acceptable limit.
+#   good_bands  [lower bound of observed, limit] pairs, ascending: each row's
+#             Good is the limit of the band its observed value falls in (lower
+#             bound inclusive; below the first band, the first band's limit)
+#             instead of the flat `good`, and its Watch is that plus
+#             `watch_margin`. The flat good / watch stay as the fallback for a
+#             row with no observed value. A by_group entry with its own good
+#             overrides the bands for that group.
 #   by_group  overrides good / watch (and source, and measure) for specific groups
 #   level     1 = Validation Report body, 2 = appendix / interactive view
 #             (Practice Guide 3.2, "Levels by topic")
@@ -428,13 +435,24 @@ screenlines:                     # major TDM screenlines, daily volume vs HPMS s
   meaning: "Whether the model moves the right amount of traffic across the region's main corridors, with segment-level noise averaged out. The observed totals come from HPMS volumes, many of which are estimates, so this is a weaker test than the count stations."
   measure: pct_diff
   min_volume: 200000             # Practice Guide 3.2: Level 1 = TDM screenlines over 200,000 a day observed
-  good: 0.10
-  watch: 0.20
+  good: 0.18                     # fallback only; each screenline's Good is from good_bands by its observed volume (10% flat until 2026-12-09)
+  watch: 0.28                    # fallback only; each screenline's Watch is its Good + watch_margin (20% flat until 2026-12-09)
+  watch_margin: 0.10             # WFRC judgment: 10 points past the published limit, for HPMS volumes, many of them estimates
+  # NCHRP 255 maximum desirable deviation in total screenline volumes (FHWA 1997
+  # Figure 7-2, from NCHRP 255 p. 41 via FHWA 1990; FHWA 2010 Figure 9.9), read off
+  # the scanned 1997 figure at its volume breaks (+/- 1-2 points). Each band takes
+  # the curve's value at its lower break, as the figure's "200,000+" does.
+  good_bands: &nchrp255_screenline
+    - [25000, 0.43]              # 25,000 to 50,000 a day (and under 25,000: none here)
+    - [50000, 0.31]              # 50,000 to 100,000
+    - [100000, 0.23]             # 100,000 to 150,000
+    - [150000, 0.19]             # 150,000 to 200,000
+    - [200000, 0.18]             # 200,000 and over
   level: 1
   label: calibration check
-  source: "WFRC judgment (draft, for review; check the FHWA / NCHRP 255 volume-based screenline curve before citing)"
+  source: "Good: NCHRP 255 maximum desirable deviation in total screenline volumes, by observed daily volume: 43% from 25,000, 31% from 50,000, 23% from 100,000, 19% from 150,000, 18% from 200,000 (FHWA 1997 Figure 7-2; FHWA 2010 Figure 9.9). Watch: WFRC judgment, 10 points past that, for the uncertainty in HPMS volumes, many of them estimates. FHWA 2010 calls these guidelines, not standards"
   by_group:
-    All major screenlines: {good: 0.05, watch: 0.10}
+    All major screenlines: {good: 0.05, watch: 0.10, source: "WFRC judgment: the total across every major screenline, tighter than any one screenline"}
 
 screenlines_other:               # smaller TDM screenlines and the university cordons (Level 2)
   step: "Final Highway Assignment"
@@ -443,9 +461,11 @@ screenlines_other:               # smaller TDM screenlines and the university co
   n_label: "HPMS segments crossing the screenline"
   meaning: "The same corridor test for the smaller screenlines, plus the university cordons, which test college trips into and out of each campus."
   measure: pct_diff
-  good: 0.15
-  watch: 0.25
+  good: 0.18                     # fallback only, as the major screenlines (15% flat until 2026-12-09)
+  watch: 0.28                    # fallback only (25% flat until 2026-12-09)
+  watch_margin: 0.10             # as the major screenlines
+  good_bands: *nchrp255_screenline    # the same NCHRP 255 bands as the major screenlines
   level: 2
   label: calibration check
-  source: "WFRC judgment (draft, for review)"
+  source: "Good: NCHRP 255 maximum desirable deviation in total screenline volumes, by observed daily volume: 43% from 25,000, 31% from 50,000, 23% from 100,000, 19% from 150,000, 18% from 200,000 (FHWA 1997 Figure 7-2; FHWA 2010 Figure 9.9). Watch: WFRC judgment, 10 points past that, for the uncertainty in HPMS volumes, many of them estimates. FHWA 2010 calls these guidelines, not standards"
 
