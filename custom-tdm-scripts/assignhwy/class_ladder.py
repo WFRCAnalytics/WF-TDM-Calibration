@@ -16,9 +16,14 @@ then adds one ingredient back:
     7a step 7 with every county truck cost factor 1 (the *_FwyTruckCostFac and
        *_NonFwyTruckCostFac that multiply the medium and heavy truck costs)
     7b step 7 with no truck speed penalty (TrkSpdRedux_MD / _HV 0, trucks at auto speed)
+    7c step 7 with each county's freeway and non-freeway truck cost factors both set to
+       their average (read from tdm/'s GeneralParameters.block, which the reruns read):
+       keeps the county level, drops the freeway vs non-freeway contrast
 
 Step 7's true gap was 8.1 times Cube's gap in MD (steps 1-6: 1.2-1.5); 7a and 7b look for
-which medium and heavy truck cost term does it.
+which medium and heavy truck cost term does it. 7a cleared it; 7c tests whether the cause is
+the factors' freeway vs non-freeway contrast (trucks trading between freeways and arterials,
+which the step size's volume-weighted average cost does not see).
 
 Every step loads the same total PCE demand, so congestion is the same. Everything else
 is I01.04's: generalized-cost step size, tolls and ramp penalties fixed, trucks on the
@@ -72,7 +77,22 @@ STEPS = {
     "7a": ("Step 7, county truck cost factors 1",
            {f"{c}_{f}TruckCostFac": 1 for c in ("BE", "DA", "SL", "UT", "WE") for f in ("Fwy", "NonFwy")}),
     "7b": ("Step 7, no truck speed penalty", {"TrkSpdRedux_MD": 0, "TrkSpdRedux_HV": 0}),
+    "7c": ("Step 7, county truck cost factors fwy = non-fwy (their average)", None),  # _county_avg()
 }
+COUNTIES = ("BE", "DA", "SL", "UT", "WE")
+
+
+def _county_avg() -> dict:
+    """7c: each county's *_FwyTruckCostFac and *_NonFwyTruckCostFac set to their average, from
+    the GeneralParameters.block gap_check's reruns READ (tdm/'s checkout)."""
+    text = (REPO / "tdm" / "1_Inputs" / "0_GlobalData" / "GeneralParameters.block").read_text()
+    val = {m.group(1): float(m.group(2))
+           for m in re.finditer(r"^\s*(\w+_(?:Fwy|NonFwy)TruckCostFac)\s*=\s*([\d.]+)", text, re.M)}
+    out = {}
+    for c in COUNTIES:
+        avg = round((val[f"{c}_FwyTruckCostFac"] + val[f"{c}_NonFwyTruckCostFac"]) / 2, 6)
+        out[f"{c}_FwyTruckCostFac"] = out[f"{c}_NonFwyTruckCostFac"] = avg
+    return out
 STEP_FIELDS = ["step", "label", "period", "max_iterations", "processes", "iterations", "ended", "first_step0_iter", "cube_gap",
                "cube_gap_min", "true_gap", "cube_gencost_gap", "tstt", "minutes"]
 ITER_FIELDS = ["step", "period", "iteration", "lambda", "balance", "rgap"]
@@ -168,7 +188,10 @@ def main():
 
     for s in steps:
         label, extra = STEPS[s]
-        params = {"AsgnClassStep_FinAsgn": int(str(s)[0]), **extra}  # 7a / 7b: class step 7
+        if extra is None:  # 7c
+            extra = _county_avg()
+            print(f"  7c factors: {extra}", flush=True)
+        params = {"AsgnClassStep_FinAsgn": int(str(s)[0]), **extra}  # 7a / 7b / 7c: class step 7
         for p in periods:
             t0 = time.time()
             work = work_root / f"step{s}_{p}"
