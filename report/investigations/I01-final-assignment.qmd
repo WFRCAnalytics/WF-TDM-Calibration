@@ -435,24 +435,25 @@ viewof hsStage = hsRows.length === 0 || hlRun.length === 0 ? html`` :
 
 **Which part of the multiclass final assignment makes Cube's gap wrong?** In I01.04, MD met Cube's gap target with a gap of about 0.00003, while its true gap was about 0.00026, 8 times larger. I01.05 reruns I01.04's last MD and EV round with the demand merged into one class, then adds the model's pieces back one step at a time. Every step loads the same total demand, starts from I01.04's network and times, and keeps I01.04's other settings. Each step stops at the gap target or 50 iterations, and its true gap is checked at the end. It is a script, not a model run: [`class_ladder.py`](https://github.com/WFRCAnalytics/WF-TDM-Calibration/blob/main/custom-tdm-scripts/assignhwy/class_ladder.py), with results in `investigations/I01-final-assignment/I01.05/`.
 
-**Finding: the county truck cost factors.** Steps 1 to 6 (one class, then distance cost, ramp penalties, the work, personal, and external classes, the HOV, HOT, and toll classes, and light trucks) all converge cleanly. In MD their true gap is 1.2 to 1.5 times Cube's; in EV every true gap is about a quarter of the target. Step 7 adds the medium and heavy trucks and reproduces I01.04: Cube's gap falls to 0.000032 while the true gap rises to 0.000262, 8 times larger, and EV stalls with a step size of 0. Two variants of step 7 find the cause:
+**Finding: the county truck cost factors.** Steps 1 to 6 (one class, then distance cost, ramp penalties, the work, personal, and external classes, the HOV, HOT, and toll classes, and light trucks) all converge cleanly. In MD their true gap is 1.2 to 1.5 times Cube's; in EV every true gap is about a quarter of the target. Step 7 adds the medium and heavy trucks and reproduces I01.04: Cube's gap falls to 0.000032 while the true gap rises to 0.000262, 8 times larger, and EV stalls with a step size of 0. Three variants of step 7 find the cause:
 
 - **7a, county truck cost factors set to 1:** the mismatch is gone. MD's true gap is 0.000096, within 5% of Cube's and under the target; EV meets the target in 2 iterations.
 - **7b, no truck speed penalty:** still broken, so the speed penalty isn't the cause.
+- **7c, each county's freeway and non-freeway factors set to their average:** fixed. MD's true gap is 1.44 times Cube's, like steps 1 to 6, and EV meets the target in 2 iterations. So the cause is the factors' freeway vs non-freeway contrast, not their county level.
 
-The county factors (`*_FwyTruckCostFac` and `*_NonFwyTruckCostFac`, 0.75 to 1.30 by county) scale the medium and heavy trucks' path cost. With I01.04's truck fix they scale the fixed terms and the starting time only, and the path cost (`lw.COST_Truck_MD` and `_HV`) and the step-size cost (`COST`) are written to match. **Why they still break Cube's gap is not yet known.** One clue: in step 7 EV, Cube's gap kept changing after the step size reached 0, when neither volumes nor costs should change. Finding that mechanism comes next; the fix depends on it, and any fix changes how the model assigns trucks, so it needs approval before it goes into a run.
+The county factors (`*_FwyTruckCostFac` and `*_NonFwyTruckCostFac`, 0.75 to 1.30 by county) scale the medium and heavy trucks' path cost. With I01.04's truck fix they scale the fixed terms and the starting time only, and the path cost (`lw.COST_Truck_MD` and `_HV`) and the step-size cost (`COST`) are written to match. **Why:** The county factors differ between freeways and other roads (Davis County 1.30 on freeways, 0.75 off them), so medium and heavy trucks have their own reason to trade between freeways and arterials that autos don't. Cube's step size sees only one cost per link, the volume-weighted average of the classes' costs, and a move that is mostly trucks trading roads barely changes that average, so the line search finds no improvement and sets the step size to 0. In every run that stalled, Cube's gap formula on the generalized cost is negative (the all-or-nothing load looks costlier than the current one); in every run that met the target, it is positive. Any fix changes how the model assigns trucks, so it needs approval before it goes into a run.
 
 ```{ojs}
 //| echo: false
 ladS = rowsOf(ladderSteps)
 ladI = rowsOf(ladderIters)
-ladStepOrder = ["1", "2", "3", "4", "5", "6", "7", "7a", "7b"]
+ladStepOrder = ["1", "2", "3", "4", "5", "6", "7", "7a", "7b", "7c"]
 ladLabel = s => ({1: "1 one class, travel time only", 2: "2 + distance cost", 3: "3 + ramp penalties",
   4: "4 work, personal, external", 5: "5 + HOV, HOT, toll classes", 6: "6 + light trucks",
   7: "7 + medium and heavy trucks", "7a": "7a step 7, county truck cost factors 1",
-  "7b": "7b step 7, no truck speed penalty"})[s] ?? s
+  "7b": "7b step 7, no truck speed penalty", "7c": "7c step 7, county factors fwy = non-fwy"})[s] ?? s
 // steps 1-6 recede in gray; step 7 and its two variants carry the finding
-ladColor = s => ({"7": themeDanger, "7a": themeTargetAlt, "7b": themeAccent})[s] ?? themeNeutral
+ladColor = s => ({"7": themeDanger, "7a": themeTargetAlt, "7b": themeAccent, "7c": themeTarget})[s] ?? themeNeutral
 ladPeriods = ["MD", "EV"].filter(p => ladS.some(d => d.period === p))
 ```
 
@@ -480,18 +481,18 @@ viewof ladPeriod = ladPeriods.length === 0 ? html`` : Inputs.radio(ladPeriods, {
       Plot.ruleY([1e-4], {stroke: themeNeutral, strokeDasharray: "4,3"}),
       Plot.text([1e-4], {x: d3.min(rows, d => d.iteration), y: d => d, text: () => "target 0.0001", dy: -7, textAnchor: "start", fill: themeNeutral}),
       Plot.line(rows, {x: "iteration", y: "rgap", z: "step", stroke: d => ladColor(d.step),
-        strokeWidth: d => ["7", "7a", "7b"].includes(d.step) ? 2.2 : 1.2,
-        strokeOpacity: d => ["7", "7a", "7b"].includes(d.step) ? 1 : 0.55}),
+        strokeWidth: d => ["7", "7a", "7b", "7c"].includes(d.step) ? 2.2 : 1.2,
+        strokeOpacity: d => ["7", "7a", "7b", "7c"].includes(d.step) ? 1 : 0.55}),
       Plot.dot(rows, {x: "iteration", y: "rgap", fill: d => ladColor(d.step), r: 2.5, tip: true,
         title: d => `Step ${ladLabel(d.step)}\nIteration ${d.iteration}\nCube gap ${fmtGap(d.rgap)}\nStep size ${d3.format(".3f")(d.lambda)}`}),
       Plot.text(last, {x: "iteration", y: "rgap", text: d => `step ${d.step}`, dx: 6, textAnchor: "start",
-        fill: d => ladColor(d.step), fontWeight: d => ["7", "7a", "7b"].includes(d.step) ? "bold" : "normal"}),
+        fill: d => ladColor(d.step), fontWeight: d => ["7", "7a", "7b", "7c"].includes(d.step) ? "bold" : "normal"}),
     ]
   })
 }
 ```
 
-Gray: steps 1 to 6. Red: step 7 (every class, I01.04's setup). Green: 7a, county truck cost factors 1. Fuchsia: 7b, no truck speed penalty. Hover a point for the step size.
+Gray: steps 1 to 6. Red: step 7 (every class, I01.04's setup). Green: 7a, county truck cost factors 1. Fuchsia: 7b, no truck speed penalty. Blue: 7c, each county's freeway and non-freeway factors set to their average. Hover a point for the step size.
 
 ###### Cube vs true gap
 
@@ -513,7 +514,7 @@ Gray: steps 1 to 6. Red: step 7 (every class, I01.04's setup). Green: 7a, county
       Plot.dot(pts, {x: "step", y: "gap", fill: "kind", symbol: "kind", r: 5, tip: true,
         title: d => `Step ${ladLabel(d.step)}\n${d.kind} ${fmtGap(d.gap)}`}),
       Plot.text(rows, {x: "step", y: d => Math.max(d.cube_gap, d.true_gap), text: d => `×${d3.format(".2f")(d.true_gap / d.cube_gap)}`,
-        dy: -12, fill: d => ["7", "7a", "7b"].includes(d.step) ? ladColor(d.step) : themeNeutral, fontWeight: "bold"}),
+        dy: -12, fill: d => ["7", "7a", "7b", "7c"].includes(d.step) ? ladColor(d.step) : themeNeutral, fontWeight: "bold"}),
     ]
   })
 }
