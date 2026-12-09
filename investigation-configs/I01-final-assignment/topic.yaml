@@ -25,9 +25,10 @@ conclusion: >-
   and EV with the demand merged into one class, then adds classes back one at
   a time. One class through light trucks converges cleanly (MD true gap 1.2-1.5
   times Cube's); adding medium and heavy trucks reproduces I01.04 (MD 8 times,
-  EV stalls at step size 0). The county truck cost factors cause it: set to 1
-  (step 7a), MD's true gap is within 5% of Cube's and under 0.0001, and EV
-  converges; removing the truck speed penalty (7b) does not help. It is their
+  EV stalls at step size 0). The county truck cost factors cause it: with the
+  truck speed penalty only (step 7a, county factors 1), MD's true gap is within
+  5% of Cube's and under 0.0001, and EV converges; with the county factors only
+  (7b, trucks at auto speed), it still breaks. It is their
   freeway vs non-freeway contrast (7c: each county's two factors set to their
   average converges, MD true gap 1.44 times Cube's): trucks trade between
   freeways and arterials, which the step size's averaged link cost does not

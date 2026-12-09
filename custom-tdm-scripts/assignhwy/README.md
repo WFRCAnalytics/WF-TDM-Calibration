@@ -254,23 +254,43 @@ I01.01 and I01.02 cap each final assignment (each outer round) at 20 iterations 
 
 ### I01.05: class ladder (MD and EV)
 
-With every fix on (I01.04), EV's step size still drops to 0 at iteration 3, and MD and EV end above 0.0001 by the true gap. I01.05 asks which part of the multiclass setup brings that on. It reruns I01.04's last MD and EV round (same starting times, same settled tolls and ramp penalties, held fixed) with the demand merged into fewer classes, then adds one ingredient back per step:
+With every fix on (I01.04), EV's step size still drops to 0 at iteration 3, and MD and EV end above 0.0001 by the true gap. I01.05 asks which part of the multiclass setup brings that on. It reruns I01.04's last MD and EV round with the demand merged into a single class, then puts the model's pieces back one step at a time. The first step that breaks points to the cause. The truck cost term tests (7a–7c) then find which of that step's terms does it.
 
-| Step | Classes | Path cost |
+**What every step keeps the same:**
+- The same total demand in PCEs, so congestion is the same in every step.
+- I01.04's starting network and congested times.
+- The HOT tolls and ramp penalties I01.04 settled on, held fixed.
+- I01.04's other settings: the generalized-cost step size, trucks on the autos' congested time (the truck fix), and a gap target of 0.0001.
+- An iteration limit of 50 (100 for step 1 MD).
+
+A step **breaks** if Cube's step size drops to 0 above the target, or if its true gap is far above Cube's (8 times in step 7, against 1.2–1.5 times in a clean step). A clean step stops when Cube's gap meets 0.0001, so its true gap ends near 0.0001, slightly above it in MD.
+
+| Step | What the assignment is | Change from the step before | What it tests |
+| --- | --- | --- | --- |
+| 1 | One class: every trip, with trucks at their PCE, on the general-purpose lanes only (no HOV or HOT lanes). Path cost is travel time alone (`AOC_Auto` and `RampPenWeight` set to 0). | Starting point | Whether a plain single-class equilibrium converges on this network and demand. If it doesn't, the cause is the network or congestion, not the classes. |
+| 2 | One class. Path cost is time + distance cost (operating cost per mile ÷ value of time). | Distance cost added (`AOC_Auto` restored) | Whether a fixed per-mile cost, which the generalized-cost step size now has to account for, upsets convergence. |
+| 3 | One class. Path cost is time + distance cost + ramp penalties. | Ramp penalties added (`RampPenWeight` restored) | Whether the ramp penalties upset it. In the base year they are a constant 0.25 minutes on 318 ramps. |
+| 4 | Three classes on their own values of time: work, personal, and external (every truck merged into external at its PCE). Still no HOV or HOT lanes. | The single class split into three | Whether classes that value time differently, and so disagree on the cheapest path, break the step size, which sees only one volume-weighted average cost per link. |
+| 5 | Every auto class as stock: the HOV, HOT, and toll classes join, with their lane exclusions and the fixed tolls. Trucks still merged into external. | Managed lanes and tolls added | Whether lane restrictions and tolls break it. |
+| 6 | As step 5, plus light trucks as their own class on their own cost. Medium and heavy trucks still merged into external. | Light trucks split out | Whether a truck class on its own cost, without the medium and heavy truck terms, breaks it. |
+| 7 | Every stock class, which is I01.04's setup: step 6 plus medium and heavy trucks as their own classes with their lane restrictions, and both of their cost terms: the truck speed penalty, and the county truck cost factor (freeway and non-freeway, by county) multiplying their cost. | Medium and heavy trucks split out, with both terms | Whether the full setup reproduces I01.04's problem. If step 7 breaks and step 6 doesn't, the cause is in the medium and heavy truck cost terms. |
+
+In steps 1–6 the merged trucks may use truck-restricted lanes, a small difference from stock.
+
+#### Which truck cost term: 7a–7c
+
+These don't build on step 7. Each is its own alternative to it: step 6 plus medium and heavy trucks with a different combination of their two cost terms. Compare each with step 7, which has both.
+
+| Test | Medium and heavy trucks with | What it tests |
 | --- | --- | --- |
-| 1 | One: every trip, trucks at their PCE, no HOV or HOT lanes | Travel time only |
-| 2 | One | + distance cost |
-| 3 | One | + ramp penalties |
-| 4 | Work, personal, external (trucks in external at their PCE); no HOV or HOT lanes | Each class's own value of time |
-| 5 | + HOV, HOT, and toll classes, with their lane exclusions | + tolls |
-| 6 | + light trucks | Light-truck cost |
-| 7 | + medium and heavy trucks, with their lane restrictions: every stock class (I01.04) | Truck penalty and county factor (fixed) |
-
-Every step loads the same total PCE demand, so congestion is the same; everything else is I01.04's (generalized-cost step size, gap target 0.0001, at most 100 iterations). A step "breaks" if Cube's step size drops to 0 above the target, or if the true gap stays above 0.0001. In steps 1–6 the merged trucks may use truck-restricted lanes, a small difference.
+| 7 | The truck speed penalty and the county truck cost factors (I01.04's setup) | (The ladder's last step, for comparison) |
+| 7a | The truck speed penalty only (all ten county truck cost factors, `*_FwyTruckCostFac` and `*_NonFwyTruckCostFac`, set to 1) | Whether the speed penalty alone breaks it. |
+| 7b | The county truck cost factors only (`TrkSpdRedux_MD` and `_HV` 0: trucks at auto speed) | Whether the county factors alone break it. |
+| 7c | The speed penalty and the county factors, each county's freeway and non-freeway factors set equal (their average: BE 1, DA 1.025, SL 1.05, UT 0.997, WE 1.125) | Whether the county factors still break it when each keeps its county's level but has no freeway vs non-freeway difference. |
 
 `class_ladder.py` runs it: the demand merge is the block's `AsgnClassStep_FinAsgn` switch (0 = stock), steps 1–2 also zero `AOC_Auto` and `RampPenWeight`, and the reruns and true gaps are `gap_check.rerun()` and `check()` in work folders under `tdm/Scenarios/I01.05/` (I01.04's folder is only read). It is not a `tdmcalib run`: results (`class_ladder_steps.csv`, `class_ladder_iterations.csv`, `class_ladder_meta.json`) go to `investigations/I01-final-assignment/I01.05/`, with no `run_info`.
 
-**Results (2026-12-08).** Steps 2 on ran with a 50-iteration cap and 16 processes (`DistributeIntrastep`, which changes the speed only: step 2 MD's gaps were identical on 1 and 16 processes); step 1 MD had a 100 cap and one process. Two variants of step 7 test the two cost terms only medium and heavy trucks have: **7a** sets every county truck cost factor to 1, and **7b** removes the truck speed penalty (`TrkSpdRedux_MD` and `_HV` 0). A third, **7c**, keeps each county's factor but sets its freeway and non-freeway factors to their average (BE 1, DA 1.025, SL 1.05, UT 0.997, WE 1.125); it ran alongside a v931 model run, so its times are slower.
+**Results (2026-12-08).** Steps 2 on ran with a 50-iteration cap and 16 processes (`DistributeIntrastep`, which changes the speed only: step 2 MD's gaps were identical on 1 and 16 processes); step 1 MD had a 100 cap and one process. 7c ran alongside a v931 model run, so its times are slower.
 
 | Step | MD iterations | MD Cube gap | MD true gap | True ÷ Cube | EV |
 | --- | --- | --- | --- | --- | --- |
@@ -287,7 +307,7 @@ Every step loads the same total PCE demand, so congestion is the same; everythin
 
 - **Steps 1–6 converge cleanly.** Each converges in fewer iterations than the one before, because every step starts from I01.04's times, which come from the full model: the closer a step is to it, the nearer it starts. Ramp penalties are fixed in the base year (318 ramps at 0.25 minutes), so step 3 adds a constant cost.
 - **Step 7 reproduces I01.04.** Adding medium and heavy trucks drops Cube's gap to a third of the target while the true gap doubles. In EV the step size goes to 0 at iteration 3, and Cube's gap still changes afterward, though neither volumes nor costs should.
-- **The county truck cost factors cause it (7a); the truck speed penalty does not (7b, still broken).** With the truck fix, the factors scale only the fixed terms and the starting time, and the path cost (`lw.COST_Truck_MD`, `_HV`, ILOOP) and the step-size cost (`COST`, ADJUST) are written to match.
+- **The county truck cost factors cause it.** Medium and heavy trucks with the speed penalty only converge cleanly (7a); with the county factors only, they break (7b). With the truck fix, the factors scale only the fixed terms and the starting time, and the path cost (`lw.COST_Truck_MD`, `_HV`, ILOOP) and the step-size cost (`COST`, ADJUST) are written to match.
 - **It is the factors' freeway vs non-freeway contrast, not their county level (7c).** With each county's two factors set equal, MD's true gap is 1.44 times Cube's, in the range of steps 1–6, and EV meets the target in 2 iterations. The county factors differ between freeways and other roads (Davis County 1.30 on freeways, 0.75 off them), so medium and heavy trucks have their own reason to trade between freeways and arterials that autos don't. Cube's step size sees only one cost per link, the volume-weighted average of the classes' costs, and a move that is mostly trucks trading roads barely changes that average, so the line search finds no improvement and sets the step size to 0. In every run that stalled, Cube's gap formula on the generalized cost is negative (the all-or-nothing load looks costlier than the current one); in every run that met the target, it is positive. Fixing it changes how the model assigns trucks (options: calibrate the truck split by county some other way than route-choice factors; or assign medium and heavy trucks in their own equilibrium), so it needs approval.
 
 ## The switches
