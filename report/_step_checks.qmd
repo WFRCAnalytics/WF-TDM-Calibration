@@ -3,7 +3,7 @@ Scorecard checks for this page, at the top of every step page: each step page
 includes this file right after _calib_run_selector.qmd (it uses
 globalCalibRun). For the selected run's checks whose `page`
 (report/preprocess/scorecard.py) is this page: tiles like the scorecard's
-Summary (a count per status, by level, and the change since the previous
+Summary (a Level 1 count per status, with Level 2 under it, and the change since the previous
 run), then a table of the Watch and Off checks with the rest collapsed under
 it, and a link to the scorecard. Reads data/perrun/scorecard/checks/<run>.json, which
 report/scorecard.qmd writes on render, so the numbers are the scorecard's own.
@@ -61,19 +61,24 @@ stepChecksBox = {
     d => d.status === "off" ? 0 : 1, d => d.indicator, d => d.group_order, d => d.period);
   const flagged1 = flagged.filter(d => d.level !== 2), flagged2 = flagged.filter(d => d.level === 2);
 
-  // Tiles, as on the scorecard's Summary but for this page's checks (all levels):
-  // one per status present, split by level, then the change since the previous run.
-  const byLevel = rs => [1, 2].map(l => [l, rs.filter(d => d.level === l).length]).filter(([, n]) => n > 0);
+  // Tiles, as on the scorecard's Summary: the big number counts Level 1 checks
+  // (the Summary's own count), with this page's Level 2 checks on a line under it.
+  // One tile per status present at either level, then the Level 1 change since
+  // the previous run.
+  const rows1 = rows.filter(d => d.level !== 2);
   const statusTiles = ["good", "watch", "off", "small n", "not rated", "n/a"]
     .map(s => [s, rows.filter(d => d.status === s)]).filter(([, rs]) => rs.length > 0)
-    .map(([s, rs]) => htl.html`<div class="stepchk-tile stepchk-tile-${s.replace(/[^a-z]/g, "")}">
+    .map(([s, rs]) => {
+      const n1 = rs.filter(d => d.level !== 2).length, n2 = rs.length - n1;
+      return htl.html`<div class="stepchk-tile stepchk-tile-${s.replace(/[^a-z]/g, "")}">
       <div class="stepchk-tile-label">${dot(s)}${info[s].label}</div>
-      <div class="stepchk-tile-n">${rs.length}</div>
-      <div class="stepchk-muted">${byLevel(rs).map(([l, n]) => `${n} Level ${l}`).join(" · ")}</div></div>`);
-  const prevRun = rows.find(d => d.prev_run && d.trend !== "new")?.prev_run;
-  const trendN = t => rows.filter(d => d.trend === t).length;
+      <div class="stepchk-tile-n">${n1}</div>
+      <div class="stepchk-muted">Level 1${n2 ? ` · +${n2} Level 2` : ""}</div></div>`;
+    });
+  const prevRun = rows1.find(d => d.prev_run && d.trend !== "new")?.prev_run;
+  const trendN = t => rows1.filter(d => d.trend === t).length;
   const trendTile = prevRun ? htl.html`<div class="stepchk-tile">
-      <div class="stepchk-tile-label">Since ${prevRun}</div>
+      <div class="stepchk-tile-label">Level 1 since ${prevRun}</div>
       <div class="stepchk-tile-trend"><span class="stepchk-trend stepchk-better">↑ ${trendN("better")}</span> better</div>
       <div class="stepchk-tile-trend"><span class="stepchk-trend stepchk-worse">↓ ${trendN("worse")}</span> worse</div>
       <div class="stepchk-tile-trend"><span class="stepchk-trend">= ${trendN("same")}</span> about the same${trendN("new") ? `, ${trendN("new")} new` : ""}</div></div>` : "";

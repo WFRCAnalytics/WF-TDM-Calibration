@@ -310,14 +310,14 @@ formatPercent = d3.format(".1%")
 
 Iteration-by-iteration constants and convergence for a run made with `CALIB_MC = 1`, which recalibrates the alternative-specific constants to the mode share targets inside the model run itself. The constants a run ended with, and their in-vehicle-time equivalents, are on the [Mode Choice](3-modechoice.qmd#mode-choice-constants) page.
 
-Turn on *Chain all calibration runs* to line up every `CALIB_MC = 1` run in `runs/` in run order, as successive calibration rounds: each round's iterations continue on from the previous round's last iteration (a round's iteration 0 is the constants it started from). A labeled line marks where each run starts.
+*Chain all calibration runs* is on by default. It lines up every `CALIB_MC = 1` run in `runs/` in run order, as successive calibration rounds. Each round's iterations continue on from the previous round's last iteration (a round's iteration 0 is the constants it started from). A labeled line marks where each run starts. Turn it off to see the selected run alone.
 
 ```{ojs}
 mcIterAll = mcRows(mcConstIter)
 mcConvAll = mcRows(mcConvergence)
 mcRunSort = runSort
 mcCalibRuns = [...new Set(mcConvAll.map(d => d.calib_run))].sort(mcRunSort)
-viewof mcChain = Inputs.toggle({label: "Chain all calibration runs", value: false, disabled: mcCalibRuns.length === 0})
+viewof mcChain = Inputs.toggle({label: "Chain all calibration runs", value: mcCalibRuns.length > 0, disabled: mcCalibRuns.length === 0})
 ```
 
 ```{ojs}
