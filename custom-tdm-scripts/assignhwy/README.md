@@ -15,6 +15,7 @@ The midday (MD) and evening (EV) final highway assignments stall above their rel
 | 3 | HOT toll calculation | Every toll goes to the $2.00 maximum in every period | Zone volume counted fresh each iteration, as hourly per-lane volume (`AsgnHOTTollFix_FinAsgn`) | Tested: tolls settle in 2 to 4 outer rounds |
 | 4 | Trucks have their own congestion curve | The equilibrium problem stops being well posed; a likely cause of the stalls | Trucks see the autos' congested time (`AsgnFreezeTrk_FinAsgn`) | Tested (I01.01, I01.02): part of the documented setup; truck VMT within about 1% |
 | 5 | EV's gap target is 10 times tighter than the other periods' | EV never reaches 0.00001 | EV uses 0.0001, as the other periods do (no switch: always on in the custom script) | Done here; to be applied in the TDM repo |
+| 6 | County truck cost factors (`*_FwyTruckCostFac`, `*_NonFwyTruckCostFac`) | With them, MD's true gap is 8 times Cube's and EV stalls at step size 0, even with the truck fix | Not chosen yet: the mechanism is still to be found | Found (I01.05, 2026-12-08): with the factors at 1, the true gap matches Cube's |
 
 Problems 1, 3, 4, and 5 are TDM code. Once a combination is settled here, it belongs on a branch in the TDM repo; nothing under `tdm/` is edited from this repo.
 
@@ -268,6 +269,24 @@ With every fix on (I01.04), EV's step size still drops to 0 at iteration 3, and 
 Every step loads the same total PCE demand, so congestion is the same; everything else is I01.04's (generalized-cost step size, gap target 0.0001, at most 100 iterations). A step "breaks" if Cube's step size drops to 0 above the target, or if the true gap stays above 0.0001. In steps 1–6 the merged trucks may use truck-restricted lanes, a small difference.
 
 `class_ladder.py` runs it: the demand merge is the block's `AsgnClassStep_FinAsgn` switch (0 = stock), steps 1–2 also zero `AOC_Auto` and `RampPenWeight`, and the reruns and true gaps are `gap_check.rerun()` and `check()` in work folders under `tdm/Scenarios/I01.05/` (I01.04's folder is only read). It is not a `tdmcalib run`: results (`class_ladder_steps.csv`, `class_ladder_iterations.csv`, `class_ladder_meta.json`) go to `investigations/I01-final-assignment/I01.05/`, with no `run_info`.
+
+**Results (2026-12-08).** Steps 2 on ran with a 50-iteration cap and 16 processes (`DistributeIntrastep`, which changes the speed only: step 2 MD's gaps were identical on 1 and 16 processes); step 1 MD had a 100 cap and one process. Two variants of step 7 test the two cost terms only medium and heavy trucks have: **7a** sets every county truck cost factor to 1, and **7b** removes the truck speed penalty (`TrkSpdRedux_MD` and `_HV` 0).
+
+| Step | MD iterations | MD Cube gap | MD true gap | True ÷ Cube | EV |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 50 | 0.000093 | 0.000135 | 1.45 | Target met in 3; true 0.000024 |
+| 2 | 30 | 0.000090 | 0.000108 | 1.21 | Target met in 3; true 0.000033 |
+| 3 | 26 | 0.000096 | 0.000136 | 1.42 | Target met in 2; true 0.000023 |
+| 4 | 21 | 0.000080 | 0.000112 | 1.39 | Target met in 2; true 0.000028 |
+| 5 | 15 | 0.000092 | 0.000119 | 1.29 | Target met in 2; true 0.000026 |
+| 6 | 11 | 0.000084 | 0.000129 | 1.54 | Target met in 2; true 0.000028 |
+| **7** | 9 | **0.000032** | **0.000262** | **8.15** | **Step size 0 from iteration 3; Cube 0.00048, true 0.000115** |
+| **7a** | 16 | 0.000091 | 0.000096 | **1.05** | Target met in 2; true 0.000035 |
+| 7b | 10 (step size 0 from 8) | 0.00031 | 0.0017 | 5.5 | See `class_ladder_steps.csv` |
+
+- **Steps 1–6 converge cleanly.** Each converges in fewer iterations than the one before, because every step starts from I01.04's times, which come from the full model: the closer a step is to it, the nearer it starts. Ramp penalties are fixed in the base year (318 ramps at 0.25 minutes), so step 3 adds a constant cost.
+- **Step 7 reproduces I01.04.** Adding medium and heavy trucks drops Cube's gap to a third of the target while the true gap doubles. In EV the step size goes to 0 at iteration 3, and Cube's gap still changes afterward, though neither volumes nor costs should.
+- **The county truck cost factors cause it (7a); the truck speed penalty does not (7b, still broken).** With the truck fix, the factors scale only the fixed terms and the starting time, and the path cost (`lw.COST_Truck_MD`, `_HV`, ILOOP) and the step-size cost (`COST`, ADJUST) are written to match. Why the factors still break Cube's gap is the next question; the fix depends on the answer.
 
 ## The switches
 
