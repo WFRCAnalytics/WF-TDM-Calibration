@@ -459,6 +459,8 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#releases" id="toc-releases" class="nav-link active" data-scroll-target="#releases">Releases</a></li>
   <li><a href="#earlier-calibration-tags" id="toc-earlier-calibration-tags" class="nav-link" data-scroll-target="#earlier-calibration-tags">Earlier Calibration Tags</a></li>
+  <li><a href="#c99" id="toc-c99" class="nav-link" data-scroll-target="#c99">C99</a></li>
+  <li><a href="#c98" id="toc-c98" class="nav-link" data-scroll-target="#c98">C98</a></li>
   <li><a href="#c97" id="toc-c97" class="nav-link" data-scroll-target="#c97">C97</a></li>
   <li><a href="#c96" id="toc-c96" class="nav-link" data-scroll-target="#c96">C96</a></li>
   <li><a href="#c95" id="toc-c95" class="nav-link" data-scroll-target="#c95">C95</a></li>
@@ -546,7 +548,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content .early-tags table td:nth-child(-n+3) { white-space: nowrap; }
   #quarto-document-content .early-tags table td:nth-child(5) { font-size: 0.82rem; }
 </style>
-<div id="f82e14e0" class="cell" data-execution_count="1">
+<div id="851d0582" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -561,10 +563,26 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
+<td><a href="#c99">C99</a></td>
+<td></td>
+<td>7552535f4cc1e3bd9339c24420b4784809e34728 ⟳</td>
+<td>37</td>
+<td></td>
+<td>C98 with every county truck adjustment in highway assignment turned off: the county truck cost factors (freeway and non-freeway) set to 1 and the county truck ramp penalty adds set to 0, in all five counties. Builds o…</td>
+</tr>
+<tr class="even">
+<td><a href="#c98">C98</a></td>
+<td></td>
+<td>calib/C98 ⟳</td>
+<td>0</td>
+<td>66</td>
+<td>Starts from C97’s calibrated constants, which have been integrated into the development branch. Redwood Rd has been given speed and capacity factor of 0.85, due to very high volumes as compared to HPMS and engineering…</td>
+</tr>
+<tr class="odd">
 <td><a href="#c97">C97</a></td>
 <td></td>
 <td>calib/C97 ⟳</td>
-<td>28</td>
+<td>0</td>
 <td>0</td>
 <td>Mode choice recalibration (CALIB_MC: 1) with the CRT end-of-line wait weight (CRT_TermWaitFactor 1.0 at the end-of-line stations of the CRT lines, 2.0 elsewhere; investigation I02.02) and the drive access RUNFACTOR in…</td>
 </tr>
@@ -1394,26 +1412,31 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 </div>
 <p>C20 was never tagged. C23DC through C23DCmc4 are mode choice sub-iterations that branch off C23. C38 through C49 all tested the collapsed transit segmentation (drive and walk only) that C36 introduced. ★ = the run a TDM release was tagged on.</p>
 </section>
-<section id="c97" class="level2">
-<h2 class="anchored" data-anchor-id="c97">C97</h2>
-<p>Mode choice recalibration (CALIB_MC: 1) with the CRT end-of-line wait weight (CRT_TermWaitFactor 1.0 at the end-of-line stations of the CRT lines, 2.0 elsewhere; investigation I02.02) and the drive access RUNFACTOR in the CRT drive skims lowered 2.7 -&gt; 2.5 (matching the CRT walk skims). Starts from C96’s calibrated constants. TDM calib/C97 also integrates C96’s calibration into the base model (GeneralParameters.block, Control Center, master network, and screenlines), so C96’s overrides are now TDM defaults and are not repeated here. A copy of C96’s run, rerun from the transit skims (STEP4_05).</p>
-<p><strong>TDM:</strong> <code>calib/C97</code> (commit <code>11dcaaa5</code>)</p>
-<p>TDM changes since the previous run:</p>
+<section id="c99" class="level2">
+<h2 class="anchored" data-anchor-id="c99">C99</h2>
+<p>C98 with every county truck adjustment in highway assignment turned off: the county truck cost factors (freeway and non-freeway) set to 1 and the county truck ramp penalty adds set to 0, in all five counties. Builds on investigation I01-final-assignment’s class ladder (I01.05): the county truck cost factors are what keep the midday and evening final assignments from converging (step 7a: with them at 1, MD’s true gap is within 5% of Cube’s and EV converges), and it is their freeway vs non-freeway contrast that does it (7c). The final assignment itself stays stock. Everything else is C98’s.</p>
+<p><strong>TDM:</strong> <code>7552535f4cc1e3bd9339c24420b4784809e34728</code></p>
+<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p><strong>General parameter changes vs C98:</strong></p>
 <ul>
-<li>11dcaaa5 05_Skim_Tran.s: end the write_crt_fac line folder argument in “.”</li>
-<li>1cc6473e CRT drive skims: drive access link RUNFACTOR 2.7 -&gt; 2.5</li>
-<li>fa585583 Write the filled CRT factor files to the scenario’s 0_InputProcessing</li>
-<li>90a5f618 Simplify write_crt_fac.py into one short script</li>
-<li>2522e857 CRT end-of-line stations from the CRT line files (CRT_TermNodes)</li>
-<li>204db875 Lower CRT wait weight at end-of-line stations (CRT_TermWaitFactor)</li>
-<li>606e84f4 Integrate C96 calibration into the base model</li>
-<li>7709e185 Update constants and prep for investigations</li>
-<li><em>… and more</em></li>
-</ul>
-<p><strong>General parameter changes vs C96:</strong></p>
-<ul>
+<li><code>BE_FwyTruckCostFac</code>: <code>1</code> <em>(new)</em></li>
+<li><code>BE_NonFwyTruckCostFac</code>: <code>1</code> <em>(new)</em></li>
+<li><code>BE_RampTruckPenAdd</code>: <code>0</code> <em>(new)</em></li>
+<li><code>CALIB_MC</code>: <code>1</code> <em>(removed)</em></li>
+<li><code>DA_FwyTruckCostFac</code>: <code>1</code> <em>(new)</em></li>
+<li><code>DA_NonFwyTruckCostFac</code>: <code>1</code> <em>(new)</em></li>
+<li><code>DA_RampTruckPenAdd</code>: <code>0</code> <em>(new)</em></li>
 <li><code>OneWayBump_Cap</code>: <code>1.0</code> <em>(removed)</em></li>
 <li><code>OneWayBump_Spd</code>: <code>1.0</code> <em>(removed)</em></li>
+<li><code>SL_FwyTruckCostFac</code>: <code>1</code> <em>(new)</em></li>
+<li><code>SL_NonFwyTruckCostFac</code>: <code>1</code> <em>(new)</em></li>
+<li><code>SL_RampTruckPenAdd</code>: <code>0</code> <em>(new)</em></li>
+<li><code>UT_FwyTruckCostFac</code>: <code>1</code> <em>(new)</em></li>
+<li><code>UT_NonFwyTruckCostFac</code>: <code>1</code> <em>(new)</em></li>
+<li><code>UT_RampTruckPenAdd</code>: <code>0</code> <em>(new)</em></li>
+<li><code>WE_FwyTruckCostFac</code>: <code>1</code> <em>(new)</em></li>
+<li><code>WE_NonFwyTruckCostFac</code>: <code>1</code> <em>(new)</em></li>
+<li><code>WE_RampTruckPenAdd</code>: <code>0</code> <em>(new)</em></li>
 <li><code>calibFac_Ext_PL_3604</code>: <code>1.9</code> <em>(removed)</em></li>
 <li><code>calibFac_Ext_PL_3609</code>: <code>1.15</code> <em>(removed)</em></li>
 <li><code>calibFac_HV_BE</code>: <code>3.021</code> <em>(removed)</em></li>
@@ -1432,20 +1455,53 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 <li><code>calibFac_MD_UT</code>: <code>1.2</code> <em>(removed)</em></li>
 <li><code>calibFac_MD_WE</code>: <code>0.752</code> <em>(removed)</em></li>
 <li><code>calibFac_ff_spd_ArtColLoc</code>: <code>0.94</code> <em>(removed)</em></li>
-<li><code>calibFac_ff_spd_Expwy</code>: <code>0.94</code> <em>(removed)</em></li>
-<li><code>calibFac_ff_spd_Fwy</code>: <code>0.9</code> <em>(removed)</em></li>
 <li><code>calibFac_mc_transit_share</code>: <code>1.29</code> <em>(removed)</em></li>
-<li><code>calibFac_tg_prod_WE_HBOth</code>: <code>0.9</code> <em>(removed)</em></li>
-<li><code>calibFac_tg_prod_WE_HBShp</code>: <code>0.9</code> <em>(removed)</em></li>
-<li><code>calibFac_tg_prod_WE_HBW</code>: <code>1.15</code> <em>(removed)</em></li>
-<li><code>calibFac_tg_prod_WE_NHBNW</code>: <code>1.1</code> <em>(removed)</em></li>
-<li><code>calibFac_tg_prod_WE_NHBW</code>: <code>1.15</code> <em>(removed)</em></li>
 </ul>
 <p><strong>Control Center override changes:</strong></p>
 <ul>
-<li><code>MasterPrefix</code>: <code>../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac</code> <em>(removed)</em></li>
 <li><code>Screenline_shp</code>: <code>../../../../custom-tdm-inputs/Screenlines/CVM_Screenlines_V10b_Univ.shp</code> <em>(removed)</em></li>
 </ul>
+</section>
+<section id="c98" class="level2">
+<h2 class="anchored" data-anchor-id="c98">C98</h2>
+<p>Starts from C97’s calibrated constants, which have been integrated into the development branch. Redwood Rd has been given speed and capacity factor of 0.85, due to very high volumes as compared to HPMS and engineering judgement. Model volumes were approaching double on Redwood Rd into the 70,000 vpd range, while HPMS and engineering judgement suggest 40,000-50,000 vpd. Speed and capacity factors were added to HOV lanes on I-15 over point of the mountain to match mainline lane factors of 0.90.</p>
+<p><strong>TDM:</strong> <code>calib/C98</code> (commit <code>c433ed94</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>c433ed94 chore: Reset calib_const baselines to calibrated constants and remove calibration iteration outputs</li>
+<li>bd6620a7 feature: Calibrate CRT mode choice, GT35 distance bin, and end-of-line wait factor (#219)</li>
+</ul>
+<p>No general-parameter changes vs C97.</p>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>start_at_label</code>: <code>STEP4_05</code> → <code>STEP0</code></li>
+<li><code>start_from_copy</code>: <code>C96</code> → <code>None</code></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C97:</strong> SFAC on 66 links (66 set); CFAC on 66 links (66 set); 66 links on 12 segments in all. (“none” = the network’s no-override sentinel, 0.)</p>
+<ul>
+<li>Redwood Rd (Utah): 22 links, SFAC none → 0.85; CFAC none → 0.85</li>
+<li>HOV I-15 (Salt Lake): 20 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>HOV I-15 (Utah): 20 links, SFAC none → 0.9; CFAC none → 0.9</li>
+<li>Redwood R (Salt Lake): 4 links, SFAC none → 0.85; CFAC none → 0.85</li>
+</ul>
+</section>
+<section id="c97" class="level2">
+<h2 class="anchored" data-anchor-id="c97">C97</h2>
+<p>Mode choice recalibration (CALIB_MC: 1) with the CRT end-of-line wait weight (CRT_TermWaitFactor 1.0 at the end-of-line stations of the CRT lines, 2.0 elsewhere; investigation I02.02) and the drive access RUNFACTOR in the CRT drive skims lowered 2.7 -&gt; 2.5 (matching the CRT walk skims). Starts from C96’s calibrated constants. TDM calib/C97 also integrates C96’s calibration into the base model (GeneralParameters.block, Control Center, master network, and screenlines), so C96’s overrides are now TDM defaults and are not repeated here. A copy of C96’s run, rerun from the transit skims (STEP4_05).</p>
+<p><strong>TDM:</strong> <code>calib/C97</code> (commit <code>11dcaaa5</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>11dcaaa5 05_Skim_Tran.s: end the write_crt_fac line folder argument in “.”</li>
+<li>1cc6473e CRT drive skims: drive access link RUNFACTOR 2.7 -&gt; 2.5</li>
+<li>fa585583 Write the filled CRT factor files to the scenario’s 0_InputProcessing</li>
+<li>90a5f618 Simplify write_crt_fac.py into one short script</li>
+<li>2522e857 CRT end-of-line stations from the CRT line files (CRT_TermNodes)</li>
+<li>204db875 Lower CRT wait weight at end-of-line stations (CRT_TermWaitFactor)</li>
+<li>606e84f4 Integrate C96 calibration into the base model</li>
+<li>7709e185 Update constants and prep for investigations</li>
+<li><em>… and more</em></li>
+</ul>
+<p>No general-parameter changes vs C96.</p>
 <p><strong>Other config changes:</strong></p>
 <ul>
 <li><code>start_at_label</code>: <code>STEP4_11</code> → <code>STEP4_05</code></li>
