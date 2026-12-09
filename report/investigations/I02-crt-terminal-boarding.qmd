@@ -1,0 +1,172 @@
+---
+title: "Investigation: CRT End-of-Line Boarding"
+execute:
+    echo: false
+    message: false
+    warning: false
+---
+
+```{python}
+#| include: false
+# One investigation topic (investigation-configs/I02-crt-terminal-boarding/): its
+# question and status (topic.yaml), its runs I02.01-I02.04 (results in
+# investigations/I02-crt-terminal-boarding/), and FrontRunner station boardings by
+# run. C97, the first calibration run on the adopted wait weight (with mode choice
+# recalibrated), is shown for comparison. Station targets are built as on the
+# Mode Choice page (report/3-modechoice.qmd, "FrontRunner Station Boardings").
+import json
+import re
+import sys
+from pathlib import Path
+
+import pandas as pd
+import yaml
+
+sys.path.insert(0, "..")
+import _validation_scripts as vs
+
+repo_root = Path("../..")
+TOPIC = "I02-crt-terminal-boarding"
+COMPARE = "C97"  # first calibration run with the adopted wait weight
+topic = yaml.safe_load((repo_root / "investigation-configs" / TOPIC / "topic.yaml").read_text(encoding="utf-8"))
+inv_runs = vs.list_investigation_runs(repo_root, TOPIC)
+chart_runs = inv_runs + [COMPARE]
+
+run_rows = []
+for r in chart_runs:
+    conf = yaml.safe_load(vs.run_config_file(repo_root, r).read_text(encoding="utf-8"))
+    info_dir = vs.run_results_dir(repo_root, r) / "run_info"
+    latest = json.loads(sorted(info_dir.glob("*.json"))[-1].read_text(encoding="utf-8"))
+    run_rows.append({
+        "run": r,
+        "short": conf.get("short_description", ""),
+        "description": " ".join((conf.get("description") or "").split()),
+        "status": latest.get("status", ""),
+        "finished": (latest.get("finished_at") or latest.get("started_at") or "")[:10],
+    })
+
+# FrontRunner stations, south to north (as on the Mode Choice page)
+STATIONS = ["Provo Central", "Orem Central", "Vineyard", "American Fork", "Lehi", "Draper",
+            "South Jordan", "Murray Central", "Salt Lake Central", "North Temple", "Woods Cross",
+            "Farmington", "Layton", "Clearfield", "Roy", "Ogden Central"]
+UTA = {f"{s} Station": s for s in STATIONS}
+
+# modeled boardings by station and access mode, per run (report/preprocess/modechoice.py)
+mod = vs.load_cached_per_run(repo_root, "mod_boarding", runs=chart_runs)
+mod = (mod[mod["Stop_Name"].isin(STATIONS)]
+       .groupby(["calib_run", "Stop_Name", "Access_Type"], as_index=False)["Boardings"].sum())
+
+# 2024 on-board survey, weekday CRT: boardings and alightings at each station, halved
+obs = pd.read_csv(repo_root / "data" / "UTA_OBS_2024_Linked_FactorAdjusted.csv").query(
+    "Mode_Fin == 8 and DATE_TYPE == 'Weekday'")
+pat = "^(" + "|".join(map(re.escape, UTA)) + ")"
+pa = obs["PA_AP"] == "PA"
+on = obs["STOP_ON_ADDR"].astype(str).where(pa, obs["STOP_OFF_ADDR"].astype(str))
+off = obs["STOP_OFF_ADDR"].astype(str).where(pa, obs["STOP_ON_ADDR"].astype(str))
+acc = obs["Ac_Mode2_Model"].where(pa, obs["Eg_Mode2_Model"])
+ev = pd.concat([pd.DataFrame({"Stop_Name": s.str.extract(pat, expand=False).map(UTA), "Access_Type": acc,
+                              "w": obs["boarding_weight"]}) for s in (on, off)]).dropna(subset=["Stop_Name"])
+obs_b = ev.groupby(["Stop_Name", "Access_Type"], as_index=False)["w"].sum().assign(Boardings=lambda d: d["w"] / 2)
+
+# UTA passenger counts: weekday Sep-Nov 2023, average of boardings and alightings
+apc = (pd.read_csv(repo_root / "report" / "data" / "3-modechoice" / "rail_stop_ridership_table.csv")
+       .query("`mode` == 'Commuter Rail' and `route` == 'FrontRunner' and "
+              "`month_` in ['September', 'October', 'November'] and `year_` == 2023 and `servicetype` == 'WKD'")
+       .groupby("stopname")[["avgboardings", "avgalightings"]].mean()
+       .assign(Boardings=lambda x: x.mean(axis=1)).reset_index())
+apc["Stop_Name"] = apc["stopname"].map(UTA)
+apc = apc.dropna(subset=["Stop_Name"])[["Stop_Name", "Boardings"]]
+```
+
+```{python}
+# ojs_define writes its data into the cell output: a cell with include: false drops it
+ojs_define(invRuns=inv_runs, chartRuns=chart_runs, compareRun=COMPARE, invRunInfo=pd.DataFrame(run_rows),
+           stations=STATIONS, modBoard=mod, obsBoard=obs_b[["Stop_Name", "Access_Type", "Boardings"]], apcBoard=apc)
+```
+
+```{python}
+#| output: asis
+status = topic.get("status", "open")
+print(f"**Question.** {' '.join(topic['question'].split())}\n")
+print(f"**Status: {status}.** {' '.join(topic.get('conclusion', '').split())}\n")
+if topic.get("adopted_in"):
+    print(f"**Adopted in:** {topic['adopted_in']}\n")
+print(f"**Write-up:** the problem, the two options, and the results run by run are in "
+      f"[`{topic['write_up']}`](https://github.com/WFRCAnalytics/WF-TDM-Calibration/blob/main/{topic['write_up']}). "
+      f"This page charts the runs. {' '.join(topic.get('history', '').split())}\n")
+```
+
+::: {.callout-note appearance="minimal"}
+These are investigation runs, not calibration runs: they test changes to the model's method, so they are kept out of the calibration report and its scorecard. **C97** is the first calibration run with the adopted wait weight, with the mode choice constants recalibrated and the drive-to-CRT run factor for 30 to 90 minutes lowered from 2.7 to 2.5; it is shown for comparison. It is not an I02 run, so it differs from them in more than the wait weight.
+:::
+
+## Runs
+
+```{ojs}
+//| echo: false
+rowsOf = x => { try { return (x && transpose(x)) || [] } catch (e) { return [] } }
+runInfo = rowsOf(invRunInfo)
+html`<table class="inv-table">
+  <thead><tr><th>Run</th><th>What it tests</th><th>Status</th></tr></thead>
+  <tbody>${runInfo.map(d => html`<tr>
+    <td><strong>${d.run}</strong></td>
+    <td><div>${d.short}</div><details><summary class="inv-muted">Description</summary><div class="inv-desc">${d.description}</div></details></td>
+    <td class="inv-muted">${d.status} ${d.finished}</td></tr>`)}</tbody></table>`
+```
+
+```{ojs}
+//| echo: false
+fmt = v => v == null || Number.isNaN(v) ? "–" : Math.round(v).toLocaleString()
+mb = rowsOf(modBoard)
+ob = rowsOf(obsBoard)
+ab = rowsOf(apcBoard)
+modOf = (run, s, acc) => d3.sum(mb.filter(d => d.calib_run === run && d.Stop_Name === s && (!acc || d.Access_Type === acc)), d => d.Boardings)
+obsOf = (s, acc) => d3.sum(ob.filter(d => d.Stop_Name === s && (!acc || d.Access_Type === acc)), d => d.Boardings)
+cntOf = s => ab.find(d => d.Stop_Name === s)?.Boardings
+```
+
+## Station Boardings
+
+Weekday FrontRunner boardings at each station, south (Provo Central) to north (Ogden Central). The count is UTA's passenger count (weekday, September–November 2023, the average of boardings and alightings). The question is whether a run brings Provo Central up toward its count without pushing Ogden Central past its own.
+
+```{ojs}
+//| echo: false
+html`<table class="inv-table inv-num">
+  <thead><tr><th>Station</th><th>Count</th>${chartRuns.map(r => html`<th>${r}</th>`)}</tr></thead>
+  <tbody>${[...stations, "All 16 stations"].map(s => {
+    const all = s === "All 16 stations"
+    const cnt = all ? d3.sum(stations, cntOf) : cntOf(s)
+    return html`<tr${all ? " style='font-weight:600'" : ""}><td>${s}</td><td>${fmt(cnt)}</td>${chartRuns.map(r => {
+      const v = all ? d3.sum(stations, x => modOf(r, x)) : modOf(r, s)
+      return html`<td>${fmt(v)} <span class="inv-muted">${cnt ? (v / cnt).toFixed(2) : ""}</span></td>`})}</tr>`})}</tbody></table>`
+```
+
+Each run's modeled boardings, with its ratio to the count in grey.
+
+## Access Mode at the Ends of the Line
+
+Drive and walk access at the stations the terminal change affects: the two terminals and the stations next to them. The on-board survey (2024, weekday, factored) gives the observed split; its totals differ from the counts, so compare the split and the direction of each change, not the level. The wait weight is meant to move drive-access riders from Orem Central to Provo Central.
+
+```{ojs}
+//| echo: false
+endStations = ["Provo Central", "Orem Central", "Vineyard", "Clearfield", "Roy", "Ogden Central"]
+```
+
+```{ojs}
+//| echo: false
+html`<table class="inv-table inv-num">
+  <thead><tr><th>Station</th><th>Access</th><th>On-board survey</th>${chartRuns.map(r => html`<th>${r}</th>`)}</tr></thead>
+  <tbody>${endStations.flatMap(s => ["Drive", "Walk"].map(a => html`<tr>
+    <td>${a === "Drive" ? s : ""}</td><td>${a}</td><td>${fmt(obsOf(s, a))}</td>
+    ${chartRuns.map(r => html`<td>${fmt(modOf(r, s, a))}</td>`)}</tr>`))}</tbody></table>`
+```
+
+```{=html}
+<style>
+.inv-table { border-collapse: collapse; font-size: 0.88rem; width: 100%; margin-bottom: 1rem; }
+.inv-table th, .inv-table td { padding: 4px 8px; border-bottom: 1px solid #e7e7e7; text-align: left; vertical-align: top; }
+.inv-num td:not(:first-child), .inv-num th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.inv-muted { color: #6b6662; font-size: 0.85rem; }
+.inv-desc { font-size: 0.85rem; max-width: 40rem; margin-top: 4px; }
+</style>
+```
