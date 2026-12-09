@@ -13,6 +13,12 @@ then adds one ingredient back:
     5  + the HOV, HOT, and toll classes, with their lane exclusions and tolls
     6  + light trucks on their own cost
     7  + medium and heavy trucks: every stock class (I01.04's setup)
+    7a step 7 with every county truck cost factor 1 (the *_FwyTruckCostFac and
+       *_NonFwyTruckCostFac that multiply the medium and heavy truck costs)
+    7b step 7 with no truck speed penalty (TrkSpdRedux_MD / _HV 0, trucks at auto speed)
+
+Step 7's true gap was 8.1 times Cube's gap in MD (steps 1-6: 1.2-1.5); 7a and 7b look for
+which medium and heavy truck cost term does it.
 
 Every step loads the same total PCE demand, so congestion is the same. Everything else
 is I01.04's: generalized-cost step size, tolls and ramp penalties fixed, trucks on the
@@ -63,6 +69,9 @@ STEPS = {
     5: ("+ HOV, HOT, and toll classes", {}),
     6: ("+ light trucks", {}),
     7: ("+ medium and heavy trucks (every stock class, I01.04)", {}),
+    "7a": ("Step 7, county truck cost factors 1",
+           {f"{c}_{f}TruckCostFac": 1 for c in ("BE", "DA", "SL", "UT", "WE") for f in ("Fwy", "NonFwy")}),
+    "7b": ("Step 7, no truck speed penalty", {"TrkSpdRedux_MD": 0, "TrkSpdRedux_HV": 0}),
 }
 STEP_FIELDS = ["step", "label", "period", "max_iterations", "processes", "iterations", "ended", "first_step0_iter", "cube_gap",
                "cube_gap_min", "true_gap", "cube_gencost_gap", "tstt", "minutes"]
@@ -73,6 +82,9 @@ def _steps(s: str) -> list:
     out = []
     for part in s.split(","):
         a, _, b = part.partition("-")
+        if not a.isdigit():  # a variant, e.g. 7a
+            out.append(a)
+            continue
         out += list(range(int(a), int(b or a) + 1))
     return out
 
@@ -156,7 +168,7 @@ def main():
 
     for s in steps:
         label, extra = STEPS[s]
-        params = {"AsgnClassStep_FinAsgn": s, **extra}
+        params = {"AsgnClassStep_FinAsgn": int(str(s)[0]), **extra}  # 7a / 7b: class step 7
         for p in periods:
             t0 = time.time()
             work = work_root / f"step{s}_{p}"
