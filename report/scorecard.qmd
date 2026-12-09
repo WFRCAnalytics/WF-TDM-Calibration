@@ -422,8 +422,18 @@ scRun.length === 0
 scFlagged = d3.sort(scRunL1.filter(d => d.status === "off" || d.status === "watch"),
   d => d.status === "off" ? 0 : 1, d => d.stage_order, d => d.group_order)
 aqUnmet = d3.sort(scConformity.filter(d => d.status === "not yet" || d.status === "partly"), d => d.status === "not yet" ? 0 : 1)
+// Level 2 Watch / Off aren't listed here (Summary = Level 1), but they show on the
+// step pages' check boxes, so say how many there are and where to find them
+scL2Flagged = scRunVal.filter(d => d.level === 2 && (d.status === "off" || d.status === "watch"))
+scL2Line = scL2Flagged.length === 0 ? "" : (() => {
+  const n = s => scL2Flagged.filter(d => d.status === s).length;
+  const parts = [["off", "Off"], ["watch", "on Watch"]].filter(([s]) => n(s) > 0).map(([s, w]) => `${n(s)} ${w}`);
+  const steps = [...new Set(d3.sort(scL2Flagged, d => d.stage_order).map(d => d.stage))];
+  return htl.html`<p class="sc-l2-line">${levelTag(2)} Also ${parts.join(" and ")} at Level 2 (${steps.join(", ")}): detail by period, class, or smaller group, for the appendix. See <a href="#validation-check-detail">Validation Check Detail</a> or each step page's checks box.</p>`;
+})()
 htl.html`${scFlagged.length === 0 ? "" : htl.html`<p><strong>Level 1 checks outside tolerance for ${globalCalibRun}:</strong></p>
 <ul class="sc-flagged">${scFlagged.map(d => htl.html`<li>${statusBadge(d.status)} ${d.stage}: ${shortIndicator[d.indicator_key]} · ${rowLabel(d)}: ${fmtScore(d.measure, d.score)}${d.note ? htl.html` <span class="sc-note-inline">(${d.note})</span>` : ""}</li>`)}</ul>`}
+${scL2Line}
 ${aqUnmet.length === 0 ? "" : htl.html`<p><strong>Conformity requirements not fully met for ${globalCalibRun}:</strong></p>
 <ul class="sc-flagged">${aqUnmet.map(r => htl.html`<li>${aqBadge(r.status)} § 93.122${r.cite}: ${r.need}.${r.needed ? htl.html` <strong>Still needed:</strong> ${r.needed}` : ""}</li>`)}</ul>`}
 ${aqMetWithOff.length === 0 ? "" : htl.html`<p><strong>Conformity requirements with the method in place but related checks Off for ${globalCalibRun}:</strong></p>
@@ -703,6 +713,7 @@ a.sc-pop-open { white-space: nowrap; }
 .sc-section[open] .sc-sec-arrow { transform: rotate(90deg); }
 .sc-sec-title { font-weight: 600; min-width: 15.5rem; color: #0b0b0b; }
 .sc-section[open] > summary { margin-bottom: 0.6rem; }
+.sc-l2-line { color: #4a4643; font-size: 0.9rem; }
 .sc-sec-levels { display: flex; flex-direction: column; gap: 0.25rem; }
 .sc-sec-level { white-space: nowrap; }
 .sc-sec-open { margin-left: auto; font-size: 0.85rem; color: #6b6662; }

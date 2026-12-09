@@ -52,11 +52,14 @@ stepChecksBox = {
     : m === "abs_diff" ? `±${v}`
     : m === "value" ? `≤ ${d3.format(".0f")(v * 100)}%`
     : `≥ ${d3.format(".0f")(v * 100)}%`;
+  // the scorecard's Level tag: Level 1 rows are in its Summary, Level 2 only in its detail
+  const levelTag = l => htl.html`<span class="stepchk-level stepchk-level-${l}">L${l}</span>`;
   const trend = d => !d.prev_run || d.trend === "new" ? "" :
     htl.html`<span class="stepchk-trend stepchk-${d.trend}">${{better: "↑", worse: "↓", same: "="}[d.trend] ?? ""}</span> <span class="stepchk-muted">${d.prev_run}</span>`;
 
   const flagged = d3.sort(rows.filter(d => d.status === "off" || d.status === "watch"),
     d => d.status === "off" ? 0 : 1, d => d.indicator, d => d.group_order, d => d.period);
+  const flagged1 = flagged.filter(d => d.level !== 2), flagged2 = flagged.filter(d => d.level === 2);
 
   // Tiles, as on the scorecard's Summary but for this page's checks (all levels):
   // one per status present, split by level, then the change since the previous run.
@@ -78,12 +81,12 @@ stepChecksBox = {
 
   const head = htl.html`<div class="stepchk-head">
     <strong>Scorecard checks on this page · ${globalCalibRun}</strong>
-    <a href="scorecard.html">Full scorecard →</a></div>`;
+    <a href="scorecard.html#validation-check-detail">Full scorecard →</a></div>`;
   const table = rs => htl.html`<table class="stepchk-table">
       <thead><tr><th>Status</th><th>Check</th><th class="num">Model</th><th class="num">Target</th><th class="num">Difference</th><th>Good / Watch</th><th>vs previous</th></tr></thead>
       <tbody>${rs.map(d => htl.html`<tr>
         <td class="stepchk-status">${dot(d.status)}${info[d.status].label}</td>
-        <td>${d.indicator}${[d.group, d.period].filter(Boolean).length ? htl.html` <span class="stepchk-muted">· ${[d.group, d.period].filter(Boolean).join(" · ")}</span>` : ""}${d.note ? htl.html`<div class="stepchk-note">${d.note}</div>` : ""}</td>
+        <td>${levelTag(d.level)} ${d.indicator}${[d.group, d.period].filter(Boolean).length ? htl.html` <span class="stepchk-muted">· ${[d.group, d.period].filter(Boolean).join(" · ")}</span>` : ""}${d.note ? htl.html`<div class="stepchk-note">${d.note}</div>` : ""}</td>
         <td class="num">${fmtValue(d.unit, d.model)}</td>
         <td class="num">${(d.measure ?? "").startsWith("value") ? "–" : fmtValue(d.unit, d.target)}</td>
         <td class="num">${fmtScore(d.measure, d.score)}</td>
@@ -102,7 +105,12 @@ stepChecksBox = {
   if (flagged.length === 0) {
     return htl.html`<div class="stepchk stepchk-ok">${head}${tiles}<div class="stepchk-muted">No Watch or Off checks for ${globalCalibRun}.</div>${restBox}</div>`;
   }
-  return htl.html`<div class="stepchk">${head}${tiles}${table(flagged)}${restBox}</div>`;
+  // Level 1 first (these are in the scorecard's Summary), then Level 2 under its own heading
+  const sub = (l, text) => htl.html`<div class="stepchk-sub">${levelTag(l)} ${text}</div>`;
+  const flaggedBox = flagged2.length === 0 ? table(flagged1) : htl.html`
+    ${flagged1.length ? htl.html`${sub(1, "Level 1: in the scorecard Summary")}${table(flagged1)}` : ""}
+    ${sub(2, "Level 2: detail by period, class, or smaller group; in the appendix, not in the scorecard Summary")}${table(flagged2)}`;
+  return htl.html`<div class="stepchk">${head}${tiles}${flaggedBox}${restBox}</div>`;
 }
 ```
 
@@ -133,6 +141,11 @@ a.stepchk-limits { color: inherit; text-decoration: underline dotted; }
 .stepchk-muted { color: #6b6662; font-size: 0.85rem; }
 .stepchk-note { color: #6b6662; font-size: 0.8rem; }
 .stepchk-trend { font-weight: 600; }
+.stepchk-sub { margin: 0.6rem 0 0.2rem; font-size: 0.85rem; color: #4a4643; }
+.stepchk-level { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 0 0.35em; border-radius: 3px;
+                 border: 1px solid #a9a7a5; line-height: 1.4; vertical-align: 0.1em; }
+.stepchk-level-1 { background: #0b0b0b; color: #ffffff; border-color: #0b0b0b; }
+.stepchk-level-2 { background: #ffffff; color: #4a4643; }
 .stepchk-better { color: #006c10; }
 .stepchk-worse { color: #b42318; }
 </style>
