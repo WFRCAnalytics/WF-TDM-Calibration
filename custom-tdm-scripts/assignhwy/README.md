@@ -282,7 +282,7 @@ Every step loads the same total PCE demand, so congestion is the same; everythin
 | 6 | 11 | 0.000084 | 0.000129 | 1.54 | Target met in 2; true 0.000028 |
 | **7** | 9 | **0.000032** | **0.000262** | **8.15** | **Step size 0 from iteration 3; Cube 0.00048, true 0.000115** |
 | **7a** | 16 | 0.000091 | 0.000096 | **1.05** | Target met in 2; true 0.000035 |
-| 7b | 10 (step size 0 from 8) | 0.00031 | 0.0017 | 5.5 | See `class_ladder_steps.csv` |
+| 7b | 10 (step size 0 from 8) | 0.00031 | 0.0017 | 5.5 | Step size 1.0, then 0 from iteration 3; Cube 0.00023, true 0.00025 |
 
 - **Steps 1–6 converge cleanly.** Each converges in fewer iterations than the one before, because every step starts from I01.04's times, which come from the full model: the closer a step is to it, the nearer it starts. Ramp penalties are fixed in the base year (318 ramps at 0.25 minutes), so step 3 adds a constant cost.
 - **Step 7 reproduces I01.04.** Adding medium and heavy trucks drops Cube's gap to a third of the target while the true gap doubles. In EV the step size goes to 0 at iteration 3, and Cube's gap still changes afterward, though neither volumes nor costs should.
