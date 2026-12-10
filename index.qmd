@@ -16,19 +16,21 @@ repo_root = Path()
 calib_runs = vs.list_available_runs(repo_root)
 ```
 
-Calibration validation reports comparing modeled results against observed data
-(HTS, ACS, OBS, and count data). Each report covers every available calibration
-run. Pages that show one run's results have a **Run** bar under the header to
-pick which run's modeled results to view against observed data; your choice
-carries over as you move between pages.
+These reports document the calibration of the TDM: how well each calibration
+run reproduces observed travel (household travel survey, ACS, transit on-board
+survey, and traffic counts), and what changed between runs to get there. Use
+the **Run** bar on any page to switch which run is shown.
 
 ## Contents
 
+**Convergence**
+
+- [Model Convergence](report/convergence.qmd): whether the model reached a stable solution, which has to hold before any other result can be trusted
+
 **Scorecard**
 
-- [Calibration Scorecard](report/scorecard.qmd): every check for the run picked in the Run bar, with the convergence gate and conformity considerations
-- [Scorecard Trends](report/scorecard-trends.qmd): how each check moved across runs
-- [Model Convergence](report/convergence.qmd): whether the run settled, the gate before its other checks mean anything
+- [Calibration Scorecard](report/scorecard.qmd): how closely the model reproduces observed travel behavior and traffic, measured against accepted limits
+- [Scorecard Trends](report/scorecard-trends.qmd): how the model's fit to observed data has improved over the course of calibration
 
 **Model Steps**
 
@@ -45,12 +47,12 @@ What calibration does so the model is ready for air quality conformity; not the 
 - [Model Requirements](report/aq-conformity.qmd): how the TDM meets the travel model methods of 40 CFR 93.122(b), with the HPMS reconciliation factors
 - [VMT Trends](report/aq-vmt-trends.qmd): whether forecast VMT is reasonable against the base year and against growth
 - [Sensitivity Tests](report/aq-sensitivity.qmd): the model's response to cost, service, capacity, and growth
-- [Emissions Inputs](report/aq-emissions-inputs.qmd): a preview of the VMT and speeds the emissions analysis will use, by period, road type, vehicle class, and speed bin
+- [Emissions Inputs](report/aq-emissions-inputs.qmd): a preview of the VMT and speeds the emissions analysis will receive
 
 **Runs**
 
 - [Calibration Run Log](calibration-runs.qmd): what was changed or tested in each calibration run
-- [Calibration Factors](report/calibration-factors.qmd)
+- [Calibration Factors](report/calibration-factors.qmd): the adjustments applied to bring the model in line with observed data
 
 **Model Updates & Investigations**
 
