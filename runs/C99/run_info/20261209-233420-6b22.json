@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "calib_run_id": "C99",
+  "run_id": "20261209-233420-6b22",
+  "status": "running",
+  "execution_mode": "cli",
+  "started_at": "2026-12-09T23:34:20.948129+00:00",
+  "finished_at": null,
+  "framework_commit": "04ef1b43739e4793ed1a30b45d553e1656c80719",
+  "tdm": {
+    "requested_ref": "7552535f4cc1e3bd9339c24420b4784809e34728",
+    "resolved_commit": "7552535f4cc1e3bd9339c24420b4784809e34728",
+    "resolved_tag": "calib/C98",
+    "branch": null,
+    "detached_head": true,
+    "dirty": false
+  },
+  "control_center": {
+    "baseline_file": "_ControlCenter - Base_2023.block",
+    "overrides": {
+      "UserName": "Bill Hereth",
+      "UserCompany": "WFRC",
+      "runId": "_",
+      "Run_vizTool": 0,
+      "CoresAvailable": 16,
+      "MasterPrefix": "../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac",
+      "SpdFactor": "SFAC_C98",
+      "CapFactor": "CFAC_C98"
+    },
+    "rendered_path": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C99\\_ControlCenter.block",
+    "driver_script": "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics.s",
+    "driver_script_override": false,
+    "start_at_label": "STEP0",
+    "start_at_override": false
+  },
+  "scenario_folder": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C99",
+  "execution": {
+    "command": [
+      "cmd.exe",
+      "/c",
+      "M:\\GitHub\\WF-TDM-Calibration\\bin\\RunModel.bat",
+      "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C99\\_ControlCenter.block",
+      "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C99"
+    ],
+    "log_path": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C99\\logs\\orchestrator_invocation.log"
+  },
+  "outputs": {
+    "inventory_count": null,
+    "inventory_total_bytes": null,
+    "curated": []
+  },
+  "error": null,
+  "general_parameters": {
+    "overrides": {
+      "calibFac_tg_prod_WE_HBW": 1.15,
+      "calibFac_tg_prod_WE_NHBW": 1.15,
+      "calibFac_tg_prod_WE_NHBNW": 1.1,
+      "calibFac_tg_prod_WE_HBOth": 0.9,
+      "calibFac_tg_prod_WE_HBShp": 0.9,
+      "calibFac_ff_spd_Expwy": 0.94,
+      "calibFac_ff_spd_Fwy": 0.9,
+      "BE_FwyTruckCostFac": 1,
+      "BE_NonFwyTruckCostFac": 1,
+      "BE_RampTruckPenAdd": 0,
+      "DA_FwyTruckCostFac": 1,
+      "DA_NonFwyTruckCostFac": 1,
+      "DA_RampTruckPenAdd": 0,
+      "SL_FwyTruckCostFac": 1,
+      "SL_NonFwyTruckCostFac": 1,
+      "SL_RampTruckPenAdd": 0,
+      "UT_FwyTruckCostFac": 1,
+      "UT_NonFwyTruckCostFac": 1,
+      "UT_RampTruckPenAdd": 0,
+      "WE_FwyTruckCostFac": 1,
+      "WE_NonFwyTruckCostFac": 1,
+      "WE_RampTruckPenAdd": 0
+    }
+  }
+}

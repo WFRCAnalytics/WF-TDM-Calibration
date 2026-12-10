@@ -1,0 +1,81 @@
+#========================================================================================
+# calib-set-configs/C99.yaml
+#
+# This run declares no outputs section of its own -- it uses
+# config/framework.yaml's default outputs.include/max_file_size_mb.
+#========================================================================================
+calib_run_id: C99
+author: ""
+short_description: "County truck assignment factors off"
+description: >
+  Calibration iteration C99, base year 2023. C98 with every county truck adjustment in highway
+  assignment turned off: the county truck cost factors (freeway and non-freeway) set to 1 and
+  the county truck ramp penalty adds set to 0, in all five counties. Builds on investigation
+  I01-final-assignment's class ladder (I01.05): on I01.04's assignment, the county truck cost
+  factors are what keep the midday and evening final assignments from converging (step 7a: with
+  them at 1, MD's true gap is within 5% of Cube's and EV converges), and it is their freeway vs
+  non-freeway contrast that does it (7c). The final assignment here stays stock, which I01.05 did
+  not test, so C99 shows whether removing the factors helps stock assignment converge (check
+  with src/tdmcalib/gap_check.py's true gap, not Cube's). Also EV's relative gap target set to the
+  other periods' (stock divides it by 10; custom-tdm-scripts/consistent-gap-cost/), from trip
+  distribution on. Everything else is C98's.
+
+# The rewritten model/225-beta.3-calibration-efforts tip (2026-12-09): calib/C98's model, minus
+# the county trip gen and split freeway speed features (both custom-only again, see below).
+tdm_ref: "7552535f4cc1e3bd9339c24420b4784809e34728"
+baseline_control_center: "_ControlCenter - Base_2023.block"
+
+# C96's driver (CustomGeneralParameters.block, the county trip gen and split freeway speed
+# scripts, no TAZ metrics), plus custom-tdm-scripts/consistent-gap-cost/: EV's relative gap target
+# the same as the other periods' in the feedback loops and the final assignment (stock / 10), and
+# the feedback loops' truck speeds from the general parameters. Switched to this driver on
+# 2026-12-09 and resumed at STEP3 (trip distribution); steps 0-2 ran on the driver above.
+driver_script: "../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_ConsistentGapCost.s"
+# Full run: the truck factors apply in every feedback loop's assignment, not only the final one.
+start_at_label: "STEP0"
+
+control_center_overrides:
+  UserName: "Bill Hereth"
+  UserCompany: "WFRC"
+  runId: "_"
+  Run_vizTool: 0  # C91: vizTool off (not needed for calibration review; saves run time)
+  CoresAvailable: 16
+  MasterPrefix: "../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac"  # C94: same master network as C92 (not C93's frontage network)
+  SpdFactor: "SFAC_C98"
+  CapFactor: "CFAC_C98"
+
+general_parameter_overrides:
+  # C89/C90: Weber County trip production factors (HH Travel Survey comparison; targeted, not
+  # overfit). Custom parameters, read only by custom-tdm-scripts/tripgen/1_TripGen_CountyAdj.s
+  # (default 1.00). Were in the TDM at calib/C98; taken out on 2026-12-09.
+  calibFac_tg_prod_WE_HBW: 1.15
+  calibFac_tg_prod_WE_NHBW: 1.15
+  calibFac_tg_prod_WE_NHBNW: 1.10
+  calibFac_tg_prod_WE_HBOth: 0.90
+  calibFac_tg_prod_WE_HBShp: 0.90
+
+  # C91: split freeflow speed factors, read only by custom-tdm-scripts/netproc/ (default 0.95
+  # both). Were in the TDM at calib/C98; taken out on 2026-12-09.
+  calibFac_ff_spd_Expwy: 0.94
+  calibFac_ff_spd_Fwy: 0.90
+
+  # C99: county truck adjustments in highway assignment off (I01.05). calib/C98 values in each
+  # comment. I01.05 step 7a set only the cost factors to 1 (ramp adds left in place); the ramp
+  # adds go too here, so no county truck adjustment is left in assignment. The truck speed
+  # penalty (TrkSpdRedux_*, TrkSpdMin_*) stays: it isn't a county calibration factor, and
+  # I01.05 step 7b showed it isn't the cause.
+  BE_FwyTruckCostFac: 1        # 1
+  BE_NonFwyTruckCostFac: 1     # 1
+  BE_RampTruckPenAdd: 0        # 0
+  DA_FwyTruckCostFac: 1        # 1.30
+  DA_NonFwyTruckCostFac: 1     # 0.75
+  DA_RampTruckPenAdd: 0        # 1.42
+  SL_FwyTruckCostFac: 1        # 1.15
+  SL_NonFwyTruckCostFac: 1     # 0.95
+  SL_RampTruckPenAdd: 0        # 0.65
+  UT_FwyTruckCostFac: 1        # 1.0297
+  UT_NonFwyTruckCostFac: 1     # 0.9652
+  UT_RampTruckPenAdd: 0        # 0.1785
+  WE_FwyTruckCostFac: 1        # 1
+  WE_NonFwyTruckCostFac: 1     # 1.25
+  WE_RampTruckPenAdd: 0        # 0
