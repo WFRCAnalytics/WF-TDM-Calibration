@@ -213,11 +213,7 @@ An ✕ marks a period that ended its last pass above its target. Runs before C85
 
 :::
 
-## Mode Choice Step
-
-Mode choice constant calibration (`CALIB_MC = 1` runs) is a calibration step, not model convergence: it is on the [Mode Choice](3-modechoice.qmd#mode-choice-constant-calibration) page.
-
-### HBW Destination Choice
+## Mode Choice Step: HBW Destination Choice
 
 HBW destination choice (`tdm/2_ModelScripts/_Python/mc_HBW_dest_choice.py`, in the mode choice step) distributes home-based work trips with a logit model and then balances them to each zone's HBW attraction target. Each iteration adjusts a zone constant by the log of target ÷ modeled attractions. A zone counts as converged when its modeled attractions are within 2% or 10 trips of the target. The script stops when more than 99% of zones have converged or after 10 iterations, whichever comes first.
 
