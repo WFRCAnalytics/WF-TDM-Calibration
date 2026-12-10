@@ -1,0 +1,265 @@
+# WF-TDM brand: the single source of truth for every hex code.
+# Quarto turns each palette entry into the Sass variable $brand-<name> and the
+# CSS variable --brand-<name>. The theme SCSS only maps roles (surface, line,
+# heading...) onto these names and never writes a hex code of its own.
+
+meta:
+  name:
+    short: WF-TDM
+    full: Wasatch Front Travel Demand Model
+  link:
+    home: https://wfrc.utah.gov/
+    github: https://github.com/WFRCAnalytics
+  description: |
+    The Wasatch Front Travel Demand Model (WF-TDM) is the regional travel model
+    maintained jointly by the Wasatch Front Regional Council (WFRC) and the
+    Mountainland Association of Governments (MAG), the two MPOs on the Wasatch Front.
+  # Partners (the two MPOs): Wasatch Front Regional Council (WFRC), https://wfrc.utah.gov/
+  # and Mountainland Association of Governments (MAG), https://mountainland.org/
+
+logo:
+  images:
+    horizontal-color:
+      path: "assets/logo/wf-tdm-logo-color.png"
+      alt: "WF-TDM, the Wasatch Front Travel Demand Model"
+    horizontal-white:
+      path: "assets/logo/wf-tdm-logo-white.png"
+      alt: "WF-TDM, the Wasatch Front Travel Demand Model"
+    mark-color:
+      path: "assets/logo/wf-tdm-mark-color.png"
+      alt: "WF-TDM"
+    mark-white:
+      path: "assets/logo/wf-tdm-mark-white.png"
+      alt: "WF-TDM"
+    # The two MPOs behind the model. Not a brand logo size: wf-tdm-shared.yml and
+    # wf-tdm-overrides.scss place it at the foot of the docked sidebar.
+    partners:
+      path: "assets/logo/partners/wfrc-mag-logos.png"
+      alt: "Wasatch Front Regional Council and Mountainland Association of Governments"
+  large:
+    light: horizontal-color
+    dark: horizontal-white
+  medium:
+    light: horizontal-color
+    dark: horizontal-white
+  small:
+    light: mark-color
+    dark: mark-white
+
+typography:
+  # Fonts load from Google Fonts. For offline builds or no third-party requests, point
+  # project.brand at brand-offline.yml instead (same brand, bundled font files; HTML and Typst only).
+  fonts:
+    - family: Poppins
+      source: google
+      weight: [400, 500, 600]
+      style: [normal, italic]
+    - family: Inter
+      source: google
+      weight: [400, 500, 600, 700]
+      style: [normal]
+    - family: Fira Code
+      source: google
+      weight: [400, 500]
+      style: [normal]
+  base:
+    family: Poppins
+    weight: 400
+    size: 16px
+    line-height: 1.6
+  headings:
+    family: Inter
+    weight: 700
+    style: normal
+    line-height: 1.2
+    color:
+      light: wf-tdm-navy
+      dark: wf-tdm-ice
+  monospace:
+    family: Fira Code
+    weight: 400
+    size: 0.88em
+  monospace-inline:
+    color:
+      light: wf-tdm-navy
+      dark: wf-tdm-sky-pale
+    background-color:
+      light: wf-tdm-code
+      dark: wf-tdm-night-code
+  monospace-block:
+    color:
+      light: wf-tdm-ink
+      dark: wf-tdm-snow
+    background-color:
+      light: wf-tdm-code
+      dark: wf-tdm-night-code
+    line-height: 1.6
+  link:
+    color:
+      light: wf-tdm-navy
+      dark: wf-tdm-sky
+    decoration: underline
+
+color:
+  palette:
+    # ── Core WF-TDM brand (navy and bright blue are the logo's own colors) ──────
+    wf-tdm-navy: "#385D90"        # primary, the logo navy; headings, links, navbar text, footer (6.6:1 on white)
+    wf-tdm-mid-blue: "#2C6788"    # secondary headings, mid color blocks
+    wf-tdm-bright-blue: "#0093C5" # the logo blue; rules, focus rings, large fills only (3.5:1 on white)
+    wf-tdm-action: "#00799F"      # buttons and interactive fills (5.0:1 on white)
+    wf-tdm-brick: "#C85327"       # accent; non-text fills and large type
+    wf-tdm-brick-deep: "#B4461F"  # accent that holds small white text (5.5:1)
+    wf-tdm-gold: "#FEBC46"        # highlight
+    wf-tdm-gray: "#7F7A76"
+    wf-tdm-taupe: "#92816F"
+
+    # ── Light surfaces and ink ────────────────────────────────────────────────
+    wf-tdm-paper: "#FFFFFF"
+    wf-tdm-band: "#F4F2EF"        # alternate section band (taupe tint from the live site)
+    wf-tdm-mist: "#EAF0F4"        # raised surface, tab panes
+    wf-tdm-card: "#E8F5FA"        # card surface: bright blue 9% over white; apart from the page and wf-tdm-band
+    wf-tdm-hairline: "#D9E0E5"
+    wf-tdm-code: "#EEF2F5"
+    wf-tdm-ink: "#16232C"
+    wf-tdm-ink-soft: "#4F5E69"
+
+    # ── Dark surfaces and ink ─────────────────────────────────────────────────
+    wf-tdm-night: "#0A1F2E"
+    wf-tdm-night-band: "#0E2738"
+    wf-tdm-night-surface: "#122E46"
+    wf-tdm-night-raised: "#17384F"
+    wf-tdm-night-card: "#17384F"  # card surface on dark; apart from the page and wf-tdm-night-band
+    wf-tdm-night-card-line: "#2F6286"  # card border on dark (light mode mixes bright blue 24% into the hairline)
+    wf-tdm-night-line: "#264A63"
+    wf-tdm-night-code: "#0F2B40"
+    wf-tdm-night-block: "#14405E" # navy color block on dark
+    wf-tdm-night-mid: "#1E5170"
+    wf-tdm-night-teal: "#0E5A7C"
+    wf-tdm-night-band-blue: "#0F4C6E"
+    wf-tdm-night-brick: "#8F3A1C"   # brick-deep block on dark; white text 7.4:1
+    wf-tdm-night-ink: "#00253C"     # text on the sky fill (buttons), 8.6:1
+    wf-tdm-snow: "#E8EEF2"
+    wf-tdm-snow-soft: "#A3B8C6"
+
+    # ── Dark-mode tints of the brand hues ─────────────────────────────────────
+    wf-tdm-sky: "#5CC4E8"
+    wf-tdm-sky-pale: "#A6E0F3"
+    wf-tdm-sky-mid: "#8FCBE6"
+    wf-tdm-ice: "#BFE6F5"
+    wf-tdm-brick-light: "#F0916B"
+    wf-tdm-brick-bright: "#E06A3A"
+
+    # ── Callout hues (light / dark) ───────────────────────────────────────────
+    wf-tdm-note: "#2C6788"
+    wf-tdm-note-light: "#6DB3D6"
+    wf-tdm-tip: "#4A8A34"
+    wf-tdm-tip-light: "#8CC96B"
+    wf-tdm-warning-bar: "#C28A00"
+    wf-tdm-warning-bar-light: "#F2C14E"
+    wf-tdm-caution: "#8A3F6B"
+    wf-tdm-caution-light: "#D58AB5"
+
+    # ── Categorical chart colors (validated: lightness, chroma, color-vision) ─
+    # Use in this order and never cycle past five. Gold is below 3:1 on white,
+    # so always label series directly.
+    chart-1: "#1479B8"
+    chart-2: "#D2582A"
+    chart-3: "#8A5FB0"
+    chart-4: "#D6A21E"
+    chart-5: "#1FA0A6"
+    chart-1-dark: "#3A8FD6"
+    chart-2-dark: "#E06A3A"
+    chart-3-dark: "#9C7ACB"
+    chart-4-dark: "#C78F25"
+    chart-5-dark: "#28A4AA"
+
+    # ── Bootstrap color names (picked up by Quarto and by tools that read brand.yml)
+    blue: chart-1
+    indigo: "#585377"
+    purple: chart-3
+    pink: "#9D4879"
+    red: wf-tdm-brick-deep
+    orange: chart-2
+    yellow: chart-4
+    green: wf-tdm-tip
+    teal: chart-5
+    cyan: "#24949A"
+    white: wf-tdm-paper
+    black: wf-tdm-ink
+
+    # ── RTP (Regional Transportation Plan) map colors ─────────────────────────
+    rtp-fuschia: "#9d4879"
+    rtp-maroon: "#6f2d3d"
+    rtp-red: "#c23c33"
+    rtp-pink: "#e28c7f"
+    rtp-mustard: "#c98b3a"
+    rtp-green: "#789d4b"
+    rtp-seafoam: "#597f72"
+    rtp-turquoise: "#608a8f"
+    rtp-blue: "#3f748e"
+    rtp-purple: "#585377"
+
+    # ── Wasatch Choice map colors ─────────────────────────────────────────────
+    wc-metro: "#a62966"
+    wc-urban: "#e65937"
+    wc-city: "#f2a03e"
+    wc-neighborhood: "#f8dc26"
+    wc-residential: "#fdf7ca"
+    wc-open-space: "#a3bb93"
+    wc-employment: "#f4c9cd"
+    wc-industrial: "#ded2e8"
+    wc-roadways: "#a3423c"
+    wc-brt: "#24949a"
+    wc-light-rail: "#3762ad"
+    wc-commuter-rail: "#24316d"
+    wc-trails: "#799f4c"
+
+    # ── Unified Plan map colors ───────────────────────────────────────────────
+    up-primary-blue: "#083e5f"
+    up-secondary-blue: "#5a85c4"
+    up-gray: "#d3d4d5"
+
+  foreground:
+    light: wf-tdm-ink
+    dark: wf-tdm-snow
+  background:
+    light: wf-tdm-paper
+    dark: wf-tdm-night
+
+  primary:
+    light: wf-tdm-navy
+    dark: wf-tdm-sky
+  secondary:
+    light: wf-tdm-mid-blue
+    dark: wf-tdm-sky-mid
+  tertiary: wf-tdm-gray
+  success:
+    light: wf-tdm-tip
+    dark: wf-tdm-tip-light
+  info:
+    light: wf-tdm-action
+    dark: wf-tdm-sky
+  warning: wf-tdm-gold
+  danger:
+    light: wf-tdm-brick-deep
+    dark: wf-tdm-brick-light
+  light:
+    light: wf-tdm-band
+    dark: wf-tdm-night-surface
+  dark:
+    light: wf-tdm-navy
+    dark: wf-tdm-night-raised
+
+defaults:
+  bootstrap:
+    defaults:
+      # Shape language: pill actions, 10px cards, 6px controls.
+      btn-border-radius: 50rem
+      btn-border-radius-sm: 50rem
+      btn-border-radius-lg: 50rem
+      btn-font-weight: 600
+      card-border-radius: 10px
+      border-radius: 6px
+      border-radius-sm: 4px
+      border-radius-lg: 10px
+      headings-font-weight: 700

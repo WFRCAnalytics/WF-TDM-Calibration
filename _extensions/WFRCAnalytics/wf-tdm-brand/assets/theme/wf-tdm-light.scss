@@ -1,0 +1,104 @@
+/*-- scss:defaults --*/
+
+// =============================================================================
+// LIGHT MODE — role map. Every value is a brand.yml palette name; no hex codes.
+// brand.yml (loaded last in the theme list) supplies $primary, $body-bg,
+// $body-color, headings, links and fonts. This file adds the roles brand.yml
+// has no field for.
+// =============================================================================
+
+$wf-tdm-is-dark: false;
+
+// Surfaces and ink
+$wf-tdm-bg:           $brand-wf-tdm-paper;
+$wf-tdm-bg-alt:       $brand-wf-tdm-band;
+$wf-tdm-surface:      $brand-wf-tdm-paper;
+$wf-tdm-surface-2:    $brand-wf-tdm-mist;
+$wf-tdm-ink:          $brand-wf-tdm-ink;
+$wf-tdm-ink-2:        $brand-wf-tdm-ink-soft;
+$wf-tdm-line:         $brand-wf-tdm-hairline;
+$wf-tdm-card:         $brand-wf-tdm-card;
+$wf-tdm-card-line:    mix($brand-wf-tdm-bright-blue, $brand-wf-tdm-hairline, 24%);
+
+// Type and interaction
+$wf-tdm-h1:           $brand-wf-tdm-navy;
+$wf-tdm-h2:           $brand-wf-tdm-mid-blue;
+$wf-tdm-link:         $brand-wf-tdm-navy;
+$wf-tdm-link-hover:   $brand-wf-tdm-action;
+$wf-tdm-action:       $brand-wf-tdm-action;
+$wf-tdm-action-ink:   $brand-wf-tdm-paper;
+$wf-tdm-action-hover: $brand-wf-tdm-navy;
+$wf-tdm-focus:        $brand-wf-tdm-bright-blue;
+$wf-tdm-rule:         $brand-wf-tdm-bright-blue;
+
+// Accents and color blocks
+$wf-tdm-accent:       $brand-wf-tdm-brick;
+$wf-tdm-gold:         $brand-wf-tdm-gold;
+$wf-tdm-gold-ink:     $brand-wf-tdm-navy;
+$wf-tdm-band-blue:    $brand-wf-tdm-bright-blue;
+$wf-tdm-block-navy:   $brand-wf-tdm-navy;
+$wf-tdm-block-mid:    $brand-wf-tdm-mid-blue;
+$wf-tdm-block-teal:   $brand-wf-tdm-action;
+$wf-tdm-block-brick:  $brand-wf-tdm-brick-deep;
+$wf-tdm-footer-bg:    $brand-wf-tdm-navy;
+$wf-tdm-footer-ink:   $brand-wf-tdm-snow;
+$wf-tdm-footer-link:  $brand-wf-tdm-ice;
+
+// Code
+$wf-tdm-code-bg:      $brand-wf-tdm-code;
+$wf-tdm-code-ink:     $brand-wf-tdm-ink;
+$wf-tdm-code-inline:  $brand-wf-tdm-navy;
+
+// Callouts
+$wf-tdm-c-note:       $brand-wf-tdm-note;
+$wf-tdm-c-tip:        $brand-wf-tdm-tip;
+$wf-tdm-c-important:  $brand-wf-tdm-brick-deep;
+$wf-tdm-c-warning:    $brand-wf-tdm-warning-bar;
+$wf-tdm-c-caution:    $brand-wf-tdm-caution;
+
+// Charts (read by OJS and by the R, Python helpers through brand.yml)
+$wf-tdm-chart-1:      $brand-chart-1;
+$wf-tdm-chart-2:      $brand-chart-2;
+$wf-tdm-chart-3:      $brand-chart-3;
+$wf-tdm-chart-4:      $brand-chart-4;
+$wf-tdm-chart-5:      $brand-chart-5;
+
+$wf-tdm-shadow:       0 2px 10px rgba(0, 57, 91, 0.10);
+
+// Bootstrap variables that follow the roles (!default so brand.yml can still win)
+$link-hover-color:          $wf-tdm-link-hover !default;
+$body-emphasis-color:       $wf-tdm-ink !default;
+$body-secondary-color:      $wf-tdm-ink-2 !default;
+$text-muted:                $wf-tdm-ink-2 !default;
+$body-tertiary-bg:          $wf-tdm-bg-alt !default;
+$border-color:              $wf-tdm-line !default;
+$navbar-bg:                 $wf-tdm-bg !default;
+$navbar-fg:                 $wf-tdm-h1 !default;
+$navbar-hl:                 $wf-tdm-h1 !default;
+$footer-bg:                 $wf-tdm-footer-bg !default;
+$footer-fg:                 $wf-tdm-footer-ink !default;
+$card-bg:                   $wf-tdm-card !default;
+$card-cap-bg:               $wf-tdm-card !default;
+$card-border-color:         $wf-tdm-card-line !default;
+$code-color:                $wf-tdm-code-inline !default;
+$code-bg:                   $wf-tdm-code-bg !default;
+$code-block-bg:             $wf-tdm-code-bg !default;
+$table-border-color:        $wf-tdm-line !default;
+$table-group-separator-color: $wf-tdm-line !default;
+$table-hover-bg:            $wf-tdm-surface-2 !default;
+$toc-color:                 $wf-tdm-h1 !default;
+$toc-active-border:         $wf-tdm-rule !default;
+$toc-inactive-border:       $wf-tdm-line !default;
+$sidebar-bg:                $wf-tdm-bg !default;
+$dropdown-bg:               $wf-tdm-surface !default;
+$dropdown-border-color:     $wf-tdm-line !default;
+$dropdown-link-hover-bg:    $wf-tdm-surface-2 !default;
+$dropdown-link-hover-color: $wf-tdm-h1 !default;
+$input-bg:                  $wf-tdm-surface !default;
+$input-border-color:        $wf-tdm-line !default;
+$nav-tabs-link-active-bg:   $wf-tdm-surface-2 !default;
+$callout-color-note:        $wf-tdm-c-note !default;
+$callout-color-tip:         $wf-tdm-c-tip !default;
+$callout-color-important:   $wf-tdm-c-important !default;
+$callout-color-warning:     $wf-tdm-c-warning !default;
+$callout-color-caution:     $wf-tdm-c-caution !default;

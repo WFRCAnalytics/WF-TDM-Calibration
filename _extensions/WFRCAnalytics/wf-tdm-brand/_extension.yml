@@ -1,0 +1,99 @@
+title: wf-tdm-brand
+author: WFRC Analytics (adapted from wfrc-brand by Pukar Bhandari)
+version: 1.0.0
+quarto-required: ">=1.8.0"
+contributes:
+  shortcodes:
+    - shortcodes/year.lua
+  # ── FORMAT CONTRIBUTIONS ───────────────────────────────────────────────────
+  # contributes.formats.* resolves paths relative to the extension folder.
+  # Theme layers, low to high priority:
+  #   wf-tdm.scss           shared structure (no color)
+  #   wf-tdm-light|dark     role map: brand.yml palette name per role
+  #   wf-tdm-overrides      every Quarto component rule, written once
+  #   brand               brand.yml last, so $brand-* variables exist in the
+  #                       layers above and brand colors/fonts always win
+  formats:
+    html:
+      axe: true
+      link-external-newwindow: true
+      include-after-body: assets/js/a11y-fixes.html
+      page-layout: full
+      toc: true
+      toc-expand: 1
+      smooth-scroll: true
+      number-sections: true
+      number-depth: 2
+      html-math-method: katex
+      code-link: true
+      code-tools: true
+      grid:
+        sidebar-width: 350px
+      theme:
+        light:
+          - assets/theme/wf-tdm.scss
+          - assets/theme/wf-tdm-light.scss
+          - assets/theme/wf-tdm-overrides.scss
+          - brand
+        dark:
+          - assets/theme/wf-tdm.scss
+          - assets/theme/wf-tdm-dark.scss
+          - assets/theme/wf-tdm-overrides.scss
+          - brand
+      highlight-style:
+        light: assets/theme/wf-tdm-light.theme
+        dark: assets/theme/wf-tdm-dark.theme
+      respect-user-color-scheme: true
+    dashboard:
+      respect-user-color-scheme: true
+      link-external-newwindow: true
+      include-after-body: assets/js/a11y-fixes.html
+      logo-alt: "WF-TDM, the Wasatch Front Travel Demand Model"
+      theme:
+        light:
+          - assets/theme/wf-tdm.scss
+          - assets/theme/wf-tdm-light.scss
+          - assets/theme/wf-tdm-overrides.scss
+          - brand
+        dark:
+          - assets/theme/wf-tdm.scss
+          - assets/theme/wf-tdm-dark.scss
+          - assets/theme/wf-tdm-overrides.scss
+          - brand
+      highlight-style:
+        light: assets/theme/wf-tdm-light.theme
+        dark: assets/theme/wf-tdm-dark.theme
+    revealjs:
+      theme:
+        - default
+        - assets/theme/wf-tdm-revealjs.scss
+        - brand
+      slide-number: true
+      hash-type: number
+      transition: fade
+      transition-speed: fast
+      controls: true
+      width: 1280
+      height: 720
+      margin: 0.08
+      footer: "WF-TDM · Wasatch Front Travel Demand Model"
+    typst:
+      papersize: us-letter
+      # Quarto draws the brand logo at the top left of every page (0.75 in down, about 0.85 in tall),
+      # so the top margin has to clear it or the body text runs under the logo from page 2 on.
+      margin:
+        x: 1in
+        top: 1.8in
+        bottom: 1in
+      fontsize: 10.5pt
+      toc: true
+      number-sections: true
+      number-depth: 2
+    docx:
+      toc: true
+      number-sections: true
+      number-depth: 2
+
+  # ── RESOURCES ──────────────────────────────────────────────────────────────
+  resources:
+    - assets/

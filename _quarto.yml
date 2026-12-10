@@ -1,9 +1,8 @@
 project:
   type: website
   output-dir: docs
-  # Explicit path needed for correct resolution outside the extension's own
-  # dev project -- see _extensions/WFRCAnalytics/wfrc-brand/README notes.
-  brand: _extensions/WFRCAnalytics/wfrc-brand/brand.yml
+  # Required path: Quarto does not discover a brand file inside an extension.
+  brand: _extensions/WFRCAnalytics/wf-tdm-brand/brand.yml
   render:
     - "index.qmd"
     - "calibration-runs.qmd"
@@ -22,8 +21,6 @@ project:
   # feature service) are both embedded inline in this one file rather than
   # kept as separate files, so no further entries are needed here.
   resources:
-    # WF-TDM, WFRC and MAG logos (navbar + footer)
-    - "assets/logos/**"
     - "report/data/basemap/ugrc-wfrc-lite.json"
     # Per-run data files written on render by report/_validation_scripts.py's
     # write_per_run_json() (one JSON per run per dataset, loaded for the
@@ -32,29 +29,23 @@ project:
     # Run-independent geometry written on render by write_static_geojson().
     - "report/data/static/**"
 
-# wfrc-brand's _extension.yml only auto-contributes HTML/Typst/DOCX format
-# options (theme, fonts, toc, layout) -- footer/navbar/social defaults live in
-# wfrc-shared.yml. NOT imported via `metadata-files:` here: testing showed
-# metadata-files values win over this file's own direct settings (opposite of
-# what the extension's docs imply), which would have silently swapped this
-# project's `jupyter: wftdm-docs` kernel for the extension's `jupyter: python3`
-# preview-page default. So the pieces we want are copied in by hand below
-# instead, leaving nothing that can override the execution settings.
+# WF-TDM brand: theme, navbar logo and GitHub menu, footer, favicon and social card all come from
+# the extension's shared file. A value there beats the same key in this file, so everything this
+# site does differently (freeze: false, no back-to-top link, the wider sidebar) is in _site.yml,
+# listed after it. The shared file sets no jupyter kernel, so `jupyter: wftdm-docs` below holds.
+metadata-files:
+  - _extensions/WFRCAnalytics/wf-tdm-brand/wf-tdm-shared.yml
+  - _site.yml
+
 website:
   title: "Calibration"
   site-url: "https://wfrcanalytics.github.io/WF-TDM-Calibration/"
   page-navigation: true
-  back-to-top-navigation: false
-  twitter-card:
-    creator: "@wasatchcouncil"
-    site: "@wasatchcouncil"
-    card-style: summary_large_image
-  open-graph: true
-  cookie-consent: false
   sidebar:
     style: docked
-    # WFRC and MAG, the two MPOs behind the TDM, side by side
-    logo: assets/logos/wfrc-mag-logos.png
+    # WFRC and MAG, the two MPOs behind the TDM, at the foot of the sidebar
+    # (wf-tdm-brand's overrides move the sidebar logo there)
+    logo: _extensions/WFRCAnalytics/wf-tdm-brand/assets/logo/partners/wfrc-mag-logos.png
     logo-alt: "Wasatch Front Regional Council and Mountainland Association of Governments"
     search: false
     # Grouped by what a reader is after: convergence first (a run must settle
@@ -110,113 +101,13 @@ website:
     # keep the header (and its Calibration Run selector) on screen while
     # scrolling -- unpinned, Quarto's headroom.js hides it on scroll-down
     pinned: true
-    logo:
-      light: assets/logos/wf-tdm-logo-white.png  # navbar is dark blue in both modes
-      dark: assets/logos/wf-tdm-logo-white.png
-    logo-alt: "WF-TDM, the Wasatch Front Travel Demand Model"
-    right:
-      - text: Follow Us
-        menu:
-          - icon: facebook
-            text: Facebook
-            href: https://www.facebook.com/WasatchFrontRegionalCouncil/
-            target: _blank
-          - icon: twitter-x
-            text: X (Twitter)
-            href: https://twitter.com/wasatchcouncil/
-            target: _blank
-          - icon: instagram
-            text: Instagram
-            href: https://www.instagram.com/wasatchfrontregionalcouncil/
-            target: _blank
-          - icon: linkedin
-            text: LinkedIn
-            href: https://www.linkedin.com/company/wasatch-front-regional-council/
-            target: _blank
-          - icon: youtube
-            text: YouTube
-            href: https://www.youtube.com/user/wfrcvideo/
-            target: _blank
-    tools:
-      - icon: github
-        menu:
-          - text: Source Code
-            href: https://github.com/WFRCAnalytics/WF-TDM-Calibration
-            target: _blank
-          - text: Report a Bug
-            href: https://github.com/WFRCAnalytics/WF-TDM-Calibration/issues/new
-            target: _blank
-  # WFRC org-wide footer, copied from wfrc-shared.yml (see note above on why
-  # it's copied rather than imported). Right column kept WFRC's own
-  # Contact/License links (absolute URLs -- no local pages needed here).
-  page-footer:
-    left: "© 2025 [Wasatch Front Regional Council](https://wfrc.utah.gov/)"
-    center:
-      - icon: github
-        href: https://github.com/WFRCAnalytics/
-        aria-label: GitHub
-        target: _blank
-      - icon: facebook
-        href: https://www.facebook.com/WasatchFrontRegionalCouncil/
-        aria-label: Facebook
-        target: _blank
-      - icon: twitter-x
-        href: https://twitter.com/wasatchcouncil/
-        aria-label: X (Twitter)
-        target: _blank
-      - icon: instagram
-        href: https://www.instagram.com/wasatchfrontregionalcouncil/
-        aria-label: Instagram
-        target: _blank
-      - icon: linkedin
-        href: https://www.linkedin.com/company/wasatch-front-regional-council/
-        aria-label: LinkedIn
-        target: _blank
-      - icon: youtube
-        href: https://www.youtube.com/user/wfrcvideo/
-        aria-label: YouTube
-        target: _blank
-    right:
-      - text: Contact
-        aria-label: Contact
-        href: https://wfrcanalytics.github.io/contact/
-        target: _blank
-      - text: License
-        aria-label: License
-        href: https://wfrcanalytics.github.io/license/
-        target: _blank
 
 format:
   html:
     css: styles.css
-    # Restated explicitly (not just relying on the extension's own defaults)
-    # since testing showed page-layout was resolving to "article" here
-    # rather than the extension's declared "full". Same reason toc/
-    # toc-expand are restated below -- wfrc-brand's _extension.yml declares
-    # both, but this project deliberately doesn't import that extension's
-    # format contributions (see the note above website.sidebar), so nothing
-    # from there actually lands unless copied in here by hand.
-    page-layout: full
-    toc: true
-    toc-expand: 1  # wfrc-brand 1.0.13: one level, current section opens on scroll
-    # Quarto splits this value across several grid margin tracks rather than
-    # using it as the docked sidebar's literal rendered width (measured via
-    # headless-browser bounding box: rendered width = 25.5px + 0.8 * this
-    # value). 406px was chosen empirically to land the actual on-screen
-    # sidebar at ~350px -- re-measure and adjust if this stops holding after
-    # a Quarto/extension upgrade.
-    grid:
-      sidebar-width: 406px
 
 # specify kernel to use to render jupyter notebooks (must match the local env name)
 jupyter: wftdm-docs
 
-# false, not auto: every report page must recompute from whatever calib runs
-# are currently under runs/ (see report/README.md). freeze: auto only
-# invalidates its cache when a .qmd's own source text changes -- it has no
-# way to know a new calibration run's data landed under runs/, so it was
-# silently serving stale pre-run results after `tdmcalib run` even though
-# postprocess reported a successful render. report/preprocess/'s parquet
-# cache already covers the expensive per-run data loading, so this doesn't
-# reintroduce the cost freeze was meant to avoid.
-freeze: false
+# freeze: false (every page recomputes from whatever runs are under runs/) is set in _site.yml:
+# wf-tdm-shared.yml sets `execute: freeze: auto`, and only a file listed after it can override that.
