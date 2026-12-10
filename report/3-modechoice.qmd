@@ -411,6 +411,12 @@ ojs_define(nameGroup="ModeGroup")
 
 ## Mode Share
 
+```{ojs}
+//| echo: false
+sectionChecks(["mode_share_purpose", "mode_share", "transit_access_mode"])
+```
+
+
 The mode choice model was calibrated to target mode shares from the 2023 Utah Household Travel Survey and the 2024 Transit On-Board Survey. The results of this calibration effort are shown in @fig-mode-share.
 
 ```{ojs}
@@ -1016,6 +1022,12 @@ mcConvCells.length === 0 ? html`` : html`
 :::
 
 ## Transit Trips and Boardings
+
+```{ojs}
+//| echo: false
+sectionChecks(["transit_trips_boardings"])
+```
+
 
 Each chart below is a dumbbell chart comparing Model to Target by mode for one category, with its data table directly beneath it -- the connecting line's length is the gap, and the percent label is the model's difference from target. Transfer Ratio (model boardings per model trip) isn't a count, so it keeps its own 2-decimal scale rather than sharing an axis with the trip/boarding counts.
 

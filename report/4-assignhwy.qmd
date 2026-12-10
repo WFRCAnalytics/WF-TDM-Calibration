@@ -151,6 +151,12 @@ Every CCS station's Target volume throughout this page defaults to **2023** obse
 
 ### Target Traffic Counts (CCS)
 
+```{ojs}
+//| echo: false
+sectionChecks(["ccs_volume", "ccs_pct_rmse", "ccs_volume_period", "ccs_pct_rmse_period", "tod_share", "ccs_volume_class", "ccs_pct_rmse_band", "ccs_volume_vehclass"])
+```
+
+
 ```{python}
 # | label: ccs-region
 
@@ -2506,7 +2512,7 @@ filteredStations = daily_data
 
 ## Vehicle-Miles Traveled (VMT) Validation
 
-The validation results for the Highway Assignment portion of the model are shown in this section. The target data for 2023 volumes is taken from the Utah Department of Transportation (UDOT) [Average Annual Daily Traffic (AADT) History](https://drive.google.com/file/d/1rDXm0ObugGR1zXgWUuVbzWHNt-Xs1xru/view) and associated with their respective model segments. The traffic model data is taken from segment summary report for the 2023 base year model: `Summary_SEGID.csv`. Modeled VMT is average weekday, so it is divided by each segment's `FAC_WDAVG` to convert it to average annual daily VMT before comparison with the AADT-based targets.
+The validation results for the Highway Assignment portion of the model are shown in this section. The target data for 2023 volumes is taken from the Utah Department of Transportation (UDOT) [Average Annual Daily Traffic (AADT) History](https://drive.google.com/file/d/1rDXm0ObugGR1zXgWUuVbzWHNt-Xs1xru/view) and associated with their respective model segments. The traffic model data is taken from segment summary report for the 2023 base year model: `Summary_SEGID.csv`. Modeled VMT is average weekday, so it is divided by each segment's `FAC_WDAVG` to convert it to average annual daily VMT before comparison with the AADT-based targets. US-89 in Davis County is coded as a freeway in the model but is a principal arterial in HPMS, so its VMT is compared as principal arterial (non-freeway); the network itself is unchanged (`HPMS_FTCLASS_OVERRIDES`, `report/preprocess/assignhwy.py`).
 
 ```{ojs}
 import {Legend, Swatches} from "@d3/color-legend"
@@ -2769,6 +2775,12 @@ ojs_define(vmt = allveh_vmt)
 ```
 
 ### Model vs Target VMT
+
+```{ojs}
+//| echo: false
+sectionChecks(["vmt", "vmt_ftclass", "vmt_county_ftclass", "vmt_funclass"])
+```
+
 
 @fig-assign-vmt-dumbbell always shows every county, vehicle type, and roadway class at once -- it's a fixed reference view, not driven by any control on this page. The tables further down break the same data out by county. @fig-assign-compare-interactive, at the end of this section, is the one part that's still interactive -- its Vehicle Type / Display / Focus Roadway Class controls sit just above it, since it's the only view here where filtering to one slice at a time actually helps. The values for Box Elder and Weber counties are only the portions within the MPO planning area.
 
@@ -3279,6 +3291,12 @@ html`<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/mapl
 ::::
 
 ### Screenline Comparison
+
+```{ojs}
+//| echo: false
+sectionChecks(["screenlines", ["screenlines_other", d => !d.group.includes("university cordon")]])
+```
+
 
 Screenlines aggregate volumes across every facility crossing a corridor into one crossing total, smoothing out segment-level count noise for a bigger-picture check on the model's overall travel pattern by corridor. Modeled totals come straight from the TDM's own per-run `Summary_Screenline.csv` (built by summing `Summary_SEGID.csv` up to each `ScreenlineID` via a segment-to-screenline crosswalk, with the crosswalk built during the TDM's network prep). Observed totals use the **HPMS segment-level volumes** (2023 AADT on each HPMS segment) already built into the target for the VMT comparison above: each segment's AADT is converted to an average-weekday volume (× weekday factor) and split by vehicle type, then summed to screenline level via that same crosswalk. Only segments with an HPMS volume contribute to the observed total. Because the observed target is a daily value, the comparison is daily only (no period breakdown). On the **Interactive Mapping** tab, click a screenline to break it down by functional class for the selected run and vehicle type. The breakdown shows modeled volume on uncounted segments separately, so overloading on lower-class roads isn't hidden by the higher-volume facilities in the screenline total.
 
@@ -3931,6 +3949,12 @@ screenlineDetailView
 :::
 
 ### College Cordons
+
+```{ojs}
+//| echo: false
+sectionChecks([["screenlines_other", d => d.group.includes("university cordon")]])
+```
+
 
 Each campus listed in `config/college_cordons.yaml` is ringed by a cordon screenline that crosses every road into and out of it, so the cordon total is the traffic entering plus leaving the campus. Observed and modeled are both average weekday volumes, compared on the counted segments only, as in the screenline breakdown above. Cordon totals are built from each run's own segment volumes, so they're available for every run, including runs made before the cordons were added to the screenline shapefile. The chart shows each campus by functional class, which shows whether a good total is hiding offsetting errors between road types. The run-by-run table tracks each cordon across calibration iterations.
 
@@ -4833,6 +4857,12 @@ hotTollRows.length && hotLinkRows.length ? md`HOT lane links colored by their zo
 ```
 
 ## Average Travel Time
+
+```{ojs}
+//| echo: false
+sectionChecks(["speeds"])
+```
+
 
 ```{python}
 # https://drive.google.com/drive/folders/1ejD4-sqgZB7FXVsHbQxRZXjP7lACaUpn

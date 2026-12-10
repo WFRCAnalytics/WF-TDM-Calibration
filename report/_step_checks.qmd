@@ -5,7 +5,8 @@ globalCalibRun). For the selected run's checks whose `page`
 (report/preprocess/scorecard.py) is this page: tiles like the scorecard's
 Summary (a Level 1 count per status, with Level 2 under it, and the change since the previous
 run), then a table of the Watch and Off checks with the rest collapsed under
-it, and a link to the scorecard. Reads data/perrun/scorecard/checks/<run>.json, which
+it, and a link to the scorecard. Pages also call sectionChecks([...]) under
+each heading for the checks shown in that section. Reads data/perrun/scorecard/checks/<run>.json, which
 report/scorecard.qmd writes on render, so the numbers are the scorecard's own.
 -->
 
@@ -16,14 +17,8 @@ stepChecksAll = d3.json(`data/perrun/scorecard/checks/${globalCalibRun}.json`).t
 
 ```{ojs}
 //| echo: false
-stepChecksBox = {
-  const page = decodeURIComponent(window.location.pathname.split("/").pop() || "");
-  if (stepChecksAll === null) {
-    return htl.html`<div class="stepchk stepchk-none">No scorecard results for ${globalCalibRun} yet (render the <a href="scorecard.html">Scorecard</a>).</div>`;
-  }
-  const rows = stepChecksAll.filter(d => (d.page ?? "").split("#")[0] === page);
-  if (rows.length === 0) return htl.html``;
-
+// Shared by stepChecksBox (top of the page) and sectionChecks (under each heading)
+stepChk = {
   const info = {
     good:  {glyph: "✓", label: "Good",  fill: "#0aac23", ink: "#ffffff"},
     watch: {glyph: "▲", label: "Watch", fill: "#fbb315", ink: "#0b0b0b"},
@@ -57,6 +52,71 @@ stepChecksBox = {
   const trend = d => !d.prev_run || d.trend === "new" ? "" :
     htl.html`<span class="stepchk-trend stepchk-${d.trend}">${{better: "↑", worse: "↓", same: "="}[d.trend] ?? ""}</span> <span class="stepchk-muted">${d.prev_run}</span>`;
 
+  const table = rs => htl.html`<table class="stepchk-table">
+      <thead><tr><th>Status</th><th>Check</th><th class="num">Model</th><th class="num">Target</th><th class="num">Difference</th><th>Good / Watch</th><th>vs previous</th></tr></thead>
+      <tbody>${rs.map(d => htl.html`<tr>
+        <td class="stepchk-status">${dot(d.status)}${info[d.status].label}</td>
+        <td>${levelTag(d.level)} ${d.indicator}${[d.group, d.period].filter(Boolean).length ? htl.html` <span class="stepchk-muted">· ${[d.group, d.period].filter(Boolean).join(" · ")}</span>` : ""}${d.note ? htl.html`<div class="stepchk-note">${d.note}</div>` : ""}</td>
+        <td class="num">${fmtValue(d.unit, d.model)}</td>
+        <td class="num">${(d.measure ?? "").startsWith("value") ? "–" : fmtValue(d.unit, d.target)}</td>
+        <td class="num">${fmtScore(d.measure, d.score)}</td>
+        <td class="stepchk-muted"><a class="stepchk-limits" href="scorecard.html#sc-pop-limits" title=${d.source ?? ""}>${fmtLimit(d.measure, d.good_lim)} / ${fmtLimit(d.measure, d.watch_lim)}</a></td>
+        <td>${trend(d)}</td></tr>`)}</tbody>
+    </table>`;
+  return {info, dot, fmtValue, fmtScore, fmtLimit, levelTag, trend, table};
+}
+```
+
+```{ojs}
+//| echo: false
+// The selected run's checks for one section of the page, placed under that
+// section's heading: sectionChecks(["vmt", "vmt_ftclass"]). An entry can be
+// [key, d => bool] to take only some of a check's groups (e.g. the university
+// cordons out of screenlines_other). One line per check (its status counts and
+// the group furthest from target), with the rows themselves collapsed under it.
+sectionChecks = (spec) => {
+  if (!stepChecksAll) return htl.html``;
+  const {info, dot, levelTag, fmtScore, table} = stepChk;
+  const sevRank = {off: 0, watch: 1, good: 2, "small n": 3, "not rated": 4, "n/a": 5};
+  const checks = spec.map(s => Array.isArray(s) ? s : [s, () => true])
+    .map(([key, keep]) => stepChecksAll.filter(d => d.indicator_key === key && keep(d)))
+    .filter(rs => rs.length > 0);
+  if (checks.length === 0) return htl.html``;
+  const all = checks.flat();
+  const worstOf = rs => d3.least(rs.filter(d => ["good", "watch", "off"].includes(d.status)),
+    (a, b) => d3.ascending(sevRank[a.status], sevRank[b.status]) || d3.descending(Math.abs(a.score ?? 0), Math.abs(b.score ?? 0)));
+  const flagged = all.filter(d => d.status === "off" || d.status === "watch").length;
+  const lines = checks.map(rs => {
+    const w = worstOf(rs);
+    const counts = ["off", "watch", "good", "small n", "not rated"].map(s => [s, rs.filter(d => d.status === s).length]).filter(([, n]) => n > 0);
+    return htl.html`<div class="secchk-line">
+      ${levelTag(rs[0].level)} <span class="secchk-name">${rs[0].indicator}</span>
+      <span class="secchk-counts">${counts.map(([s, n]) => htl.html`<span class="secchk-count" title="${info[s].label}">${dot(s)}${n}</span>`)}</span>
+      ${w && w.status !== "good" ? htl.html`<span class="stepchk-muted">furthest: ${[w.group, w.period].filter(Boolean).join(" · ")} ${fmtScore(w.measure, w.score)}</span>` : ""}
+    </div>`;
+  });
+  const sorted = d3.sort(all, d => sevRank[d.status], d => d.indicator, d => d.group_order, d => d.period);
+  return htl.html`<div class="secchk ${flagged ? "" : "stepchk-ok"}">
+    <div class="secchk-head"><strong>Scorecard checks in this section · ${globalCalibRun}</strong>
+      <a href="scorecard.html#validation-check-detail">Full scorecard →</a></div>
+    ${lines}
+    <details class="stepchk-rest"><summary>Show the ${all.length} rows</summary>${table(sorted)}</details>
+  </div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+stepChecksBox = {
+  const page = decodeURIComponent(window.location.pathname.split("/").pop() || "");
+  if (stepChecksAll === null) {
+    return htl.html`<div class="stepchk stepchk-none">No scorecard results for ${globalCalibRun} yet (render the <a href="scorecard.html">Scorecard</a>).</div>`;
+  }
+  const rows = stepChecksAll.filter(d => (d.page ?? "").split("#")[0] === page);
+  if (rows.length === 0) return htl.html``;
+
+  const {info, dot, levelTag, trend, table} = stepChk;
+
   const flagged = d3.sort(rows.filter(d => d.status === "off" || d.status === "watch"),
     d => d.status === "off" ? 0 : 1, d => d.indicator, d => d.group_order, d => d.period);
   const flagged1 = flagged.filter(d => d.level !== 2), flagged2 = flagged.filter(d => d.level === 2);
@@ -87,17 +147,6 @@ stepChecksBox = {
   const head = htl.html`<div class="stepchk-head">
     <strong>Scorecard checks on this page · ${globalCalibRun}</strong>
     <a href="scorecard.html#validation-check-detail">Full scorecard →</a></div>`;
-  const table = rs => htl.html`<table class="stepchk-table">
-      <thead><tr><th>Status</th><th>Check</th><th class="num">Model</th><th class="num">Target</th><th class="num">Difference</th><th>Good / Watch</th><th>vs previous</th></tr></thead>
-      <tbody>${rs.map(d => htl.html`<tr>
-        <td class="stepchk-status">${dot(d.status)}${info[d.status].label}</td>
-        <td>${levelTag(d.level)} ${d.indicator}${[d.group, d.period].filter(Boolean).length ? htl.html` <span class="stepchk-muted">· ${[d.group, d.period].filter(Boolean).join(" · ")}</span>` : ""}${d.note ? htl.html`<div class="stepchk-note">${d.note}</div>` : ""}</td>
-        <td class="num">${fmtValue(d.unit, d.model)}</td>
-        <td class="num">${(d.measure ?? "").startsWith("value") ? "–" : fmtValue(d.unit, d.target)}</td>
-        <td class="num">${fmtScore(d.measure, d.score)}</td>
-        <td class="stepchk-muted"><a class="stepchk-limits" href="scorecard.html#sc-pop-limits" title=${d.source ?? ""}>${fmtLimit(d.measure, d.good_lim)} / ${fmtLimit(d.measure, d.watch_lim)}</a></td>
-        <td>${trend(d)}</td></tr>`)}</tbody>
-    </table>`;
 
   // Watch and Off are listed; the rest (Good, n too small, Not rated, ...) sit collapsed under them
   const rest = d3.sort(rows.filter(d => d.status !== "off" && d.status !== "watch"),
@@ -152,6 +201,12 @@ a.stepchk-limits { color: inherit; text-decoration: underline dotted; }
 .stepchk-level-1 { background: #0b0b0b; color: #ffffff; border-color: #0b0b0b; }
 .stepchk-level-2 { background: #ffffff; color: #4a4643; }
 .stepchk-better { color: #006c10; }
+.secchk { border: 1px solid #e0dedc; border-left: 4px solid #fbb315; border-radius: 4px; padding: 6px 12px; margin: 0.4rem 0 1rem; font-size: 0.85rem; }
+.secchk.stepchk-ok { border-left-color: #0aac23; }
+.secchk-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; margin-bottom: 0.25rem; }
+.secchk-head a { margin-left: auto; font-size: 0.8rem; }
+.secchk-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; line-height: 1.7; }
+.secchk-counts { display: inline-flex; gap: 0.5rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .stepchk-worse { color: #b42318; }
 </style>
 ```

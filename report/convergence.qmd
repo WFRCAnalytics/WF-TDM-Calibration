@@ -66,6 +66,12 @@ The feedback loop repeats distribution with the congested travel times from the 
 
 ### Distribution Step: Trip Tables and Links
 
+```{ojs}
+//| echo: false
+sectionChecks(["fb_convergence"])
+```
+
+
 A trip-table cell or link counts as converged when it changed less than the model's threshold since the previous pass. The model stops when at least 95% of trip-table cells and 95% of daily links have converged (40 CFR 93.122(b)(1)(v): distribution times agree with the final assignment's). Links by period are shown for reference; the stop test uses daily links.
 
 ```{ojs}
@@ -270,6 +276,12 @@ Runs before C85 aren't shown: the log wasn't collected for them.
 :::
 
 ## Final Assignment Step: Highway Assignment
+
+```{ojs}
+//| echo: false
+sectionChecks(["asgn_rgap"])
+```
+
 
 The final assignment is a user-equilibrium assignment for each period. Each iteration moves part of the traffic (the step size) toward the currently fastest paths; the relative gap measures how far the result still is from equilibrium. Cube stops a period when the gap reaches the model's target (0.0001 in every period; the stock TDM asks 0.00001 of EV, which it never reaches, and runs from C99 on use the custom scripts' 0.0001) or when the step size has been 0 for three iterations in a row, meaning the assignment has stopped improving. The volumes and speeds emissions use come from this assignment (40 CFR 93.122(b)(1)(iv), (b)(2)).
 

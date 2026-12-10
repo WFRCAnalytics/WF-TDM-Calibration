@@ -68,6 +68,12 @@ dfObsModelMerge = vs.load_cached_per_run(repo_root, "dist_gc_tlf")
 
 ### Average Trip Length
 
+```{ojs}
+//| echo: false
+sectionChecks(["avg_trip_length"])
+```
+
+
 ```{python}
 # shared with report/scorecard.qmd (report/preprocess/distribution.py)
 internalTripPurposes = list(dp.INTERNAL_TRIP_PURPOSES)
@@ -268,6 +274,12 @@ Inputs.table(filtered_data)
 :::
 
 ### Trip Length Frequency Validation
+
+```{ojs}
+//| echo: false
+sectionChecks(["tlf_coincidence"])
+```
+
 
 ```{python}
 Markdown(f"""
@@ -583,6 +595,12 @@ Plot.plot({
 :::
 
 ### Intrazonal Trip Percentage
+
+```{ojs}
+//| echo: false
+sectionChecks(["intrazonal_share"])
+```
+
 
 ```{python}
 # ------------------------------------------------ #
