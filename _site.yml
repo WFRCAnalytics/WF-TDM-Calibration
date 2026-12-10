@@ -1,0 +1,28 @@
+# _site.yml: what this site does differently from the WF-TDM defaults in wf-tdm-shared.yml.
+# Listed after the shared file in _quarto.yml's metadata-files, so these win.
+
+# false, not auto: every report page must recompute from whatever calib runs
+# are currently under runs/ (see report/README.md). freeze: auto only
+# invalidates its cache when a .qmd's own source text changes -- it has no
+# way to know a new calibration run's data landed under runs/, so it was
+# silently serving stale pre-run results after `tdmcalib run` even though
+# postprocess reported a successful render. report/preprocess/'s parquet
+# cache already covers the expensive per-run data loading, so this doesn't
+# reintroduce the cost freeze was meant to avoid.
+execute:
+  freeze: false
+
+website:
+  # long report pages have their own contents; no floating "Back to top"
+  back-to-top-navigation: false
+
+format:
+  html:
+    # Quarto splits this value across several grid margin tracks rather than
+    # using it as the docked sidebar's literal rendered width (measured via
+    # headless-browser bounding box: rendered width = 25.5px + 0.8 * this
+    # value). 406px was chosen empirically to land the actual on-screen
+    # sidebar at ~350px -- re-measure and adjust if this stops holding after
+    # a Quarto/extension upgrade.
+    grid:
+      sidebar-width: 406px
