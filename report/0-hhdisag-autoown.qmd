@@ -695,6 +695,11 @@ viewof hh_summary_table = Inputs.table(hh_agg_facet, {
 sectionChecks(["households_by_vehicles", "households_by_vehicles_county"])
 ```
 
+```{python}
+#| output: asis
+print(vs.rating_note(repo_root, ["households_by_vehicles", "households_by_vehicles_county"], "households by vehicles owned"))
+```
+
 
 ```{python}
 # ==============================================================================

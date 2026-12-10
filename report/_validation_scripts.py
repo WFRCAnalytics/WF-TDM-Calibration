@@ -454,3 +454,96 @@ def plot_volume_diff(dfFiltered, varVehType, segShp):
         pad_inches=0.05,
     )
     plt.close(fig)
+
+
+# ---------------------------------------------------------------------------
+# "How the scorecard rates ..." notes on the step pages, written from
+# data/scorecard_tolerances.yaml so a page's text and limits never drift from
+# the limits the scorecard actually uses. Print with `#| output: asis`.
+# ---------------------------------------------------------------------------
+
+_MEASURE_TEXT = {
+    "pct_diff": "the percent difference from the target",
+    "share_pts": "the difference in shares, in percentage points",
+    "abs_diff": "the difference from the target in its own units",
+    "value": "its own value (lower is better)",
+    "value_min": "its own value (higher is better)",
+}
+
+
+def _fmt_num(v):
+    return f"{v:g}"
+
+
+def _fmt_limit(measure, v, unit=""):
+    if v is None:
+        return "–"
+    if measure == "pct_diff":
+        return f"±{_fmt_num(round(v * 100, 2))}%"
+    if measure == "share_pts":
+        return f"±{_fmt_num(v)} pts"
+    if measure == "abs_diff":
+        return f"±{_fmt_num(v)}{(' ' + unit) if unit else ''}"
+    if measure == "value":
+        return f"≤ {_fmt_num(v)}" if v < 0.01 else f"≤ {_fmt_num(round(v * 100, 2))}%"
+    if measure == "value_min":
+        return f"≥ {_fmt_num(round(v * 100, 2))}%"
+    return _fmt_num(v)
+
+
+def _fmt_off(measure, watch, unit=""):
+    w = _fmt_limit(measure, watch, unit)
+    if measure in ("value", "value_min"):
+        return ("above " if measure == "value" else "below ") + w.lstrip("≤≥ ")
+    return f"beyond {w}"
+
+
+def _md_cell(text):
+    return str(text).replace("|", "/").replace("\n", " ")
+
+
+def rating_note(repo_root, keys, subject, extra=""):
+    """Markdown for one section: a paragraph on what each of `keys` is rated
+    on, which groups aren't rated and why, then a table of Good / Watch / Off
+    limits by group with each limit's source."""
+    import yaml
+    tol = yaml.safe_load((Path(repo_root) / "data" / "scorecard_tolerances.yaml").read_text(encoding="utf-8"))
+    sentences, rows = [], []
+    for key in keys:
+        t = tol[key]
+        name = t.get("output") or t.get("indicator") or key
+        lvl = f"Level {t.get('level', 2)}, {t.get('label', 'check')}"
+        if t.get("not_available"):
+            sentences.append(f"*{name}* ({lvl}) is not available yet: {t['not_available']['why']}")
+            continue
+        measure = t.get("measure", "pct_diff")
+        sentences.append(f"*{name}* is compared with {t.get('compared_with', 'its target')} ({lvl}) and rated on "
+                         f"{_MEASURE_TEXT.get(measure, measure)}.")
+        if t.get("min_n"):
+            sentences.append(f"A group with fewer than {t['min_n']:,} observations is shown as *n too small*, not rated.")
+        for grp, why in (t.get("not_rated") or {}).items():
+            sentences.append(f"{grp} is not rated: {why.rstrip('.')}.")
+        unit = "trips/HH" if key.startswith("trip_rates") else ""
+        by_group = t.get("by_group") or {}
+        if t.get("good_bands"):
+            bands = ", ".join(f"{_fmt_limit('pct_diff', lim)} from {lo:,}" for lo, lim in t["good_bands"])
+            rows.append((name, "Each group, by its observed volume", f"{bands}",
+                         f"Good + {_fmt_num(round(t.get('watch_margin', 0) * 100, 2))} pts", "beyond Watch", t.get("source", "")))
+        else:
+            rows.append((name, "All other groups" if by_group else "All groups",
+                         _fmt_limit(measure, t.get("good"), unit), _fmt_limit(measure, t.get("watch"), unit),
+                         _fmt_off(measure, t.get("watch"), unit), t.get("source", "")))
+        for grp, g in by_group.items():
+            m = g.get("measure", measure)
+            rows.append(("", grp, _fmt_limit(m, g.get("good"), unit), _fmt_limit(m, g.get("watch"), unit),
+                         _fmt_off(m, g.get("watch"), unit), g.get("source", t.get("source", ""))))
+    out = [f"**How the scorecard rates {subject}.** " + " ".join(sentences)
+           + (" " + extra if extra else "")
+           + " **Good** is the preferred target and **Watch** the acceptable limit; past Watch a group is **Off**:"
+           " adjust the model, or document why it misses. Most limits are guidelines, not standards."]
+    if rows:
+        out += ["", f'::: {{.callout-note collapse="true" appearance="simple" title="Limits for {subject}, by group, and where they come from"}}', "",
+                "| Check | Group | Good | Watch | Off | Where the limit comes from |", "|---|---|--:|--:|--:|---|"]
+        out += ["| " + " | ".join(_md_cell(c) for c in r) + " |" for r in rows]
+        out += ["", ": Kept in `data/scorecard_tolerances.yaml`. {.striped .sc-limits}", "", ":::"]
+    return "\n".join(out) + "\n"

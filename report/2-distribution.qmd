@@ -73,6 +73,11 @@ dfObsModelMerge = vs.load_cached_per_run(repo_root, "dist_gc_tlf")
 sectionChecks(["avg_trip_length"])
 ```
 
+```{python}
+#| output: asis
+print(vs.rating_note(repo_root, ["avg_trip_length"], "average trip length"))
+```
+
 
 ```{python}
 # shared with report/scorecard.qmd (report/preprocess/distribution.py)
@@ -278,6 +283,11 @@ Inputs.table(filtered_data)
 ```{ojs}
 //| echo: false
 sectionChecks(["tlf_coincidence"])
+```
+
+```{python}
+#| output: asis
+print(vs.rating_note(repo_root, ["tlf_coincidence"], "trip length frequency"))
 ```
 
 
@@ -599,6 +609,11 @@ Plot.plot({
 ```{ojs}
 //| echo: false
 sectionChecks(["intrazonal_share"])
+```
+
+```{python}
+#| output: asis
+print(vs.rating_note(repo_root, ["intrazonal_share"], "intrazonal share"))
 ```
 
 

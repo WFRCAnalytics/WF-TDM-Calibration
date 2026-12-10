@@ -71,6 +71,11 @@ The feedback loop repeats distribution with the congested travel times from the 
 sectionChecks(["fb_convergence"])
 ```
 
+```{python}
+#| output: asis
+print(vs.rating_note(repo_root, ["fb_convergence"], "the feedback loop"))
+```
+
 
 A trip-table cell or link counts as converged when it changed less than the model's threshold since the previous pass. The model stops when at least 95% of trip-table cells and 95% of daily links have converged (40 CFR 93.122(b)(1)(v): distribution times agree with the final assignment's). Links by period are shown for reference; the stop test uses daily links.
 
@@ -280,6 +285,11 @@ Runs before C85 aren't shown: the log wasn't collected for them.
 ```{ojs}
 //| echo: false
 sectionChecks(["asgn_rgap"])
+```
+
+```{python}
+#| output: asis
+print(vs.rating_note(repo_root, ["asgn_rgap"], "the final assignment"))
 ```
 
 

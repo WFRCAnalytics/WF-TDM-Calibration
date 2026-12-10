@@ -416,6 +416,11 @@ ojs_define(nameGroup="ModeGroup")
 sectionChecks(["mode_share_purpose", "mode_share", "transit_access_mode"])
 ```
 
+```{python}
+#| output: asis
+print(vs.rating_note(repo_root, ["mode_share_purpose", "mode_share", "transit_access_mode"], "mode shares"))
+```
+
 
 The mode choice model was calibrated to target mode shares from the 2023 Utah Household Travel Survey and the 2024 Transit On-Board Survey. The results of this calibration effort are shown in @fig-mode-share.
 
@@ -1026,6 +1031,11 @@ mcConvCells.length === 0 ? html`` : html`
 ```{ojs}
 //| echo: false
 sectionChecks(["transit_trips_boardings"])
+```
+
+```{python}
+#| output: asis
+print(vs.rating_note(repo_root, ["transit_trips_boardings"], "transit trips and boardings"))
 ```
 
 

@@ -52,7 +52,7 @@ control_center_overrides:
 
 general_parameter_overrides: # C95 settings, plus transit share factor x1.05 (C96)
   calibFac_mc_transit_share: 1.29 # increase by 5% to meet transit share target
-  CALIB_MC: 0 # C97: calibrating mode choice
+  CALIB_MC: 0 # C98: mode choice constants fixed (C97 calibrated them)
 
   # C89/C90: Weber County trip production factors (HH Travel Survey comparison;
   # targeted, not overfit). Custom parameters -- read only by
