@@ -585,6 +585,20 @@ details > summary { color: $wf-tdm-h1; font-family: $headings-font-family; font-
     border-radius: 6px;
   }
 }
+// A site with top-bar menus and no sidebar puts the partner logos in the footer instead, as a span
+// around the image in website.page-footer.center (an image alone would become a captioned figure):
+//   center: "[![Wasatch Front Regional Council and Mountainland Association of Governments](/_extensions/WFRCAnalytics/wf-tdm-brand/assets/logo/partners/wfrc-mag-logos.png)]{.wf-tdm-partner-logos}"
+// The footer is navy in both modes, so the logos always sit on a white chip.
+.nav-footer .wf-tdm-partner-logos {
+  display: inline-block; line-height: 0;
+  background: $brand-wf-tdm-paper; padding: 4px 8px; border-radius: 6px;
+  img { height: 32px; width: auto; max-width: none; }
+}
+.nav-footer-center p:has(> .wf-tdm-partner-logos) { margin: 0; }
+@media screen and (max-width: 991.98px) {
+  // the stacked footer pulls the next row up under the centre column's icons; a logo needs the room
+  .nav-footer-center:has(.wf-tdm-partner-logos) { margin-bottom: 0.4rem !important; }
+}
 .breadcrumb .breadcrumb-item a, .quarto-title-breadcrumbs .breadcrumb-item a, .quarto-title-breadcrumbs .breadcrumb li:last-of-type a { color: $wf-tdm-ink-2; &:hover { color: $wf-tdm-h1; text-decoration: underline !important; } }
 .breadcrumb-item.active, .breadcrumb-item + .breadcrumb-item::before { color: $wf-tdm-ink-2; }
 .page-link {

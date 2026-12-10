@@ -5,11 +5,10 @@ Quarto-based reports, one file per model stage (`0-hhdisag-autoown.qmd`, `1-trip
 comparing modeled output against observed data (HTS survey, ACS/Census, transit
 on-board survey, traffic counts). There is **one set of reports, not one per
 calibration run** — each report loads every calibration run that has at least one
-successful `tdmcalib` run under `runs/`, and a single shared "Calibration Run" dropdown
-(`report/_calib_run_selector.qmd`, spliced into every page, sitting in the navbar header
-next to the site title) picks which run's modeled results to view against observed data,
-persisted across page
-navigation via `localStorage`.
+successful `tdmcalib` run under `runs/`, and a single shared run slider
+(`report/_calib_run_selector.qmd`, spliced into every page, in a bar under the site
+header, with the selected run's description beside it) picks which run's modeled results
+to view against observed data, persisted across page navigation via `localStorage`.
 
 This mirrors the pattern used in [WF-TDM-Documentation](https://github.com/WFRCAnalytics/WF-TDM-Documentation)
 for TDM version validation, adapted to point at this repo's `runs/` and `data/`

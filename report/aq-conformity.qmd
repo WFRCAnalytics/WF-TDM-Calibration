@@ -38,7 +38,7 @@ ojs_define(scTol=sc.load_tolerances(repo_root.resolve()), scConformity=sc.load_c
 
 Air quality conformity (40 CFR 93) requires that the travel model behind a regional emissions analysis meet the procedures in § 93.122(b): validated against observed counts, capacity sensitive, with feedback between assignment and distribution, sensitive to time and cost, and with VMT reconciled to HPMS. They bind serious-or-worse ozone and serious carbon monoxide areas over 200,000 urbanized population, and § 93.122(d) keeps an area on them if its MPO used them before.
 
-The status rates the **method**, not accuracy: § 93.122(b) requires the procedure, not thresholds. The last column shows the related scorecard checks for the run picked in the Run bar, which can be Off while the requirement is met.
+The status rates the **method**, not accuracy: § 93.122(b) requires the procedure, not thresholds. The last column shows the related scorecard checks for the run picked on the run slider, which can be Off while the requirement is met.
 
 ```{ojs}
 //| echo: false

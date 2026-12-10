@@ -56,34 +56,114 @@ $wf-tdm-changed-bg: mix($wf-tdm-gold, $wf-tdm-bg, 22%);
 // ── 2  Run selector bar ──────────────────────────────────────────────────────
 // A second bar under the site header (#wf-tdm-run-subnav, appended inside the
 // fixed #quarto-header by the site's OJS), or a sticky bar under the page title
-// where there is no header.
+// where there is no header. It holds the run slider (.wf-tdm-run-slider):
+// step buttons and the run's ID, a track with one tick per run (release runs
+// starred), and the selected run's description to the right.
 .wf-tdm-run-bar {
   position: sticky; top: 0; z-index: 10;
-  display: flex; align-items: center; gap: 0.6rem;
-  margin: 0 0 1.5rem 0; padding: 0.6rem 1rem;
+  margin: 0 0 1.5rem 0; padding: 0.5rem 1rem;
   background: $wf-tdm-surface-2; border: 1px solid $wf-tdm-line; border-radius: 6px;
-  label { font-weight: 600; white-space: nowrap; }
-  select { min-width: 12rem; }
 }
 .wf-tdm-run-subnav {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 1rem;
-  padding: 0.3rem 1rem;
+  padding: 0.4rem 1.25rem 0.3rem;
   background: $wf-tdm-surface-2; border-bottom: 1px solid $wf-tdm-line;
   color: $wf-tdm-ink; font-size: 0.85rem;
 }
-.wf-tdm-run-subnav-input {
-  // Observable Inputs fixes controls at --input-width (240px) and gives the label
-  // a fixed 120px column: size both to their text instead.
-  --input-width: auto;
-  --label-width: auto;
-  width: auto; display: flex; align-items: center; gap: 0.4rem; margin: 0;
-  label { width: auto !important; padding-right: 0; margin-bottom: 0; font-weight: 600; white-space: nowrap; }
-  select { min-width: 6rem; width: auto; max-width: 34rem; text-overflow: ellipsis; padding: 0.1rem 0.4rem; font-size: 0.85rem; }
+
+// Track geometry: the thumb is 18px wide, so tick f (0..1) sits at
+// calc(9px + (100% - 18px) * f); the OJS sets each tick's `left` that way.
+$wf-tdm-run-thumb: 18px;
+
+.wf-tdm-run-slider {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.25rem;
 }
-.wf-tdm-run-subnav-note { color: $wf-tdm-ink-2; font-size: 0.8rem; }
+.wf-tdm-run-step { display: flex; align-items: center; gap: 0.4rem; flex: none; }
+.wf-tdm-run-label {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: $wf-tdm-ink-2;
+}
+// button.: Quarto's JS adds `btn btn-quarto` to every <button>, and Bootstrap's .btn:disabled
+// (two classes) would otherwise repaint the disabled one as a faded filled button.
+button.wf-tdm-run-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0; border-radius: 6px;
+  border: 1px solid $wf-tdm-line-strong; background: $wf-tdm-surface; color: $wf-tdm-link;
+  cursor: pointer; line-height: 0;
+  &:hover:not(:disabled) { background: mix($wf-tdm-action, $wf-tdm-surface, 12%); }
+  &:focus-visible { outline: 2px solid $wf-tdm-focus; outline-offset: 2px; }
+  &:disabled { color: $wf-tdm-line-strong; background: $wf-tdm-surface; border-color: $wf-tdm-line; opacity: 1; cursor: default; }
+  svg { width: 14px; height: 14px; }
+}
+.wf-tdm-run-id {
+  min-width: 3.4em; text-align: center;
+  font-size: 1.25rem; font-weight: 700; line-height: 1.1; color: $wf-tdm-h1;
+  font-variant-numeric: tabular-nums;
+}
+
+.wf-tdm-run-track-wrap { flex: 1 1 28rem; min-width: 16rem; }
+.wf-tdm-run-track { position: relative; height: 28px; }
+.wf-tdm-run-rail, .wf-tdm-run-fill {
+  position: absolute; top: 12px; height: 4px; border-radius: 2px; pointer-events: none;
+}
+.wf-tdm-run-rail { left: $wf-tdm-run-thumb * 0.5; right: $wf-tdm-run-thumb * 0.5; background: $wf-tdm-line; }
+.wf-tdm-run-fill { left: $wf-tdm-run-thumb * 0.5; background: $wf-tdm-action; }
+.wf-tdm-run-tick {
+  position: absolute; top: 10px; width: 2px; height: 8px; margin-left: -1px; border-radius: 1px;
+  background: $wf-tdm-line-strong; pointer-events: none;
+  &.is-past { background: $wf-tdm-action; }
+  &.is-release { top: 8px; height: 12px; }
+}
+.wf-tdm-run-star {
+  position: absolute; top: -7px; margin-left: -6px; line-height: 0; color: $wf-tdm-accent; pointer-events: none;
+  svg { width: 12px; height: 12px; fill: currentColor; }
+}
+// The native range input sits on top, transparent, so keyboard, touch and
+// screen readers get a real slider; the rail, fill and ticks are drawn under it.
+.wf-tdm-run-range {
+  -webkit-appearance: none; appearance: none;
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  background: transparent; cursor: pointer;
+  &:focus { outline: none; }
+  &:focus-visible { outline: 2px solid $wf-tdm-focus; outline-offset: 4px; border-radius: 4px; }
+  &::-webkit-slider-runnable-track { height: 4px; background: transparent; }
+  &::-moz-range-track { height: 4px; background: transparent; }
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none; width: $wf-tdm-run-thumb; height: $wf-tdm-run-thumb; margin-top: -7px;
+    border-radius: 50%; background: $wf-tdm-action; border: 3px solid $wf-tdm-surface-2;
+    box-shadow: 0 0 0 1px $wf-tdm-action;
+  }
+  &::-moz-range-thumb {
+    width: $wf-tdm-run-thumb - 6px; height: $wf-tdm-run-thumb - 6px;
+    border-radius: 50%; background: $wf-tdm-action; border: 3px solid $wf-tdm-surface-2;
+    box-shadow: 0 0 0 1px $wf-tdm-action;
+  }
+}
+.wf-tdm-run-ticklabels {
+  position: relative; height: 1rem; font-size: 0.7rem; color: $wf-tdm-ink-2;
+  span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  span.is-current { color: $wf-tdm-ink; font-weight: 700; }
+}
+
+.wf-tdm-run-info {
+  flex: 1 1 18rem; min-width: 14rem; max-width: 32rem;
+  padding-left: 1.1rem; border-left: 1px solid $wf-tdm-line;
+  display: flex; flex-direction: column; gap: 0.1rem; line-height: 1.35;
+}
+.wf-tdm-run-info-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.5rem; }
+.wf-tdm-run-info-id { font-weight: 700; }
+.wf-tdm-run-release {
+  font-size: 0.7rem; font-weight: 600; padding: 0 0.45rem; border-radius: 0.6rem;
+  border: 1px solid $wf-tdm-accent; color: $wf-tdm-accent; white-space: nowrap;
+}
+.wf-tdm-run-pos { font-size: 0.75rem; color: $wf-tdm-ink-2; }
+.wf-tdm-run-desc { color: $wf-tdm-ink; }
+.wf-tdm-run-desc.is-empty { color: $wf-tdm-ink-2; font-style: italic; }
+.wf-tdm-run-details { font-size: 0.75rem; }
+
 @media (max-width: 767.98px) {
-  .wf-tdm-run-subnav-note { display: none; }
-  .wf-tdm-run-subnav-input select { max-width: 70vw; }
+  .wf-tdm-run-subnav { padding: 0.35rem 0.75rem 0.25rem; }
+  .wf-tdm-run-info { padding-left: 0; border-left: 0; max-width: none; }
+  .wf-tdm-run-ticklabels { display: none; }
 }
 
 // ── 3  Scorecard ─────────────────────────────────────────────────────────────
