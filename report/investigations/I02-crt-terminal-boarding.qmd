@@ -106,12 +106,12 @@ These are investigation runs, not calibration runs: they test changes to the mod
 //| echo: false
 rowsOf = x => { try { return (x && transpose(x)) || [] } catch (e) { return [] } }
 runInfo = rowsOf(invRunInfo)
-html`<table class="inv-table">
+html`<table class="wf-tdm-inv-table">
   <thead><tr><th>Run</th><th>What it tests</th><th>Status</th></tr></thead>
   <tbody>${runInfo.map(d => html`<tr>
     <td><strong>${d.run}</strong></td>
-    <td><div>${d.short}</div><details><summary class="inv-muted">Description</summary><div class="inv-desc">${d.description}</div></details></td>
-    <td class="inv-muted">${d.status} ${d.finished}</td></tr>`)}</tbody></table>`
+    <td><div>${d.short}</div><details><summary class="wf-tdm-inv-muted">Description</summary><div class="wf-tdm-inv-desc">${d.description}</div></details></td>
+    <td class="wf-tdm-inv-muted">${d.status} ${d.finished}</td></tr>`)}</tbody></table>`
 ```
 
 ```{ojs}
@@ -131,14 +131,14 @@ Weekday FrontRunner boardings at each station, south (Provo Central) to north (O
 
 ```{ojs}
 //| echo: false
-html`<table class="inv-table inv-num">
+html`<table class="wf-tdm-inv-table wf-tdm-inv-num">
   <thead><tr><th>Station</th><th>Count</th>${chartRuns.map(r => html`<th>${r}</th>`)}</tr></thead>
   <tbody>${[...stations, "All 16 stations"].map(s => {
     const all = s === "All 16 stations"
     const cnt = all ? d3.sum(stations, cntOf) : cntOf(s)
     return html`<tr${all ? " style='font-weight:600'" : ""}><td>${s}</td><td>${fmt(cnt)}</td>${chartRuns.map(r => {
       const v = all ? d3.sum(stations, x => modOf(r, x)) : modOf(r, s)
-      return html`<td>${fmt(v)} <span class="inv-muted">${cnt ? (v / cnt).toFixed(2) : ""}</span></td>`})}</tr>`})}</tbody></table>`
+      return html`<td>${fmt(v)} <span class="wf-tdm-inv-muted">${cnt ? (v / cnt).toFixed(2) : ""}</span></td>`})}</tr>`})}</tbody></table>`
 ```
 
 Each run's modeled boardings, with its ratio to the count in grey.
@@ -154,19 +154,9 @@ endStations = ["Provo Central", "Orem Central", "Vineyard", "Clearfield", "Roy",
 
 ```{ojs}
 //| echo: false
-html`<table class="inv-table inv-num">
+html`<table class="wf-tdm-inv-table wf-tdm-inv-num">
   <thead><tr><th>Station</th><th>Access</th><th>On-board survey</th>${chartRuns.map(r => html`<th>${r}</th>`)}</tr></thead>
   <tbody>${endStations.flatMap(s => ["Drive", "Walk"].map(a => html`<tr>
     <td>${a === "Drive" ? s : ""}</td><td>${a}</td><td>${fmt(obsOf(s, a))}</td>
     ${chartRuns.map(r => html`<td>${fmt(modOf(r, s, a))}</td>`)}</tr>`))}</tbody></table>`
-```
-
-```{=html}
-<style>
-.inv-table { border-collapse: collapse; font-size: 0.88rem; width: 100%; margin-bottom: 1rem; }
-.inv-table th, .inv-table td { padding: 4px 8px; border-bottom: 1px solid #e7e7e7; text-align: left; vertical-align: top; }
-.inv-num td:not(:first-child), .inv-num th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
-.inv-muted { color: #6b6662; font-size: 0.85rem; }
-.inv-desc { font-size: 0.85rem; max-width: 40rem; margin-top: 4px; }
-</style>
 ```

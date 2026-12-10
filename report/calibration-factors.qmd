@@ -52,14 +52,14 @@ cfRun = cfRows.filter(d => d.calib_run === globalCalibRun && d.value != null)
 cfFamilies = [...new Set(d3.sort(cfRows, d => d.family_order).map(d => d.family))]
 fmtFactor = v => v == null ? "–" : d3.format(".4~f")(v)
 sourceTag = s => s === "override"
-  ? htl.html`<span class="cf-src cf-src-over">override</span>`
-  : s ? htl.html`<span class="cf-src">${s}</span>` : htl.html`<span class="cf-muted">not in this TDM version</span>`
+  ? htl.html`<span class="wf-tdm-cf-src wf-tdm-cf-src-over">override</span>`
+  : s ? htl.html`<span class="wf-tdm-cf-src">${s}</span>` : htl.html`<span class="wf-tdm-cf-muted">not in this TDM version</span>`
 changeCell = d => {
-  if (!d.prev_run) return htl.html`<span class="cf-muted">first run</span>`;
-  if (!d.changed) return htl.html`<span class="cf-muted">same as ${d.prev_run}</span>`;
-  if (d.prev_value == null) return htl.html`<strong>new</strong> <span class="cf-muted">(not in ${d.prev_run})</span>`;
+  if (!d.prev_run) return htl.html`<span class="wf-tdm-cf-muted">first run</span>`;
+  if (!d.changed) return htl.html`<span class="wf-tdm-cf-muted">same as ${d.prev_run}</span>`;
+  if (d.prev_value == null) return htl.html`<strong>new</strong> <span class="wf-tdm-cf-muted">(not in ${d.prev_run})</span>`;
   const up = d.value != null && d.prev_value != null && d.value > d.prev_value;
-  return htl.html`<strong>${up ? "↑" : "↓"} from ${fmtFactor(d.prev_value)}</strong> <span class="cf-muted">(${d.prev_run})</span>`;
+  return htl.html`<strong>${up ? "↑" : "↓"} from ${fmtFactor(d.prev_value)}</strong> <span class="wf-tdm-cf-muted">(${d.prev_run})</span>`;
 }
 ```
 
@@ -70,7 +70,7 @@ changeCell = d => {
 viewof cfOnlyVarying = {
   // a plain labeled checkbox: Inputs.toggle's fixed label width clips this label
   const box = htl.html`<input type="checkbox" checked>`;
-  const el = htl.html`<label class="cf-toggle">${box} Only factors that differ between runs</label>`;
+  const el = htl.html`<label class="wf-tdm-cf-toggle">${box} Only factors that differ between runs</label>`;
   el.value = true;
   box.oninput = () => { el.value = box.checked; };  // the input event bubbles to el
   return el;
@@ -84,19 +84,19 @@ cfRun.length === 0 ? md`*No calibration factors found for ${globalCalibRun}.*` :
   ${cfFamilies.map(fam => {
     const rows = d3.sort(cfRun.filter(d => d.family === fam && (!cfOnlyVarying || d.varies)), d => d.param);
     if (rows.length === 0) return "";
-    return htl.html`<h3 class="cf-fam">${fam}</h3>
-    <table class="cf-table"><thead><tr>
+    return htl.html`<h3 class="wf-tdm-cf-fam">${fam}</h3>
+    <table class="wf-tdm-cf-table"><thead><tr>
       <th>Factor</th><th class="num">${globalCalibRun}</th><th>Set by</th><th class="num">Default</th><th>Since previous run</th><th>Note</th>
-    </tr></thead><tbody>${rows.map((d, i) => htl.html`<tr class=${d.changed ? "cf-changed" : ""}>
+    </tr></thead><tbody>${rows.map((d, i) => htl.html`<tr class=${d.changed ? "wf-tdm-cf-changed" : ""}>
       <td><code>${d.param}</code></td>
       <td class="num">${fmtFactor(d.value)}</td>
       <td>${sourceTag(d.source)}</td>
       <td class="num">${fmtFactor(d.default)}</td>
       <td>${changeCell(d)}</td>
-      <td class="cf-note">${d.comment && i > 0 && rows[i - 1].comment === d.comment
-        ? htl.html`<span class="cf-muted">same note as above</span>` : (d.comment ?? "")}</td></tr>`)}</tbody></table>`;
+      <td class="wf-tdm-cf-note">${d.comment && i > 0 && rows[i - 1].comment === d.comment
+        ? htl.html`<span class="wf-tdm-cf-muted">same note as above</span>` : (d.comment ?? "")}</td></tr>`)}</tbody></table>`;
   })}
-  ${cfOnlyVarying && cfConstantCount ? htl.html`<p class="cf-muted">${cfConstantCount} more factors have the same value in every run. Turn off the toggle to list them.</p>` : ""}
+  ${cfOnlyVarying && cfConstantCount ? htl.html`<p class="wf-tdm-cf-muted">${cfConstantCount} more factors have the same value in every run. Turn off the toggle to list them.</p>` : ""}
 </div>`
 ```
 
@@ -108,7 +108,7 @@ Each factor that differs between runs, by run. **Bold with an arrow** marks a ch
 //| echo: false
 viewof cfShowEarly = {
   const box = htl.html`<input type="checkbox" checked>`;
-  const el = htl.html`<label class="cf-toggle">${box} Include calibration tags before C50 (C00.5–C46)</label>`;
+  const el = htl.html`<label class="wf-tdm-cf-toggle">${box} Include calibration tags before C50 (C00.5–C46)</label>`;
   el.value = true;
   box.oninput = () => { el.value = box.checked; };
   return el;
@@ -131,54 +131,29 @@ cfHistory = {
     // early tags only where this family existed before C50
     const famEarly = earlyRuns.filter(r => params.some(p => byKey.get(`${p}|${r}`)?.value != null));
     const runs = [...famEarly, ...tracked];
-    return htl.html`<h3 class="cf-fam">${fam}</h3>
-    <div class="cf-scroll"><table class="cf-hist"><thead><tr><th class="cf-sticky">Factor</th>
+    return htl.html`<h3 class="wf-tdm-cf-fam">${fam}</h3>
+    <div class="wf-tdm-cf-scroll"><table class="wf-tdm-cf-hist"><thead><tr><th class="wf-tdm-cf-sticky">Factor</th>
       ${runs.map(r => {
         const e = earlyInfo.get(r);
-        const cls = [r === globalCalibRun ? "cf-sel" : "", e ? "cf-early" : "", r === firstTracked && famEarly.length ? "cf-split" : ""].join(" ");
+        const cls = [r === globalCalibRun ? "wf-tdm-cf-sel" : "", e ? "wf-tdm-cf-early" : "", r === firstTracked && famEarly.length ? "wf-tdm-cf-split" : ""].join(" ");
         return htl.html`<th class=${cls} title=${e ? `${r} · ${e.date} · ${e.commit.slice(0, 9)} · ${e.description}` : r}>${r}</th>`;
       })}</tr></thead>
-    <tbody>${params.map(p => htl.html`<tr><td class="cf-sticky"><code>${p}</code></td>
+    <tbody>${params.map(p => htl.html`<tr><td class="wf-tdm-cf-sticky"><code>${p}</code></td>
       ${runs.map(r => {
         const d = byKey.get(`${p}|${r}`);
-        const split = r === firstTracked && famEarly.length ? " cf-split" : "";
-        if (!d || d.value == null) return htl.html`<td class=${"cf-muted" + split + (r === globalCalibRun ? " cf-sel" : "")}>–</td>`;
-        const cls = [/default/.test(d.source) ? "cf-default" : "", d.changed ? "cf-chg" : "", r === globalCalibRun ? "cf-sel" : "", split].join(" ");
+        const split = r === firstTracked && famEarly.length ? " wf-tdm-cf-split" : "";
+        if (!d || d.value == null) return htl.html`<td class=${"wf-tdm-cf-muted" + split + (r === globalCalibRun ? " wf-tdm-cf-sel" : "")}>–</td>`;
+        const cls = [/default/.test(d.source) ? "wf-tdm-cf-default" : "", d.changed ? "wf-tdm-cf-chg" : "", r === globalCalibRun ? "wf-tdm-cf-sel" : "", split].join(" ");
         const arrow = d.changed && d.prev_value != null ? (d.value > d.prev_value ? "↑" : "↓") : "";
         return htl.html`<td class=${cls} title=${`${r}: ${fmtFactor(d.value)} (${d.source || "n/a"})${d.changed ? `, was ${fmtFactor(d.prev_value)} in ${d.prev_run}` : ""}${d.comment ? ` · ${d.comment}` : ""}`}>${arrow}${fmtFactor(d.value)}</td>`;
       })}</tr>`)}</tbody></table></div>`;
   })}</div>`;
   // open each table at its right end, so the latest runs show first
   // (again once layout and fonts settle, which can widen the tables)
-  const toEnd = () => out.querySelectorAll(".cf-scroll").forEach(el => { el.scrollLeft = el.scrollWidth; });
+  const toEnd = () => out.querySelectorAll(".wf-tdm-cf-scroll").forEach(el => { el.scrollLeft = el.scrollWidth; });
   requestAnimationFrame(toEnd);
   setTimeout(toEnd, 400);
   document.fonts?.ready.then(toEnd);
   return out;
 }
-```
-
-```{=html}
-<style>
-.cf-fam { font-size: 1.05rem; margin-top: 1.4rem; }
-.cf-toggle { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; }
-.cf-table { border-collapse: collapse; font-size: 0.88rem; margin-bottom: 0.5rem; }
-.cf-table th, .cf-table td { padding: 3px 10px; border-bottom: 1px solid #e7e7e7; text-align: left; vertical-align: top; }
-.cf-table .num { text-align: right; font-variant-numeric: tabular-nums; }
-.cf-table tr.cf-changed td { background: #fff7e0; }
-.cf-note { color: #4a4643; font-size: 0.82rem; max-width: 26rem; }
-.cf-muted { color: #6b6662; font-size: 0.85rem; }
-.cf-src { font-size: 0.8rem; color: #6b6662; }
-.cf-src-over { color: #0b0b0b; font-weight: 600; }
-.cf-scroll { overflow-x: auto; max-width: 100%; border: 1px solid #e7e7e7; }
-.cf-hist { border-collapse: separate; border-spacing: 0; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
-.cf-hist th, .cf-hist td { padding: 2px 7px; border-bottom: 1px solid #efefef; text-align: right; white-space: nowrap; }
-.cf-hist th { font-weight: 600; background: #fafafa; }
-.cf-hist .cf-sticky { position: sticky; left: 0; background: #ffffff; text-align: left; z-index: 1; border-right: 1px solid #e7e7e7; }
-.cf-hist td.cf-default { color: #8a8580; }
-.cf-hist td.cf-chg { font-weight: 700; color: #0b0b0b; background: #fff7e0; }
-.cf-hist th.cf-early { font-style: italic; color: #8a8580; font-weight: 500; }
-.cf-hist .cf-split { border-left: 2px solid #6b6662; }
-.cf-hist .cf-sel { outline: 2px solid #0b0b0b; outline-offset: -2px; }
-</style>
 ```

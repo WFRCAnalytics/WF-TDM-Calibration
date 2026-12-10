@@ -107,13 +107,13 @@ These are investigation runs, not calibration runs: they test changes to the mod
 //| echo: false
 rowsOf = x => { try { return (x && transpose(x)) || [] } catch (e) { return [] } }
 runInfo = rowsOf(invRunInfo)
-html`<table class="inv-table">
+html`<table class="wf-tdm-inv-table">
   <thead><tr><th>Run</th><th>Was</th><th>What it tests</th><th>Final assignment switches</th><th>Status</th></tr></thead>
   <tbody>${runInfo.map(d => html`<tr>
-    <td><strong>${d.run}</strong></td><td class="inv-muted">${d.was}</td>
-    <td><div>${d.short}</div><details><summary class="inv-muted">Description</summary><div class="inv-desc">${d.description}</div></details></td>
-    <td class="inv-switch">${d.switches}</td>
-    <td class="inv-muted">${d.status} ${d.finished}</td></tr>`)}</tbody></table>`
+    <td><strong>${d.run}</strong></td><td class="wf-tdm-inv-muted">${d.was}</td>
+    <td><div>${d.short}</div><details><summary class="wf-tdm-inv-muted">Description</summary><div class="wf-tdm-inv-desc">${d.description}</div></details></td>
+    <td class="wf-tdm-inv-switch">${d.switches}</td>
+    <td class="wf-tdm-inv-muted">${d.status} ${d.finished}</td></tr>`)}</tbody></table>`
 ```
 
 ```{ojs}
@@ -685,13 +685,3 @@ ladTable(ladPeriodB, ladTermSteps)
 ## Forecast Years
 
 Scenario set **I01.04-needs** runs the TDM's Needs forecast years (2036, 2046, 2055) on I01.04's setup, to compare with the stock final assignment in C94-needs. Results will be charted here once N2036 finishes.
-
-```{=html}
-<style>
-.inv-table { border-collapse: collapse; font-size: 0.88rem; width: 100%; margin-bottom: 1rem; }
-.inv-table th, .inv-table td { padding: 4px 8px; border-bottom: 1px solid #e7e7e7; text-align: left; vertical-align: top; }
-.inv-muted { color: #6b6662; font-size: 0.85rem; }
-.inv-switch { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.78rem; max-width: 26rem; }
-.inv-desc { font-size: 0.85rem; max-width: 40rem; margin-top: 4px; }
-</style>
-```

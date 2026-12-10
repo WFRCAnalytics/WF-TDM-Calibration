@@ -118,7 +118,7 @@ function headlineCard(veh) {
     <span><strong>${fmtInt(t.factored)}</strong> &nbsp;<span style="color:${themeNeutral}; font-size:0.9em;">(${fmtPct(t.modelPct)}% model / ${t.adjPct >= 0 ? "+" : ""}${fmtPct(t.adjPct)}% adj)</span></span>
   </div>`;
 
-  return html`<div style="border:1px solid #e0dfdd; border-radius:8px; padding:14px 18px; flex:1; min-width:240px;">
+  return html`<div style="border:1px solid var(--wf-tdm-line); border-radius:8px; padding:14px 18px; flex:1; min-width:240px;">
     <div style="font-weight:600; font-size:1.05em; margin-bottom:6px;">${vehicleLabel.get(veh)}</div>
     ${row("Daily Trips", trips)}
     ${row("Daily VMT", vmt)}

@@ -18,10 +18,10 @@ control feel global across the whole site rather than resetting on every
 page).
 
 The control is moved into a second bar under the site header
-(`#calib-run-subnav`, appended inside the fixed `#quarto-header`) after it
+(`#wf-tdm-run-subnav`, appended inside the fixed `#quarto-header`) after it
 renders -- see the `setTimeout` below. Include this file only on pages whose
 results depend on the run: pages without it get no bar. Falls back to
-staying inline (a sticky `.calib-run-bar` under the page title) if the
+staying inline (a sticky `.wf-tdm-run-bar` under the page title) if the
 header isn't found.
 -->
 
@@ -67,10 +67,10 @@ viewof globalCalibRun = {
     format: label,
   });
   const selectEl = input.querySelector("select");
-  input.classList.add("calib-run-bar");
+  input.classList.add("wf-tdm-run-bar");
   // Observable Inputs pins every control at a fixed --input-width (240px),
   // which cuts off a run's short_description. Size the <select> to its
-  // longest option instead (capped by styles.css's max-width).
+  // longest option instead (capped by wf-tdm-brand's max-width, wf-tdm-report.scss).
   if (selectEl) {
     const longest = d3.max(options, id => label(id).length);
     selectEl.style.width = `calc(${longest}ch + 2.5rem)`;
@@ -87,27 +87,27 @@ viewof globalCalibRun = {
   // it into the header/sidebar synchronously, before that happens, would
   // just get undone a moment later. Deferring to the next tick runs this
   // after that placement, so the move actually sticks.
-  // Moved into a second bar under the header (#calib-run-subnav, appended
+  // Moved into a second bar under the header (#wf-tdm-run-subnav, appended
   // inside the fixed #quarto-header so it stays pinned with it; Quarto's
   // quarto-nav.js watches the header with a ResizeObserver and re-pads the
   // body and sidebar to the taller header). Only pages that include this
   // file get the bar, so it shows only where a run choice applies.
   setTimeout(() => {
     const header = document.querySelector("#quarto-header");
-    if (!header) return; // no header -- stays inline as a sticky .calib-run-bar
-    let bar = document.querySelector("#calib-run-subnav");
+    if (!header) return; // no header -- stays inline as a sticky .wf-tdm-run-bar
+    let bar = document.querySelector("#wf-tdm-run-subnav");
     if (!bar) {
       bar = document.createElement("div");
-      bar.id = "calib-run-subnav";
-      bar.className = "calib-run-subnav";
+      bar.id = "wf-tdm-run-subnav";
+      bar.className = "wf-tdm-run-subnav";
       const note = document.createElement("span");
-      note.className = "calib-run-subnav-note";
+      note.className = "wf-tdm-run-subnav-note";
       note.textContent = "Results on this page are for one calibration run; the choice carries across pages.";
       bar.appendChild(note);
       header.appendChild(bar);
     }
-    input.classList.remove("calib-run-bar");
-    input.classList.add("calib-run-subnav-input");
+    input.classList.remove("wf-tdm-run-bar");
+    input.classList.add("wf-tdm-run-subnav-input");
     bar.insertBefore(input, bar.firstChild);
   }, 0);
 

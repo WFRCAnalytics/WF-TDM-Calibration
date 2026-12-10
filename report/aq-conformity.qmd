@@ -44,14 +44,14 @@ The status rates the **method**, not accuracy: § 93.122(b) requires the procedu
 //| echo: false
 scRun = d3.json(`data/perrun/scorecard/checks/${globalCalibRun}.json`).then(transpose).catch(() => [])
 aqStatus = ({
-  met:       {glyph: "✓", label: "Method met",        fill: "#0aac23", ink: "#ffffff"},
-  partly:    {glyph: "◐", label: "Method partly met", fill: "#fbb315", ink: "#0b0b0b"},
-  "not yet": {glyph: "✕", label: "Not yet in place",  fill: "#dc3c3d", ink: "#ffffff"},
-  outside:   {glyph: "→", label: "Outside the TDM", fill: "#d8d7d6", ink: "#0b0b0b"}
+  met:       {glyph: "✓", label: "Method met",        fill: wfTdmColor("status-good", "#0aac23"), ink: wfTdmColor("status-good-ink", "#ffffff")},
+  partly:    {glyph: "◐", label: "Method partly met", fill: wfTdmColor("status-watch", "#fbb315"), ink: wfTdmColor("status-watch-ink", "#0b0b0b")},
+  "not yet": {glyph: "✕", label: "Not yet in place",  fill: wfTdmColor("status-off", "#dc3c3d"), ink: wfTdmColor("status-off-ink", "#ffffff")},
+  outside:   {glyph: "→", label: "Outside the TDM", fill: wfTdmColor("status-neutral", "#d8d7d6"), ink: wfTdmColor("status-neutral-ink", "#0b0b0b")}
 })
 aqBadge = s => {
   const i = aqStatus[s] ?? aqStatus.outside;
-  return htl.html`<span class="sc-status"><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${i.label}</span>`;
+  return htl.html`<span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${i.label}</span>`;
 }
 ```
 
@@ -60,22 +60,22 @@ aqBadge = s => {
 ```{ojs}
 //| echo: false
 aqCounts = Object.keys(aqStatus).map(s => ({s, n: scConformity.filter(d => d.status === s).length})).filter(c => c.n)
-htl.html`<p class="sc-counts">${aqCounts.map(c => htl.html`<span class="sc-count">${aqBadge(c.s)}&nbsp;${c.n}</span>`)}</p>
-<table class="sc-table sc-aq">
+htl.html`<p class="wf-tdm-sc-counts">${aqCounts.map(c => htl.html`<span class="wf-tdm-sc-count">${aqBadge(c.s)}&nbsp;${c.n}</span>`)}</p>
+<table class="wf-tdm-sc-table wf-tdm-sc-aq">
   <thead><tr><th>§ 93.122</th><th>Requirement</th><th>How the TDM meets it</th><th>Status</th><th>${globalCalibRun} checks</th></tr></thead>
   <tbody>${scConformity.map(r => {
     const rows = scRun.filter(d => (r.checks ?? []).includes(d.indicator_key));
     const counts = ["good", "watch", "off"].map(s => [s, rows.filter(d => d.status === s).length]).filter(([, n]) => n);
     return htl.html`<tr>
-      <td class="sc-nowrap">${r.cite}</td>
+      <td class="wf-tdm-sc-nowrap">${r.cite}</td>
       <td>${r.need}</td>
-      <td>${r.how}${r.needed ? htl.html`<div class="sc-aq-needed"><strong>Still needed:</strong> ${r.needed}</div>` : ""}
-        ${(r.pages ?? []).length ? htl.html`<div class="sc-aq-pages">${r.pages.map(([t, h]) => htl.html`<a href="${h.replace(/\.qmd$/, ".html")}">${t} →</a>`)}</div>` : ""}</td>
-      <td class="sc-nowrap">${aqBadge(r.status)}</td>
-      <td class="sc-counts">${(r.checks ?? []).length === 0 ? htl.html`<span class="sc-muted">–</span>`
-        : counts.length === 0 ? htl.html`<span class="sc-muted">no results</span>`
-        : counts.map(([s, n]) => htl.html`<span class="sc-mini" title=${`${n} ${statusInfo[s].label}`}><span class="sc-dot" style="background:${statusInfo[s].fill};color:${statusInfo[s].ink}">${statusInfo[s].glyph}</span>${n}</span>`)}
-        <div class="sc-muted sc-aq-keys">${(r.checks ?? []).map(k => shortIndicator[k] ?? k).join(", ")}</div></td></tr>`;
+      <td>${r.how}${r.needed ? htl.html`<div class="wf-tdm-sc-aq-needed"><strong>Still needed:</strong> ${r.needed}</div>` : ""}
+        ${(r.pages ?? []).length ? htl.html`<div class="wf-tdm-sc-aq-pages">${r.pages.map(([t, h]) => htl.html`<a href="${h.replace(/\.qmd$/, ".html")}">${t} →</a>`)}</div>` : ""}</td>
+      <td class="wf-tdm-sc-nowrap">${aqBadge(r.status)}</td>
+      <td class="wf-tdm-sc-counts">${(r.checks ?? []).length === 0 ? htl.html`<span class="wf-tdm-sc-muted">–</span>`
+        : counts.length === 0 ? htl.html`<span class="wf-tdm-sc-muted">no results</span>`
+        : counts.map(([s, n]) => htl.html`<span class="wf-tdm-sc-mini" title=${`${n} ${statusInfo[s].label}`}><span class="wf-tdm-sc-dot" style="background:${statusInfo[s].fill};color:${statusInfo[s].ink}">${statusInfo[s].glyph}</span>${n}</span>`)}
+        <div class="wf-tdm-sc-muted wf-tdm-sc-aq-keys">${(r.checks ?? []).map(k => shortIndicator[k] ?? k).join(", ")}</div></td></tr>`;
   })}</tbody></table>`
 ```
 
@@ -88,7 +88,7 @@ HPMS VMT is the primary VMT measure for conformity (§ 93.122(b)(3)). The model'
 ```{ojs}
 //| echo: false
 aqFactors = d3.sort(scRun.filter(d => d.indicator_key === "vmt_ftclass" && d.model > 0 && d.target > 0), d => d.group_order)
-aqFactors.length === 0 ? md`*No VMT results for ${globalCalibRun}.*` : htl.html`<table class="sc-table sc-aq-factors">
+aqFactors.length === 0 ? md`*No VMT results for ${globalCalibRun}.*` : htl.html`<table class="wf-tdm-sc-table wf-tdm-sc-aq-factors">
   <thead><tr><th>Roadways</th><th class="num">Model VMT</th><th class="num">HPMS VMT</th><th class="num">Factor (HPMS ÷ model)</th></tr></thead>
   <tbody>${aqFactors.map(d => htl.html`<tr><td>${d.group}</td><td class="num">${d3.format(",.0f")(d.model)}</td>
     <td class="num">${d3.format(",.0f")(d.target)}</td><td class="num">${d3.format(".3f")(d.target / d.model)}</td></tr>`)}</tbody></table>`
@@ -102,9 +102,3 @@ The model's average weekday VMT is converted to AADT segment by segment (÷ the 
 - [Sensitivity Tests](aq-sensitivity.qmd): the model's response to time, cost, capacity, and growth (§ 93.122(b)(1)(vi)).
 - [Emissions Inputs](aq-emissions-inputs.qmd): what the model hands to the emissions model.
 - [Model Convergence](convergence.qmd): the feedback loop and final assignment (§ 93.122(b)(1)(iv)–(v)).
-
-```{=html}
-<style>
-.sc-aq-pages { margin-top: 0.3rem; font-size: 0.85rem; display: flex; gap: 0.8rem; }
-</style>
-```

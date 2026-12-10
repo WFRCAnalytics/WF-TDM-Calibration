@@ -75,12 +75,12 @@ A preview of what the travel model will hand to the emissions model (EPA's MOVES
 eiPeriods = ["AM", "MD", "PM", "EV"]
 eiFmt = d3.format(",.0f")
 eiTypeRun = transpose(eiType).filter(d => d.calib_run === globalCalibRun)
-eiTypeRun.length === 0 ? md`*No segment results for ${globalCalibRun}.*` : htl.html`<table class="ei-table">
+eiTypeRun.length === 0 ? md`*No segment results for ${globalCalibRun}.*` : htl.html`<table class="wf-tdm-ei-table">
   <thead><tr><th>Period</th><th>Road type</th><th class="num">VMT</th><th class="num">Share of period</th><th class="num">VMT-weighted speed (mph)</th></tr></thead>
   <tbody>${eiPeriods.flatMap(p => {
     const rs = eiTypeRun.filter(d => d.period === p);
     const tot = d3.sum(rs, d => d.vmt);
-    return d3.sort(rs, d => d.road_type).map((d, i) => htl.html`<tr class="${i === 0 ? "ei-first" : ""}"><td>${i === 0 ? p : ""}</td><td>${d.road_type}</td>
+    return d3.sort(rs, d => d.road_type).map((d, i) => htl.html`<tr class="${i === 0 ? "wf-tdm-ei-first" : ""}"><td>${i === 0 ? p : ""}</td><td>${d.road_type}</td>
       <td class="num">${eiFmt(d.vmt)}</td><td class="num">${d3.format(".1%")(d.vmt / tot)}</td><td class="num">${d3.format(".1f")(d.avg_speed)}</td></tr>`);
   })}</tbody></table>`
 ```
@@ -93,7 +93,7 @@ Periods: AM 6–9 am, MD 9 am–3 pm, PM 3–6 pm, EV 6 pm–6 am.
 //| echo: false
 eiClassRun = transpose(eiClass).filter(d => d.calib_run === globalCalibRun)
 eiClasses = ["Passenger cars", "Light trucks (CV)", "Medium trucks", "Heavy trucks"]
-eiClassRun.length === 0 ? md`` : htl.html`<table class="ei-table">
+eiClassRun.length === 0 ? md`` : htl.html`<table class="wf-tdm-ei-table">
   <thead><tr><th>Vehicle class</th>${eiPeriods.map(p => htl.html`<th class="num">${p}</th>`)}<th class="num">Daily</th><th class="num">Share</th></tr></thead>
   <tbody>${eiClasses.map(c => {
     const v = p => d3.sum(eiClassRun.filter(d => d.vehicle_class === c && d.period === p), d => d.vmt);
@@ -135,13 +135,3 @@ Each segment's VMT goes in the bin of its assigned average speed for the period.
 - **The agreed hand-off format**: hours or periods, road types, and source types, once settled in consultation.
 - **Forecast years**: the same tables for each forecast scenario on the adopted run ([VMT Trends](aq-vmt-trends.qmd)).
 - **Off-network and local VMT**: how local roads, which HPMS doesn't count, and intrazonal travel are added.
-
-```{=html}
-<style>
-.ei-table { border-collapse: collapse; width: auto; min-width: 60%; font-size: 0.88rem; margin: 0.5rem 0 1rem; }
-.ei-table th, .ei-table td { padding: 4px 10px; border-bottom: 1px solid #ecebea; text-align: left; }
-.ei-table th { font-weight: 600; font-size: 0.82rem; }
-.ei-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ei-table tr.ei-first td { border-top: 1px solid #c2c2c2; }
-</style>
-```

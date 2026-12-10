@@ -159,6 +159,19 @@ color:
     wf-tdm-caution: "#8A3F6B"
     wf-tdm-caution-light: "#D58AB5"
 
+    # ── Check status (scorecards, validation checks; wf-tdm-report.scss) ──────
+    # Fills behind a glyph (✓ ▲ ✕), always shown with a word: each holds its ink at 3:1
+    # or more (non-text contrast). Same in both modes, so a status reads the same.
+    wf-tdm-status-good: "#0AAC23"    # white glyph 3.0:1
+    wf-tdm-status-watch: "#FBB315"   # dark glyph 10.8:1
+    wf-tdm-status-off: "#DC3C3D"     # white glyph 4.4:1
+    wf-tdm-status-neutral: "#D8D7D6" # small n, not rated, outside; dark glyph 13.7:1
+    # Text that says a result got better or worse (light / dark)
+    wf-tdm-better: "#006C10"         # 6.7:1 on white
+    wf-tdm-better-light: "#6FDC8C"   # 9.9:1 on night
+    wf-tdm-worse: "#B42318"          # 6.6:1 on white
+    wf-tdm-worse-light: "#FF8F80"    # 7.6:1 on night
+
     # ── Categorical chart colors (validated: lightness, chroma, color-vision) ─
     # Use in this order and never cycle past five. Gold is below 3:1 on white,
     # so always label series directly.
