@@ -435,6 +435,19 @@ def vmt(repo_root, tol):
     rows += _rows(cty, "vmt_county_ftclass", "Highway Assignment", 4,
                   "VMT by county, freeway and non-freeway (w/o Local), AADT basis, vs HPMS", "VMT",
                   "4-assignhwy.html", tol, group_order=_order(VMT_CLASS_ORDER))
+    # Level 2: medium and heavy truck VMT, freeway / non-freeway (w/o Local), region and
+    # county (geography in the period column). vmt_compare's FTGROUP NonFreeway already
+    # leaves local roads out, for each vehicle type as for all vehicles.
+    trk = out[out["vehType"].isin(["MD", "HV"]) & (out["ClassLevel"] == "FTGROUP")].copy()
+    trk["group"] = trk["vehType"] + " · " + trk["FTCLASS"].replace({"NonFreeway": "Non-freeway (w/o Local)"})
+    trk["period"] = pd.Categorical(trk["County"], ["Region"] + COUNTY_ORDER, ordered=True)
+    trk = trk.dropna(subset=["period", "VMT_Target"]).sort_values(["calib_run", "group", "period"])
+    trk["period"] = trk["period"].astype(str)
+    trk = trk.rename(columns={"VMT_Mod": "model", "VMT_Target": "target"})[["calib_run", "group", "period", "model", "target"]]
+    rows += _rows(trk, "vmt_truck_ftclass", "Highway Assignment", 4,
+                  "Medium and heavy truck VMT by region and county, freeway and non-freeway (w/o Local), AADT basis, vs HPMS", "VMT",
+                  "4-assignhwy.html", tol,
+                  group_order=_order([f"{v} · {c}" for v in ("MD", "HV") for c in VMT_CLASS_ORDER[:2]]))
     # Level 2: region by functional class below freeway. The model codes more roads as
     # expressway than HPMS does (HPMS has most of them as principal arterials): combined.
     fc = base[(base["County"] == "Region") & (base["ClassLevel"] == "FTCLASS")].copy()

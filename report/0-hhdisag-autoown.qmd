@@ -489,6 +489,7 @@ UGRC_ATTRIBUTION_HH = "&copy; <a href=\"https://gis.utah.gov/\">Utah AGRC</a>"
 ```
 
 ```{ojs}
+//| classes: wf-tdm-map-cell
 {
   const maplibregl = await require("maplibre-gl@5.24.0/dist/maplibre-gl.js");
   if (!document.getElementById("maplibre-css")) {
@@ -509,6 +510,7 @@ UGRC_ATTRIBUTION_HH = "&copy; <a href=\"https://gis.utah.gov/\">Utah AGRC</a>"
     zoom: 9,
     attributionControl: { customAttribution: UGRC_ATTRIBUTION_HH }
   });
+  mapLoading(map, container);
   map.addControl(new maplibregl.NavigationControl(), "top-left");
 
   // Aggregate map data across all HHSIZE × WRKS combinations for selected income filter
@@ -985,6 +987,7 @@ Plot.plot({
 ## Interactive Map
 
 ```{ojs}
+//| classes: wf-tdm-map-cell
 {
   const maplibregl = await require("maplibre-gl@5.24.0/dist/maplibre-gl.js");
   if (!document.getElementById("maplibre-css")) {
@@ -1005,6 +1008,7 @@ Plot.plot({
     zoom: 9,
     attributionControl: { customAttribution: UGRC_ATTRIBUTION_HH }
   });
+  mapLoading(map, container);
   map.addControl(new maplibregl.NavigationControl(), "top-left");
 
   // Aggregate map data across all HHSize × VehOwn combinations for selected geography

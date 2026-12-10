@@ -431,6 +431,7 @@ viewof hsStage = hsRows.length === 0 || hlRun.length === 0 ? html`` :
 ```
 
 ```{ojs}
+//| classes: wf-tdm-map-cell
 {
   if (hsRows.length === 0 || hlRun.length === 0) {
     yield hsRows.length === 0 ? html`` : md`*No HOT lane geometry for ${globalCalibRun}.*`;
@@ -469,6 +470,7 @@ viewof hsStage = hsRows.length === 0 || hlRun.length === 0 ? html`` :
     bounds: [[d3.min(xs), d3.min(ys)], [d3.max(xs), d3.max(ys)]], fitBoundsOptions: { padding: 40 },
     attributionControl: { customAttribution: "&copy; <a href=\"https://gis.utah.gov/\">Utah AGRC</a>" },
   });
+  mapLoading(map, container);
   map.addControl(new maplibregl.NavigationControl(), "top-left");
   const stops = d3.range(5).map(k => lo + (hi - lo) * k / 4);
   const legend = document.createElement("div");

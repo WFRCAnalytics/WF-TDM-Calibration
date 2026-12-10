@@ -1,0 +1,68 @@
+<script>
+// Previous / next links at the foot of a page, for sites with top-bar menus and no sidebar.
+// Quarto builds its own page navigation (website.page-navigation) from the sidebar only, so a
+// site that moved its pages into navbar menus loses it. This reads the order of the pages in the
+// navbar's menus (left side, as listed in _quarto.yml) and adds the same markup Quarto uses
+// (nav.page-navigation), with the menu's name above each title. Does nothing on a page that
+// already has Quarto's navigation, or that is not in a menu.
+// Included on every page through wf-tdm-shared.yml (format.html.include-after-body).
+(function () {
+  function build() {
+    if (document.querySelector('nav.page-navigation')) return;
+    var main = document.querySelector('main.content');
+    if (!main) return;
+    var links = Array.prototype.slice.call(
+      document.querySelectorAll('#quarto-header .navbar-nav:not(.ms-auto) .dropdown-menu a.dropdown-item[href]')
+    );
+    if (links.length < 2) return;
+    var norm = function (href) {
+      return new URL(href, location.href).pathname.replace(/\/index\.html$/, '/');
+    };
+    var here = norm(location.href);
+    var i = links.findIndex(function (a) { return norm(a.href) === here; });
+    if (i < 0) return;
+
+    var section = function (a) {
+      var menu = a.closest('.dropdown');
+      var toggle = menu && menu.querySelector('.dropdown-toggle .menu-text');
+      return toggle ? toggle.textContent.trim() : '';
+    };
+    var title = function (a) {
+      var t = a.querySelector('.dropdown-text');
+      return (t ? t.textContent : a.textContent).trim();
+    };
+    var item = function (a, dir) {
+      var div = document.createElement('div');
+      div.className = 'nav-page nav-page-' + dir;
+      if (!a) return div;
+      var link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.className = 'pagination-link';
+      link.setAttribute('aria-label', (dir === 'previous' ? 'Previous page: ' : 'Next page: ') + title(a));
+      var arrow = document.createElement('i');
+      arrow.className = 'bi ' + (dir === 'previous' ? 'bi-arrow-left-short' : 'bi-arrow-right-short');
+      arrow.setAttribute('aria-hidden', 'true');
+      var text = document.createElement('span');
+      text.className = 'nav-page-text';
+      var kicker = document.createElement('span');
+      kicker.className = 'wf-tdm-page-nav-section';
+      kicker.textContent = section(a);
+      text.appendChild(kicker);
+      text.appendChild(document.createTextNode(title(a)));
+      if (dir === 'previous') { link.appendChild(arrow); link.appendChild(text); }
+      else { link.appendChild(text); link.appendChild(arrow); }
+      div.appendChild(link);
+      return div;
+    };
+
+    var nav = document.createElement('nav');
+    nav.className = 'page-navigation wf-tdm-page-nav';
+    nav.setAttribute('aria-label', 'Previous and next page');
+    nav.appendChild(item(links[i - 1], 'previous'));
+    nav.appendChild(item(links[i + 1], 'next'));
+    main.insertAdjacentElement('afterend', nav);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
+})();
+</script>

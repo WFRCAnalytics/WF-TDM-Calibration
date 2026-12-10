@@ -397,8 +397,10 @@ timeRun = loadPerRun("time", globalCalibRun)
 //| echo: false
 
 // 1. IMPORT LIBRARIES
-import { aq, op } from '@uwdata/arquero'
-import { Plot } from '@observablehq/plot'
+// arquero via require (cells wait on it) rather than a notebook import
+// (which showed "op is not defined" until it loaded); Plot is Quarto's own.
+aq = require("arquero@5.4.0/dist/arquero.min.js")
+op = aq.op
 
 // 2. LOAD DATA: the selected run's rows only (loadPerRun, below)
 data_raw = loadPerRun("dash", globalCalibRun)
@@ -821,6 +823,7 @@ Plot.plot({
 ###### Interactive Mapping
 
 ```{ojs}
+//| classes: wf-tdm-map-cell
 // md`#### 4. Interactive Mapping`
 
 // 1. IMPORT MAPLIBRE
@@ -932,6 +935,7 @@ map_display = {
     zoom: 9,
     attributionControl: { customAttribution: UGRC_ATTRIBUTION }
   });
+  mapLoading(map, container);
   map.addControl(new maplibregl.NavigationControl(), "top-left");
   ctrlScrollZoom(map, container);
 
@@ -1878,6 +1882,7 @@ multiMapViewState = ({center: null, zoom: null, selectionKey: null})
 ```
 
 ```{ojs}
+//| classes: wf-tdm-map-cell
 //| label: multi-station-map
 //| echo: false
 
@@ -1928,6 +1933,7 @@ multiMapViewState = ({center: null, zoom: null, selectionKey: null})
     zoom: multiMapViewState.zoom ?? 9,
     attributionControl: { customAttribution: UGRC_ATTRIBUTION }
   });
+  mapLoading(map, container);
   map.addControl(new maplibregl.NavigationControl(), "top-left");
   ctrlScrollZoom(map, container);
   map.on("moveend", () => {
@@ -2402,6 +2408,7 @@ filteredStations = daily_data
     zoom: stationFeature ? 10 : 8,
     attributionControl: { customAttribution: UGRC_ATTRIBUTION }
   });
+  mapLoading(thumbMap, mapContainer);
   thumbMap.addControl(new maplibregl.NavigationControl(), "top-left");
   ctrlScrollZoom(thumbMap, mapContainer);
 
@@ -2518,10 +2525,6 @@ filteredStations = daily_data
 ## Vehicle-Miles Traveled (VMT) Validation
 
 The validation results for the Highway Assignment portion of the model are shown in this section. The target data for 2023 volumes is taken from the Utah Department of Transportation (UDOT) [Average Annual Daily Traffic (AADT) History](https://drive.google.com/file/d/1rDXm0ObugGR1zXgWUuVbzWHNt-Xs1xru/view) and associated with their respective model segments. The traffic model data is taken from segment summary report for the 2023 base year model: `Summary_SEGID.csv`. Modeled VMT is average weekday, so it is divided by each segment's `FAC_WDAVG` to convert it to average annual daily VMT before comparison with the AADT-based targets. US-89 in Davis County is coded as a freeway in the model but is a principal arterial in HPMS, so its VMT is compared as principal arterial (non-freeway); the network itself is unchanged (`HPMS_FTCLASS_OVERRIDES`, `report/preprocess/assignhwy.py`).
-
-```{ojs}
-import {Legend, Swatches} from "@d3/color-legend"
-```
 
 ```{python}
 # ---------------------------------------------------------
@@ -2783,12 +2786,12 @@ ojs_define(vmt = allveh_vmt)
 
 ```{ojs}
 //| echo: false
-sectionChecks(["vmt", "vmt_ftclass", "vmt_county_ftclass", "vmt_funclass"])
+sectionChecks(["vmt", "vmt_ftclass", "vmt_county_ftclass", "vmt_truck_ftclass", "vmt_funclass"])
 ```
 
 ```{python}
 #| output: asis
-print(vs.rating_note(repo_root, ["vmt", "vmt_ftclass", "vmt_county_ftclass", "vmt_funclass"], "VMT"))
+print(vs.rating_note(repo_root, ["vmt", "vmt_ftclass", "vmt_county_ftclass", "vmt_truck_ftclass", "vmt_funclass"], "VMT"))
 ```
 
 
@@ -3126,6 +3129,7 @@ vmtMapViewState = ({center: [-111.8910, 40.7608], zoom: 9})
 ```
 
 ```{ojs}
+//| classes: wf-tdm-map-cell
 //| label: fig-assign-compare-interactive
 //| fig-cap: Segment-Level Model vs Target Volume Comparison
 
@@ -3240,6 +3244,7 @@ html`<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/mapl
     zoom: vmtMapViewState.zoom,
     attributionControl: { customAttribution: UGRC_ATTRIBUTION }
   });
+  mapLoading(map, container);
   map.addControl(new maplibreglVmt.NavigationControl(), "top-left");
   ctrlScrollZoom(map, container);
   map.on("moveend", () => {
@@ -3614,6 +3619,7 @@ Plot.plot({
 #### Screenline Map
 
 ```{ojs}
+//| classes: wf-tdm-map-cell
 // Named maplibreglScreenline (not maplibregl) since OJS top-level cell
 // names must be unique across the whole page, and earlier maps on this
 // page already define `maplibregl` / `maplibreglVmt`.
@@ -4535,6 +4541,7 @@ Plot.plot({
 ## Interactive Map
 
 ```{ojs}
+//| classes: wf-tdm-map-cell
 //| label: map-rendering
 map_display2 = {
   // 1. RE-AGGREGATE DATA FOR MAP
@@ -4640,6 +4647,7 @@ map_display2 = {
     zoom: 9,
     attributionControl: { customAttribution: UGRC_ATTRIBUTION }
   });
+  mapLoading(map, container);
   map.addControl(new maplibregl.NavigationControl(), "top-left");
   ctrlScrollZoom(map, container);
 
@@ -4820,6 +4828,7 @@ viewof hotMapPeriod = hotTollRows.length && hotLinkRows.length
 ```
 
 ```{ojs}
+//| classes: wf-tdm-map-cell
 //| echo: false
 {
   if (!hotTollRows.length || !hotLinkRows.length) {
@@ -4847,6 +4856,7 @@ viewof hotMapPeriod = hotTollRows.length && hotLinkRows.length
     bounds: [[d3.min(xs), d3.min(ys)], [d3.max(xs), d3.max(ys)]], fitBoundsOptions: {padding: 40},
     attributionControl: {customAttribution: "&copy; <a href=\"https://gis.utah.gov/\">Utah AGRC</a>"},
   });
+  mapLoading(map, container);
   map.addControl(new maplibregl.NavigationControl(), "top-left");
   const stops = d3.range(5).map(k => lo + (hi - lo) * k / 4);
   const legend = document.createElement("div");
@@ -4975,18 +4985,21 @@ slope = calculateSlope(timeT_filtered, "tmeObs", "tmeMod");
 yMaxLine = slope * chartMaxTime;
 ```
 
-The chart below summarizes the whole region across all four periods at once (unfiltered by the Period / Geography controls above), so you don't have to flip through each period to see the overall picture; the detailed scatter plots below it still follow those controls.
+The chart below shows average speed for every period at once, for the geography picked above (the region, or O-D pairs starting in one county), so you don't have to flip through each period to see the overall picture. The Period control steers only the scatter plots below it.
 
 ```{ojs}
+// Follows the Geography control (Region, or O-D pairs whose origin is in the
+// picked county); every period is shown at once, so it ignores Period.
 regionTimeSummary = {
   const periodLabels = new Map([['AM', 'AM Peak'], ['MD', 'Midday'], ['PM', 'PM Peak'], ['EV', 'Evening'], ['ALL', 'All Day']]);
   return Array.from(periodLabels, ([code, label]) => {
     // "All Day" pools rows across every period instead of filtering to one.
-    const rows = timeT.filter(d => d.calib_run === globalCalibRun && (code === 'ALL' || d.Period === code) && Number.isFinite(d.spdObs) && Number.isFinite(d.spdMod));
+    const rows = timeT.filter(d => d.calib_run === globalCalibRun && (code === 'ALL' || d.Period === code) && (vGeography === 'Region' || d.O_CO_NAME === vGeography) && Number.isFinite(d.spdObs) && Number.isFinite(d.spdMod));
     const obsMean = d3.mean(rows, d => d.spdObs);
     const modMean = d3.mean(rows, d => d.spdMod);
     return {
       Period: label,
+      n: rows.length,
       obsMean, modMean,
       diff: modMean - obsMean,
       diffPct: obsMean ? (modMean - obsMean) / obsMean : undefined
@@ -5000,7 +5013,7 @@ keyTimeDumbbell = Legend(timeColorScale, {title: "Data Source"})
 
 ```{ojs}
 //| label: fig-assign-time-summary
-//| fig-cap: Region-Wide Average Speed -- Model vs Observed
+//| fig-cap: Average Speed by Period -- Model vs Observed, for the Region or the County Picked Above
 // Explicit [0, max] domain -- Plot's auto domain would otherwise start
 // near the smallest value, exaggerating Model-vs-Observed gaps visually.
 timeXMax = d3.max(regionTimeSummary, d => Math.max(d.obsMean, d.modMean)) || 1
@@ -5009,6 +5022,7 @@ Plot.plot({
   width: width,
   height: 260,
   marginLeft: 100,
+  title: vGeography === 'Region' ? 'Region' : `${vGeography} (O-D pairs starting in the county)`,
   marginRight: 60,
   y: {domain: ["AM Peak", "Midday", "PM Peak", "Evening", "All Day"], label: null},
   x: {label: "Average Speed (mph)", domain: [0, timeXMax], grid: true, nice: true},
@@ -5021,11 +5035,11 @@ Plot.plot({
     // top where the two dots overlap.
     Plot.dot(regionTimeSummary, {
       x: "obsMean", y: "Period", fill: themeTarget, r: 10,
-      title: d => `${d.Period}\nObserved: ${d3.format(",.1f")(d.obsMean)} mph`
+      title: d => `${d.Period}\nObserved: ${d3.format(",.1f")(d.obsMean)} mph\n${d3.format(",")(d.n)} O-D pairs`
     }),
     Plot.dot(regionTimeSummary, {
       x: "modMean", y: "Period", fill: themeModel, r: 8,
-      title: d => `${d.Period}\nModel: ${d3.format(",.1f")(d.modMean)} mph`
+      title: d => `${d.Period}\nModel: ${d3.format(",.1f")(d.modMean)} mph\n${d3.format(",")(d.n)} O-D pairs`
     }),
     // dx/textAnchor are constants on Plot's text mark, not per-datum
     // channels -- split into two marks (one per side) so each point gets a

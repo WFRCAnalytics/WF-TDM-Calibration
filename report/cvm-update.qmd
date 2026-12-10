@@ -196,12 +196,8 @@ viewof cvmMetric = Inputs.radio(["trips", "vmt"], {value: "trips", label: "Metri
 ```
 
 ```{ojs}
-// Legend is its own independent cell (not referenced from inside the chart
-// cell below) so that if it fails to evaluate -- e.g. Observable's CDN
-// (@d3/color-legend) being unreachable -- only this swatch is affected, not
-// the charts themselves. Same decoupling 3-modechoice.qmd's transit
-// dumbbell legend uses.
-import {Legend} from "@d3/color-legend"
+// Legend (the shared helper in _chart_theme.qmd) is its own cell, kept
+// apart from the chart cell below.
 
 cvmColorScale = d3.scaleOrdinal(["Base Model", "Final (Calibrated)"], [themeNeutral, themeModel])
 keyCvmPurpose = Legend(cvmColorScale, {title: ""})

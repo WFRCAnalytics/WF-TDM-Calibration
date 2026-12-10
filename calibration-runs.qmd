@@ -305,10 +305,18 @@ def summary(rec):
 
 
 # ---- overview table ---------------------------------------------------------
+import re as _re
+def short_ref(ref, code=False):
+    """A bare 40-character commit SHA as its first 8 characters and an
+    ellipsis, the full SHA on hover; a tag or branch name stays as is."""
+    if ref and _re.fullmatch(r"[0-9a-f]{40}", ref):
+        return f'<span title="{ref}"><code>{ref[:8]}…</code></span>' if code else f'<span title="{ref}">{ref[:8]}…</span>'
+    return f"`{ref}`" if code and ref else (ref or "")
+
 rows = ["| Run | Release | TDM ref | Param changes | SFAC/CFAC links changed | Summary |", "|---|---|---|---|---|---|"]
 for rid in reversed(all_runs):
     r = records[rid]
-    ref = r.get("tdm_ref") or ""
+    ref = short_ref(r.get("tdm_ref") or "")
     if r.get("tdm_ref_changed"):
         ref += " ⟳"
     n = len(r["gp_changes"]) if r.get("gp_changes") is not None else ("" if not r["has_yaml"] else "—")
@@ -426,8 +434,8 @@ for rid in reversed(all_runs):
     if r.get("release"):
         s.append(f"**★ Adopted by TDM release `{r['release']}`** (verified by `tdmcalib check-release`).\n")
     if r["has_yaml"]:
-        ref = f"`{r['tdm_ref']}`"
-        if r["commit"]:
+        ref = short_ref(r['tdm_ref'], code=True)
+        if r["commit"] and not _re.fullmatch(r"[0-9a-f]{40}", r['tdm_ref'] or ""):
             ref += f" (commit `{r['commit'][:8]}`)"
         s.append(f"**TDM:** {ref}\n")
         if r["tdm_log"]:

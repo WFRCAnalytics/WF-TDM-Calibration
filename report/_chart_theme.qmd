@@ -42,3 +42,38 @@ themeNeutral = "#7f7a76"     // WFRC brand gray
 themeDanger = "#d32f00"      // WFRC core red -- status color, pair with a label/icon, never color alone
 themeLinkGrey = "#d8d7d6"    // Light tint of themeNeutral, for connector lines only
 ```
+
+```{ojs}
+//| echo: false
+// Map loading placeholder: call right after `new maplibregl.Map(...)`. The
+// container shows wf-tdm-brand's "Loading map…" overlay (.wf-tdm-map.is-loading)
+// until MapLibre's first `idle` (style, tiles, and sources all drawn), or 15 s
+// at most. A map cell also takes `//| classes: wf-tdm-map-cell`, which shows
+// the same placeholder in its empty slot while the cell waits on its data.
+mapLoading = (map, container) => {
+  container.classList.add("wf-tdm-map", "is-loading");
+  const done = () => container.classList.remove("is-loading");
+  map.once("idle", done);
+  setTimeout(done, 15000);
+  return map;
+}
+```
+
+```{ojs}
+//| echo: false
+// Legend for a d3 ordinal color scale: the title, then Plot's swatches.
+// Replaces `import {Legend} from "@d3/color-legend"`, which fetched a
+// notebook from observablehq.com on every page load and showed "Legend is
+// not defined" errors in the meantime. Same call: Legend(scale, {title}).
+Legend = (color, {title} = {}) => {
+  const swatches = Plot.legend({color: {type: "ordinal", domain: color.domain(), range: color.range()}});
+  if (!title) return swatches;
+  const wrap = document.createElement("div");
+  wrap.className = "wf-tdm-legend";
+  const t = document.createElement("div");
+  t.className = "wf-tdm-legend-title";
+  t.textContent = title;
+  wrap.append(t, swatches);
+  return wrap;
+}
+```

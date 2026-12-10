@@ -321,6 +321,21 @@ vmt_county_ftclass:              # VMT by county x freeway / non-freeway vs HPMS
   by_group:
     Freeway: {good: 0.07, watch: 0.12, source: "FHWA 1997 freeway VMT (7%); watch +5 points, WFRC judgment (same limits as the region check)"}
 
+vmt_truck_ftclass:               # MD / HV VMT by county x freeway / non-freeway vs HPMS (added 2026-12-10)
+  step: "Final Highway Assignment"
+  output: "Medium (MD) and heavy (HV) truck VMT by region and county, freeway and non-freeway (w/o Local), AADT basis"
+  compared_with: "HPMS"
+  meaning: "Whether the trucks the commercial vehicle model makes travel the right amount, on the right kind of road, in each county. The county MD and HV trip factors were set to county VMT, so this checks that calibration by road type."
+  measure: pct_diff
+  good: 0.25
+  watch: 0.35
+  level: 2
+  label: calibration check
+  source: "WFRC judgment (2026-12-10): no published limit covers truck VMT by road type, and HPMS's MD / HV targets rest on sampled vehicle-class shares, so the limits are looser than the all-vehicle checks (FHWA 1997: freeway 7%, principal arterial 10%)"
+  by_group:
+    MD · Freeway: {good: 0.15, watch: 0.25, source: "WFRC judgment (2026-12-10): about twice the all-vehicle freeway limit (FHWA 1997 7%), for HPMS's sampled vehicle-class shares"}
+    HV · Freeway: {good: 0.15, watch: 0.25, source: "WFRC judgment (2026-12-10): about twice the all-vehicle freeway limit (FHWA 1997 7%), for HPMS's sampled vehicle-class shares"}
+
 vmt_funclass:                    # Region VMT by functional class vs HPMS (added 2026-12-10)
   step: "Final Highway Assignment"
   output: "Region VMT by functional class, local roads excluded (AADT basis); expressways counted with principal arterials"

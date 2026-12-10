@@ -1,6 +1,6 @@
 title: wf-tdm-brand
 author: WFRC Analytics (adapted from wfrc-brand by Pukar Bhandari)
-version: 1.4.0
+version: 1.5.0
 quarto-required: ">=1.8.0"
 contributes:
   shortcodes:
@@ -18,7 +18,9 @@ contributes:
     html:
       axe: true
       link-external-newwindow: true
-      include-after-body: assets/js/a11y-fixes.html
+      include-after-body:
+        - assets/js/a11y-fixes.html
+        - assets/js/page-nav.html
       page-layout: full
       toc: true
       toc-expand: 1

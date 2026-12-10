@@ -601,6 +601,13 @@ details > summary { color: $wf-tdm-h1; font-family: $headings-font-family; font-
   // the stacked footer pulls the next row up under the centre column's icons; a logo needs the room
   .nav-footer-center:has(.wf-tdm-partner-logos) { margin-bottom: 0.4rem !important; }
 }
+// Previous / next links built from the navbar menus (assets/js/page-nav.html): the menu's name
+// sits small above each page title.
+.wf-tdm-page-nav .nav-page-text { display: inline-flex; flex-direction: column; line-height: 1.25; }
+.wf-tdm-page-nav .nav-page-next .nav-page-text { align-items: flex-end; }
+.wf-tdm-page-nav-section {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: $wf-tdm-ink-2;
+}
 .breadcrumb .breadcrumb-item a, .quarto-title-breadcrumbs .breadcrumb-item a, .quarto-title-breadcrumbs .breadcrumb li:last-of-type a { color: $wf-tdm-ink-2; &:hover { color: $wf-tdm-h1; text-decoration: underline !important; } }
 .breadcrumb-item.active, .breadcrumb-item + .breadcrumb-item::before { color: $wf-tdm-ink-2; }
 .page-link {
