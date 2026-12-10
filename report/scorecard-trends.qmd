@@ -1,0 +1,216 @@
+---
+title: Scorecard Trends
+page-layout: full
+toc: false
+execute:
+    echo: false
+    message: false
+    warning: false
+---
+
+```{python}
+#| include: false
+# How each Calibration Scorecard check moved across runs. The rows are the
+# scorecard's own: report/scorecard.qmd writes one file per run
+# (data/perrun/scorecard/checks/<run>.json) and this page loads them all, so
+# render the scorecard first. Limits: data/scorecard_tolerances.yaml.
+import sys
+from pathlib import Path
+
+sys.path.insert(0, ".")
+import _validation_scripts as vs
+
+sys.path.insert(0, "..")  # repo root, for report.preprocess
+from report.preprocess import scorecard as sc
+
+repo_root = Path("..")
+calib_runs = vs.list_available_runs(repo_root)
+```
+
+```{python}
+ojs_define(scRunOrder=calib_runs, scTol=sc.load_tolerances(repo_root.resolve()))
+```
+
+{{< include _calib_run_selector.qmd >}}
+{{< include _chart_theme.qmd >}}
+{{< include _scorecard_common.qmd >}}
+
+How each [Calibration Scorecard](scorecard.qmd) check moved across runs: the difference from target in every run, one panel per group. Green band: Good; amber: Watch; the run picked in the header is ringed. Gray panels (**· n too small**) have too few observations to rate; hollow gray dots mark runs that fall short.
+
+Filter the list of checks by level (L1: in the scorecard Summary; L2: detail) and by the check's status in the run picked in the header (*no data*: the run didn't save what the check needs). A check's status is its worst group's: a check with one group Off counts as Off.
+
+```{ojs}
+//| echo: false
+// every run's checks (the scorecard's per-run files)
+scRows = Promise.all(scRunOrder.map(r => d3.json(`data/perrun/scorecard/checks/${r}.json`).then(transpose).catch(() => [])))
+  .then(a => a.flat())
+scRunsWithData = scRunOrder.filter(r => scRows.some(d => d.calib_run === r))
+scKeys = [...new Set(d3.sort(scRows, d => d.stage_order ?? 99).map(d => d.indicator_key))]
+scKeyLevel = k => scRows.find(d => d.indicator_key === k)?.level === 1 ? 1 : 2
+// the check's status in the selected run: its worst group (Off > Watch > Good > n too small > not rated);
+// "n/a" when the run has no rows for it
+scWorstRank = ({off: 0, watch: 1, good: 2, "small n": 3, "not rated": 4})
+scKeyStatus = k => {
+  const rs = scRows.filter(d => d.indicator_key === k && d.calib_run === globalCalibRun);
+  return rs.length === 0 ? "n/a" : d3.least(rs.map(d => d.status), s => scWorstRank[s] ?? 9);
+}
+scFilterStatuses = ["off", "watch", "good", "small n", "not rated", "n/a"]
+```
+
+:::: {.columns}
+
+::: {.column width="27%" .sct-filters}
+
+```{ojs}
+//| echo: false
+viewof scTrendLevels = Inputs.checkbox([1, 2], {label: "Levels:", value: [1, 2], format: l => `L${l}`})
+```
+
+```{ojs}
+//| echo: false
+viewof scTrendStatuses = Inputs.checkbox(scFilterStatuses, {
+  label: "Status:", value: scFilterStatuses,
+  format: s => {
+    const i = statusInfo[s];
+    const n = scKeys.filter(k => scTrendLevels.includes(scKeyLevel(k)) && scKeyStatus(k) === s).length;
+    return htl.html`<span class="sc-status"><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${s === "n/a" ? "no data" : i.label} (${n})</span>`;
+  }
+})
+```
+
+```{ojs}
+//| echo: false
+scTrendKeys = scKeys.filter(k => scTrendLevels.includes(scKeyLevel(k)) && scTrendStatuses.includes(scKeyStatus(k)))
+// list box: the checks that pass the filters, by step; click one to show its trend.
+// The selection is kept across filter changes while it still passes them.
+viewof scTrendKey = {
+  const prev = this?.value;
+  let value = scTrendKeys.includes(prev) ? prev : scTrendKeys[0];
+  const box = htl.html`<div class="sct-list" role="listbox" aria-label="Check"></div>`;
+  if (scTrendKeys.length === 0) box.append(htl.html`<div class="sc-muted sct-empty">No checks match these filters.</div>`);
+  const stageOf = k => scRows.find(d => d.indicator_key === k)?.stage ?? "";
+  for (const [stage, ks] of d3.groups(scTrendKeys, stageOf)) {
+    box.append(htl.html`<div class="sct-stage">${stage}</div>`);
+    for (const k of ks) {
+      const i = statusInfo[scKeyStatus(k)] ?? statusInfo["n/a"];
+      const item = htl.html`<div class="sct-item${k === value ? " sct-sel" : ""}" role="option" tabindex="0" title=${scRows.find(d => d.indicator_key === k).indicator}>
+        <span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>
+        <span class="sc-level sc-level-${scKeyLevel(k)}">L${scKeyLevel(k)}</span>
+        <span>${shortIndicator[k] ?? k}</span></div>`;
+      const pick = () => {
+        value = k; box.value = k;
+        box.querySelectorAll(".sct-item").forEach(e => e.classList.toggle("sct-sel", e === item));
+        box.dispatchEvent(new Event("input", {bubbles: true}));
+      };
+      item.onclick = pick;
+      item.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+      box.append(item);
+    }
+  }
+  box.value = value;
+  return box;
+}
+```
+
+```{=html}
+<style>
+.sct-list { border: 1px solid #e0dedc; border-radius: 6px; max-height: 70vh; overflow-y: auto; padding: 4px 0; margin-top: 0.5rem; }
+.sct-stage { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: #6b6662; padding: 8px 10px 2px; }
+.sct-item { display: flex; align-items: center; gap: 0.45rem; padding: 4px 10px; cursor: pointer; font-size: 0.88rem; line-height: 1.3; }
+.sct-item:hover { background: #f4f3f2; }
+.sct-item.sct-sel { background: #e3edf7; box-shadow: inset 3px 0 0 #1f5f9e; font-weight: 600; }
+.sct-item .sc-dot { flex: none; margin-right: 0; }
+.sct-item .sc-level { flex: none; }
+.sct-empty { padding: 8px 10px; }
+.sct-filters form { margin-bottom: 0.25rem; }
+</style>
+```
+
+:::
+
+::: {.column width="3%"}
+:::
+
+::: {.column width="70%"}
+
+```{ojs}
+//| echo: false
+// what the selected check means: data/scorecard_tolerances.yaml's step / output / compared_with / meaning
+scTrendRunsWith = scRunsWithData.filter(r => scRows.some(d => d.calib_run === r && d.indicator_key === scTrendKey))
+scTrendN = d3.max(scRows.filter(d => d.calib_run === globalCalibRun && d.indicator_key === scTrendKey), d => d.n == null ? null : +d.n)
+scTrendAbout = {
+  const t = scTol[scTrendKey] ?? {};
+  const first = scRows.find(d => d.indicator_key === scTrendKey);
+  const title = first ? htl.html`<div class="sc-about-title">${shortIndicator[scTrendKey] ? `${shortIndicator[scTrendKey]}: ` : ""}${first.indicator}</div>` : "";
+  if (!t.meaning) return title;
+  return htl.html`${title}<div class="sc-about">
+    <div><b>Model step:</b> ${t.step ?? "–"}</div>
+    <div><b>Model output:</b> ${t.output ?? "–"}</div>
+    <div><b>Compared with:</b> ${t.compared_with ?? "–"}</div>
+    <div><b>What it tells you:</b> ${t.meaning}</div>
+    ${t.n_label && scTrendN ? htl.html`<div><b>${t.n_label}:</b> ${d3.format(",")(scTrendN)} (${globalCalibRun})</div>` : ""}
+    <div><b>Runs with this check:</b> ${scTrendRunsWith.length} of ${scRunsWithData.length}${scTrendRunsWith.length < scRunsWithData.length ? ` (${scTrendRunsWith[0]} on; earlier runs didn't save the outputs it needs)` : ""}</div></div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+scTrendPanels = {
+  const rows = scRows.filter(d => d.indicator_key === scTrendKey && d.score != null);
+  const tol = scTol[scTrendKey];
+  const runs = scRunsWithData;
+  const panels = d3.sort(d3.groups(rows, rowLabel), ([, rs]) => d3.min(rs, d => d.group_order), ([k]) => k);
+  return htl.html`<div class="sc-panels">${panels.map(([name, rs]) => {
+    const group = rs[0].group;
+    // the selected run's observed value sets a banded Watch (screenlines)
+    const obs = (rs.find(d => d.calib_run === globalCalibRun) ?? rs.at(-1)).target;
+    const lim = limitsFor(scTrendKey, group, obs);
+    const measure = lim.measure ?? tol.measure;  // a by_group entry may set its own measure
+    const tickFormat = measure === "share_pts" ? (v => `${d3.format("+.0f")(v)}`)
+      : measure === "abs_diff" ? d3.format("+.2f")
+      : measure.startsWith("value") ? d3.format(".0%") : d3.format("+.0%");
+    const extent = measure === "value_min"
+      ? d3.extent([...rs.map(d => d.score), lim.watch * 0.9, 1])
+      : d3.extent([...rs.map(d => d.score), lim.watch * 1.2, measure === "value" ? 0 : -lim.watch * 1.2]);
+    const bands = measure === "value_min"
+      ? [{y1: lim.good, y2: 1, f: "#0aac23"}, {y1: lim.watch, y2: lim.good, f: "#fbb315"}]
+      : measure === "value"
+      ? [{y1: 0, y2: lim.good, f: "#0aac23"}, {y1: lim.good, y2: lim.watch, f: "#fbb315"}]
+      : [{y1: -lim.good, y2: lim.good, f: "#0aac23"}, {y1: lim.good, y2: lim.watch, f: "#fbb315"}, {y1: -lim.watch, y2: -lim.good, f: "#fbb315"}];
+    const sel = rs.filter(d => d.calib_run === globalCalibRun);
+    // too few observations to rate: flag the panel so a swing isn't read as a trend
+    const isSmall = d => d.status === "small n";
+    const nSmall = rs.filter(isSmall).length;
+    const allSmall = nSmall === rs.length;
+    const nVals = rs.map(d => d.n).filter(v => v != null && Number.isFinite(+v));
+    const nText = nVals.length ? `n = ${d3.format(",")(d3.max(nVals))}${tol.min_n ? `, needs ${d3.format(",")(tol.min_n)}` : ""}` : "";
+    const badge = nSmall === 0 ? ""
+      : allSmall ? htl.html`<span class="sc-smalln">· n too small${nText ? ` (${nText})` : ""}</span>`
+      : htl.html`<span class="sc-smalln">· n too small in ${nSmall} of ${rs.length} runs</span>`;
+    const lineColor = allSmall ? "#a9a7a5" : themeModel;
+    return htl.html`<div class="sc-panel${allSmall ? " sc-panel-smalln" : ""}"><div class="sc-panel-title">${name} ${badge}</div>${Plot.plot({
+      width: 320, height: 170, marginLeft: 44, marginBottom: 34,
+      x: {domain: runs, tickRotate: -90, label: null, tickFormat: (r, i) => runs.length > 20 && i % 3 ? "" : r},
+      y: {domain: extent, nice: true, tickFormat, label: measure === "share_pts" ? "pts" : measure === "abs_diff" ? rs[0].unit : null, grid: true},
+      marks: [
+        allSmall ? null : Plot.rectY(bands, {x1: () => runs[0], x2: () => runs.at(-1), y1: "y1", y2: "y2", fill: "f", fillOpacity: 0.14}),
+        Plot.ruleY([0], {stroke: "#c2c2c2"}),
+        Plot.line(rs, {x: "calib_run", y: "score", stroke: lineColor, strokeWidth: 2, strokeDasharray: allSmall ? "4,3" : null}),
+        Plot.dot(rs.filter(d => !isSmall(d)), {x: "calib_run", y: "score", fill: themeModel, r: 2.5}),
+        Plot.dot(rs.filter(isSmall), {x: "calib_run", y: "score", fill: "#ffffff", stroke: "#8a8784", strokeWidth: 1.25, r: 3}),
+        Plot.dot(sel, {x: "calib_run", y: "score", r: 6, stroke: "#0b0b0b", strokeWidth: 1.5}),
+        Plot.tip(rs, Plot.pointerX({x: "calib_run", y: "score", channels: {
+          Model: d => fmtValue(d.unit, d.model),
+          Target: d => d.measure.startsWith("value") ? "–" : fmtValue(d.unit, d.target),
+          Difference: d => fmtScore(d.measure, d.score),
+          Status: d => statusInfo[d.status]?.label,
+          Observations: d => d.n != null && Number.isFinite(+d.n) ? d3.format(",")(d.n) : "–"}, format: {y: false}}))
+      ]
+    })}</div>`;
+  })}</div>`;
+}
+```
+
+:::
+
+::::
