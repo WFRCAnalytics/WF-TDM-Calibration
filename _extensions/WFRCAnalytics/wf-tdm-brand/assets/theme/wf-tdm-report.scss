@@ -19,7 +19,8 @@
 //   4  Scorecard trends check list (.wf-tdm-sct-*)
 //   5  Step and section checks (.wf-tdm-stepchk*, .wf-tdm-secchk*)
 //   6  Report page tables: calibration factors, emissions inputs, sensitivity,
-//      VMT trends, investigations (.wf-tdm-cf-*, -ei-*, -sens-*, -vt-*, -inv-*)
+//      VMT trends, investigations (.wf-tdm-cf-*, -ei-*, -sens-*, -vt-*, -inv-*),
+//      geography tables (.wf-tdm-geo-table)
 //   7  Report chart grids (dumbbell and segment grids)
 // =============================================================================
 
@@ -123,8 +124,10 @@ button.wf-tdm-run-btn {
   -webkit-appearance: none; appearance: none;
   position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
   background: transparent; cursor: pointer;
-  &:focus { outline: none; }
-  &:focus-visible { outline: 2px solid $wf-tdm-focus; outline-offset: 4px; border-radius: 4px; }
+  // Keyboard focus turns the thumb orange (the accent) with a soft ring, not a box around the whole slider
+  &:focus, &:focus-visible { outline: none; }
+  &:focus-visible::-webkit-slider-thumb { background: $wf-tdm-accent; box-shadow: 0 0 0 1px $wf-tdm-accent, 0 0 0 4px rgba($wf-tdm-accent, 0.35); }
+  &:focus-visible::-moz-range-thumb { background: $wf-tdm-accent; box-shadow: 0 0 0 1px $wf-tdm-accent, 0 0 0 4px rgba($wf-tdm-accent, 0.35); }
   &::-webkit-slider-runnable-track { height: 4px; background: transparent; }
   &::-moz-range-track { height: 4px; background: transparent; }
   &::-webkit-slider-thumb {
@@ -420,6 +423,27 @@ a.wf-tdm-stepchk-limits { color: inherit; text-decoration: underline dotted; }
 .wf-tdm-inv-muted { color: $wf-tdm-ink-2; font-size: 0.85rem; }
 .wf-tdm-inv-switch { font-family: $font-family-monospace; font-size: 0.78rem; max-width: 26rem; }
 .wf-tdm-inv-desc { font-size: 0.85rem; max-width: 40rem; margin-top: 4px; }
+
+// Geography tables (.wf-tdm-geo-table): one small table per county or region, its name
+// in a vertical strip down the left, a subtotal row at the foot. Light orange marks the
+// strip and the subtotal (a tint of the accent, so dark mode gets a dark tint).
+$wf-tdm-geo-tint: mix($wf-tdm-accent, $wf-tdm-bg, 16%);
+$wf-tdm-geo-tint-soft: mix($wf-tdm-accent, $wf-tdm-bg, 9%);
+.wf-tdm-geo-table {
+  display: flex; align-items: stretch; margin: 4px 0 16px;
+  border: 1px solid $wf-tdm-line; border-radius: 4px; overflow: hidden;
+  table { width: 100%; border-collapse: collapse; margin: 0; }
+  th, td { padding: 3px 6px; font-size: 0.72rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  th { text-align: right; font-weight: 600; color: $wf-tdm-ink-2; border-bottom: 2px solid $wf-tdm-line-strong; }
+  td { text-align: right; border-bottom: 1px solid $wf-tdm-line; }
+  th:first-child, td:first-child { text-align: left; }
+  tr.is-total td { background: $wf-tdm-geo-tint-soft; border-top: 2px solid $wf-tdm-line-strong; border-bottom: 0; font-weight: 700; }
+}
+.wf-tdm-geo-table-label {
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  display: flex; align-items: center; justify-content: center; padding: 6px 4px;
+  background: $wf-tdm-geo-tint; color: $wf-tdm-ink; font-weight: 700; font-size: 0.75rem; white-space: nowrap;
+}
 
 // ── 7  Report chart grids ────────────────────────────────────────────────────
 // Small-multiple dumbbell charts: three across (trip purposes) or two (transit modes)

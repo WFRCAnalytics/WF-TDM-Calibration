@@ -90,10 +90,12 @@ $wf-tdm-scroll-thumb: mix($wf-tdm-ink-2, $wf-tdm-bg, 55%);
 }
 
 // ── 2  Typography ────────────────────────────────────────────────────────────
-h1, .h1, .title { color: $wf-tdm-h1; }
+// .title only on the page title: a bare .title also caught chart text with that class (d3's
+// color legend titles its swatches <text class="title">), drawing it at 36px.
+h1, .h1, h1.title, .quarto-title .title { color: $wf-tdm-h1; }
 h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6 { color: $wf-tdm-h2; }
 h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { text-wrap: balance; letter-spacing: -0.01em; }
-.title { font-size: 2.25rem; line-height: 1.1; }
+h1.title, .quarto-title .title { font-size: 2.25rem; line-height: 1.1; }
 .subtitle { font-size: 1.15rem; color: $wf-tdm-ink-2; }
 a { text-underline-offset: 2px; }
 .header-section-number { color: $wf-tdm-ink-2; font-weight: 600; }
