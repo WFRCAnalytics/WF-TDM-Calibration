@@ -191,9 +191,9 @@ mode_share:                      # region mode share by period
     Transit: {good: 0.5, watch: 1, source: "WFRC judgment; transit target from the On-Board Survey 2024 (unchanged 2026-12-08)"}
     Non-Motorized: {good: 0.75, watch: 1.5, source: "HTS 2023 sampling error (2026-12-08): non-motorized SE 0.34-0.40 pts, so good 0.75 (~2 SE), watch 1.5 (~4 SE); was 0.5 / 1, tighter than the survey can measure (data/hts_mode_share_se.csv)"}
 
-transit_trips_boardings:         # linked trips and boardings by mode vs OBS 2024
+transit_trips_boardings:         # linked trips (all transit and by hierarchical mode) and total boardings vs OBS 2024
   step: "Mode Choice and Transit Assignment"
-  output: "Linked transit trips and boardings, by transit mode"
+  output: "Linked transit trips, all transit and by hierarchical mode (the trip's highest transit mode), and total boardings"
   compared_with: "Transit On-Board Survey 2024"
   meaning: "Whether transit demand and route loading match observed ridership. Trips can match while boardings miss, which points to transfers or path choice."
   measure: pct_diff
@@ -203,9 +203,55 @@ transit_trips_boardings:         # linked trips and boardings by mode vs OBS 202
   label: calibration check
   source: WFRC judgment (FHWA 2010 reports examples only)
   by_group:
+    # linked trips, all transit and by hierarchical mode: watch past 5%, off past 10% (WFRC judgment, 2026-12-10)
     Linked trips (all transit): {good: 0.05, watch: 0.10}
+    "Linked trips: Local Bus": {good: 0.05, watch: 0.10, source: "WFRC judgment (2026-12-10): mode choice constants are calibrated to these targets, so watch past 5%, off past 10%, as all transit"}
+    "Linked trips: Express Bus": {good: 0.05, watch: 0.10, source: "WFRC judgment (2026-12-10): mode choice constants are calibrated to these targets, so watch past 5%, off past 10%, as all transit"}
+    "Linked trips: BRT": {good: 0.05, watch: 0.10, source: "WFRC judgment (2026-12-10): mode choice constants are calibrated to these targets, so watch past 5%, off past 10%, as all transit"}
+    "Linked trips: LRT": {good: 0.05, watch: 0.10, source: "WFRC judgment (2026-12-10): mode choice constants are calibrated to these targets, so watch past 5%, off past 10%, as all transit"}
+    "Linked trips: CRT": {good: 0.05, watch: 0.10, source: "WFRC judgment (2026-12-10): mode choice constants are calibrated to these targets, so watch past 5%, off past 10%, as all transit"}
+
+transit_boardings_mode:          # boardings by observed (surveyed) mode vs OBS 2024 (Level 2, 2026-12-10)
+  step: "Mode Choice and Transit Assignment"
+  output: "Transit boardings by observed mode (the route boarded, whatever the trip's main mode)"
+  compared_with: "Transit On-Board Survey 2024"
+  meaning: "Which kinds of routes carry the boardings. A secondary check on the all-transit totals: a mode can miss while its linked trips match, which points to transfers or path choice."
+  measure: pct_diff
+  good: 0.10
+  watch: 0.20
+  level: 2                       # WFRC judgment (2026-12-10): a breakdown of the Level 1 boardings total
+  label: calibration check
+  source: WFRC judgment (FHWA 2010 reports examples only)
+  by_group:
     "Boardings: Local Bus": {good: 0.15, watch: 0.25}
     "Boardings: Express Bus": {good: 0.15, watch: 0.25}
+
+transit_boardings_hier:          # boardings by hierarchical mode vs OBS 2024 (Level 2, 2026-12-10)
+  step: "Mode Choice and Transit Assignment"
+  output: "Transit boardings by hierarchical mode (all boardings of trips whose highest transit mode is this one)"
+  compared_with: "Transit On-Board Survey 2024"
+  meaning: "Boardings per kind of trip: a secondary check on the Level 1 linked trips by hierarchical mode. A miss here when that mode's trips match points to too few or too many transfers."
+  measure: pct_diff
+  good: 0.10
+  watch: 0.20
+  level: 2                       # WFRC judgment (2026-12-10): a secondary check on the Level 1 linked trips
+  label: calibration check
+  source: WFRC judgment (FHWA 2010 reports examples only)
+  by_group:
+    "Boardings: Local Bus": {good: 0.15, watch: 0.25}
+    "Boardings: Express Bus": {good: 0.15, watch: 0.25}
+
+transit_transfer_ratio:          # boardings per linked trip by hierarchical mode vs OBS 2024 (Level 2, 2026-12-10)
+  step: "Mode Choice and Transit Assignment"
+  output: "Transfer ratio (boardings per linked trip), all transit and by hierarchical mode"
+  compared_with: "Transit On-Board Survey 2024"
+  meaning: "How often riders transfer. Low means paths have too few transfers, high too many: a path-building check, secondary to the Level 1 trips and boardings."
+  measure: pct_diff
+  good: 0.10
+  watch: 0.20
+  level: 2                       # WFRC judgment (2026-12-10): a secondary check on the Level 1 trips and boardings
+  label: calibration check
+  source: WFRC judgment (FHWA 2010 reports examples only)
 
 transit_access_mode:             # share of transit trips by access mode (walk / drive) vs OBS 2024
   step: "Mode Choice"

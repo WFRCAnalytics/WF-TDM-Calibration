@@ -32,7 +32,7 @@ stepChk = {
   // same formats as report/scorecard.qmd
   const fmtValue = (unit, v) => v == null ? "–"
     : (unit === "share" || unit === "%RMSE" || unit === "ratio") ? d3.format(".1%")(v)
-    : (unit === "trips/HH" || unit === "miles") ? d3.format(".2f")(v)
+    : (unit === "trips/HH" || unit === "miles" || unit === "boardings/trip") ? d3.format(".2f")(v)
     : unit === "mph" ? d3.format(".1f")(v)
     : unit === "gap" ? d3.format(".5f")(v)
     : d3.format(",.0f")(v);

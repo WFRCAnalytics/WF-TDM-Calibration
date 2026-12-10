@@ -57,21 +57,19 @@ website:
     logo: assets/logos/wfrc-mag-logos.png
     logo-alt: "Wasatch Front Regional Council and Mountainland Association of Governments"
     search: false
-    # Grouped by what a reader is after: convergence first (a run must settle
-    # before its other checks mean anything), then the scorecard, then the model
+    # Grouped by what a reader is after: the scorecard first, then the model
     # steps in run order, then conformity considerations, then the run log, then one-off
     # method work, then standing reference (releases, observed data).
     # `text:` sets the sidebar label only; page titles are unchanged.
     contents:
       - text: "Home"
         href: index.qmd
-      - section: "Convergence"
-        contents:
-          - report/convergence.qmd
       - section: "Scorecard"
         contents:
           - report/scorecard.qmd
           - report/scorecard-trends.qmd
+          # convergence is the gate a run passes before its other checks mean anything
+          - report/convergence.qmd
       - section: "Model Steps"
         contents:
           - text: "1 · Households & Auto Ownership"

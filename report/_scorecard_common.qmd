@@ -27,6 +27,9 @@ shortIndicator = ({
   mode_share_purpose: "Mode share (purpose)",
   mode_share: "Mode share (period)",
   transit_trips_boardings: "Transit",
+  transit_boardings_mode: "Transit boardings (observed mode)",
+  transit_boardings_hier: "Transit boardings (hierarchical mode)",
+  transit_transfer_ratio: "Transfer ratio",
   vmt: "VMT",
   vmt_ftclass: "VMT (freeway / non-freeway w/o Local)",
   vmt_county_ftclass: "VMT (county, freeway / non-freeway w/o Local)",
@@ -88,7 +91,7 @@ statusRank = ({off: 3, watch: 2, good: 1, "small n": 0, "not rated": 0, "n/a": -
 fmtValue = (unit, v) => v == null ? "–"
   : (unit === "share" || unit === "%RMSE") ? d3.format(".1%")(v)
   : unit === "ratio" ? d3.format(".1%")(v)
-  : (unit === "trips/HH" || unit === "miles") ? d3.format(".2f")(v)
+  : (unit === "trips/HH" || unit === "miles" || unit === "boardings/trip") ? d3.format(".2f")(v)
   : unit === "mph" ? d3.format(".1f")(v)
   : unit === "gap" ? d3.format(".5f")(v)
   : d3.format(",.0f")(v)

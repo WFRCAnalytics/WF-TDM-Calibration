@@ -353,15 +353,46 @@ def transit_access(repo_root, tol):
 
 def transit(repo_root, tol):
     b = vs.load_cached_per_run(repo_root, "boardings")
-    trips = b[(b["Title"] == "Trips by Hierarchical Mode") & (b["Mode"] == "All")].assign(group="Linked trips (all transit)")
+    trips = b[(b["Title"] == "Trips by Hierarchical Mode") & (b["Mode"] != "Core Bus")].copy()
+    trips["group"] = np.where(trips["Mode"] == "All", "Linked trips (all transit)", "Linked trips: " + trips["Mode"])
     boards = b[(b["Title"] == "Boardings by Mode Surveyed") & (b["Mode"] != "Core Bus")].copy()
     boards["group"] = np.where(boards["Mode"] == "All", "Boardings (all transit)", "Boardings: " + boards["Mode"])
     d = pd.concat([trips, boards])[["calib_run", "group", "Model", "Target"]].rename(columns={"Model": "model", "Target": "target"})
-    order = ["Linked trips (all transit)", "Boardings (all transit)"] + [
-        f"Boardings: {m}" for m in ["Local Bus", "Express Bus", "BRT", "LRT", "CRT"]]
-    return _rows(d, "transit_trips_boardings", "Mode Choice", 3,
-                 "Transit linked trips and boardings by mode vs OBS 2024", "trips",
-                 "3-modechoice.html", tol, group_order=_order(order))
+    # linked trips (all transit and by hierarchical mode) and total boardings are Level 1;
+    # boardings by observed mode, a secondary check on route loading, Level 2
+    modes = ["Local Bus", "Express Bus", "BRT", "LRT", "CRT"]
+    total = ~d["group"].str.startswith("Boardings: ")
+    order = (["Linked trips (all transit)"] + [f"Linked trips: {m}" for m in modes]
+             + ["Boardings (all transit)"] + [f"Boardings: {m}" for m in modes])
+    return (_rows(d[total], "transit_trips_boardings", "Mode Choice", 3,
+                  "Transit linked trips by hierarchical mode and total boardings vs OBS 2024", "trips",
+                  "3-modechoice.html", tol, group_order=_order(order))
+            + _rows(d[~total], "transit_boardings_mode", "Mode Choice", 3,
+                    "Transit boardings by observed mode vs OBS 2024", "trips",
+                    "3-modechoice.html", tol, group_order=_order(order))
+            # its all-transit row is the Level 1 total above, so by mode only
+            + _rows(_hier(b, "Boardings by Hierarchical Mode", "Boardings").query("group != 'Boardings (all transit)'"),
+                    "transit_boardings_hier", "Mode Choice", 3,
+                    "Transit boardings by hierarchical mode vs OBS 2024", "trips",
+                    "3-modechoice.html", tol, group_order=_order(hier_order("Boardings")))
+            + _rows(_hier(b, "Transfer Ratio", "Transfer ratio"), "transit_transfer_ratio", "Mode Choice", 3,
+                    "Transfer ratio (boardings per linked trip) by hierarchical mode vs OBS 2024", "boardings/trip",
+                    "3-modechoice.html", tol, group_order=_order(hier_order("Transfer ratio"))))
+
+
+_TRANSIT_MODES = ["Local Bus", "Express Bus", "BRT", "LRT", "CRT"]
+
+
+def hier_order(prefix):
+    return [f"{prefix} (all transit)"] + [f"{prefix}: {m}" for m in _TRANSIT_MODES]
+
+
+def _hier(b, title, prefix):
+    """Rows of one 'by hierarchical mode' table in the boardings cache: all
+    transit and each mode (Core Bus has no trips, so it's left out)."""
+    h = b[(b["Title"] == title) & (b["Mode"] != "Core Bus")].copy()
+    h["group"] = np.where(h["Mode"] == "All", f"{prefix} (all transit)", f"{prefix}: " + h["Mode"])
+    return h[["calib_run", "group", "Model", "Target"]].rename(columns={"Model": "model", "Target": "target"})
 
 
 # ---- 4: VMT, CCS volumes / %RMSE / time of day, speeds ---------------------
