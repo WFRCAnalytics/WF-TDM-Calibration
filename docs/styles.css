@@ -50,6 +50,8 @@
   /* Observable Inputs fixes controls at --input-width (240px), which cuts off
      a run's short_description -- size to the text instead (capped below) */
   --input-width: auto;
+  /* and gives the label a fixed 120px column, which left a gap after "Run:" */
+  --label-width: auto;
   width: auto;
   display: flex;
   align-items: center;
@@ -58,6 +60,8 @@
 }
 
 .calib-run-subnav-input label {
+  width: auto !important;
+  padding-right: 0;
   margin-bottom: 0;
   font-weight: 600;
   white-space: nowrap;
@@ -87,26 +91,29 @@
   .calib-run-subnav-note { color: #a9b0b7; }
 }
 
-/* WFRC + MAG logos at the foot of the docked sidebar, at half the width
+/* WFRC + MAG logos at the foot of the docked sidebar, at a quarter of the width
    Quarto gives them by default. Quarto puts the logo in .sidebar-header,
    above the menu; a flex column with the header ordered last (margin-top:
    auto) drops it to the bottom of the sidebar, or below the menu when the
-   menu is taller than the window. */
+   menu is taller than the window. height: 100vh fills the window -- Quarto's
+   quarto-nav.js sets an inline max-height of 100vh less the header, which
+   caps it to the space actually below the header. */
 @media (min-width: 992px) {
   #quarto-sidebar.docked {
     display: flex;
     flex-direction: column;
+    height: 100vh;
   }
   #quarto-sidebar.docked > .sidebar-menu-container { order: 1; }
   #quarto-sidebar.docked > .sidebar-header {
     order: 2;
-    margin-top: auto;
+    margin-top: auto !important; /* over Quarto's mt-2 utility class */
     padding: 1rem 0 0.75rem 0;
     border-top: 1px solid #dee2e6;
   }
 }
 .sidebar-logo {
-  max-width: 50% !important;
+  max-width: 25% !important;
   height: auto;
 }
 
