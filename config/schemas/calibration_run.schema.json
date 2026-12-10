@@ -19,6 +19,11 @@
       "maxLength": 50,
       "description": "Optional one-line label shown next to the run ID in the report's Calibration Run selector (e.g. 'Davis/Weber fwy split'). Keep it short -- it sits in the navbar."
     },
+    "phase": {
+      "type": "string",
+      "maxLength": 30,
+      "description": "Optional name of the stretch of calibration work this run belongs to (e.g. 'SFAC/CFAC rounds'). Consecutive runs with the same phase are drawn as one labelled band under the report's run slider. Name it in the run that starts the phase and repeat it, word for word, in each run that continues it."
+    },
     "release": {
       "type": "string",
       "pattern": "^v[0-9]",

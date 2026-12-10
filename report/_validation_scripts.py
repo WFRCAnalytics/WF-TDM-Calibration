@@ -146,6 +146,14 @@ def run_releases(repo_root: Path, calib_runs: list) -> dict:
     return _top_level_values(repo_root, calib_runs, "release")
 
 
+def run_phases(repo_root: Path, calib_runs: list) -> dict:
+    """{calib_run_id: phase} for runs whose YAML declares `phase:` -- the
+    stretch of calibration work it belongs to. Consecutive runs with the same
+    phase are drawn as one labelled band under the report's run slider
+    (report/_calib_run_selector.qmd)."""
+    return _top_level_values(repo_root, calib_runs, "phase")
+
+
 def release_label(tag: str) -> str:
     """Short display form of a release tag: 'v10.0.0-beta.2' -> 'beta.2'
     (a pre-release suffix is what tells releases of one version apart);

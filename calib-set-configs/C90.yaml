@@ -14,6 +14,7 @@
 calib_run_id: C90
 author: ""
 short_description: "SFAC/CFAC C90; split expwy 0.92 / fwy 0.88"
+phase: "Refining from C86"
 description: >
   Calibration iteration C90, base year 2023. Starts from C89 (same TDM ref, region-wide CV trip gen calibration, C89 model-wide setup) with these changes: (1) new SFAC/CFAC (SFAC_C90/CFAC_C90); (2) the model-wide freeway/expressway freeflow speed factor calibFac_ff_spd_ExpwyFwy (0.90 in C88/C89, one shared factor for FT 12-15 and FT 20-42) is split in two: expressways (FT 12-15) calibFac_ff_spd_Expwy 0.92, freeways (FT 20-42: freeways, managed motorways, ramps) calibFac_ff_spd_Fwy 0.88 -- implemented by custom copies of the network processing script and its python helper (custom-tdm-scripts/netproc/), run via the custom driver custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd.s; (3) Weber County trip production factors (from C89's HBW/NHBW/NHBNW 1.10, HBOth/HBShp 0.95) now HBW 1.15, NHBW 1.15, NHBNW 1.10 (unchanged), HBOth 0.90, HBShp 0.90 -- still based on comparing the model with the Household Travel Survey rates, kept targeted to avoid overfitting; (4) Weber County light-truck (LT) trip gen adjustment factor calibFac_LT_WE increased 50% (2.811 in C86-C89 -> 4.217).
 
