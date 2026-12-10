@@ -643,7 +643,9 @@ def vmt_compare(segid_summary: pd.DataFrame, fac_wdavg: pd.Series, targets_csv: 
     mod["HV"] = mod["DY_VMT_HV"]
     mod["MDHV"] = mod["MD"] + mod["HV"]
     mod["All"] = mod["DY_VMT"]
-    mod["FTGROUP"] = np.where(mod["FTCLASS"] == "Freeway", "Freeway", "NonFreeway")
+    # Local roads are in no facility group: HPMS has no local-road target, so
+    # NonFreeway is non-freeway without local, on both sides
+    mod["FTGROUP"] = np.select([mod["FTCLASS"] == "Freeway", mod["FTCLASS"] == "Local"], ["Freeway", None], "NonFreeway")
     mod["County"] = mod["CO_FIPS"].map(FIPS_MAP)
     mod_long = mod.melt(id_vars=["SEGID", "CO_FIPS", "County", "FTCLASS", "FTGROUP", "calib_run"],
                         value_vars=["All", "PCLT", "MD", "HV", "MDHV"], var_name="vehType", value_name="VMT_Mod")
@@ -671,7 +673,7 @@ def vmt_compare(segid_summary: pd.DataFrame, fac_wdavg: pd.Series, targets_csv: 
     t["All"] = t["PC/LT VMT"] + t["MD VMT"] + t["HV VMT"]
     t = t.rename(columns={"PC/LT VMT": "PCLT", "MD VMT": "MD", "HV VMT": "HV"})
     t["MDHV"] = t["MD"] + t["HV"]
-    t["FTGROUP"] = np.where(t["FTCLASS"] == "Freeway", "Freeway", "NonFreeway")
+    t["FTGROUP"] = np.select([t["FTCLASS"] == "Freeway", t["FTCLASS"] == "Local"], ["Freeway", None], "NonFreeway")
     t_long = t.melt(id_vars=["County", "FTCLASS", "FTGROUP"], value_vars=["All", "PCLT", "MD", "HV", "MDHV"],
                     var_name="vehType", value_name="VMT_Target")
     t_class = rollup(t_long, "FTCLASS", ["County"], "VMT_Target")

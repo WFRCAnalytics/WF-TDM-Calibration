@@ -248,7 +248,7 @@ vmt:                             # VMT by county + Region vs HPMS (local roads e
 
 vmt_ftclass:                     # Region VMT, freeway / non-freeway vs HPMS (40 CFR 93.122(b)(3))
   step: "Final Highway Assignment"
-  output: "Region VMT, freeway and non-freeway, local roads excluded"
+  output: "Region VMT, freeway and non-freeway (w/o Local)"
   compared_with: "HPMS"
   meaning: "Whether travel is on the right kind of road. Freeway high and arterial low suggests freeway speeds or capacities are too attractive."
   measure: pct_diff
@@ -256,22 +256,22 @@ vmt_ftclass:                     # Region VMT, freeway / non-freeway vs HPMS (40
   watch: 0.15
   level: 1
   label: calibration check
-  source: "FHWA 1997 VMT by facility type (principal arterial 10%), applied to all non-freeway roads; watch: +5 points, WFRC judgment"
+  source: "FHWA 1997 VMT by facility type (principal arterial 10%), applied to all non-freeway roads (w/o Local); watch: +5 points, WFRC judgment"
   by_group:
     Freeway: {good: 0.07, watch: 0.12, source: "FHWA 1997 freeway VMT (7%); watch +5 points, WFRC judgment"}
     All except local: {good: 0.02, watch: 0.05, source: "FDOT areawide VMT (+/-2% / 5%)"}
 
 vmt_county_ftclass:              # VMT by county x freeway / non-freeway vs HPMS (added 2026-12-10)
   step: "Final Highway Assignment"
-  output: "VMT by county, freeway and non-freeway, local roads excluded (AADT basis)"
+  output: "VMT by county, freeway and non-freeway (w/o Local), AADT basis"
   compared_with: "HPMS"
-  meaning: "Whether each county's travel is on the right kind of road. The county totals and the region's freeway / non-freeway split are the Level 1 checks; this is the detail under them, where HPMS's split by road type is noisier."
+  meaning: "Whether each county's travel is on the right kind of road. The county totals and the region's freeway / non-freeway (w/o Local) split are the Level 1 checks; this is the detail under them, where HPMS's split by road type is noisier."
   measure: pct_diff
   good: 0.10
   watch: 0.15
   level: 2
   label: calibration check
-  source: "FHWA 1997 VMT by facility type (principal arterial 10%), applied to all non-freeway roads; watch: +5 points, WFRC judgment (same limits as the region check)"
+  source: "FHWA 1997 VMT by facility type (principal arterial 10%), applied to all non-freeway roads (w/o Local); watch: +5 points, WFRC judgment (same limits as the region check)"
   by_group:
     Freeway: {good: 0.07, watch: 0.12, source: "FHWA 1997 freeway VMT (7%); watch +5 points, WFRC judgment (same limits as the region check)"}
 

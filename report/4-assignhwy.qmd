@@ -2798,7 +2798,7 @@ print(vs.rating_note(repo_root, ["vmt", "vmt_ftclass", "vmt_county_ftclass", "vm
 countyOrder = ['Region', 'Box Elder County - WFRC', 'Weber County - WFRC', 'Davis County', 'Salt Lake County', 'Utah County']
 chartCountyOrder = countyOrder.filter(c => c !== 'Region')
 countyNames = new Map([[99, 'Region'], [3, 'Box Elder County - WFRC'], [57, 'Weber County - WFRC'], [11, 'Davis County'], [35, 'Salt Lake County'], [49, 'Utah County']])
-classLabels = new Map([['Freeway', 'Freeway'], ['NonFreeway', 'Non-Freeway']])
+classLabels = new Map([['Freeway', 'Freeway'], ['NonFreeway', 'Non-Freeway (w/o Local)']])
 // Labels match the Vehicle Type control below (near the map/table) so the
 // same vehType codes read the same way in both places.
 chartVehLabels = new Map([['All', 'All Vehicles'], ['PCLT', 'Cars + Light CV'], ['MD', 'Medium CV'], ['HV', 'Heavy CV'], ['MDHV', 'Medium + Heavy CV']])
@@ -2928,7 +2928,7 @@ function vmtDumbbellChart(vehLabel, data) {
 // existing tab JS instead of a bespoke widget -- and stays inside this one
 // OJS cell so the fig-assign-vmt-dumbbell label/crossref still applies to
 // the whole chart rather than splitting across separate cells.
-vmtClassTabId = cls => `vmt-tabset-${cls.replace(/\s+/g, "-").toLowerCase()}`
+vmtClassTabId = cls => `vmt-tabset-${cls.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-+$/, "")}`
 
 // Each Roadway Class pane gets its own inner Summary/Breakdown tab section
 // (2 charts vs. 3) instead of always stacking all 3 vehicle-type charts --
@@ -2952,7 +2952,7 @@ mutable vmtActiveTab = "All Roadways"
 mutable vmtActiveVehTab = "Summary"
 
 {
-  const classes = ["All Roadways", "Freeway", "Non-Freeway"];
+  const classes = ["All Roadways", "Freeway", "Non-Freeway (w/o Local)"];
   const root = html`<div>
   <ul class="nav nav-tabs" role="tablist">
     ${classes.map(cls => html`<li class="nav-item" role="presentation">
@@ -3106,7 +3106,7 @@ html`
 html`<br/>`
 viewof bDiffType = Inputs.radio(new Map([['Percent Difference', 'Pct'], ['Difference (Model − Target)', 'Abs']]), {value: 'Pct', label: "Display:"})
 viewof bFocusClass = Inputs.radio(
-  new Map([["Freeway", "Freeway"], ["Non-Freeway", "NonFreeway"], ["All Roadways", "All"]]),
+  new Map([["Freeway", "Freeway"], ["Non-Freeway (w/o Local)", "NonFreeway"], ["All Roadways", "All"]]),
   {value: "Freeway", label: "Focus Roadway Class:"}
 )
 ```
@@ -3197,7 +3197,7 @@ html`<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/mapl
     const p = f.properties;
     const val = p[activeCol];
     const ft = p.FTCLASS;
-    const ftgroup = (ft === 'Freeway') ? 'Freeway' : 'NonFreeway';
+    const ftgroup = (ft === 'Freeway') ? 'Freeway' : (ft === 'Local') ? 'Local' : 'NonFreeway';
     const focused = bFocusClass === "All" || bFocusClass === ftgroup;
 
     let weight = 1;
