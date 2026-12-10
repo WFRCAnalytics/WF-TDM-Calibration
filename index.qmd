@@ -26,24 +26,38 @@ as you move between pages.
 
 ## Contents
 
-**Reports**
+**Scorecard**
 
-- [Calibration Scorecard](report/scorecard.qmd)
-- [Scorecard Trends](report/scorecard-trends.qmd)
-- [Household Disaggregation and Auto Ownership](report/0-hhdisag-autoown.qmd)
-- [Trip Generation](report/1-tripgen.qmd)
-- [Trip Distribution & HBW Destination Choice](report/2-distribution.qmd)
-- [Mode Choice](report/3-modechoice.qmd)
-- [Highway Assignment](report/4-assignhwy.qmd)
-- [Model Convergence](report/convergence.qmd)
+- [Calibration Scorecard](report/scorecard.qmd): every check for the run picked above, with the convergence gate and conformity considerations
+- [Scorecard Trends](report/scorecard-trends.qmd): how each check moved across runs
+- [Model Convergence](report/convergence.qmd): whether the run settled, the gate before its other checks mean anything
 
-**Runs and inputs**
+**Model Steps**
+
+1. [Households & Auto Ownership](report/0-hhdisag-autoown.qmd)
+2. [Trip Generation](report/1-tripgen.qmd)
+3. [Trip Distribution & HBW Destination Choice](report/2-distribution.qmd)
+4. [Mode Choice](report/3-modechoice.qmd)
+5. [Highway Assignment](report/4-assignhwy.qmd)
+
+**Conformity Considerations**
+
+What calibration does so the model is ready for air quality conformity; not the conformity analysis itself.
+
+- [Model Requirements](report/aq-conformity.qmd): how the TDM meets the travel model methods of 40 CFR 93.122(b), with the HPMS reconciliation factors
+- [VMT Trends](report/aq-vmt-trends.qmd): whether forecast VMT is reasonable against the base year and against growth
+- [Sensitivity Tests](report/aq-sensitivity.qmd): the model's response to cost, service, capacity, and growth
+- [Emissions Inputs](report/aq-emissions-inputs.qmd): a preview of the VMT and speeds the emissions analysis will use, by period, road type, vehicle class, and speed bin
+
+**Runs**
 
 - [Calibration Run Log](calibration-runs.qmd): what was changed or tested in each calibration run
 - [Calibration Factors](report/calibration-factors.qmd)
+- [Releases](report/releases.qmd): which run each TDM release adopted
+- [Observed Data Sources](report/data-sources.qmd): the data each check compares with, and its limits
+
+**Model Updates & Investigations**
+
 - [Commercial Vehicle Model Update](report/cvm-update.qmd)
-
-**Investigations**
-
-- [Final Assignment Convergence](report/investigations/I01-final-assignment.qmd)
-- [CRT End-of-Line Boarding](report/investigations/I02-crt-terminal-boarding.qmd)
+- [Final Assignment Convergence (I01)](report/investigations/I01-final-assignment.qmd)
+- [CRT End-of-Line Boarding (I02)](report/investigations/I02-crt-terminal-boarding.qmd)

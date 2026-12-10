@@ -1,0 +1,110 @@
+---
+title: Model Requirements
+execute:
+    echo: false
+    message: false
+    warning: false
+---
+
+```{python}
+#| include: false
+# The travel model requirements of 40 CFR 93.122(b) and how the TDM meets each
+# (data/scorecard_conformity.yaml), with the selected run's related scorecard
+# checks (the scorecard's per-run files, data/perrun/scorecard/checks/<run>.json;
+# render the scorecard first).
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "..")  # repo root, for report.preprocess
+from report.preprocess import scorecard as sc
+
+repo_root = Path("..")
+sys.path.insert(0, ".")
+import _validation_scripts as vs
+calib_runs = vs.list_available_runs(repo_root)
+```
+
+```{python}
+ojs_define(scTol=sc.load_tolerances(repo_root.resolve()), scConformity=sc.load_conformity(repo_root.resolve()))
+```
+
+{{< include _calib_run_selector.qmd >}}
+{{< include _chart_theme.qmd >}}
+{{< include _scorecard_common.qmd >}}
+
+::: {.callout-note appearance="simple"}
+**Conformity considerations, not the conformity analysis.** This section tracks what calibration does so the model is ready for air quality conformity: the methods 40 CFR 93.122(b) requires of the travel model, and checks on the outputs a regional emissions analysis will use. The conformity determination itself (the plan and TIP analysis years, the emissions modeling with MOVES, the budget tests, and the interagency consultation) is done separately, on the adopted model, by the air quality analysis.
+:::
+
+Air quality conformity (40 CFR 93) requires that the travel model behind a regional emissions analysis meet the procedures in § 93.122(b): validated against observed counts, capacity sensitive, with feedback between assignment and distribution, sensitive to time and cost, and with VMT reconciled to HPMS. They bind serious-or-worse ozone and serious carbon monoxide areas over 200,000 urbanized population, and § 93.122(d) keeps an area on them if its MPO used them before.
+
+The status rates the **method**, not accuracy: § 93.122(b) requires the procedure, not thresholds. The last column shows the related scorecard checks for the run picked in the header, which can be Off while the requirement is met.
+
+```{ojs}
+//| echo: false
+scRun = d3.json(`data/perrun/scorecard/checks/${globalCalibRun}.json`).then(transpose).catch(() => [])
+aqStatus = ({
+  met:       {glyph: "✓", label: "Method met",        fill: "#0aac23", ink: "#ffffff"},
+  partly:    {glyph: "◐", label: "Method partly met", fill: "#fbb315", ink: "#0b0b0b"},
+  "not yet": {glyph: "✕", label: "Not yet in place",  fill: "#dc3c3d", ink: "#ffffff"},
+  outside:   {glyph: "→", label: "Outside the TDM", fill: "#d8d7d6", ink: "#0b0b0b"}
+})
+aqBadge = s => {
+  const i = aqStatus[s] ?? aqStatus.outside;
+  return htl.html`<span class="sc-status"><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${i.label}</span>`;
+}
+```
+
+## Requirements
+
+```{ojs}
+//| echo: false
+aqCounts = Object.keys(aqStatus).map(s => ({s, n: scConformity.filter(d => d.status === s).length})).filter(c => c.n)
+htl.html`<p class="sc-counts">${aqCounts.map(c => htl.html`<span class="sc-count">${aqBadge(c.s)}&nbsp;${c.n}</span>`)}</p>
+<table class="sc-table sc-aq">
+  <thead><tr><th>§ 93.122</th><th>Requirement</th><th>How the TDM meets it</th><th>Status</th><th>${globalCalibRun} checks</th></tr></thead>
+  <tbody>${scConformity.map(r => {
+    const rows = scRun.filter(d => (r.checks ?? []).includes(d.indicator_key));
+    const counts = ["good", "watch", "off"].map(s => [s, rows.filter(d => d.status === s).length]).filter(([, n]) => n);
+    return htl.html`<tr>
+      <td class="sc-nowrap">${r.cite}</td>
+      <td>${r.need}</td>
+      <td>${r.how}${r.needed ? htl.html`<div class="sc-aq-needed"><strong>Still needed:</strong> ${r.needed}</div>` : ""}
+        ${(r.pages ?? []).length ? htl.html`<div class="sc-aq-pages">${r.pages.map(([t, h]) => htl.html`<a href="${h.replace(/\.qmd$/, ".html")}">${t} →</a>`)}</div>` : ""}</td>
+      <td class="sc-nowrap">${aqBadge(r.status)}</td>
+      <td class="sc-counts">${(r.checks ?? []).length === 0 ? htl.html`<span class="sc-muted">–</span>`
+        : counts.length === 0 ? htl.html`<span class="sc-muted">no results</span>`
+        : counts.map(([s, n]) => htl.html`<span class="sc-mini" title=${`${n} ${statusInfo[s].label}`}><span class="sc-dot" style="background:${statusInfo[s].fill};color:${statusInfo[s].ink}">${statusInfo[s].glyph}</span>${n}</span>`)}
+        <div class="sc-muted sc-aq-keys">${(r.checks ?? []).map(k => shortIndicator[k] ?? k).join(", ")}</div></td></tr>`;
+  })}</tbody></table>`
+```
+
+This page says whether the model, as calibrated, meets them; it is not a conformity finding. Requirements and their status are kept in `data/scorecard_conformity.yaml`; the checks are the [Calibration Scorecard](scorecard.qmd)'s.
+
+## HPMS Reconciliation Factors
+
+HPMS VMT is the primary VMT measure for conformity (§ 93.122(b)(3)). The model's base-year VMT is put on the HPMS basis with these factors, HPMS VMT ÷ model VMT (both AADT, local roads left out), and the same factors are applied to forecast VMT if this run is adopted. They are computed here so calibration can see them; the conformity analysis sets the factors it uses.
+
+```{ojs}
+//| echo: false
+aqFactors = d3.sort(scRun.filter(d => d.indicator_key === "vmt_ftclass" && d.model > 0 && d.target > 0), d => d.group_order)
+aqFactors.length === 0 ? md`*No VMT results for ${globalCalibRun}.*` : htl.html`<table class="sc-table sc-aq-factors">
+  <thead><tr><th>Roadways</th><th class="num">Model VMT</th><th class="num">HPMS VMT</th><th class="num">Factor (HPMS ÷ model)</th></tr></thead>
+  <tbody>${aqFactors.map(d => htl.html`<tr><td>${d.group}</td><td class="num">${d3.format(",.0f")(d.model)}</td>
+    <td class="num">${d3.format(",.0f")(d.target)}</td><td class="num">${d3.format(".3f")(d.target / d.model)}</td></tr>`)}</tbody></table>`
+```
+
+The model's average weekday VMT is converted to AADT segment by segment (÷ the segment's weekday factor, `FAC_WDAVG`) before the comparison; US-89 in Davis County is compared as a principal arterial, as HPMS has it. The county comparison is on [Highway Assignment](4-assignhwy.qmd#model-vs-target-vmt).
+
+## Related pages
+
+- [VMT Trends](aq-vmt-trends.qmd): forecast VMT against the base year and against growth (§ 93.122(b)(1)(i)).
+- [Sensitivity Tests](aq-sensitivity.qmd): the model's response to time, cost, capacity, and growth (§ 93.122(b)(1)(vi)).
+- [Emissions Inputs](aq-emissions-inputs.qmd): what the model hands to the emissions model.
+- [Model Convergence](convergence.qmd): the feedback loop and final assignment (§ 93.122(b)(1)(iv)–(v)).
+
+```{=html}
+<style>
+.sc-aq-pages { margin-top: 0.3rem; font-size: 0.85rem; display: flex; gap: 0.8rem; }
+</style>
+```

@@ -1,0 +1,105 @@
+---
+title: Observed Data Sources
+execute:
+    echo: false
+---
+
+```{python}
+#| include: false
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, ".")
+import _validation_scripts as vs
+
+repo_root = _Path("..")
+calib_runs = vs.list_available_runs(repo_root)
+```
+
+{{< include _calib_run_selector.qmd >}}
+
+The observed data the calibration and validation compare the model with: what each is, its year and coverage, which checks use it, whether it was used to adjust the model (a **calibration check**, where agreement shows fit) or held out (**independent validation**, where agreement shows accuracy; Practice Guide 3.1), and its known limits. Tolerances for each check are on the [Calibration Scorecard](scorecard.qmd); their sources are in `data/scorecard_tolerances.yaml`.
+
+::: {.callout-note appearance="simple"}
+**A first draft, from what the report and its configs record.** Collection methods, sample sizes, and contacts for each source still need to be filled in by the people who prepared them.
+:::
+
+## Summary
+
+| Data | Year | Used for | Role | Main limits |
+|---|---|---|---|---|
+| [Utah Household Travel Survey](#utah-household-travel-survey-hts-2023) | 2023 | Trip rates, trip lengths, intrazonal share, mode shares (non-transit) | Calibration check | College trips and Box Elder too few to rate |
+| [American Community Survey](#american-community-survey-acs-2023-5-year) | 2019–2023 | Households by vehicles owned; household size, income, and workers | Calibration check | 5-year estimates with margins of error at small geographies |
+| [Transit On-Board Survey](#uta-transit-on-board-survey-obs-2024) | 2024 | Transit trips, boardings, and transit mode share; access mode | Calibration check | Factored to counts; one year later than the base year |
+| [UTA rail station boardings](#uta-rail-station-boardings) | 2017 on, monthly | Commuter rail station boardings | Reference | Station counts, not origin-destination |
+| [UDOT continuous count stations](#udot-continuous-count-stations-ccs-2023) | 2023 (some 2024) | Volumes daily, by period, by class; %RMSE; time of day | Daily: independent validation. By period: calibration check | Fall weekdays only; few stations on minor roads |
+| [HPMS and UDOT AADT](#hpms-and-udot-aadt-2023) | 2023 | VMT by county and road type; screenline totals | Calibration check | Many segment volumes are estimates; no local roads |
+| [Google travel times](#google-travel-times-2023) | 2023 | Average origin-destination speeds by period | Calibration check | Trip speeds, not speeds by road |
+| [Network and boundaries](#network-zones-and-boundaries) | 2023 | Geography for every comparison | — | — |
+
+## Utah Household Travel Survey (HTS 2023)
+
+- **What:** household, person, and linked-trip records from the 2023 Utah Household Travel Survey, read from WFRC's data warehouse (BigQuery `wfrc-modeling-data.prd_tdm_hts_2023`: `hh`, `person`, `trip_linked`) and local extracts (`data/UT_HTS_2023_Households.csv`, `data/UT_HTS_2023_Linked_Trips.csv`). The 2012 survey (`prd_tdm_hts_2012`) is shown beside it on Trip Generation for reference.
+- **Sample:** 6,023 households (the count behind the mode share standard errors).
+- **Used for:** trip production rates by purpose and by county; average trip length and trip-length distribution (the distribution targets are the survey's trip lengths, smoothed: `report/data/2-distribute/`); intrazonal share; mode shares by purpose and period for drive alone, shared ride, and walk and bike.
+- **Role:** calibration check: the trip generation, distribution, and mode choice parameters were adjusted to it.
+- **Limits:**
+  - **College trips** are too few to rate (HBC drive alone, shared ride, and walk and bike shares; HBC intrazonal share): 240–339 trips, standard errors 3–6 points (`data/hts_mode_share_se.csv`). College trip generation was kept at the status quo for the same reason.
+  - **Box Elder** has too few surveyed households for a county trip rate (the scorecard needs 200).
+  - **Mode share uncertainty** comes from a household bootstrap: drive alone and shared ride ±0.7–1.2 points (one standard error), walk and bike ±0.34–0.40; the scorecard's mode share limits are set from these (`report/preprocess/hts_mode_share_se.py`).
+
+## American Community Survey (ACS 2023 5-year)
+
+- **What:** ACS 2019–2023 5-year estimates: table B08201 (households by size and vehicles available) by tract and place, B11001 (households) by block group to spread tract totals, and the 2023 5-year PUMS (person records with household income, size, and workers), from the Census API (`report/data/0-hhdisag-autoown/`).
+- **Used for:** households by vehicles owned, region and county (auto ownership model); household size, income, and workers (household disaggregation).
+- **Role:** calibration check.
+- **Limits:** 5-year estimates centered on 2021, not 2023; margins of error grow at tract and block group level, so the scorecard rates region and county only. Box Elder and Weber cover only the parts inside the model area.
+
+## UTA Transit On-Board Survey (OBS 2024)
+
+- **What:** UTA's 2024 on-board survey, linked trips factored to ridership counts (`data/UTA_OBS_2024_Linked_FactorAdjusted.csv`).
+- **Used for:** the transit share of trips (the mode share target combines it with the HTS), linked transit trips and boardings by mode, and access mode (walk or drive).
+- **Role:** calibration check: the transit constants and the transit share factor were adjusted to it.
+- **Limits:** a year after the base year. HBC transit stays rated (unlike the HTS college shares).
+
+## UTA rail station boardings
+
+- **What:** UTA average weekday boardings and alightings by rail station and month, 2017 on (`report/data/3-modechoice/rail_stop_ridership_table.csv`).
+- **Used for:** commuter rail station boardings on Mode Choice and in investigation I02 (FrontRunner end-of-line boarding).
+- **Role:** reference, not a scorecard check.
+
+## UDOT continuous count stations (CCS 2023)
+
+- **What:** hourly vehicle counts by length class at UDOT's continuous count stations, September 1–November 15, 2023, Tuesdays to Thursdays (`report/data/4-assignhwy/UDOT_VehicleClassificationCounts/`; daily totals in `data/CCS_Observed_Counts_Raw.csv`). Length classes are split into light, medium, and heavy vehicles with UDOT's 2025 split factors. Stations sharing a model segment are combined.
+- **Coverage:** stations with no usable 2023 data in that window use 2024 instead (`data/ccs_year_overrides.csv`, listed on Highway Assignment).
+- **Used for:** volume by county, functional class, volume band, period, and vehicle class; %RMSE; share of daily volume by period.
+- **Role:** **daily volumes are independent validation**: daily volume was calibrated to HPMS VMT, not to these counts. **Period volumes and time-of-day shares are calibration checks**, since the period split was calibrated to them.
+- **Limits:** fall weekdays only; few stations on collectors or local roads, so small groups aren't rated (the scorecard needs 10 stations for a volume check, 15 for %RMSE).
+
+## HPMS and UDOT AADT (2023)
+
+- **What:** 2023 AADT on each model segment from UDOT's AADT history (the HPMS segment volumes), with each segment's weekday factor (`FAC_WDAVG`) to convert between average weekday and AADT (`report/data/4-assignhwy/seg_shp/`); VMT targets by county and road type built from them (`VMT_Targets_by_SuperDistrict_FacilityType.csv`, light, medium, and heavy).
+- **Used for:** VMT by county, by freeway and non-freeway (w/o Local), and by functional class; the HPMS reconciliation factors for conformity; observed totals across screenlines and university cordons.
+- **Role:** calibration check: daily volume was calibrated to HPMS VMT.
+- **Limits:** many HPMS segment volumes are estimated, not counted, which is why the screenline limits allow 10 points past the published ones. HPMS has no local-road VMT, so local roads are left out of every comparison. US-89 in Davis County is a freeway in the model and a principal arterial in HPMS, and is compared as HPMS has it. The model codes more roads as expressway than HPMS, so expressways are combined with principal arterials in the functional class check.
+
+## Google travel times (2023)
+
+- **What:** origin-destination travel times by period from the Google API, for sampled zone pairs in the WFRC and MAG areas (`report/data/4-assignhwy/google-api-speeds/`).
+- **Used for:** average origin-destination speed by period.
+- **Role:** calibration check, not independent: the freeway and expressway speed factors were set with them.
+- **Limits:** trip speeds over whole paths, so they can't be split by road type. Speeds by facility class, a Level 1 check, need observed road-level speeds (probe data such as NPMRDS or UDOT's, matched to model links); none are in the calibration data yet.
+
+## Network, zones, and boundaries
+
+- **Model network and segments:** the WFv1000 master network (`custom-tdm-inputs/`) and its segments (`report/data/4-assignhwy/seg_shp/WFv1000_Segments.shp`); TAZs (`WFv1000_TAZ`).
+- **Screenlines:** the TDM's screenlines plus the university cordons (`CVM_Screenlines_V10b_Univ`, `custom-tdm-scripts/univ-cordons/`).
+- **Boundaries:** 2023 Census counties and places; the regional boundary.
+
+## Also used
+
+- **Commercial vehicle model update:** the consultant's commercial and passenger vehicle trip tables (`data/trips_output_CVM_PVM.omx`), compared on Trip Distribution and on [Commercial Vehicle Model Update](cvm-update.qmd). Its role in calibration is to be confirmed.
+
+## Still to add
+
+- Collection method, sample size, and weighting for each survey; the count program's station list and quality checks.
+- Data not yet in hand: observed road-level speeds; a second count year; route-level transit ridership. Any of these held out of calibration would add independent validation.

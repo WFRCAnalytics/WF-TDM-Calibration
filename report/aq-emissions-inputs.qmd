@@ -1,0 +1,147 @@
+---
+title: Emissions Inputs
+execute:
+    echo: false
+    message: false
+    warning: false
+---
+
+```{python}
+#| include: false
+# What the model gives the emissions model, from each run's segment summary
+# (report cache segid_summary, Summary_SEGID.csv): VMT by period and road type,
+# VMT by vehicle class, and VMT by MOVES average-speed bin. All average weekday,
+# model network, before HPMS reconciliation.
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, ".")
+import _validation_scripts as vs
+
+repo_root = Path("..")
+calib_runs = vs.list_available_runs(repo_root)
+seg = vs.load_cached_per_run(repo_root, "segid_summary")
+PERIODS = ["AM", "MD", "PM", "EV"]
+# MOVES average speed bins: 1 under 2.5 mph, 2 at 2.5-7.5, ..., 16 at 72.5 and over
+BIN_EDGES = [0, 2.5] + [2.5 + 5 * i for i in range(1, 15)] + [np.inf]
+BIN_LABELS = ["< 2.5"] + [f"{2.5 + 5 * i:g}–{7.5 + 5 * i:g}" for i in range(14)] + ["≥ 72.5"]
+
+by_type, by_class, by_bin = [], [], []
+for p in PERIODS:
+    s = seg[["calib_run", "FTCLASS", f"{p}_VMT", f"{p}_Spd", f"{p}_VMT_PC", f"{p}_VMT_LT", f"{p}_VMT_MD", f"{p}_VMT_HV"]].copy()
+    s["period"] = p
+    # MOVES road types: freeways are restricted access; everything else unrestricted
+    s["road_type"] = np.where(s["FTCLASS"] == "Freeway", "Restricted access (freeway)", "Unrestricted")
+    s["vmt"] = s[f"{p}_VMT"]
+    s["vht"] = np.where(s[f"{p}_Spd"] > 0, s["vmt"] / s[f"{p}_Spd"], 0)
+    t = s.groupby(["calib_run", "period", "road_type"], as_index=False)[["vmt", "vht"]].sum()
+    by_type.append(t)
+    c = s.groupby(["calib_run", "period"], as_index=False)[[f"{p}_VMT_PC", f"{p}_VMT_LT", f"{p}_VMT_MD", f"{p}_VMT_HV"]].sum()
+    c.columns = ["calib_run", "period", "Passenger cars", "Light trucks (CV)", "Medium trucks", "Heavy trucks"]
+    by_class.append(c.melt(id_vars=["calib_run", "period"], var_name="vehicle_class", value_name="vmt"))
+    s["speed_bin"] = pd.cut(s[f"{p}_Spd"], BIN_EDGES, labels=BIN_LABELS, right=False)
+    b = s.groupby(["calib_run", "period", "road_type", "speed_bin"], as_index=False, observed=False)["vmt"].sum()
+    by_bin.append(b.assign(speed_bin=b["speed_bin"].astype(str)))
+by_type = pd.concat(by_type, ignore_index=True)
+by_type["avg_speed"] = by_type["vmt"] / by_type["vht"]
+by_class = pd.concat(by_class, ignore_index=True)
+by_bin = pd.concat(by_bin, ignore_index=True)
+```
+
+```{python}
+ojs_define(eiType=by_type, eiClass=by_class, eiBin=by_bin, eiBins=BIN_LABELS)
+```
+
+{{< include _calib_run_selector.qmd >}}
+{{< include _chart_theme.qmd >}}
+
+::: {.callout-note appearance="simple"}
+**Conformity considerations, not the conformity analysis.** This section tracks what calibration does so the model is ready for air quality conformity: the methods 40 CFR 93.122(b) requires of the travel model, and checks on the outputs a regional emissions analysis will use. The conformity determination itself (the plan and TIP analysis years, the emissions modeling with MOVES, the budget tests, and the interagency consultation) is done separately, on the adopted model, by the air quality analysis.
+:::
+
+A preview of what the travel model will hand to the emissions model (EPA's MOVES) for the run picked in the header: VMT by period and road type, VMT by vehicle class, and VMT by average-speed bin, with speeds from the final assignment (40 CFR 93.122(b)(1)(iv), (b)(2)). These are the model's own **average weekday** numbers on its network; for the emissions analysis they are reconciled to HPMS ([Model Requirements](aq-conformity.qmd#hpms-reconciliation-factors)) and spread to hours and MOVES source types by the air quality analysts. It is here so calibration can catch problems in these outputs (a speed distribution that looks wrong, a vehicle class share off) before they reach that analysis.
+
+::: {.callout-note appearance="simple"}
+**A starting point, for the interagency consultation.** The exact hand-off (hours or periods, which road types, how expressways are treated, how local roads and off-network VMT are added) is set by the air quality analysis, not here. Shown so far: freeways are MOVES restricted-access roads and every other road class unrestricted; expressways and ramps are under unrestricted.
+:::
+
+## VMT and speed by period and road type
+
+```{ojs}
+//| echo: false
+eiPeriods = ["AM", "MD", "PM", "EV"]
+eiFmt = d3.format(",.0f")
+eiTypeRun = transpose(eiType).filter(d => d.calib_run === globalCalibRun)
+eiTypeRun.length === 0 ? md`*No segment results for ${globalCalibRun}.*` : htl.html`<table class="ei-table">
+  <thead><tr><th>Period</th><th>Road type</th><th class="num">VMT</th><th class="num">Share of period</th><th class="num">VMT-weighted speed (mph)</th></tr></thead>
+  <tbody>${eiPeriods.flatMap(p => {
+    const rs = eiTypeRun.filter(d => d.period === p);
+    const tot = d3.sum(rs, d => d.vmt);
+    return d3.sort(rs, d => d.road_type).map((d, i) => htl.html`<tr class="${i === 0 ? "ei-first" : ""}"><td>${i === 0 ? p : ""}</td><td>${d.road_type}</td>
+      <td class="num">${eiFmt(d.vmt)}</td><td class="num">${d3.format(".1%")(d.vmt / tot)}</td><td class="num">${d3.format(".1f")(d.avg_speed)}</td></tr>`);
+  })}</tbody></table>`
+```
+
+Periods: AM 6–9 am, MD 9 am–3 pm, PM 3–6 pm, EV 6 pm–6 am.
+
+## VMT by vehicle class
+
+```{ojs}
+//| echo: false
+eiClassRun = transpose(eiClass).filter(d => d.calib_run === globalCalibRun)
+eiClasses = ["Passenger cars", "Light trucks (CV)", "Medium trucks", "Heavy trucks"]
+eiClassRun.length === 0 ? md`` : htl.html`<table class="ei-table">
+  <thead><tr><th>Vehicle class</th>${eiPeriods.map(p => htl.html`<th class="num">${p}</th>`)}<th class="num">Daily</th><th class="num">Share</th></tr></thead>
+  <tbody>${eiClasses.map(c => {
+    const v = p => d3.sum(eiClassRun.filter(d => d.vehicle_class === c && d.period === p), d => d.vmt);
+    const day = d3.sum(eiPeriods, v), all = d3.sum(eiClassRun, d => d.vmt);
+    return htl.html`<tr><td>${c}</td>${eiPeriods.map(p => htl.html`<td class="num">${eiFmt(v(p))}</td>`)}<td class="num">${eiFmt(day)}</td><td class="num">${d3.format(".1%")(day / all)}</td></tr>`;
+  })}</tbody></table>`
+```
+
+Light trucks are the commercial vehicle model's light commercial vehicles; household light trucks are in passenger cars. Medium and heavy trucks are the single-unit and combination trucks of the truck model.
+
+## VMT by average-speed bin
+
+```{ojs}
+//| echo: false
+viewof eiBinPeriod = Inputs.radio(eiPeriods, {label: "Period:", value: "PM"})
+```
+
+```{ojs}
+//| echo: false
+eiBinRun = transpose(eiBin).filter(d => d.calib_run === globalCalibRun && d.period === eiBinPeriod)
+eiBinRun.length === 0 ? md`` : Plot.plot({
+  width: 860, height: 300, marginLeft: 70, marginBottom: 50,
+  style: { backgroundColor: "transparent", fontFamily: "Inter, system-ui, sans-serif" },
+  x: { domain: eiBins, label: "Average speed bin (mph, MOVES bins 1–16)", tickRotate: -35 },
+  y: { label: `${eiBinPeriod} VMT`, grid: true, tickFormat: "~s" },
+  color: { domain: ["Restricted access (freeway)", "Unrestricted"], range: [themeModel, themeTarget], legend: true },
+  marks: [
+    Plot.barY(eiBinRun, {x: "speed_bin", y: "vmt", fill: "road_type", tip: true,
+      title: d => `${d.road_type}, ${d.speed_bin} mph: ${eiFmt(d.vmt)} VMT`}),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+Each segment's VMT goes in the bin of its assigned average speed for the period. Within a period, speeds are one average per segment, so the distribution is narrower than hourly speeds would give.
+
+## Still to add
+
+- **The agreed hand-off format**: hours or periods, road types, and source types, once settled in consultation.
+- **Forecast years**: the same tables for each forecast scenario on the adopted run ([VMT Trends](aq-vmt-trends.qmd)).
+- **Off-network and local VMT**: how local roads, which HPMS doesn't count, and intrazonal travel are added.
+
+```{=html}
+<style>
+.ei-table { border-collapse: collapse; width: auto; min-width: 60%; font-size: 0.88rem; margin: 0.5rem 0 1rem; }
+.ei-table th, .ei-table td { padding: 4px 10px; border-bottom: 1px solid #ecebea; text-align: left; }
+.ei-table th { font-weight: 600; font-size: 0.82rem; }
+.ei-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ei-table tr.ei-first td { border-top: 1px solid #c2c2c2; }
+</style>
+```

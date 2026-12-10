@@ -69,7 +69,7 @@ The scorecard rates the run picked in the header in three parts:
 
 - **Convergence gate:** did the run settle? (Practice Guide 2.4)
 - **Validation checks:** model results against observed counts, surveys, ridership, and speeds. Each is either a **calibration check** (the data was used to adjust the model, so agreement shows fit) or **independent validation** (it wasn't). (Practice Guide 3.1)
-- **Conformity checks:** the travel model methods required for air quality conformity. (40 CFR 93.122(b))
+- **Conformity considerations:** the travel model methods air quality conformity requires (40 CFR 93.122(b)), tracked so the model is ready for it; not the conformity analysis itself.
 
 Status: <span class="sc-status"><span class="sc-dot" style="background:#0aac23;color:#ffffff">✓</span>**Good**</span>, <span class="sc-status"><span class="sc-dot" style="background:#fbb315;color:#0b0b0b">▲</span>**Watch**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#dc3c3d;color:#ffffff">✕</span>**Off**</span>, plus <span class="sc-status"><span class="sc-dot" style="background:#ffffff;color:#6b6662;border:1px solid #a9a7a5">–</span>**Not available**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">→</span>**Outside the TDM**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">·</span>**n too small**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">○</span>**Not rated**</span>. [Status definitions](#sc-pop-status){.sc-pop-open} · [Where the limits come from](#sc-pop-limits){.sc-pop-open} · Differences are (model − target) ÷ target, percentage points for shares, or the difference in the check's own units (IX trip rate). Tolerances: `data/scorecard_tolerances.yaml`; conformity: `data/scorecard_conformity.yaml`.
 
@@ -449,9 +449,9 @@ stageSection("Highway Assignment")
 
 How each check moved across runs, one panel per group, is on its own page: [Scorecard Trends](scorecard-trends.qmd), with filters by level and by the selected run's status.
 
-## Conformity Checks
+## Conformity Considerations
 
-How the TDM meets each 40 CFR 93.122(b) requirement. Status rates the method, not accuracy; the last column shows this run's related checks, which can be Off while the requirement is met.
+How the TDM meets each 40 CFR 93.122(b) requirement, with this run's related checks and the HPMS reconciliation factors, is on [Model Requirements](aq-conformity.qmd), with [VMT Trends](aq-vmt-trends.qmd) and [Sensitivity Tests](aq-sensitivity.qmd) beside it.
 
 ```{ojs}
 //| echo: false
@@ -465,34 +465,6 @@ aqBadge = s => {
   const i = aqStatus[s] ?? aqStatus.outside;
   return htl.html`<span class="sc-status"><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${i.label}</span>`;
 }
-aqCounts = Object.keys(aqStatus).map(s => ({s, n: scConformity.filter(d => d.status === s).length})).filter(c => c.n)
-htl.html`<p class="sc-counts">${aqCounts.map(c => htl.html`<span class="sc-count">${aqBadge(c.s)}&nbsp;${c.n}</span>`)}</p>
-<table class="sc-table sc-aq">
-  <thead><tr><th>§ 93.122</th><th>Requirement</th><th>How the TDM meets it</th><th>Status</th><th>${globalCalibRun} checks</th></tr></thead>
-  <tbody>${scConformity.map(r => {
-    const rows = scRun.filter(d => (r.checks ?? []).includes(d.indicator_key));
-    const counts = ["good", "watch", "off"].map(s => [s, rows.filter(d => d.status === s).length]).filter(([, n]) => n);
-    return htl.html`<tr>
-      <td class="sc-nowrap">${r.cite}</td>
-      <td>${r.need}</td>
-      <td>${r.how}${r.needed ? htl.html`<div class="sc-aq-needed"><strong>Still needed:</strong> ${r.needed}</div>` : ""}</td>
-      <td class="sc-nowrap">${aqBadge(r.status)}</td>
-      <td class="sc-counts">${(r.checks ?? []).length === 0 ? htl.html`<span class="sc-muted">–</span>`
-        : counts.length === 0 ? htl.html`<span class="sc-muted">no results</span>`
-        : counts.map(([s, n]) => htl.html`<span class="sc-mini" title=${`${n} ${statusInfo[s].label}`}><span class="sc-dot" style="background:${statusInfo[s].fill};color:${statusInfo[s].ink}">${statusInfo[s].glyph}</span>${n}</span>`)}
-        <div class="sc-muted sc-aq-keys">${(r.checks ?? []).map(k => shortIndicator[k] ?? k).join(", ")}</div></td></tr>`;
-  })}</tbody></table>`
-```
-
-**HPMS reconciliation factors** (40 CFR 93.122(b)(3)): HPMS VMT ÷ model VMT (AADT, local roads excluded), applied to forecast VMT if this run is adopted.
-
-```{ojs}
-//| echo: false
-aqFactors = d3.sort(scRun.filter(d => d.indicator_key === "vmt_ftclass" && d.model > 0 && d.target > 0), d => d.group_order)
-aqFactors.length === 0 ? md`*No VMT results for ${globalCalibRun}.*` : htl.html`<table class="sc-table sc-aq-factors">
-  <thead><tr><th>Roadways</th><th class="num">Model VMT</th><th class="num">HPMS VMT</th><th class="num">Factor (HPMS ÷ model)</th></tr></thead>
-  <tbody>${aqFactors.map(d => htl.html`<tr><td>${d.group}</td><td class="num">${d3.format(",.0f")(d.model)}</td>
-    <td class="num">${d3.format(",.0f")(d.target)}</td><td class="num">${d3.format(".3f")(d.target / d.model)}</td></tr>`)}</tbody></table>`
 ```
 
 

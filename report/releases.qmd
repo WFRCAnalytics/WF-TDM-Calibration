@@ -1,0 +1,83 @@
+---
+title: Releases
+execute:
+    echo: false
+    message: false
+    warning: false
+---
+
+```{python}
+#| include: false
+# Which calibration run each TDM release adopted: `release:` in a calibration
+# run's YAML (calib-set-configs/), and, for releases before this repo,
+# data/early_calibration_tags.csv's release column. Commits from the tdm/
+# submodule's tags.
+import subprocess
+from pathlib import Path
+
+import pandas as pd
+import yaml
+
+repo_root = Path("..")
+import sys
+sys.path.insert(0, ".")
+import _validation_scripts as vs
+calib_runs = vs.list_available_runs(repo_root)
+rows = []
+for f in sorted((repo_root / "calib-set-configs").glob("C*.yaml")):
+    cfg = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+    if cfg.get("release"):
+        rows.append({"release": cfg["release"], "run": f.stem, "where": f"calib-set-configs/{f.name}",
+                     "description": " ".join(str(cfg.get("short_description") or cfg.get("description") or "").split())[:240]})
+early = pd.read_csv(repo_root / "data/early_calibration_tags.csv", comment="#")
+for r in early[early["release"].notna()].itertuples():
+    rows.append({"release": r.release, "run": r.tag, "where": "data/early_calibration_tags.csv", "description": r.description})
+
+
+def tag_info(tag):
+    try:
+        out = subprocess.run(["git", "-C", str(repo_root / "tdm"), "log", "-1", "--format=%h|%ad", "--date=short", tag],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        return out.split("|")
+    except Exception:  # noqa: BLE001 -- tag not in this checkout
+        return ["", ""]
+
+
+for r in rows:
+    r["commit"], r["date"] = tag_info(r["release"])
+releases = sorted(rows, key=lambda r: r["date"], reverse=True)
+release_md = "\n".join(
+    ["| Release | Date | TDM commit | Adopted run | Recorded in |", "|---|---|---|---|---|"]
+    + [f"| `{r['release']}` | {r['date']} | `{r['commit']}` | {r['run']} | `{r['where']}` |" for r in releases])
+```
+
+{{< include _calib_run_selector.qmd >}}
+
+Which calibration run each TDM release ships. A release adopts one run: its calibration factors (the General Parameters overrides) and its mode choice constants go into the release's TDM commit, and that run's scorecard becomes the release's validation results (the Practice Guide's Validation Report, 3.5). Every other run is a draft.
+
+## Releases and adopted runs
+
+```{python}
+#| output: asis
+print(release_md)
+```
+
+**Checked.** `tdmcalib check-release` compares a release tag's `GeneralParameters.block` and mode choice constants with the adopted run's overrides and final constants (`src/tdmcalib/releases.py`). Last run 2026-12-10: **C70 vs `v10.0.0-beta.2`: parameters match (46 checked), mode choice constants match (214 checked).** `v10.0.0-beta.1` predates this repo, so it has no run YAML to check against; it is tagged on C33's commit.
+
+## History
+
+- **`v10.0.0-beta.1`** (2026-03-31, TDM `ab38e100`): ships **C33**, tagged on C33's own commit ("Update mode choice constants"), before this repo existed. Recorded in `data/early_calibration_tags.csv`.
+- **C37** (TDM `725f1bc5`, 2026-04-30): not a release, but the version sent to the consultant for the truck model update. C38–C49 then tested the collapsed transit segmentation C36 introduced.
+- **`v10.0.0-beta.1-closer-to-home`** (2026-07-09) and **`v10.0.0-beta.1-land-use-as-secret-weapon`** (2026-08-05): scenario branches built on beta.1 for specific analyses, not calibration releases.
+- **`v10.0.0-beta.2`** (2026-09-01, TDM `2772f0b1`): ships **C70**, all of its General Parameters overrides and its calibrated mode choice constants (TDM `0e4261d7`).
+- **Since beta.2**: C71 on are drafts. C86 became the baseline for the commercial vehicle calibration; C97 recalibrated the mode choice constants; C98 and C99 test the county truck cost factors and, in C99, the same gap target in every period from [investigation I01](investigations/I01-final-assignment.qmd). The next release adopts one of them, or a later run.
+
+The `v9.x` tags are the previous model generation's releases, maintained separately.
+
+## How a run is adopted
+
+1. Pick the run from the [Calibration Scorecard](scorecard.qmd) and its notes.
+2. Tag the TDM commit that carries the run's parameters and constants, and in the same step set `release: <tag>` in that run's YAML (only that run).
+3. Run `tdmcalib check-release --run <id>`; it must match before the release is announced.
+4. Copy the sensitivity test set to `<run>-sensitivity` with `release:` set, and run it and the forecast years ([Sensitivity Tests](aq-sensitivity.qmd), [VMT Trends](aq-vmt-trends.qmd)).
+5. Re-render: the scorecard then shows the run as the release's validation results, not a draft.

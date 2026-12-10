@@ -1,0 +1,126 @@
+---
+title: Sensitivity Tests
+execute:
+    echo: false
+    message: false
+    warning: false
+---
+
+```{python}
+#| include: false
+# The sensitivity test sets under scenario-set-configs/ (scenario YAMLs with
+# kind: sensitivity / base), read as they are, with each scenario's latest
+# run status from scenarios/<set>/<scenario>/run_info/. Expected responses
+# come from each YAML's `expected:` (committed before any test runs).
+import json
+from pathlib import Path
+
+import yaml
+
+repo_root = Path("..")
+import sys
+sys.path.insert(0, ".")
+import _validation_scripts as vs
+calib_runs = vs.list_available_runs(repo_root)
+sets, tests = [], []
+for set_dir in sorted((repo_root / "scenario-set-configs").iterdir()):
+    set_yaml = set_dir / "set.yaml"
+    if not set_yaml.is_file():
+        continue
+    scs = [yaml.safe_load(f.read_text(encoding="utf-8")) for f in sorted(set_dir.glob("*.yaml")) if f.name != "set.yaml"]
+    if not any(s.get("kind") == "sensitivity" for s in scs):
+        continue
+    cfg = yaml.safe_load(set_yaml.read_text(encoding="utf-8"))
+    sets.append({"set": set_dir.name, "base_run": cfg.get("base_run", ""), "description": " ".join(cfg.get("description", "").split())})
+    for s in scs:
+        info = sorted((repo_root / "scenarios" / set_dir.name / s["scenario_id"] / "run_info").glob("*.json"))
+        status = json.loads(info[-1].read_text(encoding="utf-8")).get("status") if info else "not run"
+        for e in (s.get("expected") or [{}]):
+            tests.append({
+                "set": set_dir.name, "scenario": s["scenario_id"], "kind": s.get("kind", ""),
+                "change": s.get("short_description", ""), "status": status,
+                "ready": "inputs not built yet" not in s.get("short_description", ""),
+                "metric": e.get("metric", ""), "scope": e.get("scope", ""), "direction": e.get("direction", ""),
+                "measure": e.get("measure", "pct_change" if e.get("range") else ""),
+                "range": "" if not e.get("range") else f"{e['range'][0]} to {e['range'][1]}",
+                "source": e.get("source", ""),
+            })
+```
+
+```{python}
+ojs_define(sensSets=sets, sensTests=tests)
+```
+
+{{< include _calib_run_selector.qmd >}}
+
+::: {.callout-note appearance="simple"}
+**Conformity considerations, not the conformity analysis.** This section tracks what calibration does so the model is ready for air quality conformity: the methods 40 CFR 93.122(b) requires of the travel model, and checks on the outputs a regional emissions analysis will use. The conformity determination itself (the plan and TIP analysis years, the emissions modeling with MOVES, the budget tests, and the interagency consultation) is done separately, on the adopted model, by the air quality analysis.
+:::
+
+Whether the model responds to changes in its inputs the way travel is known to respond: in the right direction, and by about the right amount. This is calibration's evidence for conformity's requirement that the model be sensitive to the factors that affect travel (40 CFR 93.122(b)(1)(vi)) and the Practice Guide's sensitivity tests (3.6).
+
+**How the tests work.** Each scenario changes one input and is compared with `BASE`, the same calibrated run re-run unchanged in the same set, so every difference comes from the one change. Each scenario states its expected response before it runs (Practice Guide 3.6, rule 1): a direction for every metric, and a range for the ones the literature gives an elasticity or a percent change for. A result is rated **Good** inside the range, **Watch** in the right direction but outside the range, and **Off** in the wrong direction (rule 2).
+
+::: {.callout-warning appearance="simple"}
+**Status: defined, not run.** The test set is on C94's calibration, before the final assignment fixes, the county truck factors' removal, and the calibration since. Before it runs, copy it to the run the release adopts (`<run>-sensitivity`, with `release:` set) so the tests describe the model being shipped. Three tests still need edited inputs built (FrontRunner headways, the I-15 Davis lanes, the district growth); the steps are in the set's `README.md`. Results also need a scenario report cache and a loader for the metrics below before they can show here.
+:::
+
+## Tests and expected responses
+
+```{ojs}
+//| echo: false
+// ojs_define of a list of dicts arrives as an array of row objects
+sensRows = sensTests
+sensMetric = ({
+  vmt_region: "Daily VMT, whole model area",
+  vmt_peak_vs_offpeak: "Peak VMT change minus off-peak VMT change",
+  transit_share: "Transit share of person trips",
+  walk_bike_share: "Walk and bike share of person trips",
+  transit_boardings: "Daily linked transit trips",
+  transit_trips_bus_vs_rail: "Bus change minus rail change",
+  corridor_boardings: "Boardings on the changed lines",
+  corridor_volume: "Volume on the changed links",
+  parallel_volume: "Volume on parallel routes",
+  managed_lane_volume: "HOT lane volume",
+  parallel_gp_volume: "General-purpose lanes alongside",
+  district_trips: "Productions + attractions in the district",
+  hbw_trips: "Home-based work trips"
+})
+sensArrow = d => ({up: "↑ up", down: "↓ down"})[d] ?? d
+sensMeasure = m => ({elasticity: "elasticity", pct_change: "% change"})[m] ?? m
+sensStatus = s => s === "success" ? htl.html`<span class="sens-run">run</span>` : s === "not run" ? htl.html`<span class="sens-muted">not run</span>` : htl.html`<span class="sens-muted">${s}</span>`
+htl.html`${sensSets.map(st => htl.html`<p class="sens-set"><strong>${st.set}</strong> (base run ${st.base_run})</p>`)}
+<table class="sens-table">
+  <thead><tr><th>Scenario</th><th>Change</th><th>Run</th><th>Metric</th><th>Expected</th><th>Range</th><th>Where the expectation comes from</th></tr></thead>
+  <tbody>${d3.groups(sensRows.filter(d => d.kind !== "base"), d => d.scenario).flatMap(([sc, rs]) => rs.map((d, i) => htl.html`<tr class="${i === 0 ? "sens-first" : ""}">
+    <td>${i === 0 ? htl.html`<code>${sc}</code>` : ""}</td>
+    <td>${i === 0 ? htl.html`${d.change}${d.ready ? "" : htl.html`<div class="sens-muted">inputs to build first</div>`}` : ""}</td>
+    <td>${i === 0 ? sensStatus(d.status) : ""}</td>
+    <td>${sensMetric[d.metric] ?? d.metric}${d.scope ? htl.html`<div class="sens-muted">${d.scope}</div>` : ""}</td>
+    <td class="sens-nowrap">${sensArrow(d.direction)}</td>
+    <td class="sens-nowrap">${d.range ? `${d.range} (${sensMeasure(d.measure)})` : htl.html`<span class="sens-muted">direction only</span>`}</td>
+    <td class="sens-source">${d.source}</td></tr>`))}</tbody></table>`
+```
+
+Ranges are elasticities (the metric's percent change divided by the input's) or percent changes, as marked. "Direction only" metrics are rated Good in the expected direction and Off in the other.
+
+## Still to add
+
+- **Re-base the set** on the adopted run and run it (`tdmcalib scenario run-set --set <run>-sensitivity`), one model run at a time.
+- **Build the three edited inputs** (README steps 1–3).
+- **A results table** here: each metric's change from `BASE`, its rating, and the expected range beside it.
+- **Forecast-year sensitivity**: the same pricing tests on a forecast year, since conformity analyses forecast years.
+
+```{=html}
+<style>
+.sens-table { border-collapse: collapse; width: 100%; font-size: 0.86rem; margin: 0.5rem 0 1rem; }
+.sens-table th, .sens-table td { padding: 4px 8px; border-bottom: 1px solid #ecebea; text-align: left; vertical-align: top; }
+.sens-table th { font-weight: 600; font-size: 0.8rem; }
+.sens-table tr.sens-first td { border-top: 1px solid #c2c2c2; }
+.sens-muted { color: #6b6662; font-size: 0.8rem; }
+.sens-run { color: #006c10; font-weight: 600; }
+.sens-nowrap { white-space: nowrap; }
+.sens-source { color: #4a4643; font-size: 0.8rem; max-width: 26rem; }
+.sens-set { margin: 0.5rem 0 0.2rem; }
+</style>
+```

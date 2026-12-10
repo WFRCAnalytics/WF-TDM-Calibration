@@ -1,6 +1,6 @@
-# Air quality conformity: the travel model requirements of 40 CFR 93.122(b)
-# and how the TDM meets each. report/scorecard.qmd lists them after the
-# Validation Headline.
+# Conformity considerations: the travel model requirements of 40 CFR 93.122(b)
+# and how the TDM meets each (readiness for conformity, not the conformity analysis). report/aq-conformity.qmd lists them (the
+# scorecard Summary counts them and flags unmet ones).
 #
 #   cite      paragraph of 40 CFR 93.122
 #   need      the requirement, in short (read the rule for its exact wording)
@@ -12,6 +12,8 @@
 #   needed    what's still missing (partly / not yet only)
 #   checks    scorecard checks (data/scorecard_tolerances.yaml keys) that show
 #             the selected run's fit for this requirement
+#   pages     report pages that show the evidence: [text, page] pairs, page
+#             relative to report/
 #
 # Update status and needed as gaps close. (b) binds serious-or-worse ozone and
 # serious CO areas over 200,000 urbanized population; 93.122(d) also keeps an
@@ -25,9 +27,10 @@
 
 - cite: "(b)(1)(i)"
   need: Forecasts analyzed for reasonableness, compared with historical trends, and documented
-  how: Not part of calibration; needs a forecast-year run.
-  status: not yet
-  needed: "The forecast reasonableness checks in Practice Guide 3.6 (VMT growth against the HPMS trend and against household and job growth, VMT and trips per person, trip lengths, speeds, mode shares, and transit), run on a forecast year of the adopted run (scenario set C94-needs for now) and reported in the Validation Report."
+  how: "Forecast VMT against the base year and against household, population, and job growth, by county and region (VMT Trends). One forecast so far: Needs 2036 on C94 (scenario set C94-needs)."
+  status: partly
+  needed: "The other forecast years (2046, 2055) and the plan scenarios on the adopted run; HPMS history to compare growth with; the previous plan's forecast; and the rest of Practice Guide 3.6's forecast checks (trips per person, trip lengths, speeds, mode shares, and transit), reported in the Validation Report."
+  pages: [[VMT Trends, aq-vmt-trends.qmd]]
 
 - cite: "(b)(1)(ii)–(iii)"
   need: Land use, population, and employment assumptions documented and based on the best available information, consistent with the transportation alternatives
@@ -48,9 +51,10 @@
 
 - cite: "(b)(1)(vi)"
   need: Reasonably sensitive to time, cost, and other factors affecting travel choices
-  how: Destination and mode choice use travel time and cost (generalized cost skims, including tolls).
+  how: "Destination and mode choice use travel time and cost (generalized cost skims, including tolls). The Practice Guide 3.6 test set is defined with expected responses (C94-sensitivity), not yet run."
   status: partly
   needed: "The Practice Guide 3.6 sensitivity tests (auto operating cost, transit service, transit fare, highway capacity, growth, managed-lane pricing, and telework), run as a scenario set on the adopted run (C94-sensitivity for now) and rated against their stated ranges."
+  pages: [[Sensitivity Tests, aq-sensitivity.qmd]]
 
 - cite: "(b)(2)"
   need: Speeds and delays estimated by good practice, sensitive to the volume on each roadway segment

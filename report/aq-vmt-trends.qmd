@@ -1,0 +1,155 @@
+---
+title: VMT Trends
+execute:
+    echo: false
+    message: false
+    warning: false
+---
+
+```{python}
+#| include: false
+# Base-year and forecast VMT with households, population, and jobs, from
+# report/data/aq/vmt_trends.csv (built by report/preprocess/vmt_trends.py from
+# each run's and forecast scenario's staged outputs; re-run it after a new
+# forecast finishes, then re-render).
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+repo_root = Path("..")
+sys.path.insert(0, ".")
+import _validation_scripts as vs
+calib_runs = vs.list_available_runs(repo_root)
+vmt_trends = pd.read_csv(repo_root / "report/data/aq/vmt_trends.csv")
+```
+
+```{python}
+ojs_define(vmtTrends=vmt_trends)
+```
+
+{{< include _calib_run_selector.qmd >}}
+{{< include _chart_theme.qmd >}}
+
+::: {.callout-note appearance="simple"}
+**Conformity considerations, not the conformity analysis.** This section tracks what calibration does so the model is ready for air quality conformity: the methods 40 CFR 93.122(b) requires of the travel model, and checks on the outputs a regional emissions analysis will use. The conformity determination itself (the plan and TIP analysis years, the emissions modeling with MOVES, the budget tests, and the interagency consultation) is done separately, on the adopted model, by the air quality analysis.
+:::
+
+How model VMT grows from the base year into the forecast years, set against growth in households, population, and jobs. It looks ahead at the reasonableness check of forecast travel that conformity will ask of the model (40 CFR 93.122(b)(1)(i)). VMT here is the model's own **average weekday** daily VMT, all vehicles, on the whole model network. For conformity, forecast VMT is put on the HPMS basis with the base-year reconciliation factors, which are on [Model Requirements](aq-conformity.qmd#hpms-reconciliation-factors); the conformity analysis does that step, not this page.
+
+::: {.callout-warning appearance="simple"}
+**What is here so far.** One forecast has finished: the TDM's **Needs 2036** network and land use on C94's calibration (scenario set `C94-needs`). Needs 2046 and 2055 on C94, and the Needs years on I01.04's fixed final assignment (`I01.04-needs`), haven't finished. The Needs scenarios use the TDM's own Needs Control Centers; the fiscally constrained plan scenarios replace them once they are set up. C94-needs ran the stock final assignment, so its HOT lane tolls all sit at the maximum (the toll bug I01 found); its total VMT is little affected, but managed-lane volumes are.
+:::
+
+```{ojs}
+//| echo: false
+vtRows = transpose(vmtTrends)
+vtRegion = vtRows.filter(d => d.County === "Region")
+vtFmt = d3.format(",.0f")
+vtPct = d3.format("+.1%")
+// each forecast against the base year of the run its set is built on
+vtPairs = vtRegion.filter(d => d.kind === "forecast").map(f => {
+  const b = vtRegion.find(d => d.kind === "base" && d.source === f.base_run);
+  return b ? {f, b} : null;
+}).filter(Boolean)
+```
+
+## Region
+
+```{ojs}
+//| echo: false
+htl.html`<table class="vt-table">
+  <thead><tr><th>Source</th><th class="num">Year</th><th class="num">Households</th><th class="num">Population</th><th class="num">Jobs</th>
+    <th class="num">VMT, freeway</th><th class="num">VMT, non-freeway (w/o Local)</th><th class="num">VMT, total</th><th class="num">VMT per person</th><th class="num">VMT per household</th></tr></thead>
+  <tbody>${d3.sort(vtRegion, d => d.year, d => d.source).map(d => htl.html`<tr>
+    <td>${d.source}${d.kind === "base" ? htl.html` <span class="vt-muted">(base year)</span>` : ""}</td>
+    <td class="num">${d.year}</td><td class="num">${vtFmt(d.households)}</td><td class="num">${vtFmt(d.population)}</td><td class="num">${vtFmt(d.jobs)}</td>
+    <td class="num">${vtFmt(d.vmt_freeway)}</td><td class="num">${vtFmt(d.vmt_nonfreeway_wo_local)}</td><td class="num">${vtFmt(d.vmt_total)}</td>
+    <td class="num">${d3.format(".2f")(d.vmt_total / d.population)}</td><td class="num">${d3.format(".1f")(d.vmt_total / d.households)}</td></tr>`)}</tbody></table>`
+```
+
+Population is household population (`HHPOP`); jobs are all employment (`ALLEMP`); both from the scenario's land use (`SE_File.csv`). Local-road VMT is under 20,000 a day and is in the total only.
+
+### Growth from the base year
+
+```{ojs}
+//| echo: false
+vtPairs.length === 0 ? md`*No forecast has finished yet.*` : htl.html`<table class="vt-table">
+  <thead><tr><th>Forecast</th><th>Against</th><th class="num">Households</th><th class="num">Population</th><th class="num">Jobs</th>
+    <th class="num">VMT, freeway</th><th class="num">VMT, non-freeway (w/o Local)</th><th class="num">VMT, total</th><th class="num">VMT per person</th><th class="num">Yearly VMT growth</th></tr></thead>
+  <tbody>${vtPairs.map(({f, b}) => {
+    const g = k => f[k] / b[k] - 1;
+    const yrs = f.year - b.year;
+    return htl.html`<tr><td>${f.source} (${f.year})</td><td>${b.source} (${b.year})</td>
+      <td class="num">${vtPct(g("households"))}</td><td class="num">${vtPct(g("population"))}</td><td class="num">${vtPct(g("jobs"))}</td>
+      <td class="num">${vtPct(g("vmt_freeway"))}</td><td class="num">${vtPct(g("vmt_nonfreeway_wo_local"))}</td><td class="num"><strong>${vtPct(g("vmt_total"))}</strong></td>
+      <td class="num">${vtPct((f.vmt_total / f.population) / (b.vmt_total / b.population) - 1)}</td>
+      <td class="num">${vtPct(Math.pow(f.vmt_total / b.vmt_total, 1 / yrs) - 1)}</td></tr>`;
+  })}</tbody></table>`
+```
+
+**Reading it.** VMT growing a little faster than population (VMT per person rising slowly) is typical of a growing region whose new households land farther out; VMT growing much faster or slower than population and jobs needs an explanation (a large network change, a land use shift, a pricing change) before the forecast is used. In Needs 2036, freeway VMT grows much faster than the rest. Part of that is the Needs network itself: it adds freeway capacity, and some roads coded expressway in 2023 are freeway in 2036 (expressway VMT falls from about 4.0 to 2.7 million a day), so a road-type split should be compared on the same coding. These are reasonableness checks, with no published limit: compare with the previous plan's forecast and with HPMS history once they are added here.
+
+```{ojs}
+//| echo: false
+vtLong = d3.sort(vtRegion, d => d.year).flatMap(d => [
+  {source: d.source, year: d.year, kind: d.kind, series: "VMT, total", value: d.vmt_total},
+  {source: d.source, year: d.year, kind: d.kind, series: "Population", value: d.population},
+  {source: d.source, year: d.year, kind: d.kind, series: "Jobs", value: d.jobs}])
+vtIndexed = vtPairs.flatMap(({f, b}) => ["VMT, total", "Population", "Jobs"].flatMap(series => {
+  const k = {"VMT, total": "vmt_total", "Population": "population", "Jobs": "jobs"}[series];
+  return [{set: f.source, series, year: b.year, index: 100}, {set: f.source, series, year: f.year, index: 100 * f[k] / b[k]}];
+}))
+vtIndexed.length === 0 ? md`` : Plot.plot({
+  width: 640, height: 300, marginLeft: 50, marginRight: 110,
+  style: { backgroundColor: "transparent", fontFamily: "Inter, system-ui, sans-serif" },
+  x: { label: "Year", tickFormat: "d" },
+  y: { label: "Index (base year = 100)", grid: true },
+  color: { domain: ["VMT, total", "Population", "Jobs"], range: [themeModel, themeTarget, themeAccent], legend: true },
+  marks: [
+    Plot.ruleY([100], {stroke: "#c2c2c2"}),
+    Plot.line(vtIndexed, {x: "year", y: "index", stroke: "series", z: d => `${d.set}|${d.series}`, strokeWidth: 2}),
+    Plot.dot(vtIndexed, {x: "year", y: "index", fill: "series", r: 4, tip: true,
+      title: d => `${d.series}, ${d.year}: ${d3.format(".1f")(d.index)} (${d.set})`}),
+    Plot.text(vtIndexed.filter(d => d.year !== 2023), {x: "year", y: "index", text: "series", dx: 8, textAnchor: "start", fill: "series"})
+  ]
+})
+```
+
+## By county
+
+```{ojs}
+//| echo: false
+vtCountyOrder = ["Box Elder", "Weber", "Davis", "Salt Lake", "Utah", "Region"]
+vtCountyPairs = vtPairs.flatMap(({f, b}) => vtCountyOrder.map(c => {
+  const fc = vtRows.find(d => d.source === f.source && d.County === c), bc = vtRows.find(d => d.source === b.source && d.County === c);
+  return fc && bc ? {set: f.source, year: f.year, County: c, fc, bc} : null;
+}).filter(Boolean))
+vtCountyPairs.length === 0 ? md`*No forecast has finished yet.*` : htl.html`<table class="vt-table">
+  <thead><tr><th>Forecast</th><th>County</th><th class="num">Households</th><th class="num">Population</th><th class="num">Jobs</th><th class="num">VMT ${vtCountyPairs[0].bc.year}</th><th class="num">VMT ${vtCountyPairs[0].year}</th><th class="num">VMT growth</th><th class="num">VMT per person, base → forecast</th></tr></thead>
+  <tbody>${vtCountyPairs.map(({set, County, fc, bc}) => htl.html`<tr class="${County === "Region" ? "vt-total" : ""}">
+    <td>${set}</td><td>${County}</td>
+    <td class="num">${vtPct(fc.households / bc.households - 1)}</td><td class="num">${vtPct(fc.population / bc.population - 1)}</td><td class="num">${vtPct(fc.jobs / bc.jobs - 1)}</td>
+    <td class="num">${vtFmt(bc.vmt_total)}</td><td class="num">${vtFmt(fc.vmt_total)}</td><td class="num"><strong>${vtPct(fc.vmt_total / bc.vmt_total - 1)}</strong></td>
+    <td class="num">${d3.format(".1f")(bc.vmt_total / bc.population)} → ${d3.format(".1f")(fc.vmt_total / fc.population)}</td></tr>`)}</tbody></table>`
+```
+
+Box Elder and Weber are the parts inside the model area. County VMT is VMT on the county's roads, not VMT by its residents, so a county with through traffic (Davis on I-15) has more VMT per resident.
+
+## Still to add
+
+- **The other Needs years and the plan scenarios**: 2046 and 2055, and the fiscally constrained plan once its scenarios are set up, on the run the release adopts.
+- **HPMS history**: observed VMT by year for the region, so the forecast's yearly growth can be compared with the recent trend.
+- **The previous plan's forecast**: VMT for the same years from the last adopted TDM, for the change between plans.
+- **HPMS-basis forecast VMT**: forecast VMT times the base-year reconciliation factors, the numbers the emissions analysis uses.
+
+```{=html}
+<style>
+.vt-table { border-collapse: collapse; width: 100%; font-size: 0.88rem; margin: 0.5rem 0 1rem; }
+.vt-table th, .vt-table td { padding: 4px 8px; border-bottom: 1px solid #ecebea; text-align: left; vertical-align: top; }
+.vt-table th { font-weight: 600; font-size: 0.82rem; }
+.vt-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vt-table tr.vt-total td { font-weight: 600; border-top: 1px solid #c2c2c2; }
+.vt-muted { color: #6b6662; font-size: 0.8rem; }
+</style>
+```

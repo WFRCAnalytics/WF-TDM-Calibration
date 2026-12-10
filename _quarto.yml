@@ -57,25 +57,50 @@ website:
     logo: assets/logos/wfrc-mag-logos.png
     logo-alt: "Wasatch Front Regional Council and Mountainland Association of Governments"
     search: false
+    # Grouped by what a reader is after: the scorecard first, then the model
+    # steps in run order, then conformity considerations, then run-level
+    # reference, then one-off method work.
+    # `text:` sets the sidebar label only; page titles are unchanged.
     contents:
-      - index.qmd
-      - section: "Reports"
+      - text: "Home"
+        href: index.qmd
+      - section: "Scorecard"
         contents:
           - report/scorecard.qmd
           - report/scorecard-trends.qmd
-          - report/0-hhdisag-autoown.qmd
-          - report/1-tripgen.qmd
-          - report/2-distribution.qmd
-          - report/3-modechoice.qmd
-          - report/4-assignhwy.qmd
+          # convergence is the gate a run passes before its other checks mean anything
           - report/convergence.qmd
-      - calibration-runs.qmd
-      - report/calibration-factors.qmd
-      - report/cvm-update.qmd
-      - section: "Investigations"
+      - section: "Model Steps"
         contents:
-          - report/investigations/I01-final-assignment.qmd
-          - report/investigations/I02-crt-terminal-boarding.qmd
+          - text: "1 · Households & Auto Ownership"
+            href: report/0-hhdisag-autoown.qmd
+          - text: "2 · Trip Generation"
+            href: report/1-tripgen.qmd
+          - text: "3 · Trip Distribution & HBW Destination Choice"
+            href: report/2-distribution.qmd
+          - text: "4 · Mode Choice"
+            href: report/3-modechoice.qmd
+          - text: "5 · Highway Assignment"
+            href: report/4-assignhwy.qmd
+      - section: "Conformity Considerations"
+        contents:
+          - report/aq-conformity.qmd
+          - report/aq-vmt-trends.qmd
+          - report/aq-sensitivity.qmd
+          - report/aq-emissions-inputs.qmd
+      - section: "Runs"
+        contents:
+          - calibration-runs.qmd
+          - report/calibration-factors.qmd
+          - report/releases.qmd
+          - report/data-sources.qmd
+      - section: "Model Updates & Investigations"
+        contents:
+          - report/cvm-update.qmd
+          - text: "Final Assignment Convergence (I01)"
+            href: report/investigations/I01-final-assignment.qmd
+          - text: "CRT End-of-Line Boarding (I02)"
+            href: report/investigations/I02-crt-terminal-boarding.qmd
   navbar:
     # keep the header (and its Calibration Run selector) on screen while
     # scrolling -- unpinned, Quarto's headroom.js hides it on scroll-down
