@@ -212,7 +212,11 @@ def _curate_two_tier(
     if output_spec.get("final_assignment", True):
         hot_curated, hot_error = _try_collect_hot_tolls(source_folder, staging, voyager, repo_root, max_mb)
         ramp_curated, ramp_error = _try_collect_ramp_penalties(source_folder, staging, voyager, repo_root, max_mb)
-        gap_curated, gap_error = _try_collect_true_gap(source_folder, staging, voyager, repo_root, max_mb)
+        # The true gap is for investigations (I01) only: calibration is scored on Cube's gap
+        if paths.is_investigation(calib_run_id):
+            gap_curated, gap_error = _try_collect_true_gap(source_folder, staging, voyager, repo_root, max_mb)
+        else:
+            gap_curated, gap_error = [], None
     else:
         # outputs.final_assignment: false -- the run stopped before the final
         # assignment; its networks, if any, are a copied run's

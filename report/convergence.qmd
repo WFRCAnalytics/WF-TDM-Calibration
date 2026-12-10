@@ -12,12 +12,10 @@ execute:
 #   fb_convergence   -- distribution.load_fb_convergence (feedback loop)
 #   fb_asgn_convergence -- distribution.load_fb_asgn_convergence (feedback-loop assignments)
 #   asgn_convergence -- assignhwy.load_asgn_convergence (final assignment, last round)
-#   true_gap         -- assignhwy.load_true_gap (independent check of the final gap)
 #   toll_rounds      -- assignhwy.load_toll_rounds (each HOT zone's toll per round)
 #   fb_tolls         -- assignhwy.load_fb_tolls (each HOT zone's speed-based toll per feedback loop)
 #   hot_links        -- assignhwy.load_hot_links (HOT lane link end points, for the toll map)
 #   dc_convergence   -- modechoice.load_dc_convergence (HBW destination choice)
-#   mc_const_iter / mc_convergence -- modechoice.load_mc_* (CALIB_MC = 1 runs)
 import sys
 from pathlib import Path
 
@@ -36,31 +34,12 @@ ojs_define(tollRounds=vs.load_cached_per_run(repo_root, "toll_rounds"))
 ojs_define(fbTolls=vs.load_cached_per_run(repo_root, "fb_tolls"))
 ojs_define(hotLinks=vs.load_cached_per_run(repo_root, "hot_links"))
 ojs_define(dcConv=vs.load_cached_per_run(repo_root, "dc_convergence"))
-ojs_define(mcConstIter=vs.load_cached_per_run(repo_root, "mc_const_iter"))
-ojs_define(mcConvergence=vs.load_cached_per_run(repo_root, "mc_convergence"))
-```
-
-```{python}
-import pandas as pd
-
-
-def _cached(name):
-    try:
-        return vs.load_cached_per_run(repo_root, name)
-    except Exception:  # no run has it yet
-        return pd.DataFrame()
-
-
-# true relative gap of the final assignment (src/tdmcalib/gap_check.py), total per period
-_tg = _cached("true_gap")
-ojs_define(trueGap=_tg[_tg["group"] == "All"][["calib_run", "period", "gap"]] if len(_tg) else _tg)
-
 ```
 
 {{< include _calib_run_selector.qmd >}}
 {{< include _chart_theme.qmd >}}
 
-Whether each iterative step of the model settled before its results were used. Three are part of every model run: the distribution feedback loop (with a highway assignment in each pass), HBW destination choice's attraction balancing, and the final highway assignment. The fourth, mode choice constant calibration, is calibration converging to its targets inside a `CALIB_MC = 1` run. The [Scorecard](scorecard.qmd) carries one line each for the feedback loop and the final assignment gap; this page shows how each run got there.
+Whether each iterative step of the model settled before its results were used. Three are part of every model run: the distribution feedback loop (with a highway assignment in each pass), HBW destination choice's attraction balancing, and the final highway assignment. (Mode choice constant calibration is on the [Mode Choice](3-modechoice.qmd#mode-choice-constant-calibration) page.) The [Scorecard](scorecard.qmd) carries one line each for the feedback loop and the final assignment gap; this page shows how each run got there.
 
 {{< include _step_checks.qmd >}}
 
@@ -236,6 +215,8 @@ An ✕ marks a period that ended its last pass above its target. Runs before C85
 
 ## Mode Choice Step
 
+Mode choice constant calibration (`CALIB_MC = 1` runs) is a calibration step, not model convergence: it is on the [Mode Choice](3-modechoice.qmd#mode-choice-constant-calibration) page.
+
 ### HBW Destination Choice
 
 HBW destination choice (`tdm/2_ModelScripts/_Python/mc_HBW_dest_choice.py`, in the mode choice step) distributes home-based work trips with a logit model and then balances them to each zone's HBW attraction target. Each iteration adjusts a zone constant by the log of target ÷ modeled attractions. A zone counts as converged when its modeled attractions are within 2% or 10 trips of the target. The script stops when more than 99% of zones have converged or after 10 iterations, whichever comes first.
@@ -292,163 +273,11 @@ Runs before C85 aren't shown: the log wasn't collected for them.
 
 :::
 
-### Mode Choice Constant Calibration
-
-```{ojs}
-mcRows = rowsOf
-mcIterRun = mcRows(mcConstIter).filter(d => d.calib_run === globalCalibRun)
-mcConvRun = mcRows(mcConvergence).filter(d => d.calib_run === globalCalibRun)
-mcPurpOrder = ["HBW", "HBO", "NHB", "HBC"]
-mcPeriodOrder = ["Pk", "Ok"]
-mcCellKey = d => `${d.purpose} ${d.period}`
-mcCellSort = (a, b) => {
-  const [pa, ra] = a.split(" "), [pb, rb] = b.split(" ")
-  return (mcPurpOrder.indexOf(pa) - mcPurpOrder.indexOf(pb)) || (mcPeriodOrder.indexOf(ra) - mcPeriodOrder.indexOf(rb))
-}
-formatPercent = d3.format(".1%")
-```
-
-Iteration-by-iteration constants and convergence for a run made with `CALIB_MC = 1`, which recalibrates the alternative-specific constants to the mode share targets inside the model run itself. The constants a run ended with, and their in-vehicle-time equivalents, are on the [Mode Choice](3-modechoice.qmd#mode-choice-constants) page.
-
-*Chain all calibration runs* is on by default. It lines up every `CALIB_MC = 1` run in `runs/` in run order, as successive calibration rounds. Each round's iterations continue on from the previous round's last iteration (a round's iteration 0 is the constants it started from). A labeled line marks where each run starts. Turn it off to see the selected run alone.
-
-```{ojs}
-mcIterAll = mcRows(mcConstIter)
-mcConvAll = mcRows(mcConvergence)
-mcRunSort = runSort
-mcCalibRuns = [...new Set(mcConvAll.map(d => d.calib_run))].sort(mcRunSort)
-viewof mcChain = Inputs.toggle({label: "Chain all calibration runs", value: mcCalibRuns.length > 0, disabled: mcCalibRuns.length === 0})
-```
-
-```{ojs}
-mcConvSrc = mcChain ? mcConvAll : mcConvRun
-mcIterSrc = mcChain ? mcIterAll : mcIterRun
-mcConvCells = [...new Set(mcConvSrc.map(mcCellKey))].sort(mcCellSort)
-mcConvCells.length > 0 ? md`` : md`*${globalCalibRun} kept its mode choice constants fixed (\`CALIB_MC = 0\`), so there's no iteration history to show. ${
-  mcCalibRuns.length > 0
-    ? `Calibration runs available to chain: ${mcCalibRuns.join(", ")}.`
-    : "No run in runs/ has calibrated its constants yet."}*`
-```
-
-```{ojs}
-viewof mcConvCell = Inputs.select(mcConvCells, {label: "Purpose / period:"})
-viewof mcIterGroup = Inputs.select(
-  [...new Set(mcIterSrc.map(d => d.group))].sort(),
-  {label: "Constant group:"}
-)
-```
-
-```{ojs}
-// iteration offset per run for the selected purpose/period: each chained
-// round starts where the previous one ended (0 when not chaining)
-mcOffsets = {
-  const m = new Map()
-  if (!mcChain) { m.set(globalCalibRun, 0); return m }
-  let off = 0
-  for (const r of mcCalibRuns) {
-    const its = mcConvAll.filter(d => d.calib_run === r && mcCellKey(d) === mcConvCell).map(d => d.iteration)
-    if (its.length === 0) continue
-    m.set(r, off)
-    off += d3.max(its)
-  }
-  return m
-}
-mcRoundStarts = mcChain ? [...mcOffsets].map(([run, x]) => ({run, x})) : []
-mcWithX = rows => rows
-  .filter(d => mcCellKey(d) === mcConvCell && mcOffsets.has(d.calib_run))
-  .map(d => ({...d, x: d.iteration + mcOffsets.get(d.calib_run)}))
-mcConvSel = mcWithX(mcConvSrc)
-mcConvByIter = d3.rollups(mcConvSel, v => ({
-    x: v[0].x, run: v[0].calib_run, iteration: v[0].iteration,
-    count: v[0].converge_count, threshold: v[0].converge_threshold
-  }), d => d.x).map(([, v]) => v).sort((a, b) => a.x - b.x)
-mcMaxX = d3.max(mcConvSel, d => d.x) ?? 0
-// final-iteration table: the selected run, or the last round when chaining
-mcFinalRun = mcChain ? [...mcOffsets.keys()].at(-1) : globalCalibRun
-mcLastIter = d3.max(mcConvSel.filter(d => d.calib_run === mcFinalRun), d => d.iteration)
-mcFinalRows = mcConvSel.filter(d => d.calib_run === mcFinalRun && d.iteration === mcLastIter && d.converged !== null && !Number.isNaN(d.converged))
-mcIterSel = mcWithX(mcIterSrc).filter(d => d.group === mcIterGroup)
-mcIterLabels = [...new Set(mcIterSel.map(d => d.label))]
-mcIterPalette = [themeModel, themeTarget, themeTargetAlt, themeAccent, themeNeutral, themeTargetLight]
-mcRoundMarks = [
-  Plot.ruleX(mcRoundStarts, {x: "x", stroke: themeNeutral, strokeDasharray: "2,3"}),
-  Plot.text(mcRoundStarts, {x: "x", text: "run", frameAnchor: "top", textAnchor: "start", dx: 3, dy: 2, fill: themeNeutral, fontSize: 10}),
-]
-mcXAxis = ({ label: mcChain ? "Iteration (chained across runs)" : "Iteration", tickFormat: "d", ticks: Math.min(mcMaxX + 1, 12) })
-mcIterTitle = d => `${d.label}\n${d.calib_run} iteration ${d.iteration}\nvalue ${d.asc_value.toFixed(4)}`
-```
-
-::: {.panel-tabset}
-
-###### Mode choice: constants by iteration
-
-```{ojs}
-mcConvCells.length === 0 ? html`` : Plot.plot({
-    width: 950, height: 340, marginLeft: 55, marginRight: 110,
-    style: plotStyle,
-    x: mcXAxis,
-    y: { label: "Constant value", grid: true },
-    color: { domain: mcIterLabels, range: mcIterPalette, legend: true },
-    marks: [
-      Plot.ruleY([0], {stroke: themeLinkGrey}),
-      ...mcRoundMarks,
-      Plot.line(mcIterSel, {x: "x", y: "asc_value", stroke: "label", strokeWidth: 2}),
-      Plot.dot(mcIterSel, {x: "x", y: "asc_value", fill: "label", r: 3, tip: true, title: mcIterTitle}),
-      Plot.text(mcIterSel, Plot.selectLast({x: "x", y: "asc_value", z: "label", text: "label",
-        textAnchor: "start", dx: 6, fontSize: 10})),
-    ]
-  })
-```
-
-###### Mode choice: constants converged
-
-```{ojs}
-mcConvCells.length === 0 ? html`` : Plot.plot({
-  width: 950, height: 260, marginLeft: 55,
-  style: plotStyle,
-  x: mcXAxis,
-  y: { label: "Constants converged", grid: true, domain: [0, d3.max(mcConvByIter, d => Math.max(d.count, d.threshold))] },
-  marks: [
-    Plot.ruleY(mcConvByIter.slice(0, 1), {y: "threshold", stroke: themeTarget, strokeDasharray: "4,3"}),
-    Plot.text(mcConvByIter.slice(0, 1), {y: "threshold", x: "x", text: d => `target: ${d.threshold}`, dy: -8, textAnchor: "start", fill: "currentColor"}),
-    ...mcRoundMarks,
-    Plot.line(mcConvByIter, {x: "x", y: "count", stroke: themeModel, strokeWidth: 2}),
-    Plot.dot(mcConvByIter, {x: "x", y: "count", fill: themeModel, r: 4, tip: true,
-      title: d => `${d.run} iteration ${d.iteration}\n${d.count} of ${d.threshold} converged`}),
-  ]
-})
-```
-
-###### Mode choice: final iteration shares
-
-```{ojs}
-mcConvCells.length === 0 ? html`` : html`
-<p>${mcFinalRun} iteration ${mcLastIter}: ${mcFinalRows.filter(d => d.converged === 1).length} of ${mcFinalRows.length} calibrated shares converged (not-converged rows first).</p>
-<table>
-  <thead><tr>
-    ${["Share", "Target", "Model", "Difference", "Converged"].map((h, i) =>
-      html`<th style="text-align:${i === 0 ? "left" : "right"}; padding:5px">${h}</th>`)}
-  </tr></thead>
-  <tbody>
-  ${[...mcFinalRows].sort((a, b) => a.converged - b.converged).map(d => html`
-    <tr style="border-bottom:1px solid lightgrey">
-      <td style="padding:5px">${d.metric}</td>
-      <td style="text-align:right; padding:5px">${formatPercent(d.target)}</td>
-      <td style="text-align:right; padding:5px">${formatPercent(d.model)}</td>
-      <td style="text-align:right; padding:5px">${d3.format("+.2%")(d.diff)}</td>
-      <td style="text-align:right; padding:5px; ${d.converged === 1 ? "" : `color:${themeDanger}; font-weight:600`}">${d.converged === 1 ? "yes" : "✕ no"}</td>
-    </tr>`)}
-  </tbody>
-</table>`
-```
-
-:::
-
 ## Final Assignment Step: Highway Assignment
 
-The final assignment is a user-equilibrium assignment for each period. Each iteration moves part of the traffic (the step size) toward the currently fastest paths; the relative gap measures how far the result still is from equilibrium. Cube stops a period when the gap reaches the model's target (0.0001 in AM, MD, and PM; 0.00001 in EV, which it never reaches) or when the step size has been 0 for three iterations in a row, meaning the assignment has stopped improving. The volumes and speeds emissions use come from this assignment (40 CFR 93.122(b)(1)(iv), (b)(2)).
+The final assignment is a user-equilibrium assignment for each period. Each iteration moves part of the traffic (the step size) toward the currently fastest paths; the relative gap measures how far the result still is from equilibrium. Cube stops a period when the gap reaches the model's target (0.0001 in every period; the stock TDM asks 0.00001 of EV, which it never reaches, and runs from C99 on use the custom scripts' 0.0001) or when the step size has been 0 for three iterations in a row, meaning the assignment has stopped improving. The volumes and speeds emissions use come from this assignment (40 CFR 93.122(b)(1)(iv), (b)(2)).
 
-**Cube's gap is not a true gap here.** It values the paths each class chooses on its own generalized cost at one cost per link, so it can fall below the target on a single iteration without the assignment converging (`custom-tdm-scripts/assignhwy/README.md`). The **true gap** (◆) is an independent check run on the finished assignment (`src/tdmcalib/gap_check.py`): each class's own cost on its final volumes against its cheapest paths at those costs. Judge convergence by it where a run has it.
+Calibration runs are judged on Cube's own gap, here and in the [Scorecard](scorecard.qmd). An independent check of the gap was built for the final assignment investigation and is shown only there ([Final Assignment Convergence](investigations/I01-final-assignment.qmd)).
 
 ```{ojs}
 acAll = rowsOf(asgnConv)
@@ -458,9 +287,6 @@ acLastRows = rows => d3.rollups(rows, v => v.find(d => d.iter === d3.max(v, x =>
 stopReason = d => d.rgap <= d.rgap_target ? "Met target"
   : d.step === 0 ? "Stopped improving (step size 0)" : "Stopped short of target"
 acRunLast = acLastRows(acRun).sort((a, b) => periodOrder.indexOf(a.period) - periodOrder.indexOf(b.period))
-tgAll = rowsOf(trueGap)
-tgOf = (run, period) => tgAll.find(d => d.calib_run === run && d.period === period)?.gap
-tgRun = acRunLast.filter(d => tgOf(d.calib_run, d.period) != null).map(d => ({...d, true_gap: tgOf(d.calib_run, d.period)}))
 ```
 
 ::: {.panel-tabset}
@@ -481,22 +307,18 @@ acRun.length === 0 ? md`*No final assignment convergence captured for ${globalCa
     Plot.dot(acRun.filter(d => d.rgap > 0), {x: "iter", y: "rgap", fill: "period", r: 2.5, tip: true,
       title: d => `${d.period} iteration ${d.iter}\nrelative gap ${fmtGap(d.rgap)} (target ${fmtGap(d.rgap_target)})\nstep size ${d.step}`}),
     Plot.text(acRun.filter(d => d.rgap > 0), Plot.selectLast({x: "iter", y: "rgap", z: "period", text: "period", dx: 8, textAnchor: "start", fontSize: 10})),
-    Plot.dot(tgRun, {x: "iter", y: "true_gap", fill: "period", stroke: "white", strokeWidth: 1.5, symbol: "diamond", r: 7, tip: true,
-      title: d => `${d.period}: true gap ${fmtGap(d.true_gap)} at the end (Cube reported ${fmtGap(d.rgap)})`}),
   ]
 })
 ```
 
-Dashed lines are each period's target. An ✕ marks an iteration with step size 0. A ◆ is the period's true gap at the end of the assignment.
+Dashed lines are each period's target. An ✕ marks an iteration with step size 0.
 
 ###### Final assignment: last iteration
 
 ```{ojs}
 acRunLast.length === 0 ? html`` : simpleTable(
-  ["Period", "Iterations", "Cube's gap", "True gap", "Target", "Last step size", "How Cube stopped"],
+  ["Period", "Iterations", "Relative gap", "Target", "Last step size", "How Cube stopped"],
   acRunLast.map(d => [d.period, d.iter, fmtGap(d.rgap),
-    tgOf(d.calib_run, d.period) == null ? "–" : (tgOf(d.calib_run, d.period) <= d.rgap_target ? fmtGap(tgOf(d.calib_run, d.period))
-      : html`<span style="color:${themeDanger}; font-weight:600">✕ ${fmtGap(tgOf(d.calib_run, d.period))}</span>`),
     fmtGap(d.rgap_target), d.step,
     stopReason(d) === "Met target" ? stopReason(d) : html`<span style="color:${themeDanger}; font-weight:600">✕ ${stopReason(d)}</span>`]))
 ```
@@ -523,13 +345,11 @@ acFinal.length === 0 ? md`*No run has final assignment convergence captured yet.
 ${stopReason(d)}`}),
     Plot.dot(acFinal.filter(d => d.rgap > d.rgap_target), {x: "calib_run", y: "rgap", r: 6, fill: "transparent", tip: true,
       title: d => `${d.calib_run} ${d.period}: relative gap ${fmtGap(d.rgap)} after ${d.iter} iterations\n${stopReason(d)}`}),
-    Plot.dot(tgAll.filter(d => acRunsAll.includes(d.calib_run) && d.gap > 0), {x: "calib_run", y: "gap", fill: "period", stroke: "white", strokeWidth: 1.5, symbol: "diamond", r: 6, tip: true,
-      title: d => `${d.calib_run} ${d.period}: true gap ${fmtGap(d.gap)}`}),
   ]
 })
 ```
 
-Circles and ✕ are Cube's final gap (✕: above its target); a ◆ is the true gap, where the run has it.
+Circles are each period's final gap; ✕ marks one above its target.
 
 :::
 

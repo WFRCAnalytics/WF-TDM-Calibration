@@ -657,6 +657,9 @@ html`<br/><br/>`
 # _constant-ivt-equivalents notebooks by hand.
 ojs_define(mcIvt=vs.load_cached_per_run(repo_root, "mc_ivt"))
 ojs_define(mcIvtCombined=vs.load_cached_per_run(repo_root, "mc_ivt_combined"))
+# CALIB_MC = 1 runs: constants and convergence by iteration (Mode Choice Constant Calibration)
+ojs_define(mcConstIter=vs.load_cached_per_run(repo_root, "mc_const_iter"))
+ojs_define(mcConvergence=vs.load_cached_per_run(repo_root, "mc_convergence"))
 ```
 
 ```{ojs}
@@ -675,7 +678,7 @@ mcCellSort = (a, b) => {
 fmtMin = d3.format("+.1f")
 ```
 
-Iteration-by-iteration constants and convergence for `CALIB_MC = 1` runs are on the [Model Convergence](convergence.qmd#mode-choice-constant-calibration) page.
+How a `CALIB_MC = 1` run's constants moved, iteration by iteration, toward the mode share targets is under [Mode Choice Constant Calibration](#mode-choice-constant-calibration) below.
 
 ### Constants in Use
 
@@ -866,6 +869,151 @@ html`
 ```{ojs}
 html`<br/><br/>`
 ```
+
+### Mode Choice Constant Calibration
+
+```{ojs}
+mcIterRun = mcRows(mcConstIter).filter(d => d.calib_run === globalCalibRun)
+mcConvRun = mcRows(mcConvergence).filter(d => d.calib_run === globalCalibRun)
+// mcRows, mcCellKey, mcCellSort, formatPercent: defined with the constants tables above
+mcPlotStyle = ({ backgroundColor: "transparent", fontSize: "0.85em", fontFamily: "Inter, system-ui, sans-serif" })
+```
+
+Iteration-by-iteration constants and convergence for a run made with `CALIB_MC = 1`, which recalibrates the alternative-specific constants to the mode share targets inside the model run itself. It's how the constants above were reached: the constants a run ends with are its [Constants in Use](#constants-in-use).
+
+*Chain all calibration runs* is on by default. It lines up every `CALIB_MC = 1` run in `runs/` in run order, as successive calibration rounds. Each round's iterations continue on from the previous round's last iteration (a round's iteration 0 is the constants it started from). A labeled line marks where each run starts. Turn it off to see the selected run alone.
+
+```{ojs}
+mcIterAll = mcRows(mcConstIter)
+mcConvAll = mcRows(mcConvergence)
+mcRunSort = (a, b) => a.localeCompare(b, undefined, {numeric: true})
+mcCalibRuns = [...new Set(mcConvAll.map(d => d.calib_run))].sort(mcRunSort)
+viewof mcChain = Inputs.toggle({label: "Chain all calibration runs", value: mcCalibRuns.length > 0, disabled: mcCalibRuns.length === 0})
+```
+
+```{ojs}
+mcConvSrc = mcChain ? mcConvAll : mcConvRun
+mcIterSrc = mcChain ? mcIterAll : mcIterRun
+mcConvCells = [...new Set(mcConvSrc.map(mcCellKey))].sort(mcCellSort)
+mcConvCells.length > 0 ? md`` : md`*${globalCalibRun} kept its mode choice constants fixed (\`CALIB_MC = 0\`), so there's no iteration history to show. ${
+  mcCalibRuns.length > 0
+    ? `Calibration runs available to chain: ${mcCalibRuns.join(", ")}.`
+    : "No run in runs/ has calibrated its constants yet."}*`
+```
+
+```{ojs}
+viewof mcConvCell = Inputs.select(mcConvCells, {label: "Purpose / period:"})
+viewof mcIterGroup = Inputs.select(
+  [...new Set(mcIterSrc.map(d => d.group))].sort(),
+  {label: "Constant group:"}
+)
+```
+
+```{ojs}
+// iteration offset per run for the selected purpose/period: each chained
+// round starts where the previous one ended (0 when not chaining)
+mcOffsets = {
+  const m = new Map()
+  if (!mcChain) { m.set(globalCalibRun, 0); return m }
+  let off = 0
+  for (const r of mcCalibRuns) {
+    const its = mcConvAll.filter(d => d.calib_run === r && mcCellKey(d) === mcConvCell).map(d => d.iteration)
+    if (its.length === 0) continue
+    m.set(r, off)
+    off += d3.max(its)
+  }
+  return m
+}
+mcRoundStarts = mcChain ? [...mcOffsets].map(([run, x]) => ({run, x})) : []
+mcWithX = rows => rows
+  .filter(d => mcCellKey(d) === mcConvCell && mcOffsets.has(d.calib_run))
+  .map(d => ({...d, x: d.iteration + mcOffsets.get(d.calib_run)}))
+mcConvSel = mcWithX(mcConvSrc)
+mcConvByIter = d3.rollups(mcConvSel, v => ({
+    x: v[0].x, run: v[0].calib_run, iteration: v[0].iteration,
+    count: v[0].converge_count, threshold: v[0].converge_threshold
+  }), d => d.x).map(([, v]) => v).sort((a, b) => a.x - b.x)
+mcMaxX = d3.max(mcConvSel, d => d.x) ?? 0
+// final-iteration table: the selected run, or the last round when chaining
+mcFinalRun = mcChain ? [...mcOffsets.keys()].at(-1) : globalCalibRun
+mcLastIter = d3.max(mcConvSel.filter(d => d.calib_run === mcFinalRun), d => d.iteration)
+mcFinalRows = mcConvSel.filter(d => d.calib_run === mcFinalRun && d.iteration === mcLastIter && d.converged !== null && !Number.isNaN(d.converged))
+mcIterSel = mcWithX(mcIterSrc).filter(d => d.group === mcIterGroup)
+mcIterLabels = [...new Set(mcIterSel.map(d => d.label))]
+mcIterPalette = [themeModel, themeTarget, themeTargetAlt, themeAccent, themeNeutral, themeTargetLight]
+mcRoundMarks = [
+  Plot.ruleX(mcRoundStarts, {x: "x", stroke: themeNeutral, strokeDasharray: "2,3"}),
+  Plot.text(mcRoundStarts, {x: "x", text: "run", frameAnchor: "top", textAnchor: "start", dx: 3, dy: 2, fill: themeNeutral, fontSize: 10}),
+]
+mcXAxis = ({ label: mcChain ? "Iteration (chained across runs)" : "Iteration", tickFormat: "d", ticks: Math.min(mcMaxX + 1, 12) })
+mcIterTitle = d => `${d.label}\n${d.calib_run} iteration ${d.iteration}\nvalue ${d.asc_value.toFixed(4)}`
+```
+
+::: {.panel-tabset}
+
+###### Mode choice: constants by iteration
+
+```{ojs}
+mcConvCells.length === 0 ? html`` : Plot.plot({
+    width: 950, height: 340, marginLeft: 55, marginRight: 110,
+    style: mcPlotStyle,
+    x: mcXAxis,
+    y: { label: "Constant value", grid: true },
+    color: { domain: mcIterLabels, range: mcIterPalette, legend: true },
+    marks: [
+      Plot.ruleY([0], {stroke: themeLinkGrey}),
+      ...mcRoundMarks,
+      Plot.line(mcIterSel, {x: "x", y: "asc_value", stroke: "label", strokeWidth: 2}),
+      Plot.dot(mcIterSel, {x: "x", y: "asc_value", fill: "label", r: 3, tip: true, title: mcIterTitle}),
+      Plot.text(mcIterSel, Plot.selectLast({x: "x", y: "asc_value", z: "label", text: "label",
+        textAnchor: "start", dx: 6, fontSize: 10})),
+    ]
+  })
+```
+
+###### Mode choice: constants converged
+
+```{ojs}
+mcConvCells.length === 0 ? html`` : Plot.plot({
+  width: 950, height: 260, marginLeft: 55,
+  style: mcPlotStyle,
+  x: mcXAxis,
+  y: { label: "Constants converged", grid: true, domain: [0, d3.max(mcConvByIter, d => Math.max(d.count, d.threshold))] },
+  marks: [
+    Plot.ruleY(mcConvByIter.slice(0, 1), {y: "threshold", stroke: themeTarget, strokeDasharray: "4,3"}),
+    Plot.text(mcConvByIter.slice(0, 1), {y: "threshold", x: "x", text: d => `target: ${d.threshold}`, dy: -8, textAnchor: "start", fill: "currentColor"}),
+    ...mcRoundMarks,
+    Plot.line(mcConvByIter, {x: "x", y: "count", stroke: themeModel, strokeWidth: 2}),
+    Plot.dot(mcConvByIter, {x: "x", y: "count", fill: themeModel, r: 4, tip: true,
+      title: d => `${d.run} iteration ${d.iteration}\n${d.count} of ${d.threshold} converged`}),
+  ]
+})
+```
+
+###### Mode choice: final iteration shares
+
+```{ojs}
+mcConvCells.length === 0 ? html`` : html`
+<p>${mcFinalRun} iteration ${mcLastIter}: ${mcFinalRows.filter(d => d.converged === 1).length} of ${mcFinalRows.length} calibrated shares converged (not-converged rows first).</p>
+<table>
+  <thead><tr>
+    ${["Share", "Target", "Model", "Difference", "Converged"].map((h, i) =>
+      html`<th style="text-align:${i === 0 ? "left" : "right"}; padding:5px">${h}</th>`)}
+  </tr></thead>
+  <tbody>
+  ${[...mcFinalRows].sort((a, b) => a.converged - b.converged).map(d => html`
+    <tr style="border-bottom:1px solid lightgrey">
+      <td style="padding:5px">${d.metric}</td>
+      <td style="text-align:right; padding:5px">${formatPercent(d.target)}</td>
+      <td style="text-align:right; padding:5px">${formatPercent(d.model)}</td>
+      <td style="text-align:right; padding:5px">${d3.format("+.2%")(d.diff)}</td>
+      <td style="text-align:right; padding:5px; ${d.converged === 1 ? "" : `color:${themeDanger}; font-weight:600`}">${d.converged === 1 ? "yes" : "✕ no"}</td>
+    </tr>`)}
+  </tbody>
+</table>`
+```
+
+:::
 
 ## Transit Trips and Boardings
 
