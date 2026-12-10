@@ -177,8 +177,17 @@ def list_available_runs(repo_root: Path) -> list:
             if line:
                 hidden.add(line)
     available = []
+    # Local preview of a run still in progress: TDMCALIB_PREVIEW_RUNS=C96 lists
+    # it if it has a cache/ (built by hand from what it has produced so far),
+    # though its latest run_info record isn't "success" yet. Never set for a
+    # render that gets committed.
+    import os
+    preview = {r.strip() for r in os.environ.get("TDMCALIB_PREVIEW_RUNS", "").split(",") if r.strip()}
     for calib_dir in sorted(runs_dir.iterdir()):
         if not calib_dir.is_dir() or calib_dir.name in hidden:
+            continue
+        if calib_dir.name in preview and (calib_dir / "cache").is_dir():
+            available.append(calib_dir.name)
             continue
         try:
             resolve_latest_run_outputs(repo_root, calib_dir.name)
