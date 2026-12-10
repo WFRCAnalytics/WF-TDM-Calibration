@@ -96,6 +96,11 @@ sectionChecks = (spec) => {
       ${w && w.status !== "good" ? htl.html`<span class="stepchk-muted">furthest: ${[w.group, w.period].filter(Boolean).join(" · ")} ${fmtScore(w.measure, w.score)}</span>` : ""}
     </div>`;
   });
+  // the section's "How the scorecard rates" note (vs.rating_note, or a hand-written
+  // .secchk-note div with the same data-keys) moves inside the box; on a run change
+  // it is found inside the old box and moved into the new one
+  const noteKey = spec.map(s => Array.isArray(s) ? s[0] : s).join("-");
+  const note = document.querySelector(`.secchk-note[data-keys="${noteKey}"]`);
   const sorted = d3.sort(all, d => sevRank[d.status], d => d.indicator, d => d.group_order, d => d.period);
   // collapsed to one line: the section's status counts across all its checks
   const totals = ["off", "watch", "good", "small n", "not rated"].map(s => [s, all.filter(d => d.status === s).length]).filter(([, n]) => n > 0);
@@ -105,6 +110,7 @@ sectionChecks = (spec) => {
     <div class="secchk-body">
       ${lines}
       <details class="stepchk-rest"><summary>Show the ${all.length} rows</summary>${table(sorted)}</details>
+      ${note ?? ""}
       <div class="secchk-link"><a href="scorecard.html#validation-check-detail">Full scorecard →</a></div>
     </div>
   </details>`;
@@ -215,6 +221,7 @@ a.stepchk-limits { color: inherit; text-decoration: underline dotted; }
 .secchk > summary::-webkit-details-marker { display: none; }
 .secchk > summary { list-style: none; }
 .secchk-body { margin-top: 0.35rem; }
+.secchk-body .secchk-note { margin-top: 0.6rem; font-size: 0.9rem; }
 .secchk-link { font-size: 0.8rem; text-align: right; }
 .secchk-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; line-height: 1.7; }
 .secchk-counts { display: inline-flex; gap: 0.5rem; white-space: nowrap; font-variant-numeric: tabular-nums; }

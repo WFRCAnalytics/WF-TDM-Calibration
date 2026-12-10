@@ -35,6 +35,11 @@ nameMod = "Model"
 {{< include _chart_theme.qmd >}}
 {{< include _step_checks.qmd >}}
 
+```{ojs}
+//| echo: false
+sectionChecks(["trip_rates", "trip_rates_county"])
+```
+
 ```{python}
 #| output: asis
 print(vs.rating_note(repo_root, ["trip_rates", "trip_rates_county"], "passenger trip generation"))

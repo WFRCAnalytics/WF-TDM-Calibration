@@ -3308,7 +3308,9 @@ sectionChecks(["screenlines", ["screenlines_other", d => !d.group.includes("univ
 ```
 
 
-Screenlines aggregate volumes across every facility crossing a corridor into one crossing total, smoothing out segment-level count noise for a bigger-picture check on the model's overall travel pattern by corridor. Modeled totals come straight from the TDM's own per-run `Summary_Screenline.csv` (built by summing `Summary_SEGID.csv` up to each `ScreenlineID` via a segment-to-screenline crosswalk, with the crosswalk built during the TDM's network prep). Observed totals use the **HPMS segment-level volumes** (2023 AADT on each HPMS segment) already built into the target for the VMT comparison above: each segment's AADT is converted to an average-weekday volume (× weekday factor) and split by vehicle type, then summed to screenline level via that same crosswalk. Only segments with an HPMS volume contribute to the observed total. Because the observed target is a daily value, the comparison is daily only (no period breakdown). On the **Interactive Mapping** tab, click a screenline to break it down by functional class for the selected run and vehicle type. The breakdown shows modeled volume on uncounted segments separately, so overloading on lower-class roads isn't hidden by the higher-volume facilities in the screenline total.
+Screenlines aggregate volumes across every facility crossing a corridor into one crossing total, smoothing out segment-level count noise for a bigger-picture check on the model's overall travel pattern by corridor. Modeled totals come straight from the TDM's own per-run `Summary_Screenline.csv` (built by summing `Summary_SEGID.csv` up to each `ScreenlineID` via a segment-to-screenline crosswalk, with the crosswalk built during the TDM's network prep). Observed totals use the **HPMS segment-level volumes** (2023 AADT on each HPMS segment) already built into the target for the VMT comparison above: each segment's AADT is converted to an average-weekday volume (× weekday factor) and split by vehicle type, then summed to screenline level via that same crosswalk. Only segments with an HPMS volume contribute to the observed total. Because the observed target is a daily value, the comparison is daily only (no period breakdown). On the **Screenline Map**, click a screenline to break it down by functional class for the selected run and vehicle type. The breakdown shows modeled volume on uncounted segments separately, so overloading on lower-class roads isn't hidden by the higher-volume facilities in the screenline total.
+
+::: {.secchk-note data-keys="screenlines-screenlines_other"}
 
 **How the scorecard rates a screenline.** Each screenline's modeled daily total is rated against its observed total. **Good** means within the NCHRP 255 maximum desirable deviation in total screenline volumes (FHWA 1997 Figure 7-2; FHWA 2010 Figure 9.9). That limit depends on the screenline's observed daily volume: bigger screenlines get a tighter one. The curve is stepped at the volumes it gives numbers for, and a screenline uses the limit of the band its observed volume falls in. **Watch** allows 10 more percentage points, because the observed totals are HPMS volumes and many of them are estimates. Past that, a screenline is **Off**: adjust the model, or document why it misses. The same limits apply to major and other screenlines. The total across every major screenline has no published limit and is held tighter: Good ±5%, Watch ±10%. FHWA 2010 calls these guidelines, not standards.
 
@@ -3322,6 +3324,8 @@ Screenlines aggregate volumes across every facility crossing a corridor into one
 | Total of all major screenlines | ±5% | ±10% | beyond ±10% |
 
 : Screenline limits. The NCHRP 255 curve starts at 25,000; screenlines below it use the 25,000 limit. Limits are kept in `data/scorecard_tolerances.yaml`. {.striped}
+
+:::
 
 ```{python}
 # ---------------------------------------------------------
@@ -3961,7 +3965,11 @@ screenlineDetailView
 sectionChecks([["screenlines_other", d => d.group.includes("university cordon")]])
 ```
 
-**How the scorecard rates a university cordon.** Each cordon is rated like the other screenlines (Level 2): its modeled daily total against its observed HPMS total, Good within the NCHRP 255 limit for its observed volume and Watch 10 points past that. The limits are in the table under [Screenline Comparison](#screenline-comparison).
+::: {.secchk-note data-keys="screenlines_other"}
+
+**How the scorecard rates a university cordon.** Each cordon is rated like the other screenlines (Level 2): its modeled daily total against its observed HPMS total, Good within the NCHRP 255 limit for its observed volume and Watch 10 points past that. The limits table is in the scorecard checks box under [Screenline Comparison](#screenline-comparison).
+
+:::
 
 
 Each campus listed in `config/college_cordons.yaml` is ringed by a cordon screenline that crosses every road into and out of it, so the cordon total is the traffic entering plus leaving the campus. Observed and modeled are both average weekday volumes, compared on the counted segments only, as in the screenline breakdown above. Cordon totals are built from each run's own segment volumes, so they're available for every run, including runs made before the cordons were added to the screenline shapefile. The chart shows each campus by functional class, which shows whether a good total is hiding offsetting errors between road types. The run-by-run table tracks each cordon across calibration iterations.
@@ -4868,7 +4876,7 @@ hotTollRows.length && hotLinkRows.length ? md`HOT lane links colored by their zo
 
 ```{ojs}
 //| echo: false
-sectionChecks(["speeds"])
+sectionChecks(["speeds", "speeds_ftclass"])
 ```
 
 ```{python}

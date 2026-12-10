@@ -505,7 +505,9 @@ def _md_cell(text):
 def rating_note(repo_root, keys, subject, extra=""):
     """Markdown for one section: a paragraph on what each of `keys` is rated
     on, which groups aren't rated and why, then a table of Good / Watch / Off
-    limits by group with each limit's source."""
+    limits by group with each limit's source. Wrapped in a .secchk-note div
+    (data-keys = the keys joined by "-") that sectionChecks() on the page
+    moves inside its collapsible box."""
     import yaml
     tol = yaml.safe_load((Path(repo_root) / "data" / "scorecard_tolerances.yaml").read_text(encoding="utf-8"))
     sentences, rows = [], []
@@ -537,7 +539,7 @@ def rating_note(repo_root, keys, subject, extra=""):
             m = g.get("measure", measure)
             rows.append(("", grp, _fmt_limit(m, g.get("good"), unit), _fmt_limit(m, g.get("watch"), unit),
                          _fmt_off(m, g.get("watch"), unit), g.get("source", t.get("source", ""))))
-    out = [f"**How the scorecard rates {subject}.** " + " ".join(sentences)
+    out = [f'::: {{.secchk-note data-keys="{"-".join(keys)}"}}', "", f"**How the scorecard rates {subject}.** " + " ".join(sentences)
            + (" " + extra if extra else "")
            + " **Good** is the preferred target and **Watch** the acceptable limit; past Watch a group is **Off**:"
            " adjust the model, or document why it misses. Most limits are guidelines, not standards."]
@@ -546,4 +548,5 @@ def rating_note(repo_root, keys, subject, extra=""):
                 "| Check | Group | Good | Watch | Off | Where the limit comes from |", "|---|---|--:|--:|--:|---|"]
         out += ["| " + " | ".join(_md_cell(c) for c in r) + " |" for r in rows]
         out += ["", ": Kept in `data/scorecard_tolerances.yaml`. {.striped .sc-limits}", "", ":::"]
+    out += ["", ":::"]
     return "\n".join(out) + "\n"
