@@ -5,10 +5,15 @@ Quarto's own processing, so these cells execute in the including page's own
 kernel/OJS runtime -- not a separate document). Requires the including page
 to have already defined a Python `calib_runs` list (every report page's
 config cell already does: `calib_runs = vs.list_available_runs(repo_root)`),
-plus `vs` and `repo_root`, before this include point. Each option shows the
-run's optional `short_description` (calib-set-configs/<id>.yaml) after its ID,
-and a run a TDM release adopted (its YAML's `release:`, e.g. C70 -> beta.2)
-gets a star and the release name first.
+plus `vs` and `repo_root`, before this include point.
+
+A slider over the runs in run order (C50 ... C99, then CAA, CAB, ...): step
+buttons and the run's ID on the left, a track with one tick per run (a run a
+TDM release adopted -- its YAML's `release:`, e.g. C70 -> beta.2 -- gets a
+star), and on the right the selected run's `short_description`
+(calib-set-configs/<id>.yaml), its release, and a link to its entry on the
+Calibration Run Log. Keyboard: focus the slider and use the arrow keys.
+Styling: wf-tdm-brand's wf-tdm-report.scss (.wf-tdm-run-*).
 
 Produces `globalCalibRun` (an OJS value, via `viewof`) -- every chart/table
 on the page should filter by this instead of defining its own per-section
@@ -28,9 +33,9 @@ header isn't found.
 ```{python}
 #| echo: false
 ojs_define(calib_runs_ojs=calib_runs)
-# optional short_description per run, shown next to its ID in the dropdown
+# optional short_description per run, shown beside the slider
 ojs_define(calib_run_desc_ojs=vs.run_short_descriptions(repo_root, calib_runs))
-# runs a TDM release adopted -> short release name ("beta.2"), starred in the dropdown
+# runs a TDM release adopted -> short release name ("beta.2"), starred on the slider
 ojs_define(calib_run_release_ojs={r: vs.release_label(t) for r, t in vs.run_releases(repo_root, calib_runs).items()})
 ```
 
@@ -38,60 +43,173 @@ ojs_define(calib_run_release_ojs={r: vs.release_label(t) for r, t in vs.run_rele
 //| echo: false
 
 viewof globalCalibRun = {
-  const options = calib_runs_ojs;
-  if (options.length === 0) {
-    return Inputs.select([], {label: "Run:", disabled: true});
-  }
-  // Default to the run with the highest numeric ID (e.g. "C51" over "C50"),
-  // not just the last entry in `options` -- that list comes from a plain
-  // alphabetical sort (see list_available_runs in _validation_scripts.py),
-  // which only happens to match numeric order today because both IDs have
-  // the same digit count ("C9" would sort after "C50" alphabetically despite
-  // being numerically earlier).
-  const runNumber = id => {
-    const m = /(\d+)/.exec(id);
-    return m ? parseInt(m[1], 10) : -Infinity;
+  // Run order: C50 ... C99, then CAA, CAB, ... (after C99 the IDs go to two
+  // letters, never C100). A plain alphabetical sort would put "CAA" before
+  // "C50" and "C9" after "C50", so sort on this key instead.
+  const runKey = id => {
+    const s = String(id).slice(1);
+    if (/^\d+$/.test(s)) return parseInt(s, 10);
+    if (/^[A-Z]{2}$/.test(s)) return 100 + (s.charCodeAt(0) - 65) * 26 + (s.charCodeAt(1) - 65);
+    return Infinity;
   };
-  const latestRun = options.reduce((best, id) => runNumber(id) > runNumber(best) ? id : best, options[0]);
-  const stored = window.localStorage.getItem("tdmcalib:selectedRun");
-  const initial = options.includes(stored) ? stored : latestRun;
+  const runs = [...calib_runs_ojs].sort((a, b) => runKey(a) - runKey(b) || String(a).localeCompare(String(b)));
   const desc = calib_run_desc_ojs ?? {};
   const release = calib_run_release_ojs ?? {};
-  const label = id => {
-    const parts = [release[id] ? `★ ${release[id]}` : null, desc[id]].filter(Boolean);
-    return parts.length ? `${id} — ${parts.join(" · ")}` : id;
+  const n = runs.length;
+
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
   };
-  const input = Inputs.select(options, {
-    label: "Run:",
-    value: initial,
-    format: label,
-  });
-  const selectEl = input.querySelector("select");
-  input.classList.add("wf-tdm-run-bar");
-  // Observable Inputs pins every control at a fixed --input-width (240px),
-  // which cuts off a run's short_description. Size the <select> to its
-  // longest option instead (capped by wf-tdm-brand's max-width, wf-tdm-report.scss).
-  if (selectEl) {
-    const longest = d3.max(options, id => label(id).length);
-    selectEl.style.width = `calc(${longest}ch + 2.5rem)`;
-    selectEl.style.flex = "0 0 auto";
-    input.style.setProperty("--input-width", "auto");
+  const chevron = d => {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", "2.5");
+    svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(ns, "path"); path.setAttribute("d", d);
+    svg.appendChild(path);
+    return svg;
+  };
+  const star = () => {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18l-6.5 4 1.7-7.4-5.7-5 7.5-.7z");
+    svg.appendChild(path);
+    return svg;
+  };
+
+  const root = el("div", "wf-tdm-run-slider wf-tdm-run-bar");
+  root.setAttribute("role", "group");
+  root.setAttribute("aria-label", "Calibration run");
+  if (n === 0) {
+    root.appendChild(el("span", "wf-tdm-run-label", "No calibration runs"));
+    root.value = undefined;
+    return root;
   }
 
-  input.addEventListener("input", () => {
-    window.localStorage.setItem("tdmcalib:selectedRun", input.value);
+  const stored = window.localStorage.getItem("tdmcalib:selectedRun");
+  let index = runs.includes(stored) ? runs.indexOf(stored) : n - 1; // default: the latest run
+  // tick f (0..1) sits at the thumb's centre: 9px in from each end (18px thumb)
+  const pos = i => `calc(9px + (100% - 18px) * ${n > 1 ? (i / (n - 1)).toFixed(5) : 0})`;
+
+  // left: label, previous, run ID, next
+  const step = el("div", "wf-tdm-run-step");
+  step.appendChild(el("span", "wf-tdm-run-label", "Run"));
+  const prev = el("button", "wf-tdm-run-btn"); prev.type = "button";
+  prev.setAttribute("aria-label", "Previous run"); prev.appendChild(chevron("M15 18l-6-6 6-6"));
+  const idEl = el("span", "wf-tdm-run-id");
+  idEl.setAttribute("aria-hidden", "true"); // the slider's aria-valuetext carries it
+  const next = el("button", "wf-tdm-run-btn"); next.type = "button";
+  next.setAttribute("aria-label", "Next run"); next.appendChild(chevron("M9 18l6-6-6-6"));
+  step.append(prev, idEl, next);
+
+  // middle: the track (rail, fill, ticks, release stars, then the range input on top) and tick labels
+  const wrap = el("div", "wf-tdm-run-track-wrap");
+  const track = el("div", "wf-tdm-run-track");
+  track.appendChild(el("div", "wf-tdm-run-rail"));
+  const fill = el("div", "wf-tdm-run-fill");
+  track.appendChild(fill);
+  const ticks = runs.map((id, i) => {
+    const t = el("div", "wf-tdm-run-tick" + (release[id] ? " is-release" : ""));
+    t.style.left = pos(i);
+    track.appendChild(t);
+    return t;
   });
+  runs.forEach((id, i) => {
+    if (!release[id]) return;
+    const s = el("div", "wf-tdm-run-star");
+    s.style.left = pos(i);
+    s.title = `${id}: release ${release[id]}`;
+    s.appendChild(star());
+    track.appendChild(s);
+  });
+  const range = el("input", "wf-tdm-run-range");
+  range.type = "range"; range.min = 0; range.max = Math.max(0, n - 1); range.step = 1;
+  range.setAttribute("aria-label", "Calibration run");
+  if (n === 1) range.disabled = true;
+  track.appendChild(range);
+  wrap.appendChild(track);
+
+  // labels on about ten evenly spaced runs, plus the last; the selected run's is bold
+  const every = Math.max(1, Math.ceil(n / 10));
+  const labelled = runs.map((_, i) => i).filter(i => i % every === 0 && n - 1 - i >= every / 2);
+  if (!labelled.includes(n - 1)) labelled.push(n - 1);
+  const ticklabels = el("div", "wf-tdm-run-ticklabels");
+  ticklabels.setAttribute("aria-hidden", "true");
+  const labelEls = new Map(labelled.map(i => {
+    const s = el("span", null, runs[i]);
+    s.style.left = pos(i);
+    ticklabels.appendChild(s);
+    return [i, s];
+  }));
+  wrap.appendChild(ticklabels);
+
+  // right: the selected run's description, release, position, and a link to the run log
+  const info = el("div", "wf-tdm-run-info");
+  info.setAttribute("aria-live", "polite");
+  const head = el("div", "wf-tdm-run-info-head");
+  const infoId = el("span", "wf-tdm-run-info-id");
+  const rel = el("span", "wf-tdm-run-release");
+  const posEl = el("span", "wf-tdm-run-pos");
+  head.append(infoId, rel, posEl);
+  const descEl = el("div", "wf-tdm-run-desc");
+  info.append(head, descEl);
+  // the run log is at the site root; the navbar's brand link points there
+  const brand = document.querySelector("#quarto-header a.navbar-brand");
+  const details = el("a", "wf-tdm-run-details", "Run details on the Calibration Run Log");
+  if (brand) info.appendChild(details);
+
+  root.append(step, wrap, info);
+
+  const show = () => {
+    const id = runs[index];
+    idEl.textContent = id;
+    range.value = index;
+    range.setAttribute("aria-valuetext", `${id}${desc[id] ? ": " + desc[id] : ""}`);
+    prev.disabled = index === 0;
+    next.disabled = index === n - 1;
+    fill.style.width = `calc((100% - 18px) * ${n > 1 ? (index / (n - 1)).toFixed(5) : 0})`;
+    ticks.forEach((t, i) => t.classList.toggle("is-past", i <= index));
+    labelEls.forEach((s, i) => s.classList.toggle("is-current", i === index));
+    infoId.textContent = id;
+    rel.textContent = release[id] ? `★ Release ${release[id]}` : "";
+    rel.hidden = !release[id];
+    posEl.textContent = `${index + 1} of ${n}${index === n - 1 ? " · latest" : ""}`;
+    descEl.textContent = desc[id] || "No description in its calib-set-configs YAML";
+    descEl.classList.toggle("is-empty", !desc[id]);
+    if (brand) details.href = new URL(`calibration-runs.html#${id.toLowerCase()}`, brand.href).href;
+    root.value = id;
+  };
+  const go = i => {
+    i = Math.max(0, Math.min(n - 1, i));
+    if (i === index) return;
+    index = i;
+    show();
+    window.localStorage.setItem("tdmcalib:selectedRun", runs[index]);
+    root.dispatchEvent(new Event("input", {bubbles: true}));
+  };
+  // the range's own input event would bubble to root before root.value is
+  // updated; stop it and send one from root after the update instead
+  range.addEventListener("input", e => { e.stopPropagation(); go(parseInt(range.value, 10)); });
+  range.addEventListener("change", e => e.stopPropagation());
+  prev.addEventListener("click", () => go(index - 1));
+  next.addEventListener("click", () => go(index + 1));
+  show();
 
   // Quarto's own OJS runtime places this cell's returned node into its
   // normal in-page output slot right after this function returns -- moving
-  // it into the header/sidebar synchronously, before that happens, would
-  // just get undone a moment later. Deferring to the next tick runs this
-  // after that placement, so the move actually sticks.
-  // Moved into a second bar under the header (#wf-tdm-run-subnav, appended
-  // inside the fixed #quarto-header so it stays pinned with it; Quarto's
-  // quarto-nav.js watches the header with a ResizeObserver and re-pads the
-  // body and sidebar to the taller header). Only pages that include this
-  // file get the bar, so it shows only where a run choice applies.
+  // it into the header synchronously, before that happens, would just get
+  // undone a moment later. Deferring to the next tick runs this after that
+  // placement, so the move actually sticks. The bar goes inside the fixed
+  // #quarto-header so it stays pinned with it (Quarto's quarto-nav.js
+  // watches the header with a ResizeObserver and re-pads the body to the
+  // taller header). Only pages that include this file get the bar.
   setTimeout(() => {
     const header = document.querySelector("#quarto-header");
     if (!header) return; // no header -- stays inline as a sticky .wf-tdm-run-bar
@@ -100,17 +218,12 @@ viewof globalCalibRun = {
       bar = document.createElement("div");
       bar.id = "wf-tdm-run-subnav";
       bar.className = "wf-tdm-run-subnav";
-      const note = document.createElement("span");
-      note.className = "wf-tdm-run-subnav-note";
-      note.textContent = "Results on this page are for one calibration run; the choice carries across pages.";
-      bar.appendChild(note);
       header.appendChild(bar);
     }
-    input.classList.remove("wf-tdm-run-bar");
-    input.classList.add("wf-tdm-run-subnav-input");
-    bar.insertBefore(input, bar.firstChild);
+    root.classList.remove("wf-tdm-run-bar");
+    bar.replaceChildren(root);
   }, 0);
 
-  return input;
+  return root;
 }
 ```

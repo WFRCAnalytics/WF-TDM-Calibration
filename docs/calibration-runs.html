@@ -29,8 +29,6 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./report/calibration-factors.html" rel="next">
-<link href="./report/aq-emissions-inputs.html" rel="prev">
 <link href="site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wf-tdm-brand\assets\logo\wf-tdm-favicon.png" rel="icon" type="image/png">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -44,9 +42,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-2388b3724fcd56198ff04b0dd1890fe9.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-2ef8a83589faa904dc1be4ffd0b87e00.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-927cc71137eeb74a60560d86bc02330f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-2ef8a83589faa904dc1be4ffd0b87e00.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dd1aab12849ba1af7902d13d7524a8b4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-3d0dcfb2d0413a934320d21005e59aed.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-dd1aab12849ba1af7902d13d7524a8b4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -93,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 <meta name="twitter:image-width" content="1200">
 </head>
 
-<body class="nav-sidebar docked nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -268,7 +266,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="./index.html" class="navbar-brand navbar-brand-logo">
@@ -279,10 +277,142 @@ ul.task-list li input[type="checkbox"] {
     <span class="navbar-title">Calibration</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-scorecard" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Scorecard</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-scorecard">    
+        <li>
+    <a class="dropdown-item" href="./report/scorecard.html">
+ <span class="dropdown-text">Calibration Scorecard</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./report/scorecard-trends.html">
+ <span class="dropdown-text">Scorecard Trends</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./report/convergence.html">
+ <span class="dropdown-text">Model Convergence</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-model-steps" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Model Steps</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-model-steps">    
+        <li>
+    <a class="dropdown-item" href="./report/0-hhdisag-autoown.html">
+ <span class="dropdown-text">1 · Households &amp; Auto Ownership</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./report/1-tripgen.html">
+ <span class="dropdown-text">2 · Trip Generation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./report/2-distribution.html">
+ <span class="dropdown-text">3 · Trip Distribution &amp; HBW Destination Choice</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./report/3-modechoice.html">
+ <span class="dropdown-text">4 · Mode Choice</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./report/4-assignhwy.html">
+ <span class="dropdown-text">5 · Highway Assignment</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-conformity" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Conformity</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-conformity">    
+        <li>
+    <a class="dropdown-item" href="./report/aq-conformity.html">
+ <span class="dropdown-text">Model Requirements</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./report/aq-vmt-trends.html">
+ <span class="dropdown-text">VMT Trends</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./report/aq-sensitivity.html">
+ <span class="dropdown-text">Sensitivity Tests</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./report/aq-emissions-inputs.html">
+ <span class="dropdown-text">Emissions Inputs</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-runs" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Runs</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-runs">    
+        <li>
+    <a class="dropdown-item" href="./calibration-runs.html">
+ <span class="dropdown-text">Calibration Run Log</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./report/calibration-factors.html">
+ <span class="dropdown-text">Calibration Factors</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-investigations" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Investigations</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-investigations">    
+        <li>
+    <a class="dropdown-item" href="./report/cvm-update.html">
+ <span class="dropdown-text">Commercial Vehicle Model Update</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./report/investigations/I01-final-assignment.html">
+ <span class="dropdown-text">Final Assignment Convergence (I01)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./report/investigations/I02-crt-terminal-boarding.html">
+ <span class="dropdown-text">CRT End-of-Line Boarding (I02)</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-reference" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Reference</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-reference">    
+        <li>
+    <a class="dropdown-item" href="./report/releases.html">
+ <span class="dropdown-text">Releases</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./report/data-sources.html">
+ <span class="dropdown-text">Observed Data Sources</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
     <div class="dropdown">
       <a href="" title="GitHub" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="GitHub"><i class="bi bi-github"></i></a>
-      <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="quarto-navigation-tool-dropdown-0">
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
           <li>
             <a class="dropdown-item quarto-navbar-tools-item" href="https://github.com/WFRCAnalytics/WF-TDM-Calibration" target="_blank">
             Source Code
@@ -298,222 +428,12 @@ ul.task-list li input[type="checkbox"] {
     </div>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
 </div>
-          <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
-  <nav class="quarto-secondary-nav">
-    <div class="container-fluid d-flex">
-      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
-        <i class="bi bi-layout-text-sidebar-reverse"></i>
-      </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./calibration-runs.html">Runs</a></li><li class="breadcrumb-item"><a href="./calibration-runs.html">Calibration Run Log</a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
-        </a>
-    </div>
-  </nav>
 </header>
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
-    <div class="pt-lg-2 mt-2 text-left sidebar-header">
-      <a href="./index.html" class="sidebar-logo-link">
-      <img src="site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wf-tdm-brand\assets\logo\partners\wfrc-mag-logos.png" alt="Wasatch Front Regional Council and Mountainland Association of Governments" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wf-tdm-brand\assets\logo\partners\wfrc-mag-logos.png" alt="Wasatch Front Regional Council and Mountainland Association of Governments" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
-      </a>
-      </div>
-    <div class="sidebar-menu-container"> 
-    <ul class="list-unstyled mt-1">
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Home</span></a>
-  </div>
-</li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">Scorecard</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/scorecard.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Calibration Scorecard</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/scorecard-trends.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Scorecard Trends</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/convergence.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Model Convergence</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
- <span class="menu-text">Model Steps</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/0-hhdisag-autoown.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">1 · Households &amp; Auto Ownership</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/1-tripgen.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">2 · Trip Generation</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/2-distribution.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">3 · Trip Distribution &amp; HBW Destination Choice</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/3-modechoice.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">4 · Mode Choice</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/4-assignhwy.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">5 · Highway Assignment</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
- <span class="menu-text">Conformity Considerations</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/aq-conformity.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Model Requirements</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/aq-vmt-trends.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">VMT Trends</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/aq-sensitivity.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Sensitivity Tests</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/aq-emissions-inputs.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Emissions Inputs</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
- <span class="menu-text">Runs</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./calibration-runs.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Calibration Run Log</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/calibration-factors.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Calibration Factors</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
- <span class="menu-text">Model Updates &amp; Investigations</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/cvm-update.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Commercial Vehicle Model Update</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/investigations/I01-final-assignment.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Final Assignment Convergence (I01)</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/investigations/I02-crt-terminal-boarding.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">CRT End-of-Line Boarding (I02)</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
- <span class="menu-text">Reference</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/releases.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Releases</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./report/data-sources.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Observed Data Sources</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-    </ul>
-    </div>
-</nav>
-<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="1">
@@ -576,17 +496,17 @@ ul.task-list li input[type="checkbox"] {
 </nav>
     </div>
 <!-- main -->
-<main class="content column-body" id="quarto-document-content">
+<main class="content column-page-left" id="quarto-document-content">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./calibration-runs.html">Runs</a></li><li class="breadcrumb-item"><a href="./calibration-runs.html">Calibration Run Log</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Calibration Run Log</h1>
 </div>
 
 
 
-<div class="quarto-title-meta column-body">
+<div class="quarto-title-meta column-page-left">
 
     
   
@@ -611,7 +531,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content .early-tags table td:nth-child(-n+3) { white-space: nowrap; }
   #quarto-document-content .early-tags table td:nth-child(5) { font-size: 0.82rem; }
 </style>
-<div id="b27ae1ee" class="cell" data-execution_count="1">
+<div id="5a30d7ce" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -2757,133 +2677,69 @@ yaml: no general_parameter_overrides yet -- just baseline control_center_overrid
 
 </main> <!-- /main -->
 <script>
-
 // Accessibility fixes for things Quarto and its libraries render but cannot configure.
-
 // Included on every page through wf-tdm-shared.yml (format.html.include-after-body).
-
 (function () {
-
   function fix(root) {
-
     // Listing banners are decorative; Quarto drops an empty `image-alt`.
-
     root.querySelectorAll('img.thumbnail-image:not([alt])').forEach(function (img) {
-
       img.setAttribute('alt', '');
-
     });
-
     // Quarto only sets `title` on the color-scheme toggle: add an accessible name and a clearer tooltip.
-
     root.querySelectorAll('.quarto-color-scheme-toggle:not([aria-label])').forEach(function (a) {
-
       a.setAttribute('aria-label', 'Toggle light and dark mode');
-
       a.setAttribute('title', 'Toggle light / dark');
-
     });
-
     // Collapsible callouts put aria-expanded on a plain div: make it a real, keyboard-operable button.
-
     root.querySelectorAll('.callout-header[aria-expanded]:not([role])').forEach(function (h) {
-
       h.setAttribute('role', 'button');
-
       h.setAttribute('tabindex', '0');
-
       h.addEventListener('keydown', function (e) {
-
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); }
-
       });
-
     });
-
     // The announcement's dismiss control is a bare <i> with a click handler: give it a role, a name
-
     // and keyboard operation (Enter and Space).
-
     root.querySelectorAll('#quarto-announcement .quarto-announcement-action:not([role])').forEach(function (i) {
-
       i.setAttribute('role', 'button');
-
       i.setAttribute('tabindex', '0');
-
       i.setAttribute('aria-label', 'Dismiss announcement');
-
       i.addEventListener('keydown', function (e) {
-
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); i.click(); }
-
       });
-
     });
-
     // Quarto's "Back to top" is an <a role="button"> without an href, so the keyboard cannot reach it.
-
     root.querySelectorAll('#quarto-back-to-top:not([tabindex])').forEach(function (a) {
-
       a.setAttribute('tabindex', '0');
-
       a.addEventListener('keydown', function (e) {
-
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.scrollTo(0, 0); }
-
       });
-
     });
-
     // Observable Plot labels bare <g> marks; aria-label is not allowed on a role-less element.
-
     root.querySelectorAll('[class^="plot-"] g[aria-label]:not([role])').forEach(function (g) {
-
       g.removeAttribute('aria-label');
-
     });
-
     // Scrollable regions must be reachable by keyboard.
-
     root.querySelectorAll('pre, div.sourceCode, .card, .card-body, .table-striped, table, .cell-output-display').forEach(function (el) {
-
       if (el.hasAttribute('tabindex') || el.matches('a, button, input, select, textarea')) return;
-
       var o = getComputedStyle(el);
-
       var scrolls = /(auto|scroll)/.test(o.overflowX + o.overflowY) &&
-
         (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
-
       if (scrolls) el.setAttribute('tabindex', '0');
-
     });
-
   }
-
   var queued = false;
-
   function schedule() {
-
     if (queued) return;
-
     queued = true;
-
     requestAnimationFrame(function () { queued = false; fix(document); });
-
   }
-
   fix(document);
-
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
-
   window.addEventListener('resize', schedule);
-
   window.addEventListener('load', function () { setTimeout(schedule, 800); setTimeout(schedule, 2500); });
-
 })();
-
 </script>
-
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
@@ -3302,18 +3158,6 @@ yaml: no general_parameter_overrides yet -- just baseline control_center_overrid
     }
   });
   </script>
-<nav class="page-navigation column-body">
-  <div class="nav-page nav-page-previous">
-      <a href="./report/aq-emissions-inputs.html" class="pagination-link" aria-label="Emissions Inputs">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Emissions Inputs</span>
-      </a>          
-  </div>
-  <div class="nav-page nav-page-next">
-      <a href="./report/calibration-factors.html" class="pagination-link" aria-label="Calibration Factors">
-        <span class="nav-page-text">Calibration Factors</span> <i class="bi bi-arrow-right-short"></i>
-      </a>
-  </div>
-</nav>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
@@ -3321,8 +3165,8 @@ yaml: no general_parameter_overrides yet -- just baseline control_center_overrid
 <p>© 2026 WF-TDM · <a href="https://wfrc.utah.gov/">Wasatch Front Regional Council</a> and <a href="https://mountainland.org/">Mountainland Association of Governments</a></p>
 </div>   
     <div class="nav-footer-center">
-      &nbsp;
-    </div>
+<p><span class="wf-tdm-partner-logos"><img src="site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wf-tdm-brand\assets\logo\partners\wfrc-mag-logos.png" class="img-fluid" alt="Wasatch Front Regional Council and Mountainland Association of Governments"></span></p>
+</div>
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
     <li class="nav-item">

@@ -1,25 +1,15 @@
 ---
-title: TDM Calibration Reports
+title: About These Reports
 echo: false
 warning: false
 message: false
 ---
 
-```{python}
-import sys
-from pathlib import Path
-
-sys.path.insert(0, "report")
-import _validation_scripts as vs
-
-repo_root = Path()
-calib_runs = vs.list_available_runs(repo_root)
-```
-
 These reports document the calibration of the TDM: how well each calibration
 run reproduces observed travel (household travel survey, ACS, transit on-board
 survey, and traffic counts), and what changed between runs to get there. Use
-the **Run** bar on any page to switch which run is shown.
+the **Run** slider under the header to switch which run is shown; the choice
+carries across pages.
 
 ## Contents
 

@@ -16,13 +16,3 @@ website:
   # long report pages have their own contents; no floating "Back to top"
   back-to-top-navigation: false
 
-format:
-  html:
-    # Quarto splits this value across several grid margin tracks rather than
-    # using it as the docked sidebar's literal rendered width (measured via
-    # headless-browser bounding box: rendered width = 25.5px + 0.8 * this
-    # value). 406px was chosen empirically to land the actual on-screen
-    # sidebar at ~350px -- re-measure and adjust if this stops holding after
-    # a Quarto/extension upgrade.
-    grid:
-      sidebar-width: 406px
