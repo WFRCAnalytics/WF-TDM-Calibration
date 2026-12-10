@@ -712,7 +712,7 @@ keyTransitDumbbell = Legend(transitColorScale, {title: "Data Source"})
 //| label: fig-mc-transit-dumbbell
 //| fig-cap: Trips and Boardings by Mode -- Model vs Target Comparison
 
-// Shared with the transit-dumbbell-grid layout below, which also sizes its
+// Shared with the wf-tdm-dumbbell-grid-2 layout below, which also sizes its
 // columns off these -- keep both in sync.
 transitGridBreakpoint = 700
 transitGridGap = 24
@@ -722,7 +722,7 @@ function transitDumbbellChart(category, data) {
   const fmtVal = isRatio ? d3.format(",.2f") : d3.format(",.0f");
   const xLabel = isRatio ? "Transfer Ratio" : (category.startsWith("Trips") ? "Daily Trips" : "Daily Boardings");
   const xMax = d3.max(data, d => Math.max(d.Model, d.Target)) || 1;
-  // Chart sits in one cell of the 2x2 grid (transit-dumbbell-grid below) --
+  // Chart sits in one cell of the 2x2 grid (wf-tdm-dumbbell-grid-2 below) --
   // account for the cell being half the container width above the grid's
   // breakpoint, and full width once the grid collapses to one column, so the
   // plotted width matches what CSS actually gives this chart.
@@ -807,19 +807,7 @@ function transitCategoryTable(category, data) {
   // below it -- transitGridBreakpoint/transitGridGap (defined above) also
   // size transitDumbbellChart's plotted width, so both stay in sync.
   return html`<div>
-    <style>
-      .transit-dumbbell-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 28px ${transitGridGap}px;
-      }
-      @media (max-width: ${transitGridBreakpoint}px) {
-        .transit-dumbbell-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-    </style>
-    <div class="transit-dumbbell-grid">
+    <div class="wf-tdm-dumbbell-grid-2">
       ${transitCategories.map(cat => html`<div>
         <h4>${transitCategoryLabels.get(cat)}</h4>
         ${transitDumbbellChart(cat, transitDataByCategory.get(cat))}

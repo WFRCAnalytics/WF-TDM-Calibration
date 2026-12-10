@@ -287,7 +287,7 @@ function tripDumbbellChart(county) {
   // Headroom for the +/-% labels past the rightmost dot, and enough margin
   // for them not to clip against the panel edge.
   const xMax = (d3.max(rows, d => Math.max(d.HTS, d.Model)) || 1) * 1.15;
-  // Chart sits in one cell of the 2x3 grid (trip-dumbbell-grid below) --
+  // Chart sits in one cell of the 2x3 grid (wf-tdm-dumbbell-grid-3 below) --
   // account for the cell being a third of the container width above the
   // grid's breakpoint, and full width once the grid collapses to one
   // column, so the plotted width matches what CSS actually gives this chart.
@@ -371,20 +371,8 @@ function tripTotalsRow(county) {
   const fmt = d3.format(",.2f");
 
   return html`<div>
-    <style>
-      .trip-dumbbell-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 24px ${tripGridGap}px;
-      }
-      @media (max-width: ${tripGridBreakpoint}px) {
-        .trip-dumbbell-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-    </style>
     ${controls}
-    <div class="trip-dumbbell-grid">
+    <div class="wf-tdm-dumbbell-grid-3">
       ${areasAvailable.map(tripDumbbellChart)}
     </div>
     <div style="font-weight:600; margin-top:20px;">All Purposes (Total), by County</div>
@@ -489,7 +477,7 @@ cvHeadline = cvTripGen.filter(d => d.calib_run === globalCalibRun && d.County ==
 html`<div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:8px;">
   ${cvVehicleOrder.map(v => {
     const row = cvHeadline.find(d => d["Vehicle Type"] === v);
-    return html`<div style="border:1px solid #e0dfdd; border-radius:8px; padding:10px 16px;">
+    return html`<div style="border:1px solid var(--wf-tdm-line); border-radius:8px; padding:10px 16px;">
       <div style="color:${themeNeutral}; font-size:0.9em;">${cvVehicleLabel.get(v)}</div>
       <div style="font-weight:600; font-size:1.1em;">${row ? d3.format(",.0f")(row.Trips) : "--"} daily trips</div>
       <div style="color:${themeNeutral}; font-size:0.85em;">${row ? d3.format(",.3f")(row["Trips per Job"]) : "--"} per job (Region)</div>

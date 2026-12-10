@@ -100,9 +100,8 @@ website:
     # scrolling -- unpinned, Quarto's headroom.js hides it on scroll-down
     pinned: true
 
-format:
-  html:
-    css: styles.css
+# All styling, the report components included (run bar, status, scorecard, step checks), comes
+# from wf-tdm-brand (wf-tdm-report.scss); this site has no CSS of its own.
 
 # specify kernel to use to render jupyter notebooks (must match the local env name)
 jupyter: wftdm-docs

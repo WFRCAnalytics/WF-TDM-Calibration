@@ -1,6 +1,6 @@
 title: wf-tdm-brand
 author: WFRC Analytics (adapted from wfrc-brand by Pukar Bhandari)
-version: 1.0.0
+version: 1.1.0
 quarto-required: ">=1.8.0"
 contributes:
   shortcodes:
@@ -11,6 +11,7 @@ contributes:
   #   wf-tdm.scss           shared structure (no color)
   #   wf-tdm-light|dark     role map: brand.yml palette name per role
   #   wf-tdm-overrides      every Quarto component rule, written once
+  #   wf-tdm-report         report components (run bar, status, scorecards, checks)
   #   brand               brand.yml last, so $brand-* variables exist in the
   #                       layers above and brand colors/fonts always win
   formats:
@@ -34,11 +35,13 @@ contributes:
           - assets/theme/wf-tdm.scss
           - assets/theme/wf-tdm-light.scss
           - assets/theme/wf-tdm-overrides.scss
+          - assets/theme/wf-tdm-report.scss
           - brand
         dark:
           - assets/theme/wf-tdm.scss
           - assets/theme/wf-tdm-dark.scss
           - assets/theme/wf-tdm-overrides.scss
+          - assets/theme/wf-tdm-report.scss
           - brand
       highlight-style:
         light: assets/theme/wf-tdm-light.theme
@@ -54,11 +57,13 @@ contributes:
           - assets/theme/wf-tdm.scss
           - assets/theme/wf-tdm-light.scss
           - assets/theme/wf-tdm-overrides.scss
+          - assets/theme/wf-tdm-report.scss
           - brand
         dark:
           - assets/theme/wf-tdm.scss
           - assets/theme/wf-tdm-dark.scss
           - assets/theme/wf-tdm-overrides.scss
+          - assets/theme/wf-tdm-report.scss
           - brand
       highlight-style:
         light: assets/theme/wf-tdm-light.theme

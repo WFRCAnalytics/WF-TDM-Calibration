@@ -57,11 +57,11 @@ vtPairs = vtRegion.filter(d => d.kind === "forecast").map(f => {
 
 ```{ojs}
 //| echo: false
-htl.html`<table class="vt-table">
+htl.html`<table class="wf-tdm-vt-table">
   <thead><tr><th>Source</th><th class="num">Year</th><th class="num">Households</th><th class="num">Population</th><th class="num">Jobs</th>
     <th class="num">VMT, freeway</th><th class="num">VMT, non-freeway (w/o Local)</th><th class="num">VMT, total</th><th class="num">VMT per person</th><th class="num">VMT per household</th></tr></thead>
   <tbody>${d3.sort(vtRegion, d => d.year, d => d.source).map(d => htl.html`<tr>
-    <td>${d.source}${d.kind === "base" ? htl.html` <span class="vt-muted">(base year)</span>` : ""}</td>
+    <td>${d.source}${d.kind === "base" ? htl.html` <span class="wf-tdm-vt-muted">(base year)</span>` : ""}</td>
     <td class="num">${d.year}</td><td class="num">${vtFmt(d.households)}</td><td class="num">${vtFmt(d.population)}</td><td class="num">${vtFmt(d.jobs)}</td>
     <td class="num">${vtFmt(d.vmt_freeway)}</td><td class="num">${vtFmt(d.vmt_nonfreeway_wo_local)}</td><td class="num">${vtFmt(d.vmt_total)}</td>
     <td class="num">${d3.format(".2f")(d.vmt_total / d.population)}</td><td class="num">${d3.format(".1f")(d.vmt_total / d.households)}</td></tr>`)}</tbody></table>`
@@ -73,7 +73,7 @@ Population is household population (`HHPOP`); jobs are all employment (`ALLEMP`)
 
 ```{ojs}
 //| echo: false
-vtPairs.length === 0 ? md`*No forecast has finished yet.*` : htl.html`<table class="vt-table">
+vtPairs.length === 0 ? md`*No forecast has finished yet.*` : htl.html`<table class="wf-tdm-vt-table">
   <thead><tr><th>Forecast</th><th>Against</th><th class="num">Households</th><th class="num">Population</th><th class="num">Jobs</th>
     <th class="num">VMT, freeway</th><th class="num">VMT, non-freeway (w/o Local)</th><th class="num">VMT, total</th><th class="num">VMT per person</th><th class="num">Yearly VMT growth</th></tr></thead>
   <tbody>${vtPairs.map(({f, b}) => {
@@ -125,9 +125,9 @@ vtCountyPairs = vtPairs.flatMap(({f, b}) => vtCountyOrder.map(c => {
   const fc = vtRows.find(d => d.source === f.source && d.County === c), bc = vtRows.find(d => d.source === b.source && d.County === c);
   return fc && bc ? {set: f.source, year: f.year, County: c, fc, bc} : null;
 }).filter(Boolean))
-vtCountyPairs.length === 0 ? md`*No forecast has finished yet.*` : htl.html`<table class="vt-table">
+vtCountyPairs.length === 0 ? md`*No forecast has finished yet.*` : htl.html`<table class="wf-tdm-vt-table">
   <thead><tr><th>Forecast</th><th>County</th><th class="num">Households</th><th class="num">Population</th><th class="num">Jobs</th><th class="num">VMT ${vtCountyPairs[0].bc.year}</th><th class="num">VMT ${vtCountyPairs[0].year}</th><th class="num">VMT growth</th><th class="num">VMT per person, base → forecast</th></tr></thead>
-  <tbody>${vtCountyPairs.map(({set, County, fc, bc}) => htl.html`<tr class="${County === "Region" ? "vt-total" : ""}">
+  <tbody>${vtCountyPairs.map(({set, County, fc, bc}) => htl.html`<tr class="${County === "Region" ? "wf-tdm-vt-total" : ""}">
     <td>${set}</td><td>${County}</td>
     <td class="num">${vtPct(fc.households / bc.households - 1)}</td><td class="num">${vtPct(fc.population / bc.population - 1)}</td><td class="num">${vtPct(fc.jobs / bc.jobs - 1)}</td>
     <td class="num">${vtFmt(bc.vmt_total)}</td><td class="num">${vtFmt(fc.vmt_total)}</td><td class="num"><strong>${vtPct(fc.vmt_total / bc.vmt_total - 1)}</strong></td>
@@ -142,14 +142,3 @@ Box Elder and Weber are the parts inside the model area. County VMT is VMT on th
 - **HPMS history**: observed VMT by year for the region, so the forecast's yearly growth can be compared with the recent trend.
 - **The previous plan's forecast**: VMT for the same years from the last adopted TDM, for the change between plans.
 - **HPMS-basis forecast VMT**: forecast VMT times the base-year reconciliation factors, the numbers the emissions analysis uses.
-
-```{=html}
-<style>
-.vt-table { border-collapse: collapse; width: 100%; font-size: 0.88rem; margin: 0.5rem 0 1rem; }
-.vt-table th, .vt-table td { padding: 4px 8px; border-bottom: 1px solid #ecebea; text-align: left; vertical-align: top; }
-.vt-table th { font-weight: 600; font-size: 0.82rem; }
-.vt-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.vt-table tr.vt-total td { font-weight: 600; border-top: 1px solid #c2c2c2; }
-.vt-muted { color: #6b6662; font-size: 0.8rem; }
-</style>
-```

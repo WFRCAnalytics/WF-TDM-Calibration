@@ -86,18 +86,18 @@ sensMetric = ({
 })
 sensArrow = d => ({up: "↑ up", down: "↓ down"})[d] ?? d
 sensMeasure = m => ({elasticity: "elasticity", pct_change: "% change"})[m] ?? m
-sensStatus = s => s === "success" ? htl.html`<span class="sens-run">run</span>` : s === "not run" ? htl.html`<span class="sens-muted">not run</span>` : htl.html`<span class="sens-muted">${s}</span>`
-htl.html`${sensSets.map(st => htl.html`<p class="sens-set"><strong>${st.set}</strong> (base run ${st.base_run})</p>`)}
-<table class="sens-table">
+sensStatus = s => s === "success" ? htl.html`<span class="wf-tdm-sens-run">run</span>` : s === "not run" ? htl.html`<span class="wf-tdm-sens-muted">not run</span>` : htl.html`<span class="wf-tdm-sens-muted">${s}</span>`
+htl.html`${sensSets.map(st => htl.html`<p class="wf-tdm-sens-set"><strong>${st.set}</strong> (base run ${st.base_run})</p>`)}
+<table class="wf-tdm-sens-table">
   <thead><tr><th>Scenario</th><th>Change</th><th>Run</th><th>Metric</th><th>Expected</th><th>Range</th><th>Where the expectation comes from</th></tr></thead>
-  <tbody>${d3.groups(sensRows.filter(d => d.kind !== "base"), d => d.scenario).flatMap(([sc, rs]) => rs.map((d, i) => htl.html`<tr class="${i === 0 ? "sens-first" : ""}">
+  <tbody>${d3.groups(sensRows.filter(d => d.kind !== "base"), d => d.scenario).flatMap(([sc, rs]) => rs.map((d, i) => htl.html`<tr class="${i === 0 ? "wf-tdm-sens-first" : ""}">
     <td>${i === 0 ? htl.html`<code>${sc}</code>` : ""}</td>
-    <td>${i === 0 ? htl.html`${d.change}${d.ready ? "" : htl.html`<div class="sens-muted">inputs to build first</div>`}` : ""}</td>
+    <td>${i === 0 ? htl.html`${d.change}${d.ready ? "" : htl.html`<div class="wf-tdm-sens-muted">inputs to build first</div>`}` : ""}</td>
     <td>${i === 0 ? sensStatus(d.status) : ""}</td>
-    <td>${sensMetric[d.metric] ?? d.metric}${d.scope ? htl.html`<div class="sens-muted">${d.scope}</div>` : ""}</td>
-    <td class="sens-nowrap">${sensArrow(d.direction)}</td>
-    <td class="sens-nowrap">${d.range ? `${d.range} (${sensMeasure(d.measure)})` : htl.html`<span class="sens-muted">direction only</span>`}</td>
-    <td class="sens-source">${d.source}</td></tr>`))}</tbody></table>`
+    <td>${sensMetric[d.metric] ?? d.metric}${d.scope ? htl.html`<div class="wf-tdm-sens-muted">${d.scope}</div>` : ""}</td>
+    <td class="wf-tdm-sens-nowrap">${sensArrow(d.direction)}</td>
+    <td class="wf-tdm-sens-nowrap">${d.range ? `${d.range} (${sensMeasure(d.measure)})` : htl.html`<span class="wf-tdm-sens-muted">direction only</span>`}</td>
+    <td class="wf-tdm-sens-source">${d.source}</td></tr>`))}</tbody></table>`
 ```
 
 Ranges are elasticities (the metric's percent change divided by the input's) or percent changes, as marked. "Direction only" metrics are rated Good in the expected direction and Off in the other.
@@ -108,17 +108,3 @@ Ranges are elasticities (the metric's percent change divided by the input's) or 
 - **Build the three edited inputs** (README steps 1–3).
 - **A results table** here: each metric's change from `BASE`, its rating, and the expected range beside it.
 - **Forecast-year sensitivity**: the same pricing tests on a forecast year, since conformity analyses forecast years.
-
-```{=html}
-<style>
-.sens-table { border-collapse: collapse; width: 100%; font-size: 0.86rem; margin: 0.5rem 0 1rem; }
-.sens-table th, .sens-table td { padding: 4px 8px; border-bottom: 1px solid #ecebea; text-align: left; vertical-align: top; }
-.sens-table th { font-weight: 600; font-size: 0.8rem; }
-.sens-table tr.sens-first td { border-top: 1px solid #c2c2c2; }
-.sens-muted { color: #6b6662; font-size: 0.8rem; }
-.sens-run { color: #006c10; font-weight: 600; }
-.sens-nowrap { white-space: nowrap; }
-.sens-source { color: #4a4643; font-size: 0.8rem; max-width: 26rem; }
-.sens-set { margin: 0.5rem 0 0.2rem; }
-</style>
-```

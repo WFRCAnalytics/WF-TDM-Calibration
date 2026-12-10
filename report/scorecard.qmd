@@ -71,7 +71,7 @@ The scorecard rates the run picked in the Run bar in three parts:
 - **Validation checks:** model results against observed counts, surveys, ridership, and speeds. Each is either a **calibration check** (the data was used to adjust the model, so agreement shows fit) or **independent validation** (it wasn't). (Practice Guide 3.1)
 - **Conformity considerations:** the travel model methods air quality conformity requires (40 CFR 93.122(b)), tracked so the model is ready for it; not the conformity analysis itself. (Practice Guide 2.3)
 
-Status: <span class="sc-status"><span class="sc-dot" style="background:#0aac23;color:#ffffff">✓</span>**Good**</span>, <span class="sc-status"><span class="sc-dot" style="background:#fbb315;color:#0b0b0b">▲</span>**Watch**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#dc3c3d;color:#ffffff">✕</span>**Off**</span>, plus <span class="sc-status"><span class="sc-dot" style="background:#ffffff;color:#6b6662;border:1px solid #a9a7a5">–</span>**Not available**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">→</span>**Outside the TDM**</span>, <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">·</span>**n too small**</span>, and <span class="sc-status"><span class="sc-dot" style="background:#d8d7d6;color:#0b0b0b">○</span>**Not rated**</span>. [Status definitions](#sc-pop-status){.sc-pop-open} · [Where the limits come from](#sc-pop-limits){.sc-pop-open} · Differences are (model − target) ÷ target, percentage points for shares, or the difference in the check's own units (IX trip rate). Tolerances: `data/scorecard_tolerances.yaml`; conformity: `data/scorecard_conformity.yaml`.
+Status: <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-good">✓</span>**Good**</span>, <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-watch">▲</span>**Watch**</span>, and <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-off">✕</span>**Off**</span>, plus <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-na">–</span>**Not available**</span>, <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-neutral">→</span>**Outside the TDM**</span>, <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-neutral">·</span>**n too small**</span>, and <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-neutral">○</span>**Not rated**</span>. [Status definitions](#wf-tdm-sc-pop-status){.wf-tdm-sc-pop-open} · [Where the limits come from](#wf-tdm-sc-pop-limits){.wf-tdm-sc-pop-open} · Differences are (model − target) ÷ target, percentage points for shares, or the difference in the check's own units (IX trip rate). Tolerances: `data/scorecard_tolerances.yaml`; conformity: `data/scorecard_conformity.yaml`.
 
 ```{ojs}
 //| echo: false
@@ -87,35 +87,35 @@ scRunConv = scRun.filter(d => scConvKeys.includes(d.indicator_key))
 
 statusBadge = (s, title) => {
   const i = statusInfo[s] ?? statusInfo["n/a"];
-  return htl.html`<span class="sc-status" title=${title ?? ""}><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${i.label}</span>`;
+  return htl.html`<span class="wf-tdm-sc-status" title=${title ?? ""}><span class="wf-tdm-sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${i.label}</span>`;
 }
-levelTag = level => htl.html`<span class="sc-level sc-level-${level}">Level ${level}</span>`
+levelTag = level => htl.html`<span class="wf-tdm-sc-level wf-tdm-sc-level-${level}">Level ${level}</span>`
 // Practice Guide 3.1 comparison label, from data/scorecard_tolerances.yaml
 kindTag = label => label === "independent validation"
-  ? htl.html`<span class="sc-kind sc-kind-ind" title="Observed data not used in calibration">Independent validation</span>`
+  ? htl.html`<span class="wf-tdm-sc-kind wf-tdm-sc-kind-ind" title="Observed data not used in calibration">Independent validation</span>`
   : label === "calibration check"
-    ? htl.html`<span class="sc-kind sc-kind-cal" title="Model was calibrated to these observations: agreement shows fit, not independent accuracy">Calibration check</span>`
+    ? htl.html`<span class="wf-tdm-sc-kind wf-tdm-sc-kind-cal" title="Model was calibrated to these observations: agreement shows fit, not independent accuracy">Calibration check</span>`
     : ""
 
 trendCell = d => {
-  if (d.trend === "new" || !d.prev_run) return htl.html`<span class="sc-muted">first run</span>`;
+  if (d.trend === "new" || !d.prev_run) return htl.html`<span class="wf-tdm-sc-muted">first run</span>`;
   const prev = statusInfo[d.prev_status]?.label ?? d.prev_status;
   const arrow = {better: "↑ better", worse: "↓ worse", same: "= same"}[d.trend];
-  return htl.html`<span class="sc-trend sc-${d.trend}">${arrow}</span> <span class="sc-muted">vs ${d.prev_run} (${prev}, ${fmtScore(d.measure, d.prev_score)})</span>`;
+  return htl.html`<span class="wf-tdm-sc-trend wf-tdm-sc-${d.trend}">${arrow}</span> <span class="wf-tdm-sc-muted">vs ${d.prev_run} (${prev}, ${fmtScore(d.measure, d.prev_score)})</span>`;
 }
 
 stageTable = stage => {
   const rows = scRunVal.filter(d => d.stage === stage);
-  if (rows.length === 0) return htl.html`<p class="sc-muted"><em>No ${stage.toLowerCase()} indicators for ${globalCalibRun}.</em></p>`;
+  if (rows.length === 0) return htl.html`<p class="wf-tdm-sc-muted"><em>No ${stage.toLowerCase()} indicators for ${globalCalibRun}.</em></p>`;
   const indicators = d3.groups(rows, d => d.indicator_key);
-  return htl.html`<table class="sc-table">
+  return htl.html`<table class="wf-tdm-sc-table">
     <thead><tr><th>Check</th><th class="num">Model</th><th class="num">Target</th><th class="num">Difference</th><th>Status</th><th>Since previous run</th></tr></thead>
     <tbody>${indicators.flatMap(([key, rs]) => [
-      htl.html`<tr class="sc-ind"><td colspan="6">${levelTag(rs[0].level)} ${kindTag(rs[0].label)} ${rs[0].indicator} <a href="${rs[0].page}">details →</a>
-        <div class="sc-tol">${tolText(key, null)} · ${scTol[key]?.source ?? ""} <a href="#sc-pop-limits" class="sc-pop-open">where limits come from</a></div>
-        ${Object.entries(scTol[key]?.by_group ?? {}).map(([g, l]) => htl.html`<div class="sc-tol sc-tol-group">${g}: ${tolText(key, g)}${l.source ? ` · ${l.source}` : ""}</div>`)}</td></tr>`,
+      htl.html`<tr class="wf-tdm-sc-ind"><td colspan="6">${levelTag(rs[0].level)} ${kindTag(rs[0].label)} ${rs[0].indicator} <a href="${rs[0].page}">details →</a>
+        <div class="wf-tdm-sc-tol">${tolText(key, null)} · ${scTol[key]?.source ?? ""} <a href="#wf-tdm-sc-pop-limits" class="wf-tdm-sc-pop-open">where limits come from</a></div>
+        ${Object.entries(scTol[key]?.by_group ?? {}).map(([g, l]) => htl.html`<div class="wf-tdm-sc-tol wf-tdm-sc-tol-group">${g}: ${tolText(key, g)}${l.source ? ` · ${l.source}` : ""}</div>`)}</td></tr>`,
       ...d3.sort(rs, d => d.group_order, d => d.period).map(d => htl.html`<tr>
-        <td>${rowLabel(d)}${d.n != null ? htl.html` <span class="sc-muted">(n = ${d3.format(",")(d.n)})</span>` : ""}${d.note ? htl.html`<div class="sc-note">${d.note}</div>` : ""}</td>
+        <td>${rowLabel(d)}${d.n != null ? htl.html` <span class="wf-tdm-sc-muted">(n = ${d3.format(",")(d.n)})</span>` : ""}${d.note ? htl.html`<div class="wf-tdm-sc-note">${d.note}</div>` : ""}</td>
         <td class="num">${fmtValue(d.unit, d.model)}</td>
         <td class="num">${d.measure.startsWith("value") ? "–" : fmtValue(d.unit, d.target)}</td>
         <td class="num">${fmtScore(d.measure, d.score)}</td>
@@ -132,12 +132,12 @@ stageSection = (stage, title) => {
     [s, rows.filter(d => d.level === lvl && d.status === s).length]).filter(([, n]) => n > 0);
   const bar = lvl => {
     const c = counts(lvl);
-    return c.length === 0 ? "" : htl.html`<span class="sc-sec-level"><strong>Level ${lvl}:</strong> ${c.map(([s, n]) =>
-      htl.html`<span class="sc-mini" title=${`${n} ${statusInfo[s].label}`}><span class="sc-dot" style="background:${statusInfo[s].fill};color:${statusInfo[s].ink}">${statusInfo[s].glyph}</span>${n}</span>`)}</span>`;
+    return c.length === 0 ? "" : htl.html`<span class="wf-tdm-sc-sec-level"><strong>Level ${lvl}:</strong> ${c.map(([s, n]) =>
+      htl.html`<span class="wf-tdm-sc-mini" title=${`${n} ${statusInfo[s].label}`}><span class="wf-tdm-sc-dot" style="background:${statusInfo[s].fill};color:${statusInfo[s].ink}">${statusInfo[s].glyph}</span>${n}</span>`)}</span>`;
   };
-  return htl.html`<details class="sc-section"><summary><span class="sc-sec-arrow">▸</span><span class="sc-sec-title">${title ?? stage}</span>${rows.length === 0
-      ? htl.html`<span class="sc-muted">No results for ${globalCalibRun}</span>`
-      : htl.html`<span class="sc-sec-levels">${bar(1)}${bar(2)}</span>`}<span class="sc-sec-open">Show checks and history</span></summary>
+  return htl.html`<details class="wf-tdm-sc-section"><summary><span class="wf-tdm-sc-sec-arrow">▸</span><span class="wf-tdm-sc-sec-title">${title ?? stage}</span>${rows.length === 0
+      ? htl.html`<span class="wf-tdm-sc-muted">No results for ${globalCalibRun}</span>`
+      : htl.html`<span class="wf-tdm-sc-sec-levels">${bar(1)}${bar(2)}</span>`}<span class="wf-tdm-sc-sec-open">Show checks and history</span></summary>
     ${stageTable(stage)}${stageHistory(stage)}</details>`;
 }
 
@@ -167,7 +167,7 @@ stageHistory = stage => {
       Plot.text(rows, {x: "calib_run", y: label, text: d => statusInfo[d.status]?.glyph,
         fill: d => statusInfo[d.status]?.ink, fontSize: 9}),
       Plot.cell([globalCalibRun].filter(r => runs.includes(r)).flatMap(r => yDomain.map(y => ({r, y}))),
-        {x: "r", y: "y", fill: null, stroke: "#0b0b0b", strokeWidth: 1.5}),
+        {x: "r", y: "y", fill: null, stroke: wfTdmColor("ink", "#0b0b0b"), strokeWidth: 1.5}),
       Plot.tip(rows, Plot.pointer({x: "calib_run", y: label, channels: {
         Model: d => fmtValue(d.unit, d.model),
         Target: d => d.measure.startsWith("value") ? "–" : fmtValue(d.unit, d.target),
@@ -178,8 +178,8 @@ stageHistory = stage => {
 }
 ```
 
-::: {#sc-pop-status .sc-pop}
-[Status definitions]{.sc-pop-title}
+::: {#wf-tdm-sc-pop-status .wf-tdm-sc-pop}
+[Status definitions]{.wf-tdm-sc-pop-title}
 
 | Status | Validation check | Conformity check |
 |---|---|---|
@@ -192,14 +192,14 @@ stageHistory = stage => {
 | ○ Not rated | Target data not trusted; hover the status for the reason | — |
 :::
 
-::: {#sc-pop-levels .sc-pop}
-[Levels]{.sc-pop-title}
+::: {#wf-tdm-sc-pop-levels .wf-tdm-sc-pop}
+[Levels]{.wf-tdm-sc-pop-title}
 
 Practice Guide 3.2. **Level 1**: the region, counties, and major corridors, the scales the model claims, with targets set in advance (Validation Report body). **Level 2**: the same results broken down by period, area type, vehicle class, or smaller groups, showing where fit is weaker (appendix). Summary and Validation Checks show Level 1; Validation Check Detail shows both.
 :::
 
-::: {#sc-pop-limits .sc-pop}
-[Where the limits come from]{.sc-pop-title}
+::: {#wf-tdm-sc-pop-limits .wf-tdm-sc-pop}
+[Where the limits come from]{.wf-tdm-sc-pop-title}
 
 Each check's good / watch limits and their source are listed under the check, with any group that has its own limits on the lines below it. All are kept in `data/scorecard_tolerances.yaml`, whose git history records every change. Sources:
 
@@ -218,7 +218,7 @@ _rows = "".join(
     f"<tr><td>{r.group} ({'purpose' if r.by == 'purpose' else 'period'})</td><td>{r.mode}</td>"
     f"<td>{r.share_pct:.1f}%</td><td>{r.se_pts:.2f}</td><td>{r.n_trips:,}</td></tr>"
     for r in _se.itertuples())
-print(f'<table class="sc-se-table"><caption>HTS 2023 mode shares (of non-transit trips) and their '
+print(f'<table class="wf-tdm-sc-se-table"><caption>HTS 2023 mode shares (of non-transit trips) and their '
       f'standard errors, in percentage points</caption><thead><tr><th>Group</th><th>Mode</th>'
       f'<th>Survey share</th><th>SE (pts)</th><th>Trips</th></tr></thead><tbody>{_rows}</tbody></table>')
 ```
@@ -226,14 +226,14 @@ print(f'<table class="sc-se-table"><caption>HTS 2023 mode shares (of non-transit
 
 ```{=html}
 <script>
-// Popups: each .sc-pop div becomes a modal <dialog>, opened by links to its id.
+// Popups: each .wf-tdm-sc-pop div becomes a modal <dialog>, opened by links to its id.
 document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll("div.sc-pop").forEach(div => {
+  document.querySelectorAll("div.wf-tdm-sc-pop").forEach(div => {
     const dlg = document.createElement("dialog");
-    dlg.className = "sc-pop-dialog";
+    dlg.className = "wf-tdm-sc-pop-dialog";
     dlg.id = div.id; div.removeAttribute("id");
     const close = document.createElement("button");
-    close.className = "sc-pop-close"; close.type = "button"; close.setAttribute("aria-label", "Close"); close.textContent = "×";
+    close.className = "wf-tdm-sc-pop-close"; close.type = "button"; close.setAttribute("aria-label", "Close"); close.textContent = "×";
     close.addEventListener("click", () => dlg.close());
     div.parentNode.insertBefore(dlg, div);
     dlg.append(close, div);
@@ -245,7 +245,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 // one handler for every popup link, including those OJS cells draw after load
 document.addEventListener("click", e => {
-  const a = e.target.closest && e.target.closest("a.sc-pop-open");
+  const a = e.target.closest && e.target.closest("a.wf-tdm-sc-pop-open");
   if (!a) return;
   const dlg = document.getElementById(a.getAttribute("href").slice(1));
   if (dlg && dlg.showModal) { e.preventDefault(); dlg.showModal(); }
@@ -255,26 +255,26 @@ document.addEventListener("click", e => {
 
 ## Summary
 
-Convergence gate, then Level 1 results: the region, counties, and major corridors, the scales the model claims to be reliable at, each with a target set before results are known ([levels](#sc-pop-levels){.sc-pop-open}). Tiles count validation and conformity checks separately; the lists name what missed.
+Convergence gate, then Level 1 results: the region, counties, and major corridors, the scales the model claims to be reliable at, each with a target set before results are known ([levels](#wf-tdm-sc-pop-levels){.wf-tdm-sc-pop-open}). Tiles count validation and conformity checks separately; the lists name what missed.
 
 ```{ojs}
 //| echo: false
 scConvGate = {
   if (scRun.length === 0) return md``;
-  if (scRunConv.length === 0) return htl.html`<div class="sc-banner sc-gate"><strong>Convergence: not available for ${globalCalibRun}.</strong> Its saved outputs don't include convergence results, so whether it settled is unknown.</div>`;
+  if (scRunConv.length === 0) return htl.html`<div class="wf-tdm-sc-banner wf-tdm-sc-gate"><strong>Convergence: not available for ${globalCalibRun}.</strong> Its saved outputs don't include convergence results, so whether it settled is unknown.</div>`;
   const worst = d3.max(scRunConv, d => statusRank[d.status] ?? -1);
   const state = worst >= 3 ? "off" : worst === 2 ? "watch" : "good";
   const head = {good: `Converged.`,
     watch: `Nearly converged: ${globalCalibRun} is close to its stopping tests but short of at least one.`,
     off: `Not converged: results for ${globalCalibRun} may not be stable.`}[state];
-  const mini = d => htl.html`<span class="sc-mini" title=${d.note ?? ""}><span class="sc-dot" style="background:${statusInfo[d.status]?.fill};color:${statusInfo[d.status]?.ink}">${statusInfo[d.status]?.glyph}</span>${d.group.replace("Links, daily", "daily links").replace("Trip-table cells", "trip-table cells")} ${fmtValue(d.unit, d.model)}</span>`;
+  const mini = d => htl.html`<span class="wf-tdm-sc-mini" title=${d.note ?? ""}><span class="wf-tdm-sc-dot" style="background:${statusInfo[d.status]?.fill};color:${statusInfo[d.status]?.ink}">${statusInfo[d.status]?.glyph}</span>${d.group.replace("Links, daily", "daily links").replace("Trip-table cells", "trip-table cells")} ${fmtValue(d.unit, d.model)}</span>`;
   const fb = d3.sort(scRunConv.filter(d => d.indicator_key === "fb_convergence"), d => d.group_order);
   const ag = d3.sort(scRunConv.filter(d => d.indicator_key === "asgn_rgap"), d => d.group_order);
-  return htl.html`<div class="sc-banner sc-gate sc-gate-${state}">
+  return htl.html`<div class="wf-tdm-sc-banner wf-tdm-sc-gate wf-tdm-sc-gate-${state}">
     <div><strong>${statusInfo[state].glyph} ${head}</strong> <a href="convergence.html">Model Convergence page →</a></div>
-    ${fb.length ? htl.html`<div class="sc-gate-line"><span class="sc-gate-what">Distribution feedback loop, final iteration (stop at 95%):</span> ${fb.map(mini)}</div>` : ""}
-    ${ag.length ? htl.html`<div class="sc-gate-line"><span class="sc-gate-what">Final assignment relative gap (target 0.0001):</span> ${ag.map(mini)}</div>` : ""}
-    ${state === "good" ? "" : htl.html`<div class="sc-muted">A run that hasn't settled can still be read, but small differences from other runs may be noise rather than the change being tested.</div>`}
+    ${fb.length ? htl.html`<div class="wf-tdm-sc-gate-line"><span class="wf-tdm-sc-gate-what">Distribution feedback loop, final iteration (stop at 95%):</span> ${fb.map(mini)}</div>` : ""}
+    ${ag.length ? htl.html`<div class="wf-tdm-sc-gate-line"><span class="wf-tdm-sc-gate-what">Final assignment relative gap (target 0.0001):</span> ${ag.map(mini)}</div>` : ""}
+    ${state === "good" ? "" : htl.html`<div class="wf-tdm-sc-muted">A run that hasn't settled can still be read, but small differences from other runs may be noise rather than the change being tested.</div>`}
   </div>`;
 }
 ```
@@ -294,7 +294,7 @@ scPrevRun = scRunL1.find(d => d.prev_run)?.prev_run
 aqToStatus = ({met: "good", partly: "watch", "not yet": "off"})
 aqCountFor = s => scConformity.filter(d => aqToStatus[d.status] === s).length
 aqOutside = scConformity.filter(d => d.status === "outside").length
-scTileLine = (n, what) => htl.html`<div class="sc-tile-line"><span class="sc-tile-n">${n}</span> ${what}</div>`
+scTileLine = (n, what) => htl.html`<div class="wf-tdm-sc-tile-line"><span class="wf-tdm-sc-tile-n">${n}</span> ${what}</div>`
 scTileLabel = s => ({good: "Good · Method met", watch: "Watch · Method partly met", off: "Off · Not yet in place"})[s] ?? statusInfo[s]?.label
 // a requirement whose method is in place (met / partly) but whose related checks are Off for the selected run
 // (all levels: conformity covers the county and period detail too)
@@ -302,27 +302,27 @@ aqRelatedOff = r => scRun.filter(d => (r.checks ?? []).includes(d.indicator_key)
 aqMetWithOff = scConformity.filter(r => (r.status === "met" || r.status === "partly") && aqRelatedOff(r).length > 0)
 scRun.length === 0
   ? md`*No scorecard results for ${globalCalibRun}.*`
-  : htl.html`<div class="sc-tiles">
+  : htl.html`<div class="wf-tdm-sc-tiles">
       ${scCounts.filter(c => !["n/a", "not rated"].includes(c.status) || c.n > 0).map(c => {
         const i = statusInfo[c.status];
         const aq = aqCountFor(c.status);
-        return htl.html`<div class="sc-tile">
-          <div class="sc-status"><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${scTileLabel(c.status)}</div>
+        return htl.html`<div class="wf-tdm-sc-tile">
+          <div class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${scTileLabel(c.status)}</div>
           ${scTileLine(c.n, "Level 1 checks")}
           ${["good", "watch", "off"].includes(c.status) ? scTileLine(aq, "conformity") : ""}
           ${c.status === "good" && aqMetWithOff.some(r => r.status === "met")
-            ? htl.html`<div class="sc-muted sc-tile-note">${aqMetWithOff.filter(r => r.status === "met").length} with related checks Off</div>` : ""}</div>`;
+            ? htl.html`<div class="wf-tdm-sc-muted wf-tdm-sc-tile-note">${aqMetWithOff.filter(r => r.status === "met").length} with related checks Off</div>` : ""}</div>`;
       })}
-      <div class="sc-tile" title="Level 1 checks with no data for this run (listed in Validation Checks)">
-        <div class="sc-status"><span class="sc-dot" style="background:#ffffff;color:#6b6662;border:1px solid #a9a7a5">–</span>Not available</div>
+      <div class="wf-tdm-sc-tile" title="Level 1 checks with no data for this run (listed in Validation Checks)">
+        <div class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-na">–</span>Not available</div>
         ${scTileLine(scMissingL1.length, "Level 1 checks")}</div>
-      ${aqOutside ? htl.html`<div class="sc-tile" title="Conformity requirements met outside the TDM (e.g. land use inputs)">
+      ${aqOutside ? htl.html`<div class="wf-tdm-sc-tile" title="Conformity requirements met outside the TDM (e.g. land use inputs)">
         <div>${aqBadge("outside")}</div>
         ${scTileLine(aqOutside, "conformity")}</div>` : ""}
-      ${scPrevRun ? htl.html`<div class="sc-tile sc-tile-wide">
+      ${scPrevRun ? htl.html`<div class="wf-tdm-sc-tile wf-tdm-sc-tile-wide">
         <div>Since ${scPrevRun}:</div>
-        <div><span class="sc-trend sc-better">↑ ${scTrendCounts.better} better</span>,
-        <span class="sc-trend sc-worse">↓ ${scTrendCounts.worse} worse</span>,
+        <div><span class="wf-tdm-sc-trend wf-tdm-sc-better">↑ ${scTrendCounts.better} better</span>,
+        <span class="wf-tdm-sc-trend wf-tdm-sc-worse">↓ ${scTrendCounts.worse} worse</span>,
         ${scTrendCounts.same} about the same</div></div>` : ""}
     </div>`
 ```
@@ -339,15 +339,15 @@ scL2Line = scL2Flagged.length === 0 ? "" : (() => {
   const n = s => scL2Flagged.filter(d => d.status === s).length;
   const parts = [["off", "Off"], ["watch", "on Watch"]].filter(([s]) => n(s) > 0).map(([s, w]) => `${n(s)} ${w}`);
   const steps = [...new Set(d3.sort(scL2Flagged, d => d.stage_order).map(d => d.stage))];
-  return htl.html`<p class="sc-l2-line">${levelTag(2)} Also ${parts.join(" and ")} at Level 2 (${steps.join(", ")}): detail by period, class, or smaller group, for the appendix. See <a href="#validation-check-detail">Validation Check Detail</a> or each step page's checks box.</p>`;
+  return htl.html`<p class="wf-tdm-sc-l2-line">${levelTag(2)} Also ${parts.join(" and ")} at Level 2 (${steps.join(", ")}): detail by period, class, or smaller group, for the appendix. See <a href="#validation-check-detail">Validation Check Detail</a> or each step page's checks box.</p>`;
 })()
 htl.html`${scFlagged.length === 0 ? "" : htl.html`<p><strong>Level 1 checks outside tolerance for ${globalCalibRun}:</strong></p>
-<ul class="sc-flagged">${scFlagged.map(d => htl.html`<li>${statusBadge(d.status)} ${d.stage}: ${shortIndicator[d.indicator_key]} · ${rowLabel(d)}: ${fmtScore(d.measure, d.score)}${d.note ? htl.html` <span class="sc-note-inline">(${d.note})</span>` : ""}</li>`)}</ul>`}
+<ul class="wf-tdm-sc-flagged">${scFlagged.map(d => htl.html`<li>${statusBadge(d.status)} ${d.stage}: ${shortIndicator[d.indicator_key]} · ${rowLabel(d)}: ${fmtScore(d.measure, d.score)}${d.note ? htl.html` <span class="wf-tdm-sc-note-inline">(${d.note})</span>` : ""}</li>`)}</ul>`}
 ${scL2Line}
 ${aqUnmet.length === 0 ? "" : htl.html`<p><strong>Conformity requirements not fully met for ${globalCalibRun}:</strong></p>
-<ul class="sc-flagged">${aqUnmet.map(r => htl.html`<li>${aqBadge(r.status)} § 93.122${r.cite}: ${r.need}.${r.needed ? htl.html` <strong>Still needed:</strong> ${r.needed}` : ""}</li>`)}</ul>`}
+<ul class="wf-tdm-sc-flagged">${aqUnmet.map(r => htl.html`<li>${aqBadge(r.status)} § 93.122${r.cite}: ${r.need}.${r.needed ? htl.html` <strong>Still needed:</strong> ${r.needed}` : ""}</li>`)}</ul>`}
 ${aqMetWithOff.length === 0 ? "" : htl.html`<p><strong>Conformity requirements with the method in place but related checks Off for ${globalCalibRun}:</strong></p>
-<ul class="sc-flagged">${aqMetWithOff.map(r => {
+<ul class="wf-tdm-sc-flagged">${aqMetWithOff.map(r => {
   const off = aqRelatedOff(r);
   return htl.html`<li>${aqBadge(r.status)} § 93.122${r.cite}: ${r.need}. <strong>${off.length} related check${off.length === 1 ? "" : "s"} Off:</strong> ${off.map(d => `${shortIndicator[d.indicator_key] ?? d.indicator_key} · ${rowLabel(d)} (${fmtScore(d.measure, d.score)})`).join("; ")}.</li>`;
 })}</ul>`}`
@@ -355,7 +355,7 @@ ${aqMetWithOff.length === 0 ? "" : htl.html`<p><strong>Conformity requirements w
 
 ```{ojs}
 //| echo: false
-scNotes.length === 0 ? md`` : htl.html`<div class="sc-banner sc-banner-note">Some checks could not be computed: ${scNotes.join("; ")}</div>`
+scNotes.length === 0 ? md`` : htl.html`<div class="wf-tdm-sc-banner wf-tdm-sc-banner-note">Some checks could not be computed: ${scNotes.join("; ")}</div>`
 ```
 
 ## Validation Checks
@@ -366,8 +366,8 @@ Level 1 checks, one line each: the body of the Validation Report if a release ad
 //| echo: false
 scRelease = scReleases?.[globalCalibRun]
 scRelease
-  ? htl.html`<div class="sc-banner sc-banner-release"><strong>Validation check results for TDM ${scRelease}</strong>: ${globalCalibRun} is the run this release adopted.</div>`
-  : htl.html`<div class="sc-banner sc-banner-draft"><strong>Draft.</strong> ${globalCalibRun} is a calibration run, not the adopted run of a TDM release. Only a release's adopted run moves into the Validation Report (Practice Guide 3.5)${Object.keys(scReleases ?? {}).length ? `; adopted runs: ${Object.entries(scReleases).map(([r, t]) => `${r} (${t})`).join(", ")}` : ""}.</div>`
+  ? htl.html`<div class="wf-tdm-sc-banner wf-tdm-sc-banner-release"><strong>Validation check results for TDM ${scRelease}</strong>: ${globalCalibRun} is the run this release adopted.</div>`
+  : htl.html`<div class="wf-tdm-sc-banner wf-tdm-sc-banner-draft"><strong>Draft.</strong> ${globalCalibRun} is a calibration run, not the adopted run of a TDM release. Only a release's adopted run moves into the Validation Report (Practice Guide 3.5)${Object.keys(scReleases ?? {}).length ? `; adopted runs: ${Object.entries(scReleases).map(([r, t]) => `${r} (${t})`).join(", ")}` : ""}.</div>`
 ```
 
 ```{ojs}
@@ -378,19 +378,19 @@ scHeadline = d3.groups(scRunVal.filter(d => d.level === 1), d => d.indicator_key
   const worst = d3.greatest(rated, (a, b) => d3.ascending(statusRank[a.status], statusRank[b.status]) || d3.ascending(badness(a), badness(b)));
   return {key, stage: rs[0].stage, stage_order: rs[0].stage_order, indicator: rs[0].indicator, page: rs[0].page, label: rs[0].label, counts, worst};
 })
-scRun.length === 0 ? md`` : htl.html`<table class="sc-table sc-headline">
+scRun.length === 0 ? md`` : htl.html`<table class="wf-tdm-sc-table wf-tdm-sc-headline">
   <thead><tr><th>Step</th><th>Check</th><th>Groups</th><th>Furthest from target</th><th>Tolerance</th></tr></thead>
   <tbody>${d3.sort(scHeadline, d => d.stage_order).map((h, i, all) => htl.html`<tr>
     <td>${i === 0 || all[i - 1].stage !== h.stage ? h.stage : ""}</td>
     <td>${h.indicator} <a href="${h.page}">→</a> ${kindTag(h.label)}</td>
-    <td class="sc-counts">${["good", "watch", "off", "small n", "not rated"].filter(s => h.counts[s] > 0).map(s =>
-      htl.html`<div class="sc-count">${statusBadge(s)}&nbsp;${h.counts[s]}</div>`)}</td>
-    <td>${h.worst ? htl.html`${rowLabel(h.worst)}: ${fmtScore(h.worst.measure, h.worst.score)}` : htl.html`<span class="sc-muted">–</span>`}</td>
-    <td class="sc-muted">${tolText(h.key, null)}${scTol[h.key]?.by_group ? " (varies by group)" : ""}</td></tr>`)}
-  ${scMissingL1.map(m => htl.html`<tr class="sc-missing">
+    <td class="wf-tdm-sc-counts">${["good", "watch", "off", "small n", "not rated"].filter(s => h.counts[s] > 0).map(s =>
+      htl.html`<div class="wf-tdm-sc-count">${statusBadge(s)}&nbsp;${h.counts[s]}</div>`)}</td>
+    <td>${h.worst ? htl.html`${rowLabel(h.worst)}: ${fmtScore(h.worst.measure, h.worst.score)}` : htl.html`<span class="wf-tdm-sc-muted">–</span>`}</td>
+    <td class="wf-tdm-sc-muted">${tolText(h.key, null)}${scTol[h.key]?.by_group ? " (varies by group)" : ""}</td></tr>`)}
+  ${scMissingL1.map(m => htl.html`<tr class="wf-tdm-sc-missing">
     <td>${m.stage}</td>
     <td>${m.indicator}</td>
-    <td colspan="3"><span class="sc-muted">${m.na
+    <td colspan="3"><span class="wf-tdm-sc-muted">${m.na
       ? htl.html`<strong>Not available yet.</strong> ${m.na.why} <strong>What it would take:</strong> ${m.na.needs}`
       : `Not available for this run: its saved outputs don't include this check${m.first ? ` (first run with it: ${m.first})` : ""}.`}</span></td></tr>`)}
   </tbody></table>`
@@ -456,14 +456,14 @@ How the TDM meets each 40 CFR 93.122(b) requirement, with this run's related che
 ```{ojs}
 //| echo: false
 aqStatus = ({
-  met:       {glyph: "✓", label: "Method met",        fill: "#0aac23", ink: "#ffffff"},
-  partly:    {glyph: "◐", label: "Method partly met", fill: "#fbb315", ink: "#0b0b0b"},
-  "not yet": {glyph: "✕", label: "Not yet in place",  fill: "#dc3c3d", ink: "#ffffff"},
-  outside:   {glyph: "→", label: "Outside the TDM", fill: "#d8d7d6", ink: "#0b0b0b"}
+  met:       {glyph: "✓", label: "Method met",        fill: wfTdmColor("status-good", "#0aac23"), ink: wfTdmColor("status-good-ink", "#ffffff")},
+  partly:    {glyph: "◐", label: "Method partly met", fill: wfTdmColor("status-watch", "#fbb315"), ink: wfTdmColor("status-watch-ink", "#0b0b0b")},
+  "not yet": {glyph: "✕", label: "Not yet in place",  fill: wfTdmColor("status-off", "#dc3c3d"), ink: wfTdmColor("status-off-ink", "#ffffff")},
+  outside:   {glyph: "→", label: "Outside the TDM", fill: wfTdmColor("status-neutral", "#d8d7d6"), ink: wfTdmColor("status-neutral-ink", "#0b0b0b")}
 })
 aqBadge = s => {
   const i = aqStatus[s] ?? aqStatus.outside;
-  return htl.html`<span class="sc-status"><span class="sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${i.label}</span>`;
+  return htl.html`<span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot" style="background:${i.fill};color:${i.ink}">${i.glyph}</span>${i.label}</span>`;
 }
 ```
 
