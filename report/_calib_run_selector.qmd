@@ -10,7 +10,9 @@ plus `vs` and `repo_root`, before this include point.
 A slider over the runs in run order (C50 ... C99, then CAA, CAB, ...): step
 buttons and the run's ID on the left, a track with one tick per run (a run a
 TDM release adopted -- its YAML's `release:`, e.g. C70 -> beta.2 -- gets a
-star), and on the right the selected run's `short_description`
+star; consecutive runs with the same `phase:` share a labelled band under
+the track, the selected run's band highlighted), and on the right the
+selected run's `short_description`
 (calib-set-configs/<id>.yaml), its release, and a link to its entry on the
 Calibration Run Log. Keyboard: focus the slider and use the arrow keys.
 Styling: wf-tdm-brand's wf-tdm-report.scss (.wf-tdm-run-*).
@@ -37,6 +39,8 @@ ojs_define(calib_runs_ojs=calib_runs)
 ojs_define(calib_run_desc_ojs=vs.run_short_descriptions(repo_root, calib_runs))
 # runs a TDM release adopted -> short release name ("beta.2"), starred on the slider
 ojs_define(calib_run_release_ojs={r: vs.release_label(t) for r, t in vs.run_releases(repo_root, calib_runs).items()})
+# the stretch of work each run belongs to -> labelled bands under the slider
+ojs_define(calib_run_phase_ojs=vs.run_phases(repo_root, calib_runs))
 ```
 
 ```{ojs}
@@ -55,6 +59,7 @@ viewof globalCalibRun = {
   const runs = [...calib_runs_ojs].sort((a, b) => runKey(a) - runKey(b) || String(a).localeCompare(String(b)));
   const desc = calib_run_desc_ojs ?? {};
   const release = calib_run_release_ojs ?? {};
+  const phase = calib_run_phase_ojs ?? {};
   const n = runs.length;
 
   const el = (tag, cls, text) => {
@@ -150,6 +155,35 @@ viewof globalCalibRun = {
   }));
   wrap.appendChild(ticklabels);
 
+  // phase bands: one per run of consecutive runs with the same `phase:`,
+  // spanning half a step either side of its first and last run, so a band
+  // of one run still has width and neighbouring bands meet at the midpoint
+  const groups = [];
+  runs.forEach((id, i) => {
+    const name = phase[id];
+    const last = groups[groups.length - 1];
+    if (name && last && last.name === name && last.to === i - 1) last.to = i;
+    else if (name) groups.push({name, from: i, to: i});
+  });
+  const phaseEls = [];
+  if (groups.length) {
+    const bands = el("div", "wf-tdm-run-phases");
+    bands.setAttribute("aria-hidden", "true");
+    const edge = k => `calc(9px + (100% - 18px) * ${n > 1 ? (Math.max(0, Math.min(n - 1, k)) / (n - 1)).toFixed(5) : 0})`;
+    groups.forEach(g => {
+      const b = el("div", "wf-tdm-run-phase");
+      const left = g.from === 0 ? "0px" : edge(g.from - 0.5);
+      const right = g.to === n - 1 ? "100%" : edge(g.to + 0.5);
+      b.style.left = left;
+      b.style.width = `calc(${right} - ${left})`;
+      b.title = `${g.name}: ${runs[g.from]}${g.to > g.from ? "–" + runs[g.to] : ""}`;
+      b.appendChild(el("span", null, g.name));
+      bands.appendChild(b);
+      phaseEls.push([g, b]);
+    });
+    wrap.appendChild(bands);
+  }
+
   // right: the selected run's description, release, position, and a link to the run log
   const info = el("div", "wf-tdm-run-info");
   info.setAttribute("aria-live", "polite");
@@ -171,12 +205,13 @@ viewof globalCalibRun = {
     const id = runs[index];
     idEl.textContent = id;
     range.value = index;
-    range.setAttribute("aria-valuetext", `${id}${desc[id] ? ": " + desc[id] : ""}`);
+    range.setAttribute("aria-valuetext", `${id}${desc[id] ? ": " + desc[id] : ""}${phase[id] ? " (" + phase[id] + ")" : ""}`);
     prev.disabled = index === 0;
     next.disabled = index === n - 1;
     fill.style.width = `calc((100% - 18px) * ${n > 1 ? (index / (n - 1)).toFixed(5) : 0})`;
     ticks.forEach((t, i) => t.classList.toggle("is-past", i <= index));
     labelEls.forEach((s, i) => s.classList.toggle("is-current", i === index));
+    phaseEls.forEach(([g, b]) => b.classList.toggle("is-current", g.from <= index && index <= g.to));
     infoId.textContent = id;
     rel.textContent = release[id] ? `★ Release ${release[id]}` : "";
     rel.hidden = !release[id];

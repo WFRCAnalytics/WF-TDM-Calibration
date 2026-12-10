@@ -144,6 +144,21 @@ button.wf-tdm-run-btn {
   span.is-current { color: $wf-tdm-ink; font-weight: 700; }
 }
 
+// Phase bands under the tick labels: one per stretch of runs sharing a phase,
+// placed by the OJS (left/width); the selected run's band is highlighted.
+.wf-tdm-run-phases { position: relative; height: 1.1rem; margin-top: 2px; }
+.wf-tdm-run-phase {
+  position: absolute; top: 0; height: 100%; padding: 3px 4px 0;
+  font-size: 0.66rem; line-height: 1.2; color: $wf-tdm-ink-2; text-align: center;
+  // the rule over each band stops 2px short of its neighbour's
+  &::before {
+    content: ""; position: absolute; top: 0; left: 2px; right: 2px; height: 2px; border-radius: 1px;
+    background: $wf-tdm-line-strong;
+  }
+  span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &.is-current { color: $wf-tdm-ink; font-weight: 600; &::before { background: $wf-tdm-action; } }
+}
+
 .wf-tdm-run-info {
   flex: 1 1 18rem; min-width: 14rem; max-width: 32rem;
   padding-left: 1.1rem; border-left: 1px solid $wf-tdm-line;
@@ -164,6 +179,7 @@ button.wf-tdm-run-btn {
   .wf-tdm-run-subnav { padding: 0.35rem 0.75rem 0.25rem; }
   .wf-tdm-run-info { padding-left: 0; border-left: 0; max-width: none; }
   .wf-tdm-run-ticklabels { display: none; }
+  .wf-tdm-run-phases { display: none; }
 }
 
 // ── 3  Scorecard ─────────────────────────────────────────────────────────────
