@@ -15,8 +15,6 @@ repo_root = _Path("..")
 calib_runs = vs.list_available_runs(repo_root)
 ```
 
-{{< include _calib_run_selector.qmd >}}
-
 The observed data the calibration and validation compare the model with: what each is, its year and coverage, which checks use it, whether it was used to adjust the model (a **calibration check**, where agreement shows fit) or held out (**independent validation**, where agreement shows accuracy; Practice Guide 3.1), and its known limits. Tolerances for each check are on the [Calibration Scorecard](scorecard.qmd); their sources are in `data/scorecard_tolerances.yaml`.
 
 ::: {.callout-note appearance="simple"}

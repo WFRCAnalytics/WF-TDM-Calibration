@@ -65,7 +65,7 @@ ojs_define(scData=sc_df, scRunOrder=calib_runs, scTol=sc_tol, scNotes=sc_notes,
 {{< include _chart_theme.qmd >}}
 {{< include _scorecard_common.qmd >}}
 
-The scorecard rates the run picked in the header in three parts:
+The scorecard rates the run picked in the Run bar in three parts:
 
 - **Convergence gate:** did the run settle? (Practice Guide 2.4)
 - **Validation checks:** model results against observed counts, surveys, ridership, and speeds. Each is either a **calibration check** (the data was used to adjust the model, so agreement shows fit) or **independent validation** (it wasn't). (Practice Guide 3.1)

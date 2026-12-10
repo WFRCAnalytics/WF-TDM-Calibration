@@ -2837,7 +2837,7 @@ dumbbellData = {
     rows.push({
       County: countyNames.get(t.CO_FIPS),
       VehLabel: chartVehLabels.get(t.vehType),
-      ClassLabel: 'All Roadways',
+      ClassLabel: 'All Roadways (w/o Local)',
       VMT_Mod: t.VMT_Mod,
       VMT_Target: t.VMT_Target
     });
@@ -2948,11 +2948,11 @@ vmtVehTabNames = Object.keys(vmtVehTabs)
 // first tab active, discarding whatever tab the user had clicked to. Both
 // mutables are shared across all 3 Roadway Class panes, mirroring how a
 // single vmtActiveTab already applies to all of them.
-mutable vmtActiveTab = "All Roadways"
+mutable vmtActiveTab = "All Roadways (w/o Local)"
 mutable vmtActiveVehTab = "Summary"
 
 {
-  const classes = ["All Roadways", "Freeway", "Non-Freeway (w/o Local)"];
+  const classes = ["All Roadways (w/o Local)", "Freeway", "Non-Freeway (w/o Local)"];
   const root = html`<div>
   <ul class="nav nav-tabs" role="tablist">
     ${classes.map(cls => html`<li class="nav-item" role="presentation">
@@ -3019,7 +3019,7 @@ function fmtPct(value) {
 }
 
 // One group per geography (Region + counties), each with its Freeway /
-// Non-Freeway rows plus an "All Roadways" subtotal row. References
+// Non-Freeway rows plus an "All Roadways (w/o Local)" subtotal row. References
 // bVehType, defined further down (in the controls cell next to the map --
 // OJS cells form a reactive graph, so definition order in the source
 // doesn't matter for execution, only for a human reading top-to-bottom).
@@ -3032,7 +3032,7 @@ tableGroups = countyOrder.map(county => {
   const modSum = d3.sum(rows, d => d.VMT_Mod);
   const targetSum = d3.sum(rows, d => d.VMT_Target);
   const subtotal = {
-    ClassLabel: 'All Roadways',
+    ClassLabel: 'All Roadways (w/o Local)',
     VMT_Mod: modSum,
     VMT_Target: targetSum,
     vmtDiff: modSum - targetSum,
@@ -3074,7 +3074,7 @@ function renderCountyTable(g) {
       </thead>
       <tbody>
         ${g.rows.map(row => {
-          const isTotal = row.ClassLabel === 'All Roadways';
+          const isTotal = row.ClassLabel === 'All Roadways (w/o Local)';
           const rowStyle = isTotal
             ? 'background-color: #e0e0e0; border-top: 2px solid #999; font-weight: bold;'
             : 'border-bottom: 1px solid lightgrey;';
@@ -3106,7 +3106,7 @@ html`
 html`<br/>`
 viewof bDiffType = Inputs.radio(new Map([['Percent Difference', 'Pct'], ['Difference (Model − Target)', 'Abs']]), {value: 'Pct', label: "Display:"})
 viewof bFocusClass = Inputs.radio(
-  new Map([["Freeway", "Freeway"], ["Non-Freeway (w/o Local)", "NonFreeway"], ["All Roadways", "All"]]),
+  new Map([["Freeway", "Freeway"], ["Non-Freeway (w/o Local)", "NonFreeway"], ["All Roadways (w/o Local)", "All"]]),
   {value: "Freeway", label: "Focus Roadway Class:"}
 )
 ```

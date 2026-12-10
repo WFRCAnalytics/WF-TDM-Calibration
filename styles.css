@@ -31,54 +31,22 @@
   }
 }
 
-/* Same control, moved into Quarto's docked sidebar (between its
-   .sidebar-header and .sidebar-menu-container) by
-   report/_calib_run_selector.qmd's OJS cell -- styled to sit above the
-   page-navigation links as a compact, full-width block instead of the
-   sticky top-of-page bar. */
-.calib-run-sidebar {
-  display: block;
-  padding: 0.75rem 1rem 1rem 1rem;
-  margin-bottom: 0.25rem;
-  border-bottom: 1px solid #dee2e6;
-}
-
-.calib-run-sidebar label {
-  display: block;
-  font-weight: 600;
-  font-size: 0.8rem;
-  margin-bottom: 0.3rem;
-}
-
-.calib-run-sidebar select {
-  width: 100%;
-  min-width: 10rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  .calib-run-sidebar {
-    border-color: #3a3f44;
-  }
-}
-
-/* Same control, moved next to the site title in the navbar header (inside
-   .navbar-brand-container) by report/_calib_run_selector.qmd's OJS cell --
-   styled as a compact pill that reads against the navbar's dark brand
-   background (see wfrc-brand's navbar-bg) rather than the page background. */
-/* The brand container's default flex-shrink lets bootstrap ellipsize the
-   title text down to nothing to make room for whatever else is in the row
-   -- wrap instead, so a tight viewport drops the control to its own line
-   under the logo/title rather than eating the site title. */
-#quarto-header .navbar-brand-container {
+/* Same control, moved into a second bar under the site header
+   (#calib-run-subnav, inside the fixed #quarto-header) by
+   report/_calib_run_selector.qmd's OJS cell. Only pages whose results depend
+   on the run include the selector, so only they get the bar. */
+.calib-run-subnav {
+  display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  row-gap: 0.25rem;
+  gap: 0.25rem 1rem;
+  padding: 0.3rem 1rem;
+  background: #e9eef3;
+  border-bottom: 1px solid #c9d3dc;
+  font-size: 0.85rem;
 }
 
-#quarto-header .navbar-brand-container > .navbar-brand {
-  flex-shrink: 0;
-}
-
-.calib-run-navbar {
+.calib-run-subnav-input {
   /* Observable Inputs fixes controls at --input-width (240px), which cuts off
      a run's short_description -- size to the text instead (capped below) */
   --input-width: auto;
@@ -86,42 +54,57 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  flex-shrink: 0;
-  margin-left: 1rem;
-  padding: 0.25rem 0.6rem;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 6px;
+  margin: 0;
 }
 
-.calib-run-navbar label {
+.calib-run-subnav-input label {
   margin-bottom: 0;
   font-weight: 600;
-  font-size: 0.75rem;
-  color: #fff;
   white-space: nowrap;
 }
 
-.calib-run-navbar select {
+.calib-run-subnav-input select {
   min-width: 6rem;
   width: auto;
-  max-width: 22rem;
+  max-width: 34rem;
   text-overflow: ellipsis;
-  padding: 0.15rem 0.4rem;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.85rem;
+}
+
+.calib-run-subnav-note {
+  color: #5a6570;
   font-size: 0.8rem;
 }
 
-@media (max-width: 991.98px) {
-  .calib-run-navbar {
-    margin-left: 0.5rem;
-  }
-  .calib-run-navbar label {
-    display: none;
-  }
+@media (max-width: 767.98px) {
+  .calib-run-subnav-note { display: none; }
+  .calib-run-subnav-input select { max-width: 70vw; }
 }
 
-/* WFRC + MAG logos in the docked sidebar, at half the width Quarto gives
-   them by default */
+@media (prefers-color-scheme: dark) {
+  .calib-run-subnav { background: #26292c; border-color: #3a3f44; }
+  .calib-run-subnav-note { color: #a9b0b7; }
+}
+
+/* WFRC + MAG logos at the foot of the docked sidebar, at half the width
+   Quarto gives them by default. Quarto puts the logo in .sidebar-header,
+   above the menu; a flex column with the header ordered last (margin-top:
+   auto) drops it to the bottom of the sidebar, or below the menu when the
+   menu is taller than the window. */
+@media (min-width: 992px) {
+  #quarto-sidebar.docked {
+    display: flex;
+    flex-direction: column;
+  }
+  #quarto-sidebar.docked > .sidebar-menu-container { order: 1; }
+  #quarto-sidebar.docked > .sidebar-header {
+    order: 2;
+    margin-top: auto;
+    padding: 1rem 0 0.75rem 0;
+    border-top: 1px solid #dee2e6;
+  }
+}
 .sidebar-logo {
   max-width: 50% !important;
   height: auto;

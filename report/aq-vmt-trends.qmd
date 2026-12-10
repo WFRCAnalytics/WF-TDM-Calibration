@@ -28,7 +28,6 @@ vmt_trends = pd.read_csv(repo_root / "report/data/aq/vmt_trends.csv")
 ojs_define(vmtTrends=vmt_trends)
 ```
 
-{{< include _calib_run_selector.qmd >}}
 {{< include _chart_theme.qmd >}}
 
 ::: {.callout-note appearance="simple"}
@@ -94,10 +93,11 @@ vtPairs.length === 0 ? md`*No forecast has finished yet.*` : htl.html`<table cla
 //| echo: false
 vtLong = d3.sort(vtRegion, d => d.year).flatMap(d => [
   {source: d.source, year: d.year, kind: d.kind, series: "VMT, total", value: d.vmt_total},
+  {source: d.source, year: d.year, kind: d.kind, series: "Households", value: d.households},
   {source: d.source, year: d.year, kind: d.kind, series: "Population", value: d.population},
   {source: d.source, year: d.year, kind: d.kind, series: "Jobs", value: d.jobs}])
-vtIndexed = vtPairs.flatMap(({f, b}) => ["VMT, total", "Population", "Jobs"].flatMap(series => {
-  const k = {"VMT, total": "vmt_total", "Population": "population", "Jobs": "jobs"}[series];
+vtIndexed = vtPairs.flatMap(({f, b}) => ["VMT, total", "Households", "Population", "Jobs"].flatMap(series => {
+  const k = {"VMT, total": "vmt_total", "Households": "households", "Population": "population", "Jobs": "jobs"}[series];
   return [{set: f.source, series, year: b.year, index: 100}, {set: f.source, series, year: f.year, index: 100 * f[k] / b[k]}];
 }))
 vtIndexed.length === 0 ? md`` : Plot.plot({
@@ -105,7 +105,7 @@ vtIndexed.length === 0 ? md`` : Plot.plot({
   style: { backgroundColor: "transparent", fontFamily: "Inter, system-ui, sans-serif" },
   x: { label: "Year", tickFormat: "d" },
   y: { label: "Index (base year = 100)", grid: true },
-  color: { domain: ["VMT, total", "Population", "Jobs"], range: [themeModel, themeTarget, themeAccent], legend: true },
+  color: { domain: ["VMT, total", "Households", "Population", "Jobs"], range: [themeModel, themeTargetAlt, themeTarget, themeAccent], legend: true },
   marks: [
     Plot.ruleY([100], {stroke: "#c2c2c2"}),
     Plot.line(vtIndexed, {x: "year", y: "index", stroke: "series", z: d => `${d.set}|${d.series}`, strokeWidth: 2}),

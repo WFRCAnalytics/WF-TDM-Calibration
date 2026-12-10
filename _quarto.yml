@@ -58,8 +58,8 @@ website:
     logo-alt: "Wasatch Front Regional Council and Mountainland Association of Governments"
     search: false
     # Grouped by what a reader is after: the scorecard first, then the model
-    # steps in run order, then conformity considerations, then run-level
-    # reference, then one-off method work.
+    # steps in run order, then conformity considerations, then the run log, then one-off
+    # method work, then standing reference (releases, observed data).
     # `text:` sets the sidebar label only; page titles are unchanged.
     contents:
       - text: "Home"
@@ -92,8 +92,6 @@ website:
         contents:
           - calibration-runs.qmd
           - report/calibration-factors.qmd
-          - report/releases.qmd
-          - report/data-sources.qmd
       - section: "Model Updates & Investigations"
         contents:
           - report/cvm-update.qmd
@@ -101,6 +99,11 @@ website:
             href: report/investigations/I01-final-assignment.qmd
           - text: "CRT End-of-Line Boarding (I02)"
             href: report/investigations/I02-crt-terminal-boarding.qmd
+      # standing reference, not tied to any one run
+      - section: "Reference"
+        contents:
+          - report/releases.qmd
+          - report/data-sources.qmd
   navbar:
     # keep the header (and its Calibration Run selector) on screen while
     # scrolling -- unpinned, Quarto's headroom.js hides it on scroll-down

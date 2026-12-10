@@ -16,19 +16,17 @@ repo_root = Path()
 calib_runs = vs.list_available_runs(repo_root)
 ```
 
-{{< include report/_calib_run_selector.qmd >}}
-
 Calibration validation reports comparing modeled results against observed data
 (HTS, ACS, OBS, and count data). Each report covers every available calibration
-run — use the "Calibration Run" dropdown next to the title above to pick which
-run's modeled results to view against observed data; your choice carries over
-as you move between pages.
+run. Pages that show one run's results have a **Run** bar under the header to
+pick which run's modeled results to view against observed data; your choice
+carries over as you move between pages.
 
 ## Contents
 
 **Scorecard**
 
-- [Calibration Scorecard](report/scorecard.qmd): every check for the run picked above, with the convergence gate and conformity considerations
+- [Calibration Scorecard](report/scorecard.qmd): every check for the run picked in the Run bar, with the convergence gate and conformity considerations
 - [Scorecard Trends](report/scorecard-trends.qmd): how each check moved across runs
 - [Model Convergence](report/convergence.qmd): whether the run settled, the gate before its other checks mean anything
 
@@ -53,11 +51,14 @@ What calibration does so the model is ready for air quality conformity; not the 
 
 - [Calibration Run Log](calibration-runs.qmd): what was changed or tested in each calibration run
 - [Calibration Factors](report/calibration-factors.qmd)
-- [Releases](report/releases.qmd): which run each TDM release adopted
-- [Observed Data Sources](report/data-sources.qmd): the data each check compares with, and its limits
 
 **Model Updates & Investigations**
 
 - [Commercial Vehicle Model Update](report/cvm-update.qmd)
 - [Final Assignment Convergence (I01)](report/investigations/I01-final-assignment.qmd)
 - [CRT End-of-Line Boarding (I02)](report/investigations/I02-crt-terminal-boarding.qmd)
+
+**Reference**
+
+- [Releases](report/releases.qmd): which run each TDM release adopted
+- [Observed Data Sources](report/data-sources.qmd): the data each check compares with, and its limits

@@ -51,8 +51,6 @@ for set_dir in sorted((repo_root / "scenario-set-configs").iterdir()):
 ojs_define(sensSets=sets, sensTests=tests)
 ```
 
-{{< include _calib_run_selector.qmd >}}
-
 ::: {.callout-note appearance="simple"}
 **Conformity considerations, not the conformity analysis.** This section tracks what calibration does so the model is ready for air quality conformity: the methods 40 CFR 93.122(b) requires of the travel model, and checks on the outputs a regional emissions analysis will use. The conformity determination itself (the plan and TIP analysis years, the emissions modeling with MOVES, the budget tests, and the interagency consultation) is done separately, on the adopted model, by the air quality analysis.
 :::

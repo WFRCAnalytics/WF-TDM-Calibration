@@ -51,8 +51,6 @@ release_md = "\n".join(
     + [f"| `{r['release']}` | {r['date']} | `{r['commit']}` | {r['run']} | `{r['where']}` |" for r in releases])
 ```
 
-{{< include _calib_run_selector.qmd >}}
-
 Which calibration run each TDM release ships. A release adopts one run: its calibration factors (the General Parameters overrides) and its mode choice constants go into the release's TDM commit, and that run's scorecard becomes the release's validation results (the Practice Guide's Validation Report, 3.5). Every other run is a draft.
 
 ## Releases and adopted runs

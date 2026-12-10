@@ -35,9 +35,9 @@ ojs_define(scRunOrder=calib_runs, scTol=sc.load_tolerances(repo_root.resolve()))
 {{< include _chart_theme.qmd >}}
 {{< include _scorecard_common.qmd >}}
 
-How each [Calibration Scorecard](scorecard.qmd) check moved across runs: the difference from target in every run, one panel per group. Green band: Good; amber: Watch; the run picked in the header is ringed. Gray panels (**· n too small**) have too few observations to rate; hollow gray dots mark runs that fall short.
+How each [Calibration Scorecard](scorecard.qmd) check moved across runs: the difference from target in every run, one panel per group. Green band: Good; amber: Watch; the run picked in the Run bar is ringed. Gray panels (**· n too small**) have too few observations to rate; hollow gray dots mark runs that fall short.
 
-Filter the list of checks by level (L1: in the scorecard Summary; L2: detail) and by the check's status in the run picked in the header (*no data*: the run didn't save what the check needs). A check's status is its worst group's: a check with one group Off counts as Off.
+Filter the list of checks by level (L1: in the scorecard Summary; L2: detail) and by the check's status in the run picked in the Run bar (*no data*: the run didn't save what the check needs). A check's status is its worst group's: a check with one group Off counts as Off.
 
 ```{ojs}
 //| echo: false

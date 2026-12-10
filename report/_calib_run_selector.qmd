@@ -17,17 +17,12 @@ run selector. Persists the choice across page navigation via localStorage
 control feel global across the whole site rather than resetting on every
 page).
 
-The control is moved into the navbar header DOM (`#quarto-header
-.navbar-brand-container`, appended right after the site title link) after
-it renders, so it sits next to "WF-TDM Calibration" rather than in the main
-content flow -- see the `setTimeout` below. That container sits outside
-Quarto's collapsible navbar menu, so it stays visible on narrow/mobile
-viewports too, unlike the docked sidebar it used to live in. Falls back to
-the docked sidebar DOM (`#quarto-sidebar`, between its `.sidebar-header`
-and `.sidebar-menu-container`) if the navbar-brand container isn't found,
-and finally to staying inline (styled as a `.calib-run-bar`, a sticky bar
-under the page title) if neither is found -- e.g. a future Quarto version
-restructuring the navbar/sidebar, or `website.sidebar` not being docked.
+The control is moved into a second bar under the site header
+(`#calib-run-subnav`, appended inside the fixed `#quarto-header`) after it
+renders -- see the `setTimeout` below. Include this file only on pages whose
+results depend on the run: pages without it get no bar. Falls back to
+staying inline (a sticky `.calib-run-bar` under the page title) if the
+header isn't found.
 -->
 
 ```{python}
@@ -92,27 +87,28 @@ viewof globalCalibRun = {
   // it into the header/sidebar synchronously, before that happens, would
   // just get undone a moment later. Deferring to the next tick runs this
   // after that placement, so the move actually sticks.
+  // Moved into a second bar under the header (#calib-run-subnav, appended
+  // inside the fixed #quarto-header so it stays pinned with it; Quarto's
+  // quarto-nav.js watches the header with a ResizeObserver and re-pads the
+  // body and sidebar to the taller header). Only pages that include this
+  // file get the bar, so it shows only where a run choice applies.
   setTimeout(() => {
-    const navbarBrand = document.querySelector("#quarto-header .navbar-brand-container");
-    if (navbarBrand) {
-      input.classList.remove("calib-run-bar");
-      input.classList.add("calib-run-navbar");
-      navbarBrand.appendChild(input);
-      return;
+    const header = document.querySelector("#quarto-header");
+    if (!header) return; // no header -- stays inline as a sticky .calib-run-bar
+    let bar = document.querySelector("#calib-run-subnav");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "calib-run-subnav";
+      bar.className = "calib-run-subnav";
+      const note = document.createElement("span");
+      note.className = "calib-run-subnav-note";
+      note.textContent = "Results on this page are for one calibration run; the choice carries across pages.";
+      bar.appendChild(note);
+      header.appendChild(bar);
     }
-
-    const sidebar = document.querySelector("#quarto-sidebar");
-    const menu = sidebar?.querySelector(".sidebar-menu-container");
-    if (!sidebar || !menu) return; // no navbar brand container or docked sidebar -- stays inline as a .calib-run-bar
-    // Inputs.select renders the label text and <select> on the same line by
-    // default -- force them onto separate lines to match the sidebar's
-    // stacked item style. Insert relative to the select's actual parent
-    // (not assumed to be the <label>, which varies by Inputs version) so
-    // this doesn't throw if they aren't nested.
-    selectEl?.parentNode.insertBefore(document.createElement("br"), selectEl);
     input.classList.remove("calib-run-bar");
-    input.classList.add("calib-run-sidebar");
-    sidebar.insertBefore(input, menu);
+    input.classList.add("calib-run-subnav-input");
+    bar.insertBefore(input, bar.firstChild);
   }, 0);
 
   return input;

@@ -44,7 +44,7 @@ VOLUME_BANDS = [  # (label, lower bound inclusive) -- Practice Guide 3.2 rule 4
 ]
 FT_ORDER = ["Freeway", "Expressway", "Principal Arterial", "Minor Arterial", "Collector"]
 PERIOD_ORDER = ["AM", "MD", "PM", "EV"]
-VMT_CLASS_ORDER = ["Freeway", "Non-freeway (w/o Local)", "All except local"]
+VMT_CLASS_ORDER = ["Freeway", "Non-freeway (w/o Local)", "All roads (w/o Local)"]
 FUNCLASS_ORDER = ["Expressway + principal arterial", "Minor arterial", "Collector"]
 PEAK_GROUPS = {"AM": "Peak (AM + PM)", "PM": "Peak (AM + PM)", "MD": "Off-peak (MD + EV)", "EV": "Off-peak (MD + EV)"}
 
@@ -388,7 +388,7 @@ def vmt(repo_root, tol):
     # Region, freeway / non-freeway (vmt_compare's FTGROUP level)
     reg = base[(base["County"] == "Region") & (base["ClassLevel"] == "FTGROUP")].copy()
     reg["group"] = reg["FTCLASS"].replace({"NonFreeway": "Non-freeway (w/o Local)"})
-    reg = pd.concat([reg, allr[allr["County"] == "Region"].assign(group="All except local")])[["calib_run", "group", "VMT_Mod", "VMT_Target"]]
+    reg = pd.concat([reg, allr[allr["County"] == "Region"].assign(group="All roads (w/o Local)")])[["calib_run", "group", "VMT_Mod", "VMT_Target"]]
     reg = reg.rename(columns={"VMT_Mod": "model", "VMT_Target": "target"})
     rows += _rows(reg, "vmt_ftclass", "Highway Assignment", 4,
                   "Region VMT, freeway and non-freeway (w/o Local), AADT basis, vs HPMS", "VMT",
