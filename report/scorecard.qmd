@@ -544,9 +544,17 @@ Difference across runs, one panel per group. Green band: Good; amber: Watch; the
 ```{ojs}
 //| echo: false
 scKeys = [...new Set(d3.sort(scRows, d => d.stage_order).map(d => d.indicator_key))]
-viewof scTrendKey = Inputs.select(scKeys, {
+scKeyLevel = k => scRows.find(d => d.indicator_key === k)?.level === 1 ? 1 : 2
+viewof scTrendLevels = Inputs.checkbox([1, 2], {label: "Levels:", value: [1, 2], format: l => `L${l}`})
+```
+
+```{ojs}
+//| echo: false
+// Level 1 and Level 2 checks, each labeled L1 / L2, filtered by the Levels checkboxes
+scTrendKeys = scKeys.filter(k => scTrendLevels.includes(scKeyLevel(k)))
+viewof scTrendKey = scTrendKeys.length === 0 ? html`<div class="sc-muted">Tick L1 or L2 to list checks.</div>` : Inputs.select(scTrendKeys, {
   label: "Check:",
-  format: k => `${shortIndicator[k] ?? k}: ${scRows.find(d => d.indicator_key === k).indicator}`
+  format: k => `L${scKeyLevel(k)}: ${shortIndicator[k] ?? k}: ${scRows.find(d => d.indicator_key === k).indicator}`
 })
 ```
 
