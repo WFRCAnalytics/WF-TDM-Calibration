@@ -548,7 +548,7 @@ ul.task-list li input[type="checkbox"] {
   #quarto-document-content .early-tags table td:nth-child(-n+3) { white-space: nowrap; }
   #quarto-document-content .early-tags table td:nth-child(5) { font-size: 0.82rem; }
 </style>
-<div id="851d0582" class="cell" data-execution_count="1">
+<div id="0bb8002e" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display cell-output-markdown">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -567,14 +567,14 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>7552535f4cc1e3bd9339c24420b4784809e34728 ⟳</td>
 <td>37</td>
-<td></td>
+<td>0</td>
 <td>C98 with every county truck adjustment in highway assignment turned off: the county truck cost factors (freeway and non-freeway) set to 1 and the county truck ramp penalty adds set to 0, in all five counties. Builds o…</td>
 </tr>
 <tr class="even">
 <td><a href="#c98">C98</a></td>
 <td></td>
 <td>calib/C98 ⟳</td>
-<td>0</td>
+<td>1</td>
 <td>66</td>
 <td>Starts from C97’s calibrated constants, which have been integrated into the development branch. Redwood Rd has been given speed and capacity factor of 0.85, due to very high volumes as compared to HPMS and engineering…</td>
 </tr>
@@ -1414,15 +1414,19 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 </section>
 <section id="c99" class="level2">
 <h2 class="anchored" data-anchor-id="c99">C99</h2>
-<p>C98 with every county truck adjustment in highway assignment turned off: the county truck cost factors (freeway and non-freeway) set to 1 and the county truck ramp penalty adds set to 0, in all five counties. Builds on investigation I01-final-assignment’s class ladder (I01.05): the county truck cost factors are what keep the midday and evening final assignments from converging (step 7a: with them at 1, MD’s true gap is within 5% of Cube’s and EV converges), and it is their freeway vs non-freeway contrast that does it (7c). The final assignment itself stays stock. Everything else is C98’s.</p>
-<p><strong>TDM:</strong> <code>7552535f4cc1e3bd9339c24420b4784809e34728</code></p>
-<p><em>TDM tag changed from the previous run (commit detail not available locally).</em></p>
+<p>C98 with every county truck adjustment in highway assignment turned off: the county truck cost factors (freeway and non-freeway) set to 1 and the county truck ramp penalty adds set to 0, in all five counties. Builds on investigation I01-final-assignment’s class ladder (I01.05): on I01.04’s assignment, the county truck cost factors are what keep the midday and evening final assignments from converging (step 7a: with them at 1, MD’s true gap is within 5% of Cube’s and EV converges), and it is their freeway vs non-freeway contrast that does it (7c). The final assignment here stays stock, which I01.05 did not test, so C99 shows whether removing the factors helps stock assignment converge (check with src/tdmcalib/gap_check.py’s true gap, not Cube’s). Also EV’s relative gap target set to the other periods’ (stock divides it by 10; custom-tdm-scripts/consistent-gap-cost/), from trip distribution on. Everything else is C98’s.</p>
+<p><strong>TDM:</strong> <code>7552535f4cc1e3bd9339c24420b4784809e34728</code> (commit <code>7552535f</code>)</p>
+<p>TDM changes since the previous run:</p>
+<ul>
+<li>7552535f chore: Reset calib_const baselines to calibrated constants and remove calibration iteration outputs</li>
+<li>cb9d22d0 feature: Calibrate CRT mode choice, GT35 distance bin, and end-of-line wait factor (#219)</li>
+</ul>
 <p><strong>General parameter changes vs C98:</strong></p>
 <ul>
 <li><code>BE_FwyTruckCostFac</code>: <code>1</code> <em>(new)</em></li>
 <li><code>BE_NonFwyTruckCostFac</code>: <code>1</code> <em>(new)</em></li>
 <li><code>BE_RampTruckPenAdd</code>: <code>0</code> <em>(new)</em></li>
-<li><code>CALIB_MC</code>: <code>1</code> <em>(removed)</em></li>
+<li><code>CALIB_MC</code>: <code>0</code> <em>(removed)</em></li>
 <li><code>DA_FwyTruckCostFac</code>: <code>1</code> <em>(new)</em></li>
 <li><code>DA_NonFwyTruckCostFac</code>: <code>1</code> <em>(new)</em></li>
 <li><code>DA_RampTruckPenAdd</code>: <code>0</code> <em>(new)</em></li>
@@ -1461,6 +1465,11 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 <ul>
 <li><code>Screenline_shp</code>: <code>../../../../custom-tdm-inputs/Screenlines/CVM_Screenlines_V10b_Univ.shp</code> <em>(removed)</em></li>
 </ul>
+<p><strong>Other config changes:</strong></p>
+<ul>
+<li><code>driver_script</code>: <code>../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics.s</code> → <code>../custom-tdm-scripts/hail-mary/__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_ConsistentGapCost.s</code></li>
+</ul>
+<p><strong>SFAC/CFAC (network speed/capacity factors) vs C98:</strong> no changes.</p>
 </section>
 <section id="c98" class="level2">
 <h2 class="anchored" data-anchor-id="c98">C98</h2>
@@ -1471,7 +1480,10 @@ Marked with <code>release:</code> in C70.yaml; <code>tdmcalib check-release</cod
 <li>c433ed94 chore: Reset calib_const baselines to calibrated constants and remove calibration iteration outputs</li>
 <li>bd6620a7 feature: Calibrate CRT mode choice, GT35 distance bin, and end-of-line wait factor (#219)</li>
 </ul>
-<p>No general-parameter changes vs C97.</p>
+<p><strong>General parameter changes vs C97:</strong></p>
+<ul>
+<li><code>CALIB_MC</code>: <code>1</code> → <code>0</code></li>
+</ul>
 <p><strong>Other config changes:</strong></p>
 <ul>
 <li><code>start_at_label</code>: <code>STEP4_05</code> → <code>STEP0</code></li>
