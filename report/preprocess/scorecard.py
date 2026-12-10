@@ -45,6 +45,7 @@ VOLUME_BANDS = [  # (label, lower bound inclusive) -- Practice Guide 3.2 rule 4
 FT_ORDER = ["Freeway", "Expressway", "Principal Arterial", "Minor Arterial", "Collector"]
 PERIOD_ORDER = ["AM", "MD", "PM", "EV"]
 VMT_CLASS_ORDER = ["Freeway", "Non-freeway", "All except local"]
+FUNCLASS_ORDER = ["Expressway + principal arterial", "Minor arterial", "Collector"]
 PEAK_GROUPS = {"AM": "Peak (AM + PM)", "PM": "Peak (AM + PM)", "MD": "Off-peak (MD + EV)", "EV": "Off-peak (MD + EV)"}
 
 COLUMNS = ["calib_run", "stage", "stage_order", "indicator_key", "indicator", "group", "group_order",
@@ -391,6 +392,27 @@ def vmt(repo_root, tol):
     rows += _rows(reg, "vmt_ftclass", "Highway Assignment", 4,
                   "Region VMT, freeway and non-freeway, local roads excluded (AADT basis) vs HPMS", "VMT",
                   "4-assignhwy.html", tol, group_order=_order(VMT_CLASS_ORDER))
+    # Level 2: county x freeway / non-freeway (county in the period column, as other
+    # county breakdowns); non-freeway has the model's local VMT taken out above
+    cty = base[(base["County"] != "Region") & (base["ClassLevel"] == "FTGROUP")].copy()
+    cty["group"] = cty["FTCLASS"].replace({"NonFreeway": "Non-freeway"})
+    cty["period"] = pd.Categorical(cty["County"], COUNTY_ORDER, ordered=True)
+    cty = cty.dropna(subset=["period", "VMT_Target"]).sort_values(["calib_run", "group", "period"])
+    cty["period"] = cty["period"].astype(str)
+    cty = cty.rename(columns={"VMT_Mod": "model", "VMT_Target": "target"})[["calib_run", "group", "period", "model", "target"]]
+    rows += _rows(cty, "vmt_county_ftclass", "Highway Assignment", 4,
+                  "VMT by county, freeway and non-freeway, local roads excluded (AADT basis) vs HPMS", "VMT",
+                  "4-assignhwy.html", tol, group_order=_order(VMT_CLASS_ORDER))
+    # Level 2: region by functional class below freeway. The model codes more roads as
+    # expressway than HPMS does (HPMS has most of them as principal arterials): combined.
+    fc = base[(base["County"] == "Region") & (base["ClassLevel"] == "FTCLASS")].copy()
+    fc["group"] = fc["FTCLASS"].replace({"Expressway": FUNCLASS_ORDER[0], "Principal Arterial": FUNCLASS_ORDER[0],
+                                          "Minor Arterial": "Minor arterial"})
+    fc = fc[fc["group"].isin(FUNCLASS_ORDER)].groupby(["calib_run", "group"], as_index=False)[["VMT_Mod", "VMT_Target"]].sum(min_count=1)
+    fc = fc.rename(columns={"VMT_Mod": "model", "VMT_Target": "target"}).dropna(subset=["target"])
+    rows += _rows(fc, "vmt_funclass", "Highway Assignment", 4,
+                  "Region VMT by functional class, local roads excluded (AADT basis) vs HPMS", "VMT",
+                  "4-assignhwy.html", tol, group_order=_order(FUNCLASS_ORDER))
     return rows
 
 

@@ -60,6 +60,6 @@
 
 - cite: "(b)(3)"
   need: HPMS VMT is the primary VMT measure; model VMT may be reconciled to HPMS in the base year, and the factors applied to forecasts
-  how: Model VMT (AADT basis) checked against HPMS by county, and for the region as freeway and non-freeway. Local roads are not included in the comparison (HPMS has no local-road target). HPMS reconciliation factors for the selected run are listed below.
+  how: Model VMT (AADT basis) checked against HPMS by county, and for the region as freeway and non-freeway; at Level 2, by county as freeway and non-freeway and for the region by functional class. Local roads are not included in the comparison (HPMS has no local-road target). HPMS reconciliation factors for the selected run are listed below.
   status: met
-  checks: [vmt, vmt_ftclass]
+  checks: [vmt, vmt_ftclass, vmt_county_ftclass, vmt_funclass]
