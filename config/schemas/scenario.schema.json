@@ -36,7 +36,8 @@
       "description": "Relative paths resolve against the set's folder."
     },
     "driver_script": { "type": "string" },
-    "start_at_label": { "type": "string" },
+    "start_at_label": { "type": "string", "description": "STEPn or STEPn_nn label to start from (default STEP0, a full run); pair a later label with start_from_copy. Overrides the set's." },
+    "start_from_copy": { "type": "string", "description": "Calibration run whose latest successful raw folder is copied into the scenario's folder before it runs. Must be the set's base_run, and needs start_at_label after STEP0: the step the change first acts in, so the scenario differs from the base run by its own input alone (see src/tdmcalib/scenarios.py). Overrides the set's." },
     "expected": {
       "type": "array",
       "description": "Sensitivity tests: the expected response, stated and committed before the run (Practice Guide 3.6 rule 1).",

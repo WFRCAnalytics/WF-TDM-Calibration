@@ -1,12 +1,11 @@
 scenario_id: TELEWORK_P5
 kind: sensitivity
-short_description: Work-at-home share +5 points (factor to tune after BASE)
-compare_to: BASE
+short_description: Work-at-home share +5 points (factor to tune from C99; held)
 description: >-
   Work-at-home share of workers up about 5 percentage points. The TDM scales
   telecommute trips by hybrid_adj_factor x calibFac_tg_telecom (trip
   generation); this raises hybrid_adj_factor 1.14 -> 1.71 (x1.5) as a
-  starting value. Tune it once BASE reports the base telecommute share, so
+  starting value. Tune it from C99's base telecommute share, so
   the change is +5 points, and record the share here.
 general_parameter_overrides:
   hybrid_adj_factor: 1.71

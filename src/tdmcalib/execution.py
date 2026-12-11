@@ -558,7 +558,8 @@ def _execute(
     # --- seed from a prior calibration run's raw folder, if declared
     # (before this run's own Control Center/driver script are written, so
     # they overwrite any stale copies rather than the other way around).
-    # Scenarios don't inherit start_from_copy, so this is a no-op for them. ---
+    # A scenario seeds only when its set or own YAML declares start_from_copy
+    # (always its base run; see scenarios.py). ---
     seeded_from = seed.seed(repo_root, target.label, calib_run, folder)
 
     # NOTE: ModelDir, not ParentDir -- see module docstring. TDM step scripts

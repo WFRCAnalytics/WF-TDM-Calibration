@@ -110,7 +110,7 @@ def test_schema_rejects_unknown_kind_and_keys(scenario_repo):
     _scenario(scenario_repo, "X", kind="whatif")
     with pytest.raises(ConfigValidationError):
         scen.load_scenario(scenario_repo, "C94-validation", "X")
-    _scenario(scenario_repo, "Y", start_from_copy="C93")
+    _scenario(scenario_repo, "Y", lock_down_copy=True)
     with pytest.raises(ConfigValidationError):
         scen.load_scenario(scenario_repo, "C94-validation", "Y")
 
@@ -161,3 +161,29 @@ def test_cli_status_not_run(scenario_repo, monkeypatch):
     res = _invoke(scenario_repo, monkeypatch, "scenario", "status")
     assert res.exit_code == 0
     assert "C94-validation/F2050: not run" in res.output
+
+
+def test_start_from_copy_from_set(scenario_repo):
+    _set(scenario_repo, start_from_copy="C94", start_at_label="STEP3")
+    conf = scen.resolve(scenario_repo, "C94-validation", "F2050")["config"]
+    assert conf["start_from_copy"] == "C94"
+    assert conf["start_at_label"] == "STEP3"
+    _scenario(scenario_repo, "S-full", kind="sensitivity", start_at_label="STEP2")
+    assert scen.resolve(scenario_repo, "C94-validation", "S-full")["config"]["start_at_label"] == "STEP2"
+
+
+def test_no_copy_by_default(scenario_repo):
+    conf = scen.resolve(scenario_repo, "C94-validation", "F2050")["config"]
+    assert "start_from_copy" not in conf
+    assert conf["start_at_label"] == "STEP0"
+
+
+@pytest.mark.parametrize("extra, msg", [
+    ({"start_from_copy": "C90", "start_at_label": "STEP3"}, "must be the set's base_run"),
+    ({"start_from_copy": "C94"}, "needs a start_at_label after STEP0"),
+    ({"start_from_copy": "C94", "start_at_label": "STEP3", "release": "v1"}, "release"),
+])
+def test_start_from_copy_rules(scenario_repo, extra, msg):
+    _set(scenario_repo, **extra)
+    with pytest.raises(ConfigValidationError, match=msg):
+        scen.resolve(scenario_repo, "C94-validation", "F2050")

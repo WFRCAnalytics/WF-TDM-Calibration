@@ -1,10 +1,14 @@
 scenario_id: AOC_P25
 kind: sensitivity
 short_description: Auto operating cost +25%
-compare_to: BASE
 description: >-
   Auto operating cost +25% (AOC_Auto 24.2 -> 30.25 cents a mile). Truck and
   light-truck operating costs unchanged.
+# Acts from trip distribution (STEP3) on, so this test starts from a copy of
+# C99's folder at STEP3 and is compared with C99 itself: it differs from C99 by
+# this input alone, with no BASE re-run.
+start_from_copy: C99
+start_at_label: STEP3
 general_parameter_overrides:
   AOC_Auto: 30.25
 expected:

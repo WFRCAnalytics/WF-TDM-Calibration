@@ -12,8 +12,16 @@ Center, driver script, and (unless the set declares `release:`) the base
 run's Control Center overrides, General Parameter overrides, and input
 files. Overrides merge base -> set -> scenario, later winning. Not
 inherited: identity and description fields, start_from_copy /
-lock_down_copy (a scenario always runs its own folder from the start unless
-it says otherwise), manual_scenario_folder, prep_script, outputs.
+lock_down_copy / start_at_label (a scenario always runs its own folder from
+the start unless it says otherwise), manual_scenario_folder, prep_script,
+outputs.
+
+A set or scenario may say otherwise: start_from_copy: <base_run> with
+start_at_label: STEPn copies the base run's raw folder into the scenario's
+and resumes there, so a test whose change acts only from that step on (e.g.
+operating cost, read from trip distribution) differs from the base run by
+its own input alone, and needs no re-run of the base. The copy must be the
+set's own base run; scenario-level values win over the set's.
 
 Relative file paths are made absolute where they're declared (base run:
 calib-set-configs/; set and scenario: the set's folder), so the merged
@@ -149,7 +157,21 @@ def resolve(repo_root: Path, set_id: str, scenario_id: str) -> dict:
             conf["baseline_control_center"] = layer["baseline_control_center"]
         if layer.get("driver_script"):
             conf["driver_script"] = _absolute_script(layer["driver_script"], anchor)
-    conf["start_at_label"] = sc.get("start_at_label", "STEP0")
+    conf["start_at_label"] = sc.get("start_at_label") or s.get("start_at_label") or "STEP0"
+    copy = sc.get("start_from_copy") or s.get("start_from_copy")
+    if copy:
+        where = f"scenario '{unit_id(set_id, scenario_id)}'"
+        if copy != s["base_run"]:
+            raise ConfigValidationError(
+                f"{where}: start_from_copy '{copy}' must be the set's base_run '{s['base_run']}'."
+            )
+        if release:
+            raise ConfigValidationError(f"{where}: start_from_copy can't be used with release: (the tag runs in full).")
+        if conf["start_at_label"] == "STEP0":
+            raise ConfigValidationError(
+                f"{where}: start_from_copy needs a start_at_label after STEP0 (the step the change first acts in)."
+            )
+        conf["start_from_copy"] = copy
     outputs = sc.get("outputs") or s.get("outputs")
     if outputs:
         conf["outputs"] = outputs

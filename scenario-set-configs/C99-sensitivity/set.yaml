@@ -1,18 +1,21 @@
 scenario_set_id: C99-sensitivity
 description: >-
-  The Practice Guide 3.6 sensitivity test set, base year 2023, run on C99's
+  The Practice Guide 3.6 sensitivity test set, base year 2023, on C99's
   calibrated model: each scenario changes one input and is compared with
-  BASE (C99 re-run unchanged in this set, so every comparison uses the same
-  TDM checkout, driver script, and folder setup). Each scenario states its
-  expected response and range before it runs (Practice Guide 3.6, rule 1);
-  results are rated Good inside the range, Watch right direction but outside
-  it, Off wrong direction (rule 2). Answers 40 CFR 93.122(b)(1)(vi). When a
-  release adopts a run, copy this set to <run>-sensitivity with `release:`
-  set. See README.md in this folder for the metrics and for building the
-  three tests that need edited inputs.
+  C99. A test whose input first acts in trip distribution or later (AOC,
+  fare, HOT price) starts from a copy of C99's folder at STEP3, so it differs
+  from C99 by that input alone. A test that changes an earlier step's input
+  (telework, transit lines, network, SE data) runs in full and is compared
+  with a full re-run of C99 (BASE, added when the first of them runs): C99's
+  own last attempt resumed at STEP3, with steps 0-2 from an earlier driver.
+  Each scenario states its expected response and range before it runs
+  (Practice Guide 3.6, rule 1); results are rated Good inside the range,
+  Watch right direction but outside it, Off wrong direction (rule 2).
+  Answers 40 CFR 93.122(b)(1)(vi). When a release adopts a run, copy this
+  set to <run>-sensitivity with `release:` set. See README.md in this folder.
 author: Bill Hereth
 base_run: C99
 
 # Every scenario inherits C99's tdm_ref, driver script, General Parameter
 # overrides, and Control Center overrides. start_from_copy / start_at_label
-# are not inherited: each scenario runs in full.
+# are declared per scenario.
