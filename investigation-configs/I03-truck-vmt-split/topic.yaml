@@ -1,0 +1,46 @@
+#========================================================================================
+# investigation-configs/I03-truck-vmt-split/topic.yaml
+#
+# One investigation topic: the question, its runs (I03.##.yaml beside this
+# file; results in investigations/I03-truck-vmt-split/), and where it stands.
+# The folder name starts with the topic's series (I03); its runs are I03.01,
+# I03.02, ... It has none yet: so far it is analysis of a calibration run's
+# own outputs (report/investigations/I03-truck-vmt-split.qmd).
+#========================================================================================
+topic_id: I03-truck-vmt-split
+title: "Truck VMT: Freeway vs Non-freeway"
+question: >-
+  In C99, medium (MD) and heavy (HV) truck VMT is within 2% of the HPMS-based
+  targets for the region as a whole, but the model puts too much of it on
+  freeways and too little on everything else: HV is +18% on freeways and -38%
+  on non-freeways (w/o Local), MD +12% and -18%. The worst gaps are Salt Lake
+  HV non-freeway (-69%) and Davis MD non-freeway (-58%). Is the gap in the
+  model (truck routing, trip lengths, missing local truck trips) or in the
+  targets (how the HPMS truck VMT was built)? The CCS vehicle classification
+  counts give a second, measured check at count stations.
+status: open   # open | closed
+conclusion: >-
+  First look (C99, 2026-12-10). The targets are HPMS 2023 truck AADT by HPMS
+  functional class, times the 2025/2003 reclass ratio (rebuilt exactly here).
+  Two things made the scorecard's split misleading: HPMS's freeway class is the
+  Interstates only, while the model also codes Legacy Parkway, SR-201, US-89 in
+  Davis, part of Bangerter, and SR-92 as freeways; and HPMS has truck counts
+  only on state roads, while the model also puts trucks on city and county
+  roads. Grouped the way the targets are (each segment given its HPMS class and
+  owner; Interstate and state-route miles match within a few miles), Interstate
+  truck VMT is close (MD 1.03, HV 1.12) and the shortfall is on state routes off
+  the Interstates (MD 0.64, HV 0.66; Salt Lake HV 0.37). The CCS counts agree
+  (off the Interstates MD 0.75, HV 0.63 of counted). Against the original HPMS
+  truck VMT (before the 2025/2003 ratio) the state-route shortfall is larger
+  (MD 0.40, HV 0.41) while Interstate HV is close (0.94): the adjustment
+  narrows the gap, it doesn't make it. Davis was mostly a
+  grouping problem. Proposed: the scorecard's VMT checks group by HPMS class and
+  owner (not yet adopted).
+adopted_in: null   # first calibration run (C##) or TDM release that adopts a result
+write_up: report/investigations/I03-truck-vmt-split.qmd
+scenario_sets: []
+history: >-
+  Opened 2026-12-10 after the new Level 2 scorecard check vmt_truck_ftclass
+  (MD and HV VMT by county, freeway and non-freeway w/o Local) showed the split.
+  No runs yet: the analysis reads C99's report cache, the HPMS segment file, and
+  the CCS classification counts.

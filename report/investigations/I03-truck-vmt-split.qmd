@@ -1,0 +1,411 @@
+---
+title: "Investigation: Truck VMT, Freeway vs Non-freeway"
+execute:
+    echo: false
+    message: false
+    warning: false
+---
+
+```{python}
+#| include: false
+# One investigation topic (investigation-configs/I03-truck-vmt-split/): its
+# question and status (topic.yaml). No runs yet: this page reads one calibration
+# run's report cache (RUN), the 2023 HPMS lookups in report/data/4-assignhwy/hpms/
+# (built by custom-tdm-scripts/truck-vmt/build_hpms_lookup.py from the HPMS layer
+# in DATA-Commercial-Vehicle-Observed-for-TDM), and the CCS vehicle
+# classification counts, with the same functions as the Highway Assignment page
+# and the scorecard (report/preprocess/assignhwy.py). RUN is pinned so the text
+# below stays true to the numbers; move it to a later run and reread the text.
+import html
+import sys
+from pathlib import Path
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import yaml
+
+sys.path.insert(0, "..")
+sys.path.insert(0, "../..")
+import _validation_scripts as vs
+from report.preprocess import assignhwy as ah
+
+repo_root = Path("../..")
+report_dir = repo_root / "report"
+TOPIC = "I03-truck-vmt-split"
+RUN = "C99"
+topic = yaml.safe_load((repo_root / "investigation-configs" / TOPIC / "topic.yaml").read_text(encoding="utf-8"))
+
+COUNTIES = ["Box Elder", "Weber", "Davis", "Salt Lake", "Utah"]
+INTERSTATES = ["0015", "0080", "0084", "0215"]
+MIN_OVERLAP = 0.5  # a segment counts as on an HPMS road when HPMS mainline covers half its length
+HPMS_DIR = report_dir / "data/4-assignhwy/hpms"
+RATIO_CSV = report_dir / "data/4-assignhwy/UDOT_VehicleClassificationCounts/CCS_Reclass_Ratio_2025_2003.csv"
+TARGET_CSV = report_dir / ah.PATH_IN_VMT_TARGETS
+# HPMS f_system -> name here, and -> the reclass ratio table's (and target file's) class name
+FS_NAME = {1: "Interstate", 2: "Other Freeway & Expressway", 3: "Other Principal Arterial",
+           4: "Minor Arterial", 5: "Collector", 6: "Collector"}
+FS_TARGET = {1: "Freeway", 2: "Expressway", 3: "Principal Arterial", 4: "Minor Arterial", 5: "Collector", 6: "Collector"}
+CLASS_ROWS = ["Interstate", "Other Freeway & Expressway", "Other Principal Arterial", "Minor Arterial", "Collector"]
+MODEL_ROW = {"Freeway": "Interstate", "Expressway": "Other Freeway & Expressway",
+             "Principal Arterial": "Other Principal Arterial", "Minor Arterial": "Minor Arterial", "Collector": "Collector"}
+GROUPS = ["Interstate", "State route", "Local-agency"]
+
+ratio = pd.read_csv(RATIO_CSV).set_index("Functional Class")
+
+# --- HPMS side: sections with an AADT in the model's super-districts, by county,
+# route, class, and owner (the targets are exactly these, x the reclass ratio)
+hp = pd.read_csv(HPMS_DIR / "hpms_2023_sections_summary.csv", dtype={"route": str})
+hp["MD"] = hp["MD_VMT"] * hp["f_system"].map(FS_TARGET).map(ratio.iloc[:, 0])
+hp["HV"] = hp["HV_VMT"] * hp["f_system"].map(FS_TARGET).map(ratio.iloc[:, 1])
+hp["All"] = hp["AADT_VMT"]
+# original HPMS truck VMT, before the 2025/2003 reclassification ratio
+hp["MD_orig"] = hp["MD_VMT"]
+hp["HV_orig"] = hp["HV_VMT"]
+hp["grp"] = np.select([hp["f_system"] == 1, hp["owner"] == "State"], ["Interstate", "State route"], "Local-agency")
+hp["cls"] = hp["f_system"].map(FS_NAME)
+
+# --- model side: each segment's AADT VMT, with the HPMS class and owner of the road it is on
+seg = gpd.read_file(report_dir / "data/4-assignhwy/seg_shp/WFv1000_Segments.shp", ignore_geometry=True)
+seg["SEGID"] = seg["SEGID"].astype(str)
+fac = seg.drop_duplicates("SEGID").set_index("SEGID")["FAC_WDAVG"]
+mod = vs.load_cached_per_run(repo_root, "segid_summary", runs=[RUN])
+mod["SEGID"] = mod["SEGID"].astype(str)
+f = mod["SEGID"].map(fac)
+f = f.where(f > 0, 1.0)
+segm = mod[["SEGID", "CO_FIPS", "FTCLASS", "DISTANCE"]].assign(
+    All=mod["DY_VMT"] / f, MD=mod["DY_VMT_MD"] / f, HV=mod["DY_VMT_HV"] / f)
+segm["County"] = segm["CO_FIPS"].map(ah.FIPS_MAP)
+segm = segm.dropna(subset=["County"])
+segm["route"] = segm["SEGID"].str.split("_").str[0]
+lk = pd.read_csv(HPMS_DIR / "hpms_2023_segid_class.csv", dtype={"SEGID": str})
+segm = segm.merge(lk[["SEGID", "f_system", "owner", "overlap_share"]], on="SEGID", how="left")
+on_hpms = segm["f_system"].notna() & (segm["overlap_share"] >= MIN_OVERLAP)
+segm["grp"] = np.select([~on_hpms, segm["f_system"] == 1, segm["owner"] == "State"],
+                        ["Not in HPMS", "Interstate", "State route"], "Local-agency")
+segm["cls"] = segm["f_system"].map(FS_NAME).where(on_hpms)
+# the scorecard's current grouping: the model's own class, US-89 in Davis as an arterial, Local left out
+cur = segm["FTCLASS"].copy()
+for rt, remap in ah.HPMS_FTCLASS_OVERRIDES.items():
+    hit = (segm["route"] == rt) & cur.isin(list(remap))
+    cur[hit] = cur[hit].map(remap)
+segm["cur_grp"] = np.select([cur == "Freeway", cur == "Local"], ["Freeway", "Local"], "Non-freeway")
+
+# the target file, for the scorecard's current comparison
+tf = pd.read_csv(TARGET_CSV).rename(columns={"Super District": "County", "Facility Type": "FTCLASS"})
+tf["All"] = tf["PC/LT VMT"] + tf["MD VMT"] + tf["HV VMT"]
+tf = tf.rename(columns={"MD VMT": "MD", "HV VMT": "HV"})
+tf["cur_grp"] = np.where(tf["FTCLASS"] == "Freeway", "Freeway", "Non-freeway")
+
+# --- CCS classification counts at their matched segments (Tue-Thu, Sep-Nov 2023)
+bridge = ah._build_bridge(repo_root)
+ccs = ah.ccs_period_targets(repo_root, bridge)
+ccs = (ccs.groupby(["MATCHED_SEGID", "COUNTY_NAME", "SITE", "VEHICLE_TYPE"], as_index=False)["TARGET"].sum()
+       .pivot_table(index=["MATCHED_SEGID", "COUNTY_NAME", "SITE"], columns="VEHICLE_TYPE", values="TARGET")
+       .reset_index().rename(columns={"MATCHED_SEGID": "SEGID", "Auto": "ccs_LT", "SUT": "ccs_MD", "CUT": "ccs_HV"}))
+ccs["ccs_All"] = ccs[["ccs_LT", "ccs_MD", "ccs_HV"]].sum(axis=1)
+ccs = ccs.merge(mod[["SEGID", "FTCLASS", "DY_Vol", "DY_Vol_MD", "DY_Vol_HV"]], on="SEGID", how="inner")
+ccs = ccs.merge(segm[["SEGID", "grp"]], on="SEGID", how="left")
+ccs = ccs.merge(bridge[["SITE", "SITE_DESCRIPTION", "ROUTE_NAME"]].drop_duplicates("SITE"), on="SITE", how="left")
+ccs = ccs[ccs["COUNTY_NAME"].isin(COUNTIES)]
+ccs["side"] = np.where(ccs["grp"] == "Interstate", "Interstate", "Off the Interstates")
+
+
+# --- table helpers
+def fmt_k(v):
+    return "–" if pd.isna(v) else f"{v / 1e3:,.0f}"
+
+
+def fmt_n(v):
+    return "–" if pd.isna(v) else f"{v:,.0f}"
+
+
+def fmt_ratio(v):
+    return "–" if pd.isna(v) or np.isinf(v) else f"{v:.2f}"
+
+
+def fmt_pct(v, nd=1):
+    return "–" if pd.isna(v) or np.isinf(v) else f"{v * 100:.{nd}f}%"
+
+
+def muted(s):
+    return f'<span class="wf-tdm-inv-muted">{s}</span>'
+
+
+def pair(m, t):
+    """'model / target ratio' cell, thousands."""
+    return f"{fmt_k(m)} / {fmt_k(t)} {muted(fmt_ratio(m / t if t else np.nan))}"
+
+
+def table(head, rows, num=True, bold_last=False):
+    """An HTML table in the investigation pages' style; rows are lists of cell strings."""
+    cls = "wf-tdm-inv-table wf-tdm-inv-num" if num else "wf-tdm-inv-table"
+    out = [f'<table class="{cls}"><thead><tr>' + "".join(f"<th>{h}</th>" for h in head) + "</tr></thead><tbody>"]
+    for i, r in enumerate(rows):
+        style = ' style="font-weight:600"' if bold_last and i == len(rows) - 1 else ""
+        out.append(f"<tr{style}>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>")
+    out.append("</tbody></table>")
+    print("".join(out))
+
+
+def by_county(df, mask_fn, col):
+    """{county or 'Region': sum of col over rows where mask_fn(df) is true}."""
+    d = df[mask_fn(df)]
+    out = d.groupby("County")[col].sum().to_dict()
+    out["Region"] = d[col].sum()
+    return out
+
+
+GEOS = COUNTIES + ["Region"]
+```
+
+```{python}
+#| output: asis
+print(f"**Question.** {' '.join(topic['question'].split())}\n")
+print(f"**Status: {topic.get('status', 'open')}.** {' '.join(topic.get('conclusion', '').split())}\n")
+print(f"{' '.join(topic.get('history', '').split())}\n")
+```
+
+::: {.callout-note appearance="minimal"}
+This page reads one calibration run, **C99**, and no investigation runs yet. VMT here is AADT VMT: the model's weekday VMT divided by each segment's weekday factor (`FAC_WDAVG`), as the scorecard does. MD is medium trucks (single-unit), HV heavy trucks (combination). Nothing here changes the scorecard yet: the last section shows what it would read if the grouping below were adopted.
+:::
+
+## The Gap, as Scored Now
+
+The scorecard check `vmt_truck_ftclass` today: model truck VMT against the target file, in thousands of AADT VMT, with the model's ratio to the target in grey. Freeway is the model's own Freeway class (US-89 in Davis moved to the arterials); non-freeway is everything else except Local. The totals are close; the split is not.
+
+```{python}
+#| output: asis
+for veh, name in (("MD", "Medium trucks (MD)"), ("HV", "Heavy trucks (HV)")):
+    rows = []
+    for geo in GEOS:
+        r = [geo]
+        for g in ("Freeway", "Non-freeway"):
+            m = by_county(segm, lambda d: d["cur_grp"] == g, veh).get(geo, 0)
+            t = by_county(tf, lambda d: d["cur_grp"] == g, veh).get(geo, 0)
+            r.append(pair(m, t))
+        m = by_county(segm, lambda d: d["cur_grp"] != "Local", veh).get(geo, 0)
+        r.append(pair(m, by_county(tf, lambda d: d["County"].notna(), veh).get(geo, 0)))
+        rows.append(r)
+    print(f"\n**{name}**: model / target (thousand AADT VMT)\n")
+    table(["County", "Freeway", "Non-freeway (w/o Local)", "Both"], rows, bold_last=True)
+```
+
+## How the Targets Are Built
+
+The targets come from FHWA's 2023 HPMS extract for Utah. A script in the DATA-Commercial-Vehicle-Observed-for-TDM repo (`scripts/build_hpms_vmt_by_county_facility.py`) sums each HPMS section's truck AADT times its length, single-unit trucks as MD and combination trucks as HV, by super-district and HPMS functional class (`f_system`). The calibration target file is that sum times the 2025/2003 reclassification ratio for each class (`CCS_Reclass_Ratio_2025_2003.csv`). Rebuilt here from the same HPMS layer (`report/data/4-assignhwy/hpms/`, made by `custom-tdm-scripts/truck-vmt/build_hpms_lookup.py`):
+
+```{python}
+#| output: asis
+chk = hp.groupby(["County", hp["f_system"].map(FS_TARGET)])[["All", "MD", "HV"]].sum()
+chk.index.names = ["County", "FTCLASS"]
+tchk = tf.set_index(["County", "FTCLASS"])[["All", "MD", "HV"]]
+diff = (chk.reindex(tchk.index) / tchk - 1).abs().max()
+print(f"the rebuilt targets match the target file for every county and class to within "
+      f"{max(diff.max(), 1e-6):.3%} (all vehicles, MD, and HV), so the recipe above is the one the targets use.\n")
+```
+
+Two things follow from how HPMS is built:
+
+- **The classes are HPMS's.** The target file's "Freeway" is HPMS class 1, the Interstates only. Its "Expressway" is class 2, Other Freeway & Expressway, which the scorecard counts as non-freeway.
+- **HPMS has truck counts only on state roads.** City- and county-owned roads carry an AADT but no truck AADT, so they add nothing to the truck targets, while the model puts trucks on them.
+
+```{python}
+#| output: asis
+pm = hp[hp["rid_type"] == "PM"]
+rows = []
+for own in ("State", "Local-agency"):
+    d = pm[pm["owner"] == own]
+    rows.append([own] + [f"{d[d['cls'] == c]['miles'].sum():,.0f} {muted(fmt_pct(d[(d['cls'] == c) & d['has_truck']]['miles'].sum() / d[d['cls'] == c]['miles'].sum(), 0) if d[d['cls'] == c]['miles'].sum() else '')}" for c in CLASS_ROWS])
+table(["Owner"] + CLASS_ROWS, rows)
+```
+
+Centerline miles of HPMS mainline with an AADT in the model area, by owner and class, with the share that has truck counts in grey. The targets also include about 2.6 million AADT VMT on ramps and collector-distributor roads, mostly at Interstates, with no truck counts.
+
+### Original and adjusted
+
+The 2025/2003 ratio is the adjustment made in the DATA-Commercial-Vehicle-Observed-for-TDM repo. For each class, it is the CCS truck share under UDOT's 2025 length-bin split factors divided by the share under the 2003 factors, about the vintage behind HPMS's truck factors. The 2025 factors put most of the busy 20–30 ft bin in light vehicles instead of half in medium trucks, so the ratio cuts MD by about a third in every class, and HV by more on the smaller roads than on the Interstates:
+
+```{python}
+#| output: asis
+rr = ratio.reindex(["Freeway", "Expressway", "Principal Arterial", "Minor Arterial", "Collector"])
+names = dict(zip(["Freeway", "Expressway", "Principal Arterial", "Minor Arterial", "Collector"], CLASS_ROWS))
+table(["HPMS class", "MD ratio", "HV ratio"], [[names[k], f"{v.iloc[0]:.2f}", f"{v.iloc[1]:.2f}"] for k, v in rr.iterrows()])
+```
+
+The CCS check further down splits the counts with the same 2025 factors, so it lines up with the adjusted targets.
+
+## Do the Classes Match?
+
+Each model segment is matched to the HPMS mainline within 25 m of it, and given the class and owner of the HPMS road that covers most of it. A segment counts as on an HPMS road when HPMS covers at least half its length; the rest (frontage and crossing roads that touch a freeway briefly, and roads HPMS has no AADT on) are "not in HPMS" and left out of both sides.
+
+```{python}
+#| output: asis
+rows = []
+for geo in GEOS:
+    r = [geo]
+    for g in GROUPS:
+        h = by_county(pm, lambda d: d["grp"] == g, "miles").get(geo, 0)
+        m = by_county(segm, lambda d: d["grp"] == g, "DISTANCE").get(geo, 0)
+        r.append(f"{h:,.0f} / {m:,.0f}")
+    r.append(f"{by_county(segm, lambda d: d['grp'] == 'Not in HPMS', 'DISTANCE').get(geo, 0):,.0f}")
+    rows.append(r)
+print("**Centerline miles by HPMS group**: HPMS / model\n")
+table(["County", "Interstate", "State route (not Interstate)", "Local-agency", "Model, not in HPMS"], rows, bold_last=True)
+```
+
+The groups line up: Interstate and state-route miles agree within a few miles in every county, so the model segments are matched to the right roads. (The model has more local-agency miles than HPMS mainline with an AADT; those carry no truck target either way.)
+
+```{python}
+#| output: asis
+rows = []
+for c in CLASS_ROWS:
+    h = pm[pm["cls"] == c]["miles"].sum()
+    own = segm[cur.reindex(segm.index).map(MODEL_ROW) == c]["DISTANCE"].sum()
+    mat = segm[segm["cls"] == c]["DISTANCE"].sum()
+    rows.append([c, f"{h:,.0f}", f"{own:,.0f}", f"{mat:,.0f}"])
+print("**Region centerline miles by class**\n")
+table(["HPMS class", "HPMS", "Model, its own class", "Model, matched HPMS class"], rows)
+```
+
+The model's own classes don't line up with HPMS's: its Freeway has more miles than the Interstates, and its Expressway (about 150 miles) is mostly what HPMS calls Other Principal Arterial. "Model, its own class" puts Freeway against Interstate, Expressway against Other Freeway & Expressway, and so on, with US-89 in Davis already moved to the arterials as the scorecard does.
+
+```{python}
+#| output: asis
+NAMES = {"0067": "Legacy Parkway (SR-67)", "0201": "SR-201", "0089": "US-89", "0154": "Bangerter Hwy (SR-154)",
+         "0092": "SR-92", "0085": "Mountain View Corridor (SR-85)", "0145": "Pioneer Crossing (SR-145)",
+         "0189": "US-189", "0006": "US-6"}
+x = segm[on_hpms & ((segm["FTCLASS"] == "Freeway") != (segm["f_system"] == 1))]
+x = x[x["FTCLASS"].isin(["Freeway", "Expressway", "Principal Arterial"])]
+g = (x.groupby(["route", "County", "FTCLASS", "cls"], as_index=False)
+     .agg(miles=("DISTANCE", "sum"), MD=("MD", "sum"), HV=("HV", "sum"))
+     .sort_values("miles", ascending=False))
+g = g[g["miles"] >= 0.5]
+rows = [[NAMES.get(r.route, r.route), r.County, r.FTCLASS, r.cls, f"{r.miles:.1f}", fmt_k(r.MD), fmt_k(r.HV)] for r in g.itertuples()]
+print("**Where the model and HPMS disagree on what is a freeway**\n")
+table(["Route", "County", "Model class", "HPMS class", "Miles", "Model MD (k)", "Model HV (k)"], rows)
+```
+
+Every disagreement is a road the model codes as a freeway that HPMS doesn't class as an Interstate. The model counts its trucks on the freeway side; the targets count them on the non-freeway side. Mountain View Corridor, Bangerter Highway away from its interchanges, Pioneer Crossing, US-189, and US-6 are consistent: Expressway in the model and Other Principal Arterial in HPMS, so both sides count them as non-freeway.
+
+## Like for Like
+
+Grouped the way the targets are, by the HPMS class and owner of each road: Interstates, then state routes off the Interstates (where all the non-freeway truck target is), then the model's trucks on local-agency roads, which have no truck target. Each target is shown both ways: **adjusted** (the calibration target, with the 2025/2003 ratio) and **original** (HPMS as published), with the model's ratio to each in grey.
+
+```{python}
+#| output: asis
+def tgt(df, g, col, geo):
+    return by_county(df, lambda d: d["grp"] == g, col).get(geo, 0)
+
+
+for veh, name in (("MD", "Medium trucks (MD)"), ("HV", "Heavy trucks (HV)")):
+    rows = []
+    for geo in GEOS:
+        r = [geo]
+        for g in ("Interstate", "State route"):
+            m = tgt(segm, g, veh, geo)
+            a, o = tgt(hp, g, veh, geo), tgt(hp, g, f"{veh}_orig", geo)
+            r += [fmt_k(m), f"{fmt_k(a)} {muted(fmt_ratio(m / a if a else np.nan))}", f"{fmt_k(o)} {muted(fmt_ratio(m / o if o else np.nan))}"]
+        r.append(fmt_k(tgt(segm, "Local-agency", veh, geo)))
+        rows.append(r)
+    print(f"\n**{name}** (thousand AADT VMT)\n")
+    table(["County", "Interstate: model", "adjusted", "original", "State route: model", "adjusted", "original", "Model on local-agency roads"],
+          rows, bold_last=True)
+print(f"\nNot in either: the model's {fmt_k(segm[segm['grp'] == 'Not in HPMS']['MD'].sum())}k MD and "
+      f"{fmt_k(segm[segm['grp'] == 'Not in HPMS']['HV'].sum())}k HV on segments that aren't on an HPMS road.\n")
+```
+
+Against the adjusted targets, the Interstates are close (MD within a few percent; HV a little high, most in Salt Lake) and the shortfall is on the state routes off the Interstates: about two thirds of the target for MD and HV across the region, and about a third of the HV in Salt Lake. Davis, which looked worst on the scorecard, was mostly Legacy Parkway and US-89 being counted on different sides.
+
+Against the original HPMS numbers, the model's Interstate HV is close (0.94 for the region, 1.00 in Salt Lake) and its Interstate MD is about two thirds; on the state routes it has about 40% of the original MD and HV. So the state-route shortfall does not come from the adjustment: the adjustment cuts the targets off the Interstates more than on them (HV ratio 0.84 on Interstates, 0.63 or less on arterials), which narrows the gap rather than making it.
+
+## Second Check: CCS Classification Counts
+
+UDOT's continuous count stations (CCS) classify every vehicle by length. Their weekday counts (Tuesday to Thursday, September to November 2023), split into light, MD, and HV with the length-bin factors the Highway Assignment page uses, are a measured check that does not depend on HPMS. All of them are on state routes. Each station is compared with the model's weekday volume on the segment it matches.
+
+```{python}
+#| output: asis
+rows = []
+for side in ("Interstate", "Off the Interstates"):
+    for co in COUNTIES + ["All"]:
+        x = ccs[(ccs["side"] == side) & ((ccs["COUNTY_NAME"] == co) | (co == "All"))]
+        if x.empty:
+            continue
+        rows.append([
+            f"{side}, all counties" if co == "All" else f"{side}, {co}",
+            f"{len(x)}",
+            fmt_ratio(x["DY_Vol"].sum() / x["ccs_All"].sum()),
+            f"{fmt_ratio(x['DY_Vol_MD'].sum() / x['ccs_MD'].sum())} {muted(fmt_pct(x['ccs_MD'].sum() / x['ccs_All'].sum()) + ' vs ' + fmt_pct(x['DY_Vol_MD'].sum() / x['DY_Vol'].sum()))}",
+            f"{fmt_ratio(x['DY_Vol_HV'].sum() / x['ccs_HV'].sum())} {muted(fmt_pct(x['ccs_HV'].sum() / x['ccs_All'].sum()) + ' vs ' + fmt_pct(x['DY_Vol_HV'].sum() / x['DY_Vol'].sum()))}",
+        ])
+table(["Stations", "Count", "All vehicles, model / counted", "MD, model / counted", "HV, model / counted"], rows)
+```
+
+The ratios are summed over the stations in each row. In grey: the share of the counted volume that is MD or HV, then the model's share on the same segments.
+
+The counts tell the same story as HPMS. At the Interstate stations the model has about the right trucks; off the Interstates it carries the right total volume but well short of the counted trucks, most of all HV in Salt Lake, where the model's HV share at arterial stations is mostly 0.1–0.5% against 1–3% counted. Davis's stations off the Interstates are on Legacy Parkway and US-89, freeway-like roads, so they say little about its arterials.
+
+```{python}
+#| output: asis
+x = ccs[ccs["side"] != "Interstate"].sort_values(["COUNTY_NAME", "ROUTE_NAME", "SITE"])
+rows = [[f"{r.SITE}", html.escape(str(r.ROUTE_NAME)), html.escape(str(r.SITE_DESCRIPTION))[:60], r.COUNTY_NAME, r.FTCLASS,
+         f"{r.ccs_All:,.0f}", f"{r.DY_Vol:,.0f}",
+         f"{fmt_pct(r.ccs_MD / r.ccs_All)} / {fmt_pct(r.DY_Vol_MD / r.DY_Vol)}",
+         f"{fmt_pct(r.ccs_HV / r.ccs_All)} / {fmt_pct(r.DY_Vol_HV / r.DY_Vol)}"] for r in x.itertuples()]
+print("<details><summary>Each station off the Interstates</summary>\n")
+table(["Site", "Route", "Location", "County", "Model class", "Counted, all", "Model, all", "MD share, counted / model", "HV share, counted / model"], rows)
+print("\n</details>\n")
+```
+
+## Where the State-Route Gap Is
+
+Model and target truck VMT by state route, off the Interstates, for the counties with the largest gaps. The target for each route is its HPMS sections' truck AADT-VMT times the reclass ratio.
+
+```{python}
+#| output: asis
+def route_name(rt):
+    return NAMES.get(rt) or (f"SR-{int(rt)}" if rt.isdigit() else rt)
+
+
+sr_m = segm[segm["grp"] == "State route"].groupby(["County", "route"])[["DISTANCE", "MD", "HV"]].sum()
+sr_t = hp[hp["grp"] == "State route"].groupby(["County", "route"])[["MD", "HV"]].sum()
+sr = sr_m.join(sr_t, rsuffix="_t", how="outer").fillna(0).reset_index()
+for co in ["Salt Lake", "Utah", "Davis", "Weber"]:
+    x = sr[sr["County"] == co].assign(gap=lambda d: d["HV"] - d["HV_t"]).sort_values("gap").head(8)
+    rows = [[route_name(r.route), f"{r.DISTANCE:,.0f}", pair(r.HV, r.HV_t), pair(r.MD, r.MD_t)] for r in x.itertuples()]
+    print(f"\n**{co}**: the eight state routes with the largest HV shortfall\n")
+    table(["Route", "Model miles", "HV, model / target", "MD, model / target"], rows)
+```
+
+## What the Scorecard Would Read
+
+If adopted, the scorecard's VMT checks would group roads the way the targets do, using each segment's HPMS class and owner (the lookup above) in place of the model's own class, and drop the one-off US-89 override:
+
+- **`vmt_truck_ftclass`**: Interstate and state routes off the Interstates, region and county, as in *Like for Like* above. Local-agency roads are left out on the model side, because HPMS has no truck counts there.
+- **`vmt_ftclass`** and **`vmt_county_ftclass`** (all vehicles): Interstate and everything else with an HPMS AADT, local-agency roads included, since HPMS has an AADT on them.
+
+For all vehicles, now and regrouped:
+
+```{python}
+#| output: asis
+rows = []
+for geo in GEOS:
+    r = [geo]
+    for g in ("Freeway", "Non-freeway"):
+        r.append(pair(by_county(segm, lambda d: d["cur_grp"] == g, "All").get(geo, 0),
+                      by_county(tf, lambda d: d["cur_grp"] == g, "All").get(geo, 0)))
+    r.append(pair(by_county(segm, lambda d: d["grp"] == "Interstate", "All").get(geo, 0),
+                  by_county(hp, lambda d: d["grp"] == "Interstate", "All").get(geo, 0)))
+    r.append(pair(by_county(segm, lambda d: d["grp"].isin(["State route", "Local-agency"]), "All").get(geo, 0),
+                  by_county(hp, lambda d: d["grp"] != "Interstate", "All").get(geo, 0)))
+    rows.append(r)
+table(["County", "Now: freeway", "Now: non-freeway (w/o Local)", "Regrouped: Interstate", "Regrouped: everything else in HPMS"], rows, bold_last=True)
+```
+
+All vehicles, model / target (thousand AADT VMT). The targets include ramps and collector-distributor roads; whether the model's segment VMT includes its ramps is still to check, and it would matter most on the Interstate side.
+
+## Next Steps
+
+1. **Decide on the grouping.** If it is adopted, `vmt_compare` groups by the HPMS lookup, the three checks change for every run, and the scorecard page states the basis.
+2. **Look at the model side.** The model has the right total trucks, the right total volume on state arterials, and too few trucks on them, while it puts trucks on local-agency roads the targets don't cover. Candidates: truck route choice (penalties, prohibitions, and generalized cost that push trucks to the Interstates or onto local roads), truck trip lengths (too few short trips on state arterials), and external through trucks. A selected-link run on a few state-route CCS segments in Salt Lake would show where their trucks come from.
+3. **Map it.** HPMS truck shares and the model's, by segment, with the CCS stations on the same color scale, to judge where the HPMS truck numbers look realistic and where the model falls short.

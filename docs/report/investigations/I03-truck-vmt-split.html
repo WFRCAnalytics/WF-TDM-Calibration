@@ -1,0 +1,4662 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Investigation: Truck VMT, Freeway vs Non-freeway – Calibration</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="..\..\site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wf-tdm-brand\assets\logo\wf-tdm-favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-2388b3724fcd56198ff04b0dd1890fe9.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-8d42e6fc149460902420ee71b48da4ed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-2388b3724fcd56198ff04b0dd1890fe9.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-d517b02100e9bae056b400d8609405aa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-92765b8e8a4e4922a6f1f5823839fe1c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-d517b02100e9bae056b400d8609405aa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script id="quarto-axe-checker-options" type="text/plain">dHJ1ZQ==</script>
+
+
+<meta property="og:title" content="Investigation: Truck VMT, Freeway vs Non-freeway – Calibration">
+<meta property="og:description" content="">
+<meta property="og:image" content="https://wfrcanalytics.github.io/WF-TDM-Calibration/report/investigations/_extensions/WFRCAnalytics/wf-tdm-brand/assets/social/wf-tdm-card.png">
+<meta property="og:site_name" content="Calibration">
+<meta property="og:image:alt" content="WF-TDM, the Wasatch Front Travel Demand Model">
+<meta name="twitter:title" content="Investigation: Truck VMT, Freeway vs Non-freeway – Calibration">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://wfrcanalytics.github.io/WF-TDM-Calibration/report/investigations/_extensions/WFRCAnalytics/wf-tdm-brand/assets/social/wf-tdm-card.png">
+<meta name="twitter:image:alt" content="WF-TDM, the Wasatch Front Travel Demand Model">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="..\..\site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wf-tdm-brand\assets\logo\wf-tdm-logo-color.png" alt="" class="navbar-logo light-content">
+    <img src="..\..\site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wf-tdm-brand\assets\logo\wf-tdm-logo-white.png" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Calibration</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-scorecard" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Scorecard</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-scorecard">    
+        <li>
+    <a class="dropdown-item" href="../../report/scorecard.html">
+ <span class="dropdown-text">Calibration Scorecard</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../report/scorecard-trends.html">
+ <span class="dropdown-text">Scorecard Trends</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../report/convergence.html">
+ <span class="dropdown-text">Model Convergence</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-model-steps" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Model Steps</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-model-steps">    
+        <li>
+    <a class="dropdown-item" href="../../report/0-hhdisag-autoown.html">
+ <span class="dropdown-text">1 · Households &amp; Auto Ownership</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../report/1-tripgen.html">
+ <span class="dropdown-text">2 · Trip Generation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../report/2-distribution.html">
+ <span class="dropdown-text">3 · Trip Distribution &amp; HBW Destination Choice</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../report/3-modechoice.html">
+ <span class="dropdown-text">4 · Mode Choice</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../report/4-assignhwy.html">
+ <span class="dropdown-text">5 · Highway Assignment</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-conformity" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Conformity</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-conformity">    
+        <li>
+    <a class="dropdown-item" href="../../report/aq-conformity.html">
+ <span class="dropdown-text">Model Requirements</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../report/aq-vmt-trends.html">
+ <span class="dropdown-text">VMT Trends</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../report/aq-sensitivity.html">
+ <span class="dropdown-text">Sensitivity Tests</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../report/aq-emissions-inputs.html">
+ <span class="dropdown-text">Emissions Inputs</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-runs" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Runs</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-runs">    
+        <li>
+    <a class="dropdown-item" href="../../calibration-runs.html">
+ <span class="dropdown-text">Calibration Run Log</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../report/calibration-factors.html">
+ <span class="dropdown-text">Calibration Factors</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-investigations" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Investigations</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-investigations">    
+        <li>
+    <a class="dropdown-item" href="../../report/cvm-update.html">
+ <span class="dropdown-text">Commercial Vehicle Model Update</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../report/investigations/I01-final-assignment.html">
+ <span class="dropdown-text">Final Assignment Convergence (I01)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../report/investigations/I02-crt-terminal-boarding.html">
+ <span class="dropdown-text">CRT End-of-Line Boarding (I02)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../report/investigations/I03-truck-vmt-split.html">
+ <span class="dropdown-text">Truck VMT: Freeway vs Non-freeway (I03)</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-reference" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Reference</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-reference">    
+        <li>
+    <a class="dropdown-item" href="../../report/releases.html">
+ <span class="dropdown-text">Releases</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../report/data-sources.html">
+ <span class="dropdown-text">Observed Data Sources</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <div class="dropdown">
+      <a href="" title="GitHub" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="GitHub"><i class="bi bi-github"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="https://github.com/WFRCAnalytics/WF-TDM-Calibration" target="_blank">
+            Source Code
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/issues/new" target="_blank">
+            Report a Bug
+            </a>
+          </li>
+          
+      </ul>
+    </div>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="1">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-gap-as-scored-now" id="toc-the-gap-as-scored-now" class="nav-link active" data-scroll-target="#the-gap-as-scored-now">The Gap, as Scored Now</a></li>
+  <li><a href="#how-the-targets-are-built" id="toc-how-the-targets-are-built" class="nav-link" data-scroll-target="#how-the-targets-are-built">How the Targets Are Built</a>
+  <ul class="collapse">
+  <li><a href="#original-and-adjusted" id="toc-original-and-adjusted" class="nav-link" data-scroll-target="#original-and-adjusted">Original and adjusted</a></li>
+  </ul></li>
+  <li><a href="#do-the-classes-match" id="toc-do-the-classes-match" class="nav-link" data-scroll-target="#do-the-classes-match">Do the Classes Match?</a></li>
+  <li><a href="#like-for-like" id="toc-like-for-like" class="nav-link" data-scroll-target="#like-for-like">Like for Like</a></li>
+  <li><a href="#second-check-ccs-classification-counts" id="toc-second-check-ccs-classification-counts" class="nav-link" data-scroll-target="#second-check-ccs-classification-counts">Second Check: CCS Classification Counts</a></li>
+  <li><a href="#where-the-state-route-gap-is" id="toc-where-the-state-route-gap-is" class="nav-link" data-scroll-target="#where-the-state-route-gap-is">Where the State-Route Gap Is</a></li>
+  <li><a href="#what-the-scorecard-would-read" id="toc-what-the-scorecard-would-read" class="nav-link" data-scroll-target="#what-the-scorecard-would-read">What the Scorecard Would Read</a></li>
+  <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next Steps</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content column-page-left" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Investigation: Truck VMT, Freeway vs Non-freeway</h1>
+</div>
+
+
+
+<div class="quarto-title-meta column-page-left">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Question.</strong> In C99, medium (MD) and heavy (HV) truck VMT is within 2% of the HPMS-based targets for the region as a whole, but the model puts too much of it on freeways and too little on everything else: HV is +18% on freeways and -38% on non-freeways (w/o Local), MD +12% and -18%. The worst gaps are Salt Lake HV non-freeway (-69%) and Davis MD non-freeway (-58%). Is the gap in the model (truck routing, trip lengths, missing local truck trips) or in the targets (how the HPMS truck VMT was built)? The CCS vehicle classification counts give a second, measured check at count stations.</p>
+<p><strong>Status: open.</strong> First look (C99, 2026-12-10). The targets are HPMS 2023 truck AADT by HPMS functional class, times the 2025/2003 reclass ratio (rebuilt exactly here). Two things made the scorecard’s split misleading: HPMS’s freeway class is the Interstates only, while the model also codes Legacy Parkway, SR-201, US-89 in Davis, part of Bangerter, and SR-92 as freeways; and HPMS has truck counts only on state roads, while the model also puts trucks on city and county roads. Grouped the way the targets are (each segment given its HPMS class and owner; Interstate and state-route miles match within a few miles), Interstate truck VMT is close (MD 1.03, HV 1.12) and the shortfall is on state routes off the Interstates (MD 0.64, HV 0.66; Salt Lake HV 0.37). The CCS counts agree (off the Interstates MD 0.75, HV 0.63 of counted). Against the original HPMS truck VMT (before the 2025/2003 ratio) the state-route shortfall is larger (MD 0.40, HV 0.41) while Interstate HV is close (0.94): the adjustment narrows the gap, it doesn’t make it. Davis was mostly a grouping problem. Proposed: the scorecard’s VMT checks group by HPMS class and owner (not yet adopted).</p>
+<p>Opened 2026-12-10 after the new Level 2 scorecard check vmt_truck_ftclass (MD and HV VMT by county, freeway and non-freeway w/o Local) showed the split. No runs yet: the analysis reads C99’s report cache, the HPMS segment file, and the CCS classification counts.</p>
+<div class="callout callout-style-simple callout-note no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>This page reads one calibration run, <strong>C99</strong>, and no investigation runs yet. VMT here is AADT VMT: the model’s weekday VMT divided by each segment’s weekday factor (<code>FAC_WDAVG</code>), as the scorecard does. MD is medium trucks (single-unit), HV heavy trucks (combination). Nothing here changes the scorecard yet: the last section shows what it would read if the grouping below were adopted.</p>
+</div>
+</div>
+</div>
+<section id="the-gap-as-scored-now" class="level2">
+<h2 class="anchored" data-anchor-id="the-gap-as-scored-now">The Gap, as Scored Now</h2>
+<p>The scorecard check <code>vmt_truck_ftclass</code> today: model truck VMT against the target file, in thousands of AADT VMT, with the model’s ratio to the target in grey. Freeway is the model’s own Freeway class (US-89 in Davis moved to the arterials); non-freeway is everything else except Local. The totals are close; the split is not.</p>
+<p><strong>Medium trucks (MD)</strong>: model / target (thousand AADT VMT)</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+County
+</th>
+<th>
+Freeway
+</th>
+<th>
+Non-freeway (w/o Local)
+</th>
+<th>
+Both
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Box Elder
+</td>
+<td>
+74 / 75 <span class="wf-tdm-inv-muted">0.99</span>
+</td>
+<td>
+31 / 31 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+<td>
+105 / 105 <span class="wf-tdm-inv-muted">1.00</span>
+</td>
+</tr>
+<tr>
+<td>
+Weber
+</td>
+<td>
+96 / 91 <span class="wf-tdm-inv-muted">1.05</span>
+</td>
+<td>
+112 / 125 <span class="wf-tdm-inv-muted">0.90</span>
+</td>
+<td>
+207 / 216 <span class="wf-tdm-inv-muted">0.96</span>
+</td>
+</tr>
+<tr>
+<td>
+Davis
+</td>
+<td>
+233 / 194 <span class="wf-tdm-inv-muted">1.20</span>
+</td>
+<td>
+51 / 122 <span class="wf-tdm-inv-muted">0.42</span>
+</td>
+<td>
+284 / 316 <span class="wf-tdm-inv-muted">0.90</span>
+</td>
+</tr>
+<tr>
+<td>
+Salt Lake
+</td>
+<td>
+620 / 540 <span class="wf-tdm-inv-muted">1.15</span>
+</td>
+<td>
+454 / 584 <span class="wf-tdm-inv-muted">0.78</span>
+</td>
+<td>
+1,074 / 1,124 <span class="wf-tdm-inv-muted">0.96</span>
+</td>
+</tr>
+<tr>
+<td>
+Utah
+</td>
+<td>
+357 / 332 <span class="wf-tdm-inv-muted">1.07</span>
+</td>
+<td>
+293 / 286 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+<td>
+650 / 619 <span class="wf-tdm-inv-muted">1.05</span>
+</td>
+</tr>
+<tr style="font-weight:600">
+<td>
+Region
+</td>
+<td>
+1,379 / 1,232 <span class="wf-tdm-inv-muted">1.12</span>
+</td>
+<td>
+942 / 1,148 <span class="wf-tdm-inv-muted">0.82</span>
+</td>
+<td>
+2,321 / 2,381 <span class="wf-tdm-inv-muted">0.97</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Heavy trucks (HV)</strong>: model / target (thousand AADT VMT)</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+County
+</th>
+<th>
+Freeway
+</th>
+<th>
+Non-freeway (w/o Local)
+</th>
+<th>
+Both
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Box Elder
+</td>
+<td>
+117 / 114 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+<td>
+25 / 31 <span class="wf-tdm-inv-muted">0.80</span>
+</td>
+<td>
+142 / 146 <span class="wf-tdm-inv-muted">0.98</span>
+</td>
+</tr>
+<tr>
+<td>
+Weber
+</td>
+<td>
+154 / 143 <span class="wf-tdm-inv-muted">1.08</span>
+</td>
+<td>
+61 / 74 <span class="wf-tdm-inv-muted">0.83</span>
+</td>
+<td>
+215 / 217 <span class="wf-tdm-inv-muted">0.99</span>
+</td>
+</tr>
+<tr>
+<td>
+Davis
+</td>
+<td>
+287 / 238 <span class="wf-tdm-inv-muted">1.21</span>
+</td>
+<td>
+53 / 78 <span class="wf-tdm-inv-muted">0.68</span>
+</td>
+<td>
+340 / 316 <span class="wf-tdm-inv-muted">1.08</span>
+</td>
+</tr>
+<tr>
+<td>
+Salt Lake
+</td>
+<td>
+556 / 436 <span class="wf-tdm-inv-muted">1.28</span>
+</td>
+<td>
+69 / 226 <span class="wf-tdm-inv-muted">0.31</span>
+</td>
+<td>
+626 / 662 <span class="wf-tdm-inv-muted">0.95</span>
+</td>
+</tr>
+<tr>
+<td>
+Utah
+</td>
+<td>
+410 / 364 <span class="wf-tdm-inv-muted">1.13</span>
+</td>
+<td>
+146 / 162 <span class="wf-tdm-inv-muted">0.90</span>
+</td>
+<td>
+556 / 526 <span class="wf-tdm-inv-muted">1.06</span>
+</td>
+</tr>
+<tr style="font-weight:600">
+<td>
+Region
+</td>
+<td>
+1,525 / 1,295 <span class="wf-tdm-inv-muted">1.18</span>
+</td>
+<td>
+354 / 571 <span class="wf-tdm-inv-muted">0.62</span>
+</td>
+<td>
+1,879 / 1,867 <span class="wf-tdm-inv-muted">1.01</span>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="how-the-targets-are-built" class="level2">
+<h2 class="anchored" data-anchor-id="how-the-targets-are-built">How the Targets Are Built</h2>
+<p>The targets come from FHWA’s 2023 HPMS extract for Utah. A script in the DATA-Commercial-Vehicle-Observed-for-TDM repo (<code>scripts/build_hpms_vmt_by_county_facility.py</code>) sums each HPMS section’s truck AADT times its length, single-unit trucks as MD and combination trucks as HV, by super-district and HPMS functional class (<code>f_system</code>). The calibration target file is that sum times the 2025/2003 reclassification ratio for each class (<code>CCS_Reclass_Ratio_2025_2003.csv</code>). Rebuilt here from the same HPMS layer (<code>report/data/4-assignhwy/hpms/</code>, made by <code>custom-tdm-scripts/truck-vmt/build_hpms_lookup.py</code>):</p>
+<p>the rebuilt targets match the target file for every county and class to within 0.078% (all vehicles, MD, and HV), so the recipe above is the one the targets use.</p>
+<p>Two things follow from how HPMS is built:</p>
+<ul>
+<li><strong>The classes are HPMS’s.</strong> The target file’s “Freeway” is HPMS class 1, the Interstates only. Its “Expressway” is class 2, Other Freeway &amp; Expressway, which the scorecard counts as non-freeway.</li>
+<li><strong>HPMS has truck counts only on state roads.</strong> City- and county-owned roads carry an AADT but no truck AADT, so they add nothing to the truck targets, while the model puts trucks on them.</li>
+</ul>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+Owner
+</th>
+<th>
+Interstate
+</th>
+<th>
+Other Freeway &amp; Expressway
+</th>
+<th>
+Other Principal Arterial
+</th>
+<th>
+Minor Arterial
+</th>
+<th>
+Collector
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+State
+</td>
+<td>
+202 <span class="wf-tdm-inv-muted">100%</span>
+</td>
+<td>
+20 <span class="wf-tdm-inv-muted">100%</span>
+</td>
+<td>
+557 <span class="wf-tdm-inv-muted">100%</span>
+</td>
+<td>
+192 <span class="wf-tdm-inv-muted">100%</span>
+</td>
+<td>
+96 <span class="wf-tdm-inv-muted">100%</span>
+</td>
+</tr>
+<tr>
+<td>
+Local-agency
+</td>
+<td>
+0 <span class="wf-tdm-inv-muted"></span>
+</td>
+<td>
+0 <span class="wf-tdm-inv-muted"></span>
+</td>
+<td>
+25 <span class="wf-tdm-inv-muted">0%</span>
+</td>
+<td>
+355 <span class="wf-tdm-inv-muted">0%</span>
+</td>
+<td>
+1,213 <span class="wf-tdm-inv-muted">0%</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p>Centerline miles of HPMS mainline with an AADT in the model area, by owner and class, with the share that has truck counts in grey. The targets also include about 2.6 million AADT VMT on ramps and collector-distributor roads, mostly at Interstates, with no truck counts.</p>
+<section id="original-and-adjusted" class="level3">
+<h3 class="anchored" data-anchor-id="original-and-adjusted">Original and adjusted</h3>
+<p>The 2025/2003 ratio is the adjustment made in the DATA-Commercial-Vehicle-Observed-for-TDM repo. For each class, it is the CCS truck share under UDOT’s 2025 length-bin split factors divided by the share under the 2003 factors, about the vintage behind HPMS’s truck factors. The 2025 factors put most of the busy 20–30 ft bin in light vehicles instead of half in medium trucks, so the ratio cuts MD by about a third in every class, and HV by more on the smaller roads than on the Interstates:</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+HPMS class
+</th>
+<th>
+MD ratio
+</th>
+<th>
+HV ratio
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Interstate
+</td>
+<td>
+0.64
+</td>
+<td>
+0.84
+</td>
+</tr>
+<tr>
+<td>
+Other Freeway &amp; Expressway
+</td>
+<td>
+0.65
+</td>
+<td>
+0.71
+</td>
+</tr>
+<tr>
+<td>
+Other Principal Arterial
+</td>
+<td>
+0.63
+</td>
+<td>
+0.63
+</td>
+</tr>
+<tr>
+<td>
+Minor Arterial
+</td>
+<td>
+0.64
+</td>
+<td>
+0.51
+</td>
+</tr>
+<tr>
+<td>
+Collector
+</td>
+<td>
+0.62
+</td>
+<td>
+0.49
+</td>
+</tr>
+</tbody>
+</table>
+<p>The CCS check further down splits the counts with the same 2025 factors, so it lines up with the adjusted targets.</p>
+</section>
+</section>
+<section id="do-the-classes-match" class="level2">
+<h2 class="anchored" data-anchor-id="do-the-classes-match">Do the Classes Match?</h2>
+<p>Each model segment is matched to the HPMS mainline within 25 m of it, and given the class and owner of the HPMS road that covers most of it. A segment counts as on an HPMS road when HPMS covers at least half its length; the rest (frontage and crossing roads that touch a freeway briefly, and roads HPMS has no AADT on) are “not in HPMS” and left out of both sides.</p>
+<p><strong>Centerline miles by HPMS group</strong>: HPMS / model</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+County
+</th>
+<th>
+Interstate
+</th>
+<th>
+State route (not Interstate)
+</th>
+<th>
+Local-agency
+</th>
+<th>
+Model, not in HPMS
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Box Elder
+</td>
+<td>
+18 / 16
+</td>
+<td>
+37 / 37
+</td>
+<td>
+28 / 31
+</td>
+<td>
+15
+</td>
+</tr>
+<tr>
+<td>
+Weber
+</td>
+<td>
+19 / 20
+</td>
+<td>
+102 / 100
+</td>
+<td>
+172 / 166
+</td>
+<td>
+26
+</td>
+</tr>
+<tr>
+<td>
+Davis
+</td>
+<td>
+32 / 32
+</td>
+<td>
+101 / 105
+</td>
+<td>
+192 / 182
+</td>
+<td>
+40
+</td>
+</tr>
+<tr>
+<td>
+Salt Lake
+</td>
+<td>
+88 / 87
+</td>
+<td>
+288 / 284
+</td>
+<td>
+666 / 638
+</td>
+<td>
+100
+</td>
+</tr>
+<tr>
+<td>
+Utah
+</td>
+<td>
+44 / 43
+</td>
+<td>
+336 / 338
+</td>
+<td>
+535 / 490
+</td>
+<td>
+238
+</td>
+</tr>
+<tr style="font-weight:600">
+<td>
+Region
+</td>
+<td>
+202 / 198
+</td>
+<td>
+864 / 863
+</td>
+<td>
+1,593 / 1,506
+</td>
+<td>
+419
+</td>
+</tr>
+</tbody>
+</table>
+<p>The groups line up: Interstate and state-route miles agree within a few miles in every county, so the model segments are matched to the right roads. (The model has more local-agency miles than HPMS mainline with an AADT; those carry no truck target either way.)</p>
+<p><strong>Region centerline miles by class</strong></p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+HPMS class
+</th>
+<th>
+HPMS
+</th>
+<th>
+Model, its own class
+</th>
+<th>
+Model, matched HPMS class
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Interstate
+</td>
+<td>
+202
+</td>
+<td>
+229
+</td>
+<td>
+198
+</td>
+</tr>
+<tr>
+<td>
+Other Freeway &amp; Expressway
+</td>
+<td>
+20
+</td>
+<td>
+148
+</td>
+<td>
+22
+</td>
+</tr>
+<tr>
+<td>
+Other Principal Arterial
+</td>
+<td>
+581
+</td>
+<td>
+482
+</td>
+<td>
+583
+</td>
+</tr>
+<tr>
+<td>
+Minor Arterial
+</td>
+<td>
+547
+</td>
+<td>
+613
+</td>
+<td>
+543
+</td>
+</tr>
+<tr>
+<td>
+Collector
+</td>
+<td>
+1,309
+</td>
+<td>
+1,446
+</td>
+<td>
+1,223
+</td>
+</tr>
+</tbody>
+</table>
+<p>The model’s own classes don’t line up with HPMS’s: its Freeway has more miles than the Interstates, and its Expressway (about 150 miles) is mostly what HPMS calls Other Principal Arterial. “Model, its own class” puts Freeway against Interstate, Expressway against Other Freeway &amp; Expressway, and so on, with US-89 in Davis already moved to the arterials as the scorecard does.</p>
+<p><strong>Where the model and HPMS disagree on what is a freeway</strong></p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+Route
+</th>
+<th>
+County
+</th>
+<th>
+Model class
+</th>
+<th>
+HPMS class
+</th>
+<th>
+Miles
+</th>
+<th>
+Model MD (k)
+</th>
+<th>
+Model HV (k)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Legacy Parkway (SR-67)
+</td>
+<td>
+Davis
+</td>
+<td>
+Freeway
+</td>
+<td>
+Other Freeway &amp; Expressway
+</td>
+<td>
+12.1
+</td>
+<td>
+36
+</td>
+<td>
+34
+</td>
+</tr>
+<tr>
+<td>
+US-89
+</td>
+<td>
+Davis
+</td>
+<td>
+Freeway
+</td>
+<td>
+Other Principal Arterial
+</td>
+<td>
+10.6
+</td>
+<td>
+34
+</td>
+<td>
+48
+</td>
+</tr>
+<tr>
+<td>
+SR-201
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Freeway
+</td>
+<td>
+Other Freeway &amp; Expressway
+</td>
+<td>
+8.5
+</td>
+<td>
+45
+</td>
+<td>
+26
+</td>
+</tr>
+<tr>
+<td>
+Bangerter Hwy (SR-154)
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Freeway
+</td>
+<td>
+Other Principal Arterial
+</td>
+<td>
+3.8
+</td>
+<td>
+18
+</td>
+<td>
+6
+</td>
+</tr>
+<tr>
+<td>
+SR-201
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Freeway
+</td>
+<td>
+Other Principal Arterial
+</td>
+<td>
+2.5
+</td>
+<td>
+4
+</td>
+<td>
+5
+</td>
+</tr>
+<tr>
+<td>
+SR-92
+</td>
+<td>
+Utah
+</td>
+<td>
+Freeway
+</td>
+<td>
+Other Principal Arterial
+</td>
+<td>
+2.0
+</td>
+<td>
+2
+</td>
+<td>
+0
+</td>
+</tr>
+</tbody>
+</table>
+<p>Every disagreement is a road the model codes as a freeway that HPMS doesn’t class as an Interstate. The model counts its trucks on the freeway side; the targets count them on the non-freeway side. Mountain View Corridor, Bangerter Highway away from its interchanges, Pioneer Crossing, US-189, and US-6 are consistent: Expressway in the model and Other Principal Arterial in HPMS, so both sides count them as non-freeway.</p>
+</section>
+<section id="like-for-like" class="level2">
+<h2 class="anchored" data-anchor-id="like-for-like">Like for Like</h2>
+<p>Grouped the way the targets are, by the HPMS class and owner of each road: Interstates, then state routes off the Interstates (where all the non-freeway truck target is), then the model’s trucks on local-agency roads, which have no truck target. Each target is shown both ways: <strong>adjusted</strong> (the calibration target, with the 2025/2003 ratio) and <strong>original</strong> (HPMS as published), with the model’s ratio to each in grey.</p>
+<p><strong>Medium trucks (MD)</strong> (thousand AADT VMT)</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+County
+</th>
+<th>
+Interstate: model
+</th>
+<th>
+adjusted
+</th>
+<th>
+original
+</th>
+<th>
+State route: model
+</th>
+<th>
+adjusted
+</th>
+<th>
+original
+</th>
+<th>
+Model on local-agency roads
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Box Elder
+</td>
+<td>
+74
+</td>
+<td>
+75 <span class="wf-tdm-inv-muted">0.99</span>
+</td>
+<td>
+117 <span class="wf-tdm-inv-muted">0.63</span>
+</td>
+<td>
+26
+</td>
+<td>
+31 <span class="wf-tdm-inv-muted">0.86</span>
+</td>
+<td>
+49 <span class="wf-tdm-inv-muted">0.54</span>
+</td>
+<td>
+5
+</td>
+</tr>
+<tr>
+<td>
+Weber
+</td>
+<td>
+96
+</td>
+<td>
+91 <span class="wf-tdm-inv-muted">1.05</span>
+</td>
+<td>
+142 <span class="wf-tdm-inv-muted">0.67</span>
+</td>
+<td>
+81
+</td>
+<td>
+125 <span class="wf-tdm-inv-muted">0.65</span>
+</td>
+<td>
+198 <span class="wf-tdm-inv-muted">0.41</span>
+</td>
+<td>
+28
+</td>
+</tr>
+<tr>
+<td>
+Davis
+</td>
+<td>
+196
+</td>
+<td>
+194 <span class="wf-tdm-inv-muted">1.01</span>
+</td>
+<td>
+302 <span class="wf-tdm-inv-muted">0.65</span>
+</td>
+<td>
+81
+</td>
+<td>
+122 <span class="wf-tdm-inv-muted">0.67</span>
+</td>
+<td>
+193 <span class="wf-tdm-inv-muted">0.42</span>
+</td>
+<td>
+5
+</td>
+</tr>
+<tr>
+<td>
+Salt Lake
+</td>
+<td>
+552
+</td>
+<td>
+540 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+<td>
+842 <span class="wf-tdm-inv-muted">0.66</span>
+</td>
+<td>
+330
+</td>
+<td>
+584 <span class="wf-tdm-inv-muted">0.56</span>
+</td>
+<td>
+929 <span class="wf-tdm-inv-muted">0.35</span>
+</td>
+<td>
+174
+</td>
+</tr>
+<tr>
+<td>
+Utah
+</td>
+<td>
+348
+</td>
+<td>
+332 <span class="wf-tdm-inv-muted">1.05</span>
+</td>
+<td>
+519 <span class="wf-tdm-inv-muted">0.67</span>
+</td>
+<td>
+219
+</td>
+<td>
+286 <span class="wf-tdm-inv-muted">0.77</span>
+</td>
+<td>
+456 <span class="wf-tdm-inv-muted">0.48</span>
+</td>
+<td>
+70
+</td>
+</tr>
+<tr style="font-weight:600">
+<td>
+Region
+</td>
+<td>
+1,266
+</td>
+<td>
+1,232 <span class="wf-tdm-inv-muted">1.03</span>
+</td>
+<td>
+1,923 <span class="wf-tdm-inv-muted">0.66</span>
+</td>
+<td>
+738
+</td>
+<td>
+1,148 <span class="wf-tdm-inv-muted">0.64</span>
+</td>
+<td>
+1,825 <span class="wf-tdm-inv-muted">0.40</span>
+</td>
+<td>
+283
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Heavy trucks (HV)</strong> (thousand AADT VMT)</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+County
+</th>
+<th>
+Interstate: model
+</th>
+<th>
+adjusted
+</th>
+<th>
+original
+</th>
+<th>
+State route: model
+</th>
+<th>
+adjusted
+</th>
+<th>
+original
+</th>
+<th>
+Model on local-agency roads
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Box Elder
+</td>
+<td>
+117
+</td>
+<td>
+114 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+<td>
+137 <span class="wf-tdm-inv-muted">0.86</span>
+</td>
+<td>
+21
+</td>
+<td>
+31 <span class="wf-tdm-inv-muted">0.69</span>
+</td>
+<td>
+50 <span class="wf-tdm-inv-muted">0.42</span>
+</td>
+<td>
+3
+</td>
+</tr>
+<tr>
+<td>
+Weber
+</td>
+<td>
+154
+</td>
+<td>
+143 <span class="wf-tdm-inv-muted">1.08</span>
+</td>
+<td>
+171 <span class="wf-tdm-inv-muted">0.90</span>
+</td>
+<td>
+45
+</td>
+<td>
+74 <span class="wf-tdm-inv-muted">0.61</span>
+</td>
+<td>
+125 <span class="wf-tdm-inv-muted">0.36</span>
+</td>
+<td>
+15
+</td>
+</tr>
+<tr>
+<td>
+Davis
+</td>
+<td>
+253
+</td>
+<td>
+238 <span class="wf-tdm-inv-muted">1.06</span>
+</td>
+<td>
+284 <span class="wf-tdm-inv-muted">0.89</span>
+</td>
+<td>
+85
+</td>
+<td>
+78 <span class="wf-tdm-inv-muted">1.08</span>
+</td>
+<td>
+124 <span class="wf-tdm-inv-muted">0.68</span>
+</td>
+<td>
+2
+</td>
+</tr>
+<tr>
+<td>
+Salt Lake
+</td>
+<td>
+519
+</td>
+<td>
+436 <span class="wf-tdm-inv-muted">1.19</span>
+</td>
+<td>
+520 <span class="wf-tdm-inv-muted">1.00</span>
+</td>
+<td>
+83
+</td>
+<td>
+226 <span class="wf-tdm-inv-muted">0.37</span>
+</td>
+<td>
+355 <span class="wf-tdm-inv-muted">0.24</span>
+</td>
+<td>
+20
+</td>
+</tr>
+<tr>
+<td>
+Utah
+</td>
+<td>
+403
+</td>
+<td>
+364 <span class="wf-tdm-inv-muted">1.11</span>
+</td>
+<td>
+435 <span class="wf-tdm-inv-muted">0.93</span>
+</td>
+<td>
+141
+</td>
+<td>
+162 <span class="wf-tdm-inv-muted">0.87</span>
+</td>
+<td>
+266 <span class="wf-tdm-inv-muted">0.53</span>
+</td>
+<td>
+4
+</td>
+</tr>
+<tr style="font-weight:600">
+<td>
+Region
+</td>
+<td>
+1,447
+</td>
+<td>
+1,295 <span class="wf-tdm-inv-muted">1.12</span>
+</td>
+<td>
+1,547 <span class="wf-tdm-inv-muted">0.94</span>
+</td>
+<td>
+376
+</td>
+<td>
+571 <span class="wf-tdm-inv-muted">0.66</span>
+</td>
+<td>
+921 <span class="wf-tdm-inv-muted">0.41</span>
+</td>
+<td>
+44
+</td>
+</tr>
+</tbody>
+</table>
+<p>Not in either: the model’s 35k MD and 13k HV on segments that aren’t on an HPMS road.</p>
+<p>Against the adjusted targets, the Interstates are close (MD within a few percent; HV a little high, most in Salt Lake) and the shortfall is on the state routes off the Interstates: about two thirds of the target for MD and HV across the region, and about a third of the HV in Salt Lake. Davis, which looked worst on the scorecard, was mostly Legacy Parkway and US-89 being counted on different sides.</p>
+<p>Against the original HPMS numbers, the model’s Interstate HV is close (0.94 for the region, 1.00 in Salt Lake) and its Interstate MD is about two thirds; on the state routes it has about 40% of the original MD and HV. So the state-route shortfall does not come from the adjustment: the adjustment cuts the targets off the Interstates more than on them (HV ratio 0.84 on Interstates, 0.63 or less on arterials), which narrows the gap rather than making it.</p>
+</section>
+<section id="second-check-ccs-classification-counts" class="level2">
+<h2 class="anchored" data-anchor-id="second-check-ccs-classification-counts">Second Check: CCS Classification Counts</h2>
+<p>UDOT’s continuous count stations (CCS) classify every vehicle by length. Their weekday counts (Tuesday to Thursday, September to November 2023), split into light, MD, and HV with the length-bin factors the Highway Assignment page uses, are a measured check that does not depend on HPMS. All of them are on state routes. Each station is compared with the model’s weekday volume on the segment it matches.</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+Stations
+</th>
+<th>
+Count
+</th>
+<th>
+All vehicles, model / counted
+</th>
+<th>
+MD, model / counted
+</th>
+<th>
+HV, model / counted
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Interstate, Box Elder
+</td>
+<td>
+1
+</td>
+<td>
+1.06
+</td>
+<td>
+1.11 <span class="wf-tdm-inv-muted">7.9% vs 8.2%</span>
+</td>
+<td>
+0.72 <span class="wf-tdm-inv-muted">19.0% vs 12.9%</span>
+</td>
+</tr>
+<tr>
+<td>
+Interstate, Weber
+</td>
+<td>
+1
+</td>
+<td>
+0.87
+</td>
+<td>
+0.82 <span class="wf-tdm-inv-muted">6.5% vs 6.1%</span>
+</td>
+<td>
+0.73 <span class="wf-tdm-inv-muted">10.8% vs 9.1%</span>
+</td>
+</tr>
+<tr>
+<td>
+Interstate, Davis
+</td>
+<td>
+4
+</td>
+<td>
+1.05
+</td>
+<td>
+0.85 <span class="wf-tdm-inv-muted">5.1% vs 4.2%</span>
+</td>
+<td>
+1.03 <span class="wf-tdm-inv-muted">5.6% vs 5.5%</span>
+</td>
+</tr>
+<tr>
+<td>
+Interstate, Salt Lake
+</td>
+<td>
+9
+</td>
+<td>
+0.95
+</td>
+<td>
+0.85 <span class="wf-tdm-inv-muted">6.1% vs 5.5%</span>
+</td>
+<td>
+0.88 <span class="wf-tdm-inv-muted">4.6% vs 4.3%</span>
+</td>
+</tr>
+<tr>
+<td>
+Interstate, Utah
+</td>
+<td>
+16
+</td>
+<td>
+0.98
+</td>
+<td>
+0.96 <span class="wf-tdm-inv-muted">6.1% vs 6.0%</span>
+</td>
+<td>
+0.98 <span class="wf-tdm-inv-muted">6.5% vs 6.6%</span>
+</td>
+</tr>
+<tr>
+<td>
+Interstate, all counties
+</td>
+<td>
+31
+</td>
+<td>
+0.98
+</td>
+<td>
+0.92 <span class="wf-tdm-inv-muted">6.0% vs 5.7%</span>
+</td>
+<td>
+0.94 <span class="wf-tdm-inv-muted">6.3% vs 6.0%</span>
+</td>
+</tr>
+<tr>
+<td>
+Off the Interstates, Box Elder
+</td>
+<td>
+1
+</td>
+<td>
+1.08
+</td>
+<td>
+0.78 <span class="wf-tdm-inv-muted">6.4% vs 4.6%</span>
+</td>
+<td>
+0.86 <span class="wf-tdm-inv-muted">6.5% vs 5.2%</span>
+</td>
+</tr>
+<tr>
+<td>
+Off the Interstates, Weber
+</td>
+<td>
+1
+</td>
+<td>
+1.16
+</td>
+<td>
+1.16 <span class="wf-tdm-inv-muted">5.2% vs 5.2%</span>
+</td>
+<td>
+4.36 <span class="wf-tdm-inv-muted">0.7% vs 2.7%</span>
+</td>
+</tr>
+<tr>
+<td>
+Off the Interstates, Davis
+</td>
+<td>
+2
+</td>
+<td>
+1.13
+</td>
+<td>
+1.18 <span class="wf-tdm-inv-muted">6.5% vs 6.7%</span>
+</td>
+<td>
+0.75 <span class="wf-tdm-inv-muted">9.3% vs 6.2%</span>
+</td>
+</tr>
+<tr>
+<td>
+Off the Interstates, Salt Lake
+</td>
+<td>
+18
+</td>
+<td>
+1.10
+</td>
+<td>
+0.58 <span class="wf-tdm-inv-muted">6.0% vs 3.2%</span>
+</td>
+<td>
+0.34 <span class="wf-tdm-inv-muted">1.4% vs 0.4%</span>
+</td>
+</tr>
+<tr>
+<td>
+Off the Interstates, Utah
+</td>
+<td>
+27
+</td>
+<td>
+0.96
+</td>
+<td>
+0.84 <span class="wf-tdm-inv-muted">5.5% vs 4.9%</span>
+</td>
+<td>
+0.65 <span class="wf-tdm-inv-muted">2.2% vs 1.5%</span>
+</td>
+</tr>
+<tr>
+<td>
+Off the Interstates, all counties
+</td>
+<td>
+49
+</td>
+<td>
+1.04
+</td>
+<td>
+0.75 <span class="wf-tdm-inv-muted">5.8% vs 4.2%</span>
+</td>
+<td>
+0.63 <span class="wf-tdm-inv-muted">2.3% vs 1.4%</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p>The ratios are summed over the stations in each row. In grey: the share of the counted volume that is MD or HV, then the model’s share on the same segments.</p>
+<p>The counts tell the same story as HPMS. At the Interstate stations the model has about the right trucks; off the Interstates it carries the right total volume but well short of the counted trucks, most of all HV in Salt Lake, where the model’s HV share at arterial stations is mostly 0.1–0.5% against 1–3% counted. Davis’s stations off the Interstates are on Legacy Parkway and US-89, freeway-like roads, so they say little about its arterials.</p>
+<details>
+<summary>
+Each station off the Interstates
+</summary>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+Site
+</th>
+<th>
+Route
+</th>
+<th>
+Location
+</th>
+<th>
+County
+</th>
+<th>
+Model class
+</th>
+<th>
+Counted, all
+</th>
+<th>
+Model, all
+</th>
+<th>
+MD share, counted / model
+</th>
+<th>
+HV share, counted / model
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+-682
+</td>
+<td>
+US-91
+</td>
+<td>
+US 91 Mantua MP 5.625
+</td>
+<td>
+Box Elder
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+27,077
+</td>
+<td>
+29,312
+</td>
+<td>
+6.4% / 4.6%
+</td>
+<td>
+6.5% / 5.2%
+</td>
+</tr>
+<tr>
+<td>
+-624
+</td>
+<td>
+SR-67
+</td>
+<td>
+SR 67 Legacy Parkway MP 0.944 FC 12
+</td>
+<td>
+Davis
+</td>
+<td>
+Freeway
+</td>
+<td>
+44,977
+</td>
+<td>
+56,110
+</td>
+<td>
+4.7% / 6.5%
+</td>
+<td>
+9.2% / 5.9%
+</td>
+</tr>
+<tr>
+<td>
+-625
+</td>
+<td>
+SR-67
+</td>
+<td>
+SR 67 Legacy Parkway MP 8.294 FC 12
+</td>
+<td>
+Davis
+</td>
+<td>
+Freeway
+</td>
+<td>
+51,737
+</td>
+<td>
+53,660
+</td>
+<td>
+8.0% / 6.9%
+</td>
+<td>
+9.4% / 6.4%
+</td>
+</tr>
+<tr>
+<td>
+-409
+</td>
+<td>
+FAR-2330
+</td>
+<td>
+Route 2330 1200 W North Temple, SLC MP 1.690 FC 16
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Minor Arterial
+</td>
+<td>
+12,689
+</td>
+<td>
+29,950
+</td>
+<td>
+6.2% / 4.2%
+</td>
+<td>
+1.8% / 0.4%
+</td>
+</tr>
+<tr>
+<td>
+-627
+</td>
+<td>
+SR-154
+</td>
+<td>
+SR 154 7700 S Bangerter Highway MP 13.004 FC 14
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Expressway
+</td>
+<td>
+89,062
+</td>
+<td>
+91,853
+</td>
+<td>
+6.6% / 3.1%
+</td>
+<td>
+1.1% / 0.5%
+</td>
+</tr>
+<tr>
+<td>
+-636
+</td>
+<td>
+SR-154
+</td>
+<td>
+SR 154 Bangerter Hwy 700 West, Draper
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Freeway
+</td>
+<td>
+72,098
+</td>
+<td>
+60,745
+</td>
+<td>
+8.5% / 2.8%
+</td>
+<td>
+1.8% / 0.9%
+</td>
+</tr>
+<tr>
+<td>
+-711
+</td>
+<td>
+SR-154
+</td>
+<td>
+SR 154 2500 S Bangerter Hwy, West Valley MP 20.050
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Expressway
+</td>
+<td>
+46,070
+</td>
+<td>
+52,014
+</td>
+<td>
+4.8% / 4.6%
+</td>
+<td>
+1.7% / 0.5%
+</td>
+</tr>
+<tr>
+<td>
+-819
+</td>
+<td>
+SR-154
+</td>
+<td>
+SR-154 N. of SR-175 (11400 S., South Jordan)
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Expressway
+</td>
+<td>
+75,065
+</td>
+<td>
+81,347
+</td>
+<td>
+3.9% / 2.6%
+</td>
+<td>
+1.0% / 0.4%
+</td>
+</tr>
+<tr>
+<td>
+-820
+</td>
+<td>
+SR-154
+</td>
+<td>
+SR-154 N. of 12600 S., South Jordan
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Expressway
+</td>
+<td>
+66,608
+</td>
+<td>
+72,981
+</td>
+<td>
+4.5% / 2.3%
+</td>
+<td>
+1.1% / 0.4%
+</td>
+</tr>
+<tr>
+<td>
+-354
+</td>
+<td>
+SR-171
+</td>
+<td>
+SR 171 1200 W 3300 S, SLC MP 8.800 FC 14
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+29,768
+</td>
+<td>
+50,136
+</td>
+<td>
+6.4% / 3.2%
+</td>
+<td>
+1.2% / 0.2%
+</td>
+</tr>
+<tr>
+<td>
+-335
+</td>
+<td>
+SR-173
+</td>
+<td>
+SR-173 960 W 5400 S, Murray
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Minor Arterial
+</td>
+<td>
+32,853
+</td>
+<td>
+27,095
+</td>
+<td>
+4.9% / 2.3%
+</td>
+<td>
+0.6% / 0.1%
+</td>
+</tr>
+<tr>
+<td>
+-332
+</td>
+<td>
+SR-186
+</td>
+<td>
+SR 186 950 S Foothill Blvd., SLC MP 6.186 FC 14
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+53,634
+</td>
+<td>
+51,286
+</td>
+<td>
+7.5% / 3.8%
+</td>
+<td>
+1.8% / 0.2%
+</td>
+</tr>
+<tr>
+<td>
+-322
+</td>
+<td>
+SR-190
+</td>
+<td>
+SR 190 Mouth of Big Cottonwood Cyn. MP 2.460 FC 16
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Minor Arterial
+</td>
+<td>
+5,731
+</td>
+<td>
+2,094
+</td>
+<td>
+7.4% / 1.3%
+</td>
+<td>
+1.0% / 0.0%
+</td>
+</tr>
+<tr>
+<td>
+-317
+</td>
+<td>
+SR-210
+</td>
+<td>
+SR 210 Mouth of Little Cottonwood Canyon, SLC MP 4.166 F
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+3,817
+</td>
+<td>
+4,322
+</td>
+<td>
+8.9% / 2.1%
+</td>
+<td>
+1.3% / 0.0%
+</td>
+</tr>
+<tr>
+<td>
+-631
+</td>
+<td>
+SR-266
+</td>
+<td>
+SR 266 4700 S 1075 W, SLC MP 1.923 FC 14
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+24,036
+</td>
+<td>
+39,428
+</td>
+<td>
+9.2% / 2.5%
+</td>
+<td>
+1.4% / 0.2%
+</td>
+</tr>
+<tr>
+<td>
+-407
+</td>
+<td>
+SR-68
+</td>
+<td>
+SR-68 Camp Williams Substation
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+30,614
+</td>
+<td>
+29,418
+</td>
+<td>
+5.6% / 1.8%
+</td>
+<td>
+1.8% / 0.2%
+</td>
+</tr>
+<tr>
+<td>
+-333
+</td>
+<td>
+SR-71
+</td>
+<td>
+SR 71 1040 S 700 E, SLC MP 21.503
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+44,196
+</td>
+<td>
+42,006
+</td>
+<td>
+3.0% / 3.1%
+</td>
+<td>
+0.3% / 0.3%
+</td>
+</tr>
+<tr>
+<td>
+-406
+</td>
+<td>
+SR-71
+</td>
+<td>
+SR 71 4550 S 700 E, SLC MP 16.337 FC 14
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+32,001
+</td>
+<td>
+32,383
+</td>
+<td>
+5.5% / 2.7%
+</td>
+<td>
+0.6% / 0.1%
+</td>
+</tr>
+<tr>
+<td>
+-633
+</td>
+<td>
+SR-85
+</td>
+<td>
+SR 85 Porter Rockwell Blvd @ 2300 West MP 3.374 FC 12
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+22,759
+</td>
+<td>
+27,044
+</td>
+<td>
+9.6% / 1.8%
+</td>
+<td>
+2.8% / 0.2%
+</td>
+</tr>
+<tr>
+<td>
+-634
+</td>
+<td>
+SR-85
+</td>
+<td>
+SR 85 7600 South Mountainview Corridor MP 15.840 FC 12
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Expressway
+</td>
+<td>
+38,180
+</td>
+<td>
+37,922
+</td>
+<td>
+6.9% / 6.1%
+</td>
+<td>
+3.4% / 1.4%
+</td>
+</tr>
+<tr>
+<td>
+-325
+</td>
+<td>
+US-89
+</td>
+<td>
+US-89 1086 S State Street, SLC
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+26,277
+</td>
+<td>
+43,258
+</td>
+<td>
+5.8% / 4.1%
+</td>
+<td>
+0.7% / 0.5%
+</td>
+</tr>
+<tr>
+<td>
+-662
+</td>
+<td>
+FAR-2878
+</td>
+<td>
+FR 2878 960 N 2300 West, Lehi MP 3.091
+</td>
+<td>
+Utah
+</td>
+<td>
+Collector
+</td>
+<td>
+14,051
+</td>
+<td>
+19,734
+</td>
+<td>
+4.9% / 1.5%
+</td>
+<td>
+1.0% / 0.1%
+</td>
+</tr>
+<tr>
+<td>
+-657
+</td>
+<td>
+FAR-2889
+</td>
+<td>
+9227 N Ranches Parkway, Eagle Mountain
+</td>
+<td>
+Utah
+</td>
+<td>
+Minor Arterial
+</td>
+<td>
+23,085
+</td>
+<td>
+26,536
+</td>
+<td>
+4.6% / 1.2%
+</td>
+<td>
+0.5% / 0.1%
+</td>
+</tr>
+<tr>
+<td>
+-643
+</td>
+<td>
+FAR-2932
+</td>
+<td>
+1860 North 1200 East, Lehi
+</td>
+<td>
+Utah
+</td>
+<td>
+Collector
+</td>
+<td>
+12,561
+</td>
+<td>
+10,410
+</td>
+<td>
+3.9% / 4.9%
+</td>
+<td>
+0.4% / 0.2%
+</td>
+</tr>
+<tr>
+<td>
+-649
+</td>
+<td>
+SR-114
+</td>
+<td>
+730 West Center Street, Provo
+</td>
+<td>
+Utah
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+39,090
+</td>
+<td>
+35,640
+</td>
+<td>
+3.4% / 6.2%
+</td>
+<td>
+0.5% / 1.0%
+</td>
+</tr>
+<tr>
+<td>
+-651
+</td>
+<td>
+SR-114
+</td>
+<td>
+1102 South Geneva Road, Orem
+</td>
+<td>
+Utah
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+27,971
+</td>
+<td>
+11,945
+</td>
+<td>
+5.2% / 4.5%
+</td>
+<td>
+2.0% / 0.3%
+</td>
+</tr>
+<tr>
+<td>
+-632
+</td>
+<td>
+SR-145
+</td>
+<td>
+SR 145 Pioneer Crossing VMS Sign, Lehi
+</td>
+<td>
+Utah
+</td>
+<td>
+Expressway
+</td>
+<td>
+56,209
+</td>
+<td>
+55,340
+</td>
+<td>
+5.7% / 4.2%
+</td>
+<td>
+2.0% / 0.1%
+</td>
+</tr>
+<tr>
+<td>
+-653
+</td>
+<td>
+SR-156
+</td>
+<td>
+890 North Main Street, Spanish Fork
+</td>
+<td>
+Utah
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+38,878
+</td>
+<td>
+36,846
+</td>
+<td>
+6.4% / 4.9%
+</td>
+<td>
+1.4% / 0.1%
+</td>
+</tr>
+<tr>
+<td>
+-648
+</td>
+<td>
+SR-194
+</td>
+<td>
+2964 West via 2100 North, Lehi
+</td>
+<td>
+Utah
+</td>
+<td>
+Expressway
+</td>
+<td>
+50,769
+</td>
+<td>
+53,039
+</td>
+<td>
+4.4% / 3.1%
+</td>
+<td>
+1.5% / 0.3%
+</td>
+</tr>
+<tr>
+<td>
+-642
+</td>
+<td>
+SR-52
+</td>
+<td>
+SR 52 800 N 700 W, Orem
+</td>
+<td>
+Utah
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+50,081
+</td>
+<td>
+45,615
+</td>
+<td>
+5.4% / 7.3%
+</td>
+<td>
+2.0% / 2.5%
+</td>
+</tr>
+<tr>
+<td>
+-661
+</td>
+<td>
+SR-52
+</td>
+<td>
+SR 52 921 E 800 North, Orem MP 3.196
+</td>
+<td>
+Utah
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+37,825
+</td>
+<td>
+28,087
+</td>
+<td>
+6.1% / 9.7%
+</td>
+<td>
+2.2% / 4.1%
+</td>
+</tr>
+<tr>
+<td>
+-626
+</td>
+<td>
+SR-73
+</td>
+<td>
+SR 73 W of 800 W, Saratoga Springs MP 35.153 FC 14
+</td>
+<td>
+Utah
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+47,859
+</td>
+<td>
+46,698
+</td>
+<td>
+7.0% / 2.2%
+</td>
+<td>
+2.7% / 0.4%
+</td>
+</tr>
+<tr>
+<td>
+-646
+</td>
+<td>
+SR-77
+</td>
+<td>
+1445 West 400 South, Springville
+</td>
+<td>
+Utah
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+36,967
+</td>
+<td>
+34,666
+</td>
+<td>
+5.2% / 4.4%
+</td>
+<td>
+1.2% / 0.5%
+</td>
+</tr>
+<tr>
+<td>
+-601
+</td>
+<td>
+SR-92
+</td>
+<td>
+SR 92 American Fork Canyon W Toll Booth MP 8.349 FC 17
+</td>
+<td>
+Utah
+</td>
+<td>
+Collector
+</td>
+<td>
+2,937
+</td>
+<td>
+408
+</td>
+<td>
+5.1% / 1.2%
+</td>
+<td>
+0.4% / 0.7%
+</td>
+</tr>
+<tr>
+<td>
+-602
+</td>
+<td>
+SR-92
+</td>
+<td>
+SR 92 American Fork Canyon E Toll Booth
+</td>
+<td>
+Utah
+</td>
+<td>
+Collector
+</td>
+<td>
+2,248
+</td>
+<td>
+101
+</td>
+<td>
+10.8% / 8.9%
+</td>
+<td>
+0.7% / 0.0%
+</td>
+</tr>
+<tr>
+<td>
+-319
+</td>
+<td>
+US-189
+</td>
+<td>
+SR 189 1 mile W of SR 92, Provo Cyn. MP 13.342 FC 02
+</td>
+<td>
+Utah
+</td>
+<td>
+Expressway
+</td>
+<td>
+23,676
+</td>
+<td>
+27,251
+</td>
+<td>
+14.6% / 13.6%
+</td>
+<td>
+6.1% / 5.0%
+</td>
+</tr>
+<tr>
+<td>
+-350
+</td>
+<td>
+US-189
+</td>
+<td>
+SR 189 3200 N University Avenue, Provo MP 4.831 FC 14
+</td>
+<td>
+Utah
+</td>
+<td>
+Expressway
+</td>
+<td>
+35,920
+</td>
+<td>
+29,562
+</td>
+<td>
+3.7% / 7.8%
+</td>
+<td>
+1.4% / 0.8%
+</td>
+</tr>
+<tr>
+<td>
+-659
+</td>
+<td>
+US-189
+</td>
+<td>
+871 North University Avenue, Provo
+</td>
+<td>
+Utah
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+40,643
+</td>
+<td>
+48,376
+</td>
+<td>
+4.2% / 4.5%
+</td>
+<td>
+1.8% / 0.5%
+</td>
+</tr>
+<tr>
+<td>
+-312
+</td>
+<td>
+US-6
+</td>
+<td>
+SR 6 4.5 miles SE of SR 89, Moark Jct. MP 182.390 FC 02
+</td>
+<td>
+Utah
+</td>
+<td>
+Expressway
+</td>
+<td>
+12,765
+</td>
+<td>
+14,727
+</td>
+<td>
+5.9% / 6.4%
+</td>
+<td>
+15.1% / 16.1%
+</td>
+</tr>
+<tr>
+<td>
+-321
+</td>
+<td>
+US-6
+</td>
+<td>
+US-6 0.1 miles W of SR-68, Elberta
+</td>
+<td>
+Utah
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+1,901
+</td>
+<td>
+1,361
+</td>
+<td>
+6.7% / 5.2%
+</td>
+<td>
+7.6% / 7.1%
+</td>
+</tr>
+<tr>
+<td>
+-327
+</td>
+<td>
+US-6
+</td>
+<td>
+SR 6 0.2 mile W of Center Street, Spanish Fork MP 174.65
+</td>
+<td>
+Utah
+</td>
+<td>
+Expressway
+</td>
+<td>
+35,873
+</td>
+<td>
+35,658
+</td>
+<td>
+5.5% / 4.3%
+</td>
+<td>
+6.3% / 6.6%
+</td>
+</tr>
+<tr>
+<td>
+-650
+</td>
+<td>
+US-6
+</td>
+<td>
+151 East Main Street, Santaquin
+</td>
+<td>
+Utah
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+17,907
+</td>
+<td>
+14,011
+</td>
+<td>
+6.3% / 2.9%
+</td>
+<td>
+3.6% / 0.2%
+</td>
+</tr>
+<tr>
+<td>
+-416
+</td>
+<td>
+US-89
+</td>
+<td>
+SR 89 Birdseye, 9.8 miles S of SR 6 MP 303.711
+</td>
+<td>
+Utah
+</td>
+<td>
+Expressway
+</td>
+<td>
+3,411
+</td>
+<td>
+3,560
+</td>
+<td>
+7.8% / 6.0%
+</td>
+<td>
+4.1% / 3.5%
+</td>
+</tr>
+<tr>
+<td>
+-647
+</td>
+<td>
+US-89
+</td>
+<td>
+710 N State St, Pleasant Grove
+</td>
+<td>
+Utah
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+35,315
+</td>
+<td>
+24,150
+</td>
+<td>
+5.5% / 4.6%
+</td>
+<td>
+0.7% / 0.1%
+</td>
+</tr>
+<tr>
+<td>
+-658
+</td>
+<td>
+US-89
+</td>
+<td>
+765 West State St, American Fork
+</td>
+<td>
+Utah
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+28,397
+</td>
+<td>
+22,124
+</td>
+<td>
+4.9% / 4.2%
+</td>
+<td>
+0.6% / 0.1%
+</td>
+</tr>
+<tr>
+<td>
+-660
+</td>
+<td>
+US-89
+</td>
+<td>
+2779 S State St, Springville
+</td>
+<td>
+Utah
+</td>
+<td>
+Minor Arterial
+</td>
+<td>
+21,478
+</td>
+<td>
+21,074
+</td>
+<td>
+5.6% / 3.4%
+</td>
+<td>
+1.2% / 0.1%
+</td>
+</tr>
+<tr>
+<td>
+-664
+</td>
+<td>
+US-89
+</td>
+<td>
+1400 N State St, Mapleton
+</td>
+<td>
+Utah
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+107
+</td>
+<td>
+19,148
+</td>
+<td>
+1.9% / 2.9%
+</td>
+<td>
+0.0% / 0.2%
+</td>
+</tr>
+<tr>
+<td>
+-675,-676
+</td>
+<td>
+nan
+</td>
+<td>
+nan
+</td>
+<td>
+Utah
+</td>
+<td>
+Freeway
+</td>
+<td>
+45,254
+</td>
+<td>
+44,162
+</td>
+<td>
+4.4% / 3.4%
+</td>
+<td>
+1.0% / 0.5%
+</td>
+</tr>
+<tr>
+<td>
+-329
+</td>
+<td>
+US-89
+</td>
+<td>
+SR 89 3450 S Washington Blvd., Ogden MP 412.398 FC 14
+</td>
+<td>
+Weber
+</td>
+<td>
+Principal Arterial
+</td>
+<td>
+33,298
+</td>
+<td>
+38,524
+</td>
+<td>
+5.2% / 5.2%
+</td>
+<td>
+0.7% / 2.7%
+</td>
+</tr>
+</tbody>
+</table>
+</details>
+</section>
+<section id="where-the-state-route-gap-is" class="level2">
+<h2 class="anchored" data-anchor-id="where-the-state-route-gap-is">Where the State-Route Gap Is</h2>
+<p>Model and target truck VMT by state route, off the Interstates, for the counties with the largest gaps. The target for each route is its HPMS sections’ truck AADT-VMT times the reclass ratio.</p>
+<p><strong>Salt Lake</strong>: the eight state routes with the largest HV shortfall</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+Route
+</th>
+<th>
+Model miles
+</th>
+<th>
+HV, model / target
+</th>
+<th>
+MD, model / target
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+SR-209
+</td>
+<td>
+18
+</td>
+<td>
+1 / 41 <span class="wf-tdm-inv-muted">0.03</span>
+</td>
+<td>
+17 / 17 <span class="wf-tdm-inv-muted">0.96</span>
+</td>
+</tr>
+<tr>
+<td>
+Bangerter Hwy (SR-154)
+</td>
+<td>
+24
+</td>
+<td>
+12 / 31 <span class="wf-tdm-inv-muted">0.40</span>
+</td>
+<td>
+62 / 86 <span class="wf-tdm-inv-muted">0.73</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-71
+</td>
+<td>
+22
+</td>
+<td>
+1 / 15 <span class="wf-tdm-inv-muted">0.09</span>
+</td>
+<td>
+22 / 41 <span class="wf-tdm-inv-muted">0.55</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-111
+</td>
+<td>
+11
+</td>
+<td>
+2 / 14 <span class="wf-tdm-inv-muted">0.14</span>
+</td>
+<td>
+4 / 13 <span class="wf-tdm-inv-muted">0.29</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-68
+</td>
+<td>
+27
+</td>
+<td>
+3 / 13 <span class="wf-tdm-inv-muted">0.21</span>
+</td>
+<td>
+24 / 76 <span class="wf-tdm-inv-muted">0.31</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-173
+</td>
+<td>
+10
+</td>
+<td>
+1 / 9 <span class="wf-tdm-inv-muted">0.06</span>
+</td>
+<td>
+6 / 14 <span class="wf-tdm-inv-muted">0.40</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-172
+</td>
+<td>
+9
+</td>
+<td>
+2 / 10 <span class="wf-tdm-inv-muted">0.18</span>
+</td>
+<td>
+11 / 31 <span class="wf-tdm-inv-muted">0.34</span>
+</td>
+</tr>
+<tr>
+<td>
+Mountain View Corridor (SR-85)
+</td>
+<td>
+18
+</td>
+<td>
+5 / 11 <span class="wf-tdm-inv-muted">0.43</span>
+</td>
+<td>
+23 / 41 <span class="wf-tdm-inv-muted">0.56</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Utah</strong>: the eight state routes with the largest HV shortfall</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+Route
+</th>
+<th>
+Model miles
+</th>
+<th>
+HV, model / target
+</th>
+<th>
+MD, model / target
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+US-89
+</td>
+<td>
+46
+</td>
+<td>
+3 / 14 <span class="wf-tdm-inv-muted">0.22</span>
+</td>
+<td>
+36 / 62 <span class="wf-tdm-inv-muted">0.58</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-198
+</td>
+<td>
+16
+</td>
+<td>
+0 / 7 <span class="wf-tdm-inv-muted">0.03</span>
+</td>
+<td>
+6 / 16 <span class="wf-tdm-inv-muted">0.35</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-73
+</td>
+<td>
+21
+</td>
+<td>
+2 / 7 <span class="wf-tdm-inv-muted">0.36</span>
+</td>
+<td>
+6 / 13 <span class="wf-tdm-inv-muted">0.49</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-68
+</td>
+<td>
+36
+</td>
+<td>
+2 / 7 <span class="wf-tdm-inv-muted">0.36</span>
+</td>
+<td>
+6 / 13 <span class="wf-tdm-inv-muted">0.50</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-265
+</td>
+<td>
+4
+</td>
+<td>
+1 / 4 <span class="wf-tdm-inv-muted">0.23</span>
+</td>
+<td>
+9 / 22 <span class="wf-tdm-inv-muted">0.42</span>
+</td>
+</tr>
+<tr>
+<td>
+Pioneer Crossing (SR-145)
+</td>
+<td>
+7
+</td>
+<td>
+0 / 3 <span class="wf-tdm-inv-muted">0.10</span>
+</td>
+<td>
+12 / 11 <span class="wf-tdm-inv-muted">1.08</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-147
+</td>
+<td>
+18
+</td>
+<td>
+0 / 3 <span class="wf-tdm-inv-muted">0.00</span>
+</td>
+<td>
+1 / 5 <span class="wf-tdm-inv-muted">0.13</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-241
+</td>
+<td>
+2
+</td>
+<td>
+0 / 2 <span class="wf-tdm-inv-muted">0.07</span>
+</td>
+<td>
+2 / 3 <span class="wf-tdm-inv-muted">0.69</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Davis</strong>: the eight state routes with the largest HV shortfall</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+Route
+</th>
+<th>
+Model miles
+</th>
+<th>
+HV, model / target
+</th>
+<th>
+MD, model / target
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+SR-68
+</td>
+<td>
+8
+</td>
+<td>
+1 / 7 <span class="wf-tdm-inv-muted">0.11</span>
+</td>
+<td>
+2 / 6 <span class="wf-tdm-inv-muted">0.27</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-108
+</td>
+<td>
+9
+</td>
+<td>
+1 / 6 <span class="wf-tdm-inv-muted">0.12</span>
+</td>
+<td>
+2 / 12 <span class="wf-tdm-inv-muted">0.19</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-126
+</td>
+<td>
+8
+</td>
+<td>
+0 / 4 <span class="wf-tdm-inv-muted">0.04</span>
+</td>
+<td>
+1 / 10 <span class="wf-tdm-inv-muted">0.14</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-193
+</td>
+<td>
+9
+</td>
+<td>
+1 / 5 <span class="wf-tdm-inv-muted">0.21</span>
+</td>
+<td>
+2 / 9 <span class="wf-tdm-inv-muted">0.19</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-106
+</td>
+<td>
+9
+</td>
+<td>
+0 / 4 <span class="wf-tdm-inv-muted">0.02</span>
+</td>
+<td>
+0 / 6 <span class="wf-tdm-inv-muted">0.06</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-37
+</td>
+<td>
+6
+</td>
+<td>
+0 / 2 <span class="wf-tdm-inv-muted">0.03</span>
+</td>
+<td>
+0 / 4 <span class="wf-tdm-inv-muted">0.08</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-273
+</td>
+<td>
+3
+</td>
+<td>
+0 / 2 <span class="wf-tdm-inv-muted">0.01</span>
+</td>
+<td>
+0 / 3 <span class="wf-tdm-inv-muted">0.14</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-232
+</td>
+<td>
+2
+</td>
+<td>
+0 / 2 <span class="wf-tdm-inv-muted">0.03</span>
+</td>
+<td>
+0 / 2 <span class="wf-tdm-inv-muted">0.22</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Weber</strong>: the eight state routes with the largest HV shortfall</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+Route
+</th>
+<th>
+Model miles
+</th>
+<th>
+HV, model / target
+</th>
+<th>
+MD, model / target
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+SR-97
+</td>
+<td>
+5
+</td>
+<td>
+1 / 14 <span class="wf-tdm-inv-muted">0.04</span>
+</td>
+<td>
+2 / 8 <span class="wf-tdm-inv-muted">0.22</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-203
+</td>
+<td>
+6
+</td>
+<td>
+3 / 10 <span class="wf-tdm-inv-muted">0.30</span>
+</td>
+<td>
+8 / 7 <span class="wf-tdm-inv-muted">1.08</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-79
+</td>
+<td>
+6
+</td>
+<td>
+4 / 9 <span class="wf-tdm-inv-muted">0.39</span>
+</td>
+<td>
+6 / 3 <span class="wf-tdm-inv-muted">1.91</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-26
+</td>
+<td>
+4
+</td>
+<td>
+3 / 7 <span class="wf-tdm-inv-muted">0.46</span>
+</td>
+<td>
+5 / 11 <span class="wf-tdm-inv-muted">0.49</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-39
+</td>
+<td>
+11
+</td>
+<td>
+5 / 7 <span class="wf-tdm-inv-muted">0.75</span>
+</td>
+<td>
+9 / 15 <span class="wf-tdm-inv-muted">0.59</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-108
+</td>
+<td>
+4
+</td>
+<td>
+1 / 3 <span class="wf-tdm-inv-muted">0.29</span>
+</td>
+<td>
+2 / 5 <span class="wf-tdm-inv-muted">0.50</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-104
+</td>
+<td>
+3
+</td>
+<td>
+1 / 3 <span class="wf-tdm-inv-muted">0.47</span>
+</td>
+<td>
+2 / 5 <span class="wf-tdm-inv-muted">0.38</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-134
+</td>
+<td>
+14
+</td>
+<td>
+2 / 3 <span class="wf-tdm-inv-muted">0.61</span>
+</td>
+<td>
+4 / 9 <span class="wf-tdm-inv-muted">0.41</span>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-the-scorecard-would-read" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-scorecard-would-read">What the Scorecard Would Read</h2>
+<p>If adopted, the scorecard’s VMT checks would group roads the way the targets do, using each segment’s HPMS class and owner (the lookup above) in place of the model’s own class, and drop the one-off US-89 override:</p>
+<ul>
+<li><strong><code>vmt_truck_ftclass</code></strong>: Interstate and state routes off the Interstates, region and county, as in <em>Like for Like</em> above. Local-agency roads are left out on the model side, because HPMS has no truck counts there.</li>
+<li><strong><code>vmt_ftclass</code></strong> and <strong><code>vmt_county_ftclass</code></strong> (all vehicles): Interstate and everything else with an HPMS AADT, local-agency roads included, since HPMS has an AADT on them.</li>
+</ul>
+<p>For all vehicles, now and regrouped:</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+County
+</th>
+<th>
+Now: freeway
+</th>
+<th>
+Now: non-freeway (w/o Local)
+</th>
+<th>
+Regrouped: Interstate
+</th>
+<th>
+Regrouped: everything else in HPMS
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Box Elder
+</td>
+<td>
+968 / 951 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+<td>
+607 / 585 <span class="wf-tdm-inv-muted">1.04</span>
+</td>
+<td>
+968 / 951 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+<td>
+598 / 585 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+</tr>
+<tr>
+<td>
+Weber
+</td>
+<td>
+1,422 / 1,498 <span class="wf-tdm-inv-muted">0.95</span>
+</td>
+<td>
+2,720 / 2,670 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+<td>
+1,422 / 1,498 <span class="wf-tdm-inv-muted">0.95</span>
+</td>
+<td>
+2,669 / 2,670 <span class="wf-tdm-inv-muted">1.00</span>
+</td>
+</tr>
+<tr>
+<td>
+Davis
+</td>
+<td>
+4,753 / 4,182 <span class="wf-tdm-inv-muted">1.14</span>
+</td>
+<td>
+2,780 / 3,436 <span class="wf-tdm-inv-muted">0.81</span>
+</td>
+<td>
+4,204 / 4,182 <span class="wf-tdm-inv-muted">1.01</span>
+</td>
+<td>
+3,238 / 3,436 <span class="wf-tdm-inv-muted">0.94</span>
+</td>
+</tr>
+<tr>
+<td>
+Salt Lake
+</td>
+<td>
+11,906 / 11,343 <span class="wf-tdm-inv-muted">1.05</span>
+</td>
+<td>
+13,432 / 14,298 <span class="wf-tdm-inv-muted">0.94</span>
+</td>
+<td>
+10,449 / 11,343 <span class="wf-tdm-inv-muted">0.92</span>
+</td>
+<td>
+14,519 / 14,298 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+</tr>
+<tr>
+<td>
+Utah
+</td>
+<td>
+6,043 / 6,003 <span class="wf-tdm-inv-muted">1.01</span>
+</td>
+<td>
+6,927 / 6,092 <span class="wf-tdm-inv-muted">1.14</span>
+</td>
+<td>
+5,855 / 6,003 <span class="wf-tdm-inv-muted">0.98</span>
+</td>
+<td>
+6,764 / 6,092 <span class="wf-tdm-inv-muted">1.11</span>
+</td>
+</tr>
+<tr style="font-weight:600">
+<td>
+Region
+</td>
+<td>
+25,093 / 23,976 <span class="wf-tdm-inv-muted">1.05</span>
+</td>
+<td>
+26,467 / 27,081 <span class="wf-tdm-inv-muted">0.98</span>
+</td>
+<td>
+22,899 / 23,976 <span class="wf-tdm-inv-muted">0.96</span>
+</td>
+<td>
+27,789 / 27,081 <span class="wf-tdm-inv-muted">1.03</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p>All vehicles, model / target (thousand AADT VMT). The targets include ramps and collector-distributor roads; whether the model’s segment VMT includes its ramps is still to check, and it would matter most on the Interstate side.</p>
+</section>
+<section id="next-steps" class="level2">
+<h2 class="anchored" data-anchor-id="next-steps">Next Steps</h2>
+<ol type="1">
+<li><strong>Decide on the grouping.</strong> If it is adopted, <code>vmt_compare</code> groups by the HPMS lookup, the three checks change for every run, and the scorecard page states the basis.</li>
+<li><strong>Look at the model side.</strong> The model has the right total trucks, the right total volume on state arterials, and too few trucks on them, while it puts trucks on local-agency roads the targets don’t cover. Candidates: truck route choice (penalties, prohibitions, and generalized cost that push trucks to the Interstates or onto local roads), truck trip lengths (too few short trips on state arterials), and external through trucks. A selected-link run on a few state-route CCS segments in Salt Lake would show where their trucks come from.</li>
+<li><strong>Map it.</strong> HPMS truck shares and the model’s, by segment, with the CCS stations on the same color scale, to judge where the HPMS truck numbers look realistic and where the model falls short.</li>
+</ol>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// Accessibility fixes for things Quarto and its libraries render but cannot configure.
+// Included on every page through wf-tdm-shared.yml (format.html.include-after-body).
+(function () {
+  function fix(root) {
+    // Listing banners are decorative; Quarto drops an empty `image-alt`.
+    root.querySelectorAll('img.thumbnail-image:not([alt])').forEach(function (img) {
+      img.setAttribute('alt', '');
+    });
+    // Quarto only sets `title` on the color-scheme toggle: add an accessible name and a clearer tooltip.
+    root.querySelectorAll('.quarto-color-scheme-toggle:not([aria-label])').forEach(function (a) {
+      a.setAttribute('aria-label', 'Toggle light and dark mode');
+      a.setAttribute('title', 'Toggle light / dark');
+    });
+    // Collapsible callouts put aria-expanded on a plain div: make it a real, keyboard-operable button.
+    root.querySelectorAll('.callout-header[aria-expanded]:not([role])').forEach(function (h) {
+      h.setAttribute('role', 'button');
+      h.setAttribute('tabindex', '0');
+      h.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); }
+      });
+    });
+    // The announcement's dismiss control is a bare <i> with a click handler: give it a role, a name
+    // and keyboard operation (Enter and Space).
+    root.querySelectorAll('#quarto-announcement .quarto-announcement-action:not([role])').forEach(function (i) {
+      i.setAttribute('role', 'button');
+      i.setAttribute('tabindex', '0');
+      i.setAttribute('aria-label', 'Dismiss announcement');
+      i.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); i.click(); }
+      });
+    });
+    // Quarto's "Back to top" is an <a role="button"> without an href, so the keyboard cannot reach it.
+    root.querySelectorAll('#quarto-back-to-top:not([tabindex])').forEach(function (a) {
+      a.setAttribute('tabindex', '0');
+      a.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.scrollTo(0, 0); }
+      });
+    });
+    // Observable Plot labels bare <g> marks; aria-label is not allowed on a role-less element.
+    root.querySelectorAll('[class^="plot-"] g[aria-label]:not([role])').forEach(function (g) {
+      g.removeAttribute('aria-label');
+    });
+    // Scrollable regions must be reachable by keyboard.
+    root.querySelectorAll('pre, div.sourceCode, .card, .card-body, .table-striped, table, .cell-output-display').forEach(function (el) {
+      if (el.hasAttribute('tabindex') || el.matches('a, button, input, select, textarea')) return;
+      var o = getComputedStyle(el);
+      var scrolls = /(auto|scroll)/.test(o.overflowX + o.overflowY) &&
+        (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
+      if (scrolls) el.setAttribute('tabindex', '0');
+    });
+  }
+  var queued = false;
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; fix(document); });
+  }
+  fix(document);
+  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', function () { setTimeout(schedule, 800); setTimeout(schedule, 2500); });
+})();
+</script>
+<script>
+
+// Previous / next links at the foot of a page, for sites with top-bar menus and no sidebar.
+
+// Quarto builds its own page navigation (website.page-navigation) from the sidebar only, so a
+
+// site that moved its pages into navbar menus loses it. This reads the order of the pages in the
+
+// navbar's menus (left side, as listed in _quarto.yml) and adds the same markup Quarto uses
+
+// (nav.page-navigation), with the menu's name above each title. Does nothing on a page that
+
+// already has Quarto's navigation, or that is not in a menu.
+
+// Included on every page through wf-tdm-shared.yml (format.html.include-after-body).
+
+(function () {
+
+  function build() {
+
+    if (document.querySelector('nav.page-navigation')) return;
+
+    var main = document.querySelector('main.content');
+
+    if (!main) return;
+
+    var links = Array.prototype.slice.call(
+
+      document.querySelectorAll('#quarto-header .navbar-nav:not(.ms-auto) .dropdown-menu a.dropdown-item[href]')
+
+    );
+
+    if (links.length < 2) return;
+
+    var norm = function (href) {
+
+      return new URL(href, location.href).pathname.replace(/\/index\.html$/, '/');
+
+    };
+
+    var here = norm(location.href);
+
+    var i = links.findIndex(function (a) { return norm(a.href) === here; });
+
+    if (i < 0) return;
+
+
+
+    var section = function (a) {
+
+      var menu = a.closest('.dropdown');
+
+      var toggle = menu && menu.querySelector('.dropdown-toggle .menu-text');
+
+      return toggle ? toggle.textContent.trim() : '';
+
+    };
+
+    var title = function (a) {
+
+      var t = a.querySelector('.dropdown-text');
+
+      return (t ? t.textContent : a.textContent).trim();
+
+    };
+
+    var item = function (a, dir) {
+
+      var div = document.createElement('div');
+
+      div.className = 'nav-page nav-page-' + dir;
+
+      if (!a) return div;
+
+      var link = document.createElement('a');
+
+      link.href = a.getAttribute('href');
+
+      link.className = 'pagination-link';
+
+      link.setAttribute('aria-label', (dir === 'previous' ? 'Previous page: ' : 'Next page: ') + title(a));
+
+      var arrow = document.createElement('i');
+
+      arrow.className = 'bi ' + (dir === 'previous' ? 'bi-arrow-left-short' : 'bi-arrow-right-short');
+
+      arrow.setAttribute('aria-hidden', 'true');
+
+      var text = document.createElement('span');
+
+      text.className = 'nav-page-text';
+
+      var kicker = document.createElement('span');
+
+      kicker.className = 'wf-tdm-page-nav-section';
+
+      kicker.textContent = section(a);
+
+      text.appendChild(kicker);
+
+      text.appendChild(document.createTextNode(title(a)));
+
+      if (dir === 'previous') { link.appendChild(arrow); link.appendChild(text); }
+
+      else { link.appendChild(text); link.appendChild(arrow); }
+
+      div.appendChild(link);
+
+      return div;
+
+    };
+
+
+
+    var nav = document.createElement('nav');
+
+    nav.className = 'page-navigation wf-tdm-page-nav';
+
+    nav.setAttribute('aria-label', 'Previous and next page');
+
+    nav.appendChild(item(links[i - 1], 'previous'));
+
+    nav.appendChild(item(links[i + 1], 'next'));
+
+    main.insertAdjacentElement('afterend', nav);
+
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+
+  else build();
+
+})();
+
+</script>
+
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/wfrcanalytics\.github\.io\/WF-TDM-Calibration\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 WF-TDM · <a href="https://wfrc.utah.gov/">Wasatch Front Regional Council</a> and <a href="https://mountainland.org/">Mountainland Association of Governments</a></p>
+</div>   
+    <div class="nav-footer-center">
+<p><span class="wf-tdm-partner-logos"><img src="..\..\site_libs\quarto-contrib\quarto-project\WFRCAnalytics\wf-tdm-brand\assets\logo\partners\wfrc-mag-logos.png" class="img-fluid" alt="Wasatch Front Regional Council and Mountainland Association of Governments"></span></p>
+</div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link" href="https://wfrcanalytics.github.io/contact/">
+<p>Contact</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="https://wfrcanalytics.github.io/terms/">
+<p>Terms of use</p>
+</a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
