@@ -6,11 +6,6 @@ description: >-
   cents. C99 runs the stock toll calculation, which sends tolls to the maximum
   (see CustomGeneralParameters.block, AsgnHOTTollFix_FinAsgn), so this raises
   the charged toll about 25%.
-# Acts from trip distribution (STEP3) on, so this test starts from a copy of
-# C99's folder at STEP3 and is compared with C99 itself: it differs from C99 by
-# this input alone, with no BASE re-run.
-start_from_copy: C99
-start_at_label: STEP3
 control_center_overrides:
   HOT_Toll_Min: 31
   HOT_Toll_Max: 250

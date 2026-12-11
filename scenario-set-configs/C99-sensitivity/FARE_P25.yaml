@@ -4,11 +4,6 @@ short_description: Transit fare +25%
 description: >-
   Effective transit fare +25% on every mode: FARE_DISCOUNT (advertised to
   effective fare) 0.54 -> 0.675, so the fare in the transit skims rises 25%.
-# Acts from trip distribution (STEP3) on, so this test starts from a copy of
-# C99's folder at STEP3 and is compared with C99 itself: it differs from C99 by
-# this input alone, with no BASE re-run.
-start_from_copy: C99
-start_at_label: STEP3
 general_parameter_overrides:
   FARE_DISCOUNT: 0.675
 expected:
