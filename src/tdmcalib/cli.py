@@ -85,8 +85,28 @@ def check_release_cmd(ctx, calib_run_id, tag):
             if len(section["differences"]) > 15:
                 click.echo(f"         - ... and {len(section['differences']) - 15} more")
         failed |= not result["ok"]
+        since = _targets_changed_since_tag(repo_root, tdm_path, release_tag)
+        if since is not None:
+            click.echo(f"       targets changed since the tag: {len(since)}"
+                       + "".join(f"\n         - {c['id']} {c['name']} ({c['kind']})" for c in reversed(since)))
     if failed:
         sys.exit(1)
+
+
+def _targets_changed_since_tag(repo_root, tdm_path, tag):
+    """Target-registry versions after a release tag's date (data/targets.yaml):
+    what the calibration site now scores the adopted run against that the release
+    was not. Informational; None if the tag's date can't be read."""
+    import datetime as dt
+    import subprocess
+
+    from tdmcalib import targets
+    try:
+        day = subprocess.run(["git", "-C", str(tdm_path), "log", "-1", "--format=%ad", "--date=short", tag],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        return targets.changed_since(targets.load(repo_root), dt.date.fromisoformat(day))
+    except (subprocess.CalledProcessError, ValueError, FileNotFoundError):
+        return None
 
 
 @main.command("validate-config")

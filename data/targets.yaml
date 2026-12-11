@@ -1,0 +1,366 @@
+#========================================================================================
+# data/targets.yaml -- the calibration target registry
+#
+# One entry per observed dataset the calibration and validation compare the model
+# with, and under it every recorded version: what changed, when, where (commit), and
+# why. A target change is made in the same commit as its entry here (CLAUDE.md).
+# Scorecard limits are not targets: their record is data/scorecard_tolerances.yaml.
+#
+# Scoring policy: the calibration site scores every run against the CURRENT version
+# of each dataset, so runs stay comparable; a target change re-scores old runs and is
+# marked on Scorecard Trends. A release's Validation page is the exception: it is a
+# frozen snapshot scored against the versions in force when the release was tagged
+# (report/preprocess/targets.py: versions_as_of()).
+#
+# History: this repo started 2026-08-05. Before that, the calibration reports and
+# their data lived in WF-TDM-Documentation (v10x/v1000/validation/), from
+# 2025-12-29; every target file carried over on 2026-08-05 is byte-identical to that
+# repo's copy (checked 2026-12-11), so the two histories join without a gap. Versions
+# from that repo have repo: docs.
+#
+# Fields
+#   name, anchor   the dataset and its section on report/data-sources.qmd
+#   checks         scorecard checks (data/scorecard_tolerances.yaml keys) that use it
+#   files          files in this repo that hold it now
+#   live           sources read at render time, not stored in git (their content is
+#                  not versioned here; see `live_note`)
+#   versions       oldest first. Each:
+#     id       YYYY-MM-DD (a/b suffix for a second change on one day)
+#     repo     this | docs (WF-TDM-Documentation) | cv (DATA-Commercial-Vehicle-Observed-for-TDM)
+#     commit   short hash in that repo
+#     kind     added (first use) | changed (target values change) | method (how the
+#              target is computed from the data changes, in code) | moved (same
+#              content, new place) | supporting (data behind a limit or a label,
+#              not the target itself)
+#     change   what changed
+#     why      the reason, from the commit message or the work around it; "not
+#              recorded" where neither says
+#========================================================================================
+registry_started: "2026-12-11"
+
+datasets:
+
+  hts_2023:
+    name: Utah Household Travel Survey (HTS 2023)
+    anchor: utah-household-travel-survey-hts-2023
+    checks: [trip_rates, trip_rates_county, intrazonal_share, mode_share_purpose, mode_share]
+    files:
+      - data/UT_HTS_2023_Households.csv
+      - data/UT_HTS_2023_Linked_Trips.csv
+      - data/hts_mode_share_se.csv
+    live:
+      - "BigQuery wfrc-modeling-data.prd_tdm_hts_2023 (hh, person, trip_linked)"
+      - "BigQuery wfrc-modeling-data.prd_tdm_hts_2012 (reference only)"
+    live_note: >-
+      Trip rates are read from BigQuery at render time. Neither the tables' content nor
+      a checksum is recorded, so a change there would not show here.
+    versions:
+      - id: "2026-01-03"
+        repo: docs
+        commit: c3a6b837
+        kind: added
+        change: Trip generation compared with the 2023 HTS (BigQuery).
+        why: "\"Update trip gen validation with new HTS and Model\" (commit message)."
+      - id: "2026-11-20"
+        repo: this
+        commit: e691afc
+        kind: moved
+        change: Household and linked-trip extracts committed to data/ for the distribution and mode choice pages (they had been read from a local folder outside git).
+        why: Reproducible report builds.
+      - id: "2026-12-08"
+        repo: this
+        commit: d2374d4
+        kind: supporting
+        change: Mode share standard errors from a household bootstrap (data/hts_mode_share_se.csv), behind the mode share limits and the college-trip "too few to rate" calls.
+        why: Set mode share limits from the survey's own precision.
+
+  tlf_targets:
+    name: Trip-length targets (HTS 2023, smoothed)
+    anchor: utah-household-travel-survey-hts-2023
+    checks: [avg_trip_length, tlf_coincidence]
+    files:
+      - report/data/2-distribute/dfTLF_Obs_wSmoothed_20260203.csv
+      - report/data/2-distribute/AdjustedSmoothedObservedTLF02022026/
+    versions:
+      - id: "2026-01-29"
+        repo: docs
+        commit: b94444b0
+        kind: added
+        change: Trip-length distributions from the earlier smoothed observed set (dfTLF_Obs_wSmoothed_20221209).
+        why: First distribution comparison for v10.
+      - id: "2026-02-03"
+        repo: docs
+        commit: d020a5b4
+        kind: changed
+        change: Replaced with the 2023 HTS trip lengths, smoothed and adjusted (AdjustedSmoothedObservedTLF02022026, dfTLF_Obs_wSmoothed_20260203).
+        why: Targets from the 2023 survey.
+      - id: "2026-08-05"
+        repo: this
+        commit: 19ece85
+        kind: moved
+        change: Carried into this repo unchanged.
+        why: Calibration reports moved here.
+
+  acs_2023:
+    name: American Community Survey (ACS 2023 5-year)
+    anchor: american-community-survey-acs-2023-5-year
+    checks: [households_by_vehicles, households_by_vehicles_county]
+    files:
+      - report/data/0-hhdisag-autoown/
+    versions:
+      - id: "2026-03-09"
+        repo: docs
+        commit: 2650f664
+        kind: added
+        change: ACS B08201 / B11001 and 2023 PUMS for household disaggregation and auto ownership.
+        why: First household model comparison for v10.
+      - id: "2026-03-11"
+        repo: docs
+        commit: 4634170e
+        kind: changed
+        change: PUMS income split into four categories.
+        why: Match the model's income groups.
+      - id: "2026-03-20"
+        repo: docs
+        commit: f14a972d
+        kind: changed
+        change: ACS tables downloaded again, with places added (B08201 by place).
+        why: Vehicle ownership diagnostics by city.
+      - id: "2026-08-05"
+        repo: this
+        commit: 19ece85
+        kind: moved
+        change: Carried into this repo unchanged.
+        why: Calibration reports moved here.
+
+  obs_2024:
+    name: UTA Transit On-Board Survey (OBS 2024)
+    anchor: uta-transit-on-board-survey-obs-2024
+    checks: [mode_share_purpose, mode_share, transit_trips_boardings, transit_boardings_mode, transit_boardings_hier, transit_transfer_ratio, transit_access_mode]
+    files:
+      - data/UTA_OBS_2024_Linked_FactorAdjusted.csv
+    versions:
+      - id: "2026-08-05"
+        repo: this
+        commit: 19ece85
+        kind: added
+        change: First recorded here, read from a local inputs folder outside git (../inputs/UTA_OBS_2024_Linked_FactorAdjusted.csv); earlier reports also read it from outside git, so its content before 2026-11-20 is not recorded.
+        why: Transit targets for the mode choice page.
+      - id: "2026-11-20"
+        repo: this
+        commit: e691afc
+        kind: moved
+        change: Committed to data/.
+        why: Reproducible report builds. Whether it matches the earlier local copy is not recorded.
+
+  rail_boardings:
+    name: UTA rail station boardings
+    anchor: uta-rail-station-boardings
+    checks: []
+    files:
+      - report/data/3-modechoice/rail_stop_ridership_table.csv
+    versions:
+      - id: "2026-02-02"
+        repo: docs
+        commit: e0119c6c
+        kind: added
+        change: Rail station boardings and alightings by month, compared with commuter rail boardings.
+        why: Commuter rail boarding comparison (APC).
+      - id: "2026-08-05"
+        repo: this
+        commit: 19ece85
+        kind: moved
+        change: Carried into this repo unchanged.
+        why: Calibration reports moved here.
+
+  ccs_2023:
+    name: UDOT continuous count stations (CCS 2023)
+    anchor: udot-continuous-count-stations-ccs-2023
+    checks: [ccs_volume, ccs_pct_rmse, ccs_volume_period, ccs_pct_rmse_period, ccs_volume_class, ccs_volume_vehclass, ccs_pct_rmse_band, tod_share]
+    files:
+      - report/data/4-assignhwy/UDOT_VehicleClassificationCounts/
+      - data/CCS_Observed_Counts_Raw.csv
+      - data/ccs_year_overrides.csv
+      - data/2023 Station 301-431.xlsx
+      - data/2023 Station 501-733.xlsx
+    versions:
+      - id: "2026-01-20"
+        repo: docs
+        commit: be368dd9
+        kind: added
+        change: CCS daily counts with a station-to-segment crosswalk (CCS_Data_v2.gpkg).
+        why: First count comparison for v10.
+      - id: "2026-01-30"
+        repo: docs
+        commit: d6d0b6a6
+        kind: changed
+        change: Station -664 removed.
+        why: not recorded
+      - id: "2026-02-05"
+        repo: docs
+        commit: 46a0560d
+        kind: changed
+        change: Replaced with UDOT's vehicle classification counts by length (Sept-Nov 2023 weekdays); light / medium / heavy split with fixed length-bin shares in the report code (20-30 ft half light, half medium; 30-50 ft 30% light, 50% medium, 20% heavy; 50-79 ft 10% medium, 90% heavy).
+        why: Counts by vehicle class for truck calibration.
+      - id: "2026-07-28"
+        repo: docs
+        commit: a64d530e
+        kind: changed
+        change: Light / medium / heavy split from UDOT's 2025 split factors (LT_MD_HV_Split_Factors_2025.csv) in place of the fixed shares. Most of the 20-30 ft bin moves to light vehicles.
+        why: UDOT's updated length-to-class factors.
+      - id: "2026-08-05"
+        repo: this
+        commit: 19ece85
+        kind: moved
+        change: Carried into this repo unchanged.
+        why: Calibration reports moved here.
+      - id: "2026-08-17"
+        repo: this
+        commit: 666243a
+        kind: changed
+        change: Supplemental stations added (JKLP_..._supplement.csv, SiteData_supplement.csv); stations -307 and -615 matched to the right model segments.
+        why: More coverage; two stations were on the wrong segments.
+      - id: "2026-11-11"
+        repo: this
+        commit: 6be9dbe
+        kind: method
+        change: Year overrides - a station with no usable 2023 data in the window uses its 2024 counts.
+        why: Keep stations that lost 2023 data.
+      - id: "2026-11-16"
+        repo: this
+        commit: ca370b5
+        kind: method
+        change: Station volumes aggregated once for every page; a volume aggregation bug fixed.
+        why: Pages disagreed on station volumes.
+      - id: "2026-11-17"
+        repo: this
+        commit: 4811151
+        kind: changed
+        change: Stations -633 and -635 added.
+        why: Parallel corridor calibration.
+      - id: "2026-11-18"
+        repo: this
+        commit: 5e665e8
+        kind: changed
+        change: Four more stations added.
+        why: Coverage.
+      - id: "2026-11-20"
+        repo: this
+        commit: e691afc
+        kind: moved
+        change: Daily count totals, station workbooks, and the year-override list committed to data/.
+        why: Reproducible report builds.
+
+  hpms_vmt:
+    name: HPMS VMT targets (2023)
+    anchor: hpms-and-udot-aadt-2023
+    checks: [vmt, vmt_ftclass, vmt_county_ftclass, vmt_truck_ftclass, vmt_funclass]
+    files:
+      - report/data/4-assignhwy/VMT_Targets_by_SuperDistrict_FacilityType.csv
+      - report/data/4-assignhwy/UDOT_VehicleClassificationCounts/CCS_Reclass_Ratio_2025_2003.csv
+    versions:
+      - id: "2026-07-21"
+        repo: cv
+        commit: d2e3ec9
+        kind: added
+        change: VMT targets by super district and HPMS functional class from FHWA's 2023 HPMS sections, light / medium / heavy, with medium and heavy scaled by the CCS 2025/2003 reclass ratio. Freeway = Interstates only.
+        why: "Downloadable targets file written by that repo's report (commit message); Local excluded, since CCS has no ratio for it."
+      - id: "2026-08-03"
+        repo: docs
+        commit: bf83cc10
+        kind: added
+        change: VMT compared with these targets in the calibration report (reclass ratio file added).
+        why: VMT validation by county and facility type.
+      - id: "2026-08-06"
+        repo: this
+        commit: 847b553
+        kind: moved
+        change: Target file committed here, byte-identical to cv d2e3ec9.
+        why: Calibration reports moved here.
+      - id: "2026-12-01"
+        repo: this
+        commit: 2a81086
+        kind: method
+        change: Model-side override - US-89 freeway segments in Davis compared as Principal Arterial (HPMS_FTCLASS_OVERRIDES).
+        why: Match HPMS, which classes US-89 as a principal arterial.
+      - id: "2026-12-10"
+        repo: this
+        commit: d22f70b
+        kind: changed
+        change: Freeway = Interstates plus SR-201 west of I-15, Legacy Parkway, and US-89 from Farmington to I-84, with their ramps (cv c21a9cd); no Expressway rows remain. The US-89 override was dropped. Previous file kept as report/data/4-assignhwy/hpms/VMT_Targets_2026-12-10_Interstate_freeway.csv.
+        why: Investigation I03 - the targets counted limited-access highways the model codes as freeways on the non-freeway side.
+
+  hpms_segment_aadt:
+    name: HPMS / UDOT segment AADT (2023)
+    anchor: hpms-and-udot-aadt-2023
+    checks: [screenlines, screenlines_other]
+    files:
+      - report/data/4-assignhwy/seg_shp/
+    versions:
+      - id: "2026-01-16"
+        repo: docs
+        commit: 219ec2f3
+        kind: added
+        change: Segment AADT and weekday factors (FAC_WDAVG) on the model segments.
+        why: Assignment validation for v10.
+      - id: "2026-08-05"
+        repo: this
+        commit: 19ece85
+        kind: moved
+        change: Carried into this repo.
+        why: Calibration reports moved here.
+
+  screenlines:
+    name: Screenlines and university cordons
+    anchor: network-zones-and-boundaries
+    checks: [screenlines, screenlines_other]
+    files:
+      - report/data/4-assignhwy/Screenlines/
+      - config/screenlines.yaml
+    versions:
+      - id: "2026-08-12"
+        repo: this
+        commit: ab3f892
+        kind: added
+        change: TDM screenlines (CVM_Screenlines_V10b).
+        why: Screenline validation.
+      - id: "2026-12-03"
+        repo: this
+        commit: 9c818f0
+        kind: changed
+        change: University cordons added (CVM_Screenlines_V10b_Univ).
+        why: University trip checks.
+
+  google_speeds:
+    name: Google travel times (2023)
+    anchor: google-travel-times-2023
+    checks: [speeds]
+    files:
+      - report/data/4-assignhwy/google-api-speeds/
+    versions:
+      - id: "2026-01-16"
+        repo: docs
+        commit: 219ec2f3
+        kind: added
+        change: Origin-destination travel times by period, WFRC and MAG samples.
+        why: Speed comparison for v10.
+      - id: "2026-08-05"
+        repo: this
+        commit: 19ece85
+        kind: moved
+        change: Carried into this repo.
+        why: Calibration reports moved here.
+
+  cvm_trip_tables:
+    name: Commercial vehicle model update trip tables
+    anchor: also-used
+    checks: []
+    files:
+      - data/trips_output_CVM_PVM.omx
+    versions:
+      - id: "2026-11-20"
+        repo: this
+        commit: e691afc
+        kind: added
+        change: The consultant's commercial and passenger vehicle trip tables, for comparison.
+        why: Commercial vehicle model update review.

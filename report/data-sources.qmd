@@ -34,6 +34,8 @@ The observed data the calibration and validation compare the model with: what ea
 | [Google travel times](#google-travel-times-2023) | 2023 | Average origin-destination speeds by period | Calibration check | Trip speeds, not speeds by road |
 | [Network and boundaries](#network-zones-and-boundaries) | 2023 | Geography for every comparison | — | — |
 
+How each of these has changed, and when: [Target Changes](#target-changes).
+
 ## Utah Household Travel Survey (HTS 2023)
 
 - **What:** household, person, and linked-trip records from the 2023 Utah Household Travel Survey, read from WFRC's data warehouse (BigQuery `wfrc-modeling-data.prd_tdm_hts_2023`: `hh`, `person`, `trip_linked`) and local extracts (`data/UT_HTS_2023_Households.csv`, `data/UT_HTS_2023_Linked_Trips.csv`). The 2012 survey (`prd_tdm_hts_2012`) is shown beside it on Trip Generation for reference.
@@ -96,6 +98,29 @@ The observed data the calibration and validation compare the model with: what ea
 ## Also used
 
 - **Commercial vehicle model update:** the consultant's commercial and passenger vehicle trip tables (`data/trips_output_CVM_PVM.omx`), compared on Trip Distribution and on [Commercial Vehicle Model Update](cvm-update.qmd). Its role in calibration is to be confirmed.
+
+## Target Changes
+
+Every recorded version of the target data, newest first, from the target registry (`data/targets.yaml`). **Every run on this site is scored against the current targets**, so runs stay comparable: a change below re-scores earlier runs too. A release's validation is the exception: it is scored against the targets in force when the release was tagged (see [Releases](releases.qmd)). Kinds: **added** (first use), **changed** (target values), **method** (how a target is computed from the data), **moved** (same content, new place), **supporting** (data behind a limit, not the target).
+
+History before 2026-08-05 comes from the calibration reports' earlier home, WF-TDM-Documentation (`v10x/v1000/validation/`), from 2025-12-29; every file carried over from it is identical to that repo's copy. Before that, no target record exists.
+
+```{python}
+#| output: asis
+import html as _html
+from tdmcalib import targets as _tg
+
+_reg = _tg.load(repo_root)
+_rows = ["| Date | Data | Kind | Change | Why | Commit |", "|---|---|---|---|---|---|"]
+for _r in _tg.changes(_reg):
+    _cell = lambda t: _html.escape(" ".join(str(t).split())).replace("|", "&#124;")
+    _rows.append(f"| {_r['id']} | [{_cell(_r['name'])}](#{_r['anchor']}) | {_r['kind']} | {_cell(_r['change'])} | {_cell(_r['why'])} "
+                 f"| [`{_r['commit']}`]({_tg.commit_url(_r['repo'], _r['commit'])}){'' if _r['repo'] == 'this' else ' (' + _tg.REPOS[_r['repo']][0] + ')'} |")
+print("\n".join(_rows))
+_live = [(d["name"], d["live_note"]) for d in _reg["datasets"].values() if d.get("live_note")]
+if _live:
+    print("\n**Read live, not versioned here:** " + " ".join(f"{_html.escape(n)}: {_html.escape(' '.join(t.split()))}" for n, t in _live) + "\n")
+```
 
 ## Still to add
 

@@ -62,6 +62,32 @@ print(release_md)
 
 **Checked.** `tdmcalib check-release` compares a release tag's `GeneralParameters.block` and mode choice constants with the adopted run's overrides and final constants (`src/tdmcalib/releases.py`). Last run 2026-12-10: **C70 vs `v10.0.0-beta.2`: parameters match (46 checked), mode choice constants match (214 checked).** `v10.0.0-beta.1` predates this repo, so it has no run YAML to check against; it is tagged on C33's commit.
 
+## Targets at each release
+
+The target data each release's adopted run was judged against: the version of every dataset in force on the release date, from the target registry (`data/targets.yaml`), and what has changed since. The calibration site scores every run, adopted ones included, against the current targets; a release's validation keeps the ones below.
+
+```{python}
+#| output: asis
+import datetime as _dt
+from tdmcalib import targets as _tg
+
+_reg = _tg.load(repo_root)
+for _r in releases:
+    if not _r["date"]:
+        continue
+    _when = _dt.date.fromisoformat(_r["date"])
+    _asof = _tg.versions_as_of(_reg, _when)
+    _have = [f"{_reg['datasets'][k]['name']} ({v['id']})" for k, v in _asof.items() if v]
+    _none = [_reg["datasets"][k]["name"] for k, v in _asof.items() if not v]
+    _since = _tg.changed_since(_reg, _when)
+    print(f"**`{_r['release']}`** ({_r['date']}, {_r['run']}). In force: {'; '.join(_have) or 'no recorded targets'}."
+          + (f" No record by then (not yet used, or read from outside git): {'; '.join(_none)}." if _none else "") + "\n")
+    if _since:
+        print("Changed since (" + str(len(_since)) + "): " + "; ".join(f"{c['name']} {c['id']} ({c['kind']})" for c in reversed(_since)) + ".\n")
+    if _when < _dt.date(2025, 12, 29):
+        print("This release predates the first target record (2025-12-29).\n")
+```
+
 ## History
 
 - **`v10.0.0-beta.1`** (2026-03-31, TDM `ab38e100`): ships **C33**, tagged on C33's own commit ("Update mode choice constants"), before this repo existed. Recorded in `data/early_calibration_tags.csv`.

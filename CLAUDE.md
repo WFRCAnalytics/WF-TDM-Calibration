@@ -110,6 +110,15 @@ once it does.
   `tdmcalib check-release` — never mark one from memory. beta.1 predates this repo:
   it is tagged on C33's commit, marked in `data/early_calibration_tags.csv`'s
   `release` column (see the `RELEASES` block in `calib-set-configs/_notes.txt`).
+- **Target data changes go through the target registry** (`data/targets.yaml`,
+  `src/tdmcalib/targets.py`). Any change to a file a scorecard check is compared
+  with, or to the code that computes a target from it (station matching, splits,
+  overrides), gets a new version entry in the same commit: date, commit, kind,
+  what changed, and why. Keep the previous file under a dated name when a release
+  or an investigation still reads it. Every run on the site is scored against
+  the current targets; a release's Validation page keeps the versions in force on
+  its tag date. Scorecard limits are not targets: their record stays in
+  `data/scorecard_tolerances.yaml`.
 - Create `configs/` only when the first real config needs it — don't scaffold it
   speculatively.
 - New calibration scripts go in `custom-tdm-scripts/`, named for what they calibrate (e.g.
