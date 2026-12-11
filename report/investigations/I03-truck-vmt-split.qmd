@@ -41,7 +41,11 @@ INTERSTATES = ["0015", "0080", "0084", "0215"]
 MIN_OVERLAP = 0.5  # a segment counts as on an HPMS road when HPMS mainline covers half its length
 HPMS_DIR = report_dir / "data/4-assignhwy/hpms"
 RATIO_CSV = report_dir / "data/4-assignhwy/UDOT_VehicleClassificationCounts/CCS_Reclass_Ratio_2025_2003.csv"
-TARGET_CSV = report_dir / ah.PATH_IN_VMT_TARGETS
+# The target file as it stood during this analysis (freeway = Interstates only), and
+# the US-89 override that went with it. Both were replaced on 2026-12-11, when the
+# targets started counting limited-access highways as Freeway (see the note at the top).
+TARGET_CSV = report_dir / "data/4-assignhwy/hpms/VMT_Targets_2026-12-10_Interstate_freeway.csv"
+OLD_FTCLASS_OVERRIDES = {"0089": {"Freeway": "Principal Arterial"}}  # US-89
 # HPMS f_system -> name here, and -> the reclass ratio table's (and target file's) class name
 FS_NAME = {1: "Interstate", 2: "Other Freeway & Expressway", 3: "Other Principal Arterial",
            4: "Minor Arterial", 5: "Collector", 6: "Collector"}
@@ -86,7 +90,7 @@ segm["grp"] = np.select([~on_hpms, segm["f_system"] == 1, segm["owner"] == "Stat
 segm["cls"] = segm["f_system"].map(FS_NAME).where(on_hpms)
 # the scorecard's current grouping: the model's own class, US-89 in Davis as an arterial, Local left out
 cur = segm["FTCLASS"].copy()
-for rt, remap in ah.HPMS_FTCLASS_OVERRIDES.items():
+for rt, remap in OLD_FTCLASS_OVERRIDES.items():
     hit = (segm["route"] == rt) & cur.isin(list(remap))
     cur[hit] = cur[hit].map(remap)
 segm["cur_grp"] = np.select([cur == "Freeway", cur == "Local"], ["Freeway", "Local"], "Non-freeway")
@@ -167,12 +171,17 @@ print(f"{' '.join(topic.get('history', '').split())}\n")
 ```
 
 ::: {.callout-note appearance="minimal"}
-This page reads one calibration run, **C99**, and no investigation runs yet. VMT here is AADT VMT: the model's weekday VMT divided by each segment's weekday factor (`FAC_WDAVG`), as the scorecard does. MD is medium trucks (single-unit), HV heavy trucks (combination). Nothing here changes the scorecard yet: the last section shows what it would read if the grouping below were adopted.
+This page reads one calibration run, **C99**, and no investigation runs yet. VMT here is AADT VMT: the model's weekday VMT divided by each segment's weekday factor (`FAC_WDAVG`), as the scorecard does. MD is medium trucks (single-unit), HV heavy trucks (combination). The analysis below uses the target file as it stood on 2026-12-10 (Freeway = Interstates only) and the scorecard's grouping at that time.
+:::
+
+::: {.callout-important}
+## Targets updated 2026-12-11
+Since this analysis, the calibration targets count the state's other limited-access highways as Freeway, as the model does: SR-201 west of I-15, Legacy Parkway, and US-89 from Farmington to I-84 (with their ramps). The US-89 override on the model side was dropped with it. HPMS and model freeway centerline miles now agree within about 7 miles across the region (232.8 vs 239.3 in C99), the rest being Bangerter's interchange section, SR-201 west of MP 8.7, and SR-92. The scorecard's `vmt_truck_ftclass` for C99 then reads, against the adjusted targets: MD freeway 1.05 and non-freeway 0.88, HV freeway 1.14 and non-freeway 0.61 (Salt Lake HV non-freeway 0.35). The truck shortfall on state routes off the freeways remains. It was not a classification problem.
 :::
 
 ## The Gap, as Scored Now
 
-The scorecard check `vmt_truck_ftclass` today: model truck VMT against the target file, in thousands of AADT VMT, with the model's ratio to the target in grey. Freeway is the model's own Freeway class (US-89 in Davis moved to the arterials); non-freeway is everything else except Local. The totals are close; the split is not.
+The scorecard check `vmt_truck_ftclass` as it stood on 2026-12-10: model truck VMT against the target file, in thousands of AADT VMT, with the model's ratio to the target in grey. Freeway is the model's own Freeway class (US-89 in Davis moved to the arterials); non-freeway is everything else except Local. The totals are close; the split is not.
 
 ```{python}
 #| output: asis
@@ -406,6 +415,6 @@ All vehicles, model / target (thousand AADT VMT). The targets include ramps and 
 
 ## Next Steps
 
-1. **Decide on the grouping.** If it is adopted, `vmt_compare` groups by the HPMS lookup, the three checks change for every run, and the scorecard page states the basis.
+1. **Decide on the grouping.** Partly done: the targets' Freeway now includes the limited-access highways (2026-12-11). The ownership grouping is still open; if it is adopted, `vmt_compare` groups by the HPMS lookup, the three checks change for every run, and the scorecard page states the basis.
 2. **Look at the model side.** The model has the right total trucks, the right total volume on state arterials, and too few trucks on them, while it puts trucks on local-agency roads the targets don't cover. Candidates: truck route choice (penalties, prohibitions, and generalized cost that push trucks to the Interstates or onto local roads), truck trip lengths (too few short trips on state arterials), and external through trucks. A selected-link run on a few state-route CCS segments in Salt Lake would show where their trucks come from.
 3. **Map it.** HPMS truck shares and the model's, by segment, with the CCS stations on the same color scale, to judge where the HPMS truck numbers look realistic and where the model falls short.

@@ -35,7 +35,11 @@ conclusion: >-
   (MD 0.40, HV 0.41) while Interstate HV is close (0.94): the adjustment
   narrows the gap, it doesn't make it. Davis was mostly a
   grouping problem. Proposed: the scorecard's VMT checks group by HPMS class and
-  owner (not yet adopted).
+  owner (not yet adopted). Update 2026-12-11: the calibration targets now count
+  SR-201 west of I-15, Legacy Parkway, and US-89 from Farmington to I-84 as
+  Freeway (built in DATA-Commercial-Vehicle-Observed-for-TDM), and the US-89
+  override was dropped. C99 then reads MD freeway 1.05 / non-freeway 0.88 and
+  HV 1.14 / 0.61 of the adjusted targets: the non-freeway truck shortfall remains.
 adopted_in: null   # first calibration run (C##) or TDM release that adopts a result
 write_up: report/investigations/I03-truck-vmt-split.qmd
 scenario_sets: []
@@ -43,4 +47,6 @@ history: >-
   Opened 2026-12-10 after the new Level 2 scorecard check vmt_truck_ftclass
   (MD and HV VMT by county, freeway and non-freeway w/o Local) showed the split.
   No runs yet: the analysis reads C99's report cache, the HPMS segment file, and
-  the CCS classification counts.
+  the CCS classification counts. 2026-12-11: VMT targets reclassified
+  (limited-access highways as Freeway); the page stays pinned to the
+  2026-12-10 target file (report/data/4-assignhwy/hpms/).
