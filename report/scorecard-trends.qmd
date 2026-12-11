@@ -28,14 +28,22 @@ calib_runs = vs.list_available_runs(repo_root)
 ```
 
 ```{python}
-ojs_define(scRunOrder=calib_runs, scTol=sc.load_tolerances(repo_root.resolve()))
+from tdmcalib import targets as tg
+
+_tol = sc.load_tolerances(repo_root.resolve())
+_reg = tg.load(repo_root)
+# for each check, the datasets behind it and when their target values last changed
+# (data/targets.yaml); every run is scored against the current targets
+scTargetChanges = {k: [{"name": r["name"], "id": r["id"], "kind": r["kind"], "change": " ".join(str(r["change"]).split())}
+                       for r in tg.last_value_change(_reg, k)] for k in _tol}
+ojs_define(scRunOrder=calib_runs, scTol=_tol, scTargetChanges=scTargetChanges)
 ```
 
 {{< include _calib_run_selector.qmd >}}
 {{< include _chart_theme.qmd >}}
 {{< include _scorecard_common.qmd >}}
 
-How each [Calibration Scorecard](scorecard.qmd) check moved across runs: the difference from target in every run, one panel per group. Green band: Good; amber: Watch; the run picked on the run slider is ringed. Gray panels (**· n too small**) have too few observations to rate; hollow gray dots mark runs that fall short.
+How each [Calibration Scorecard](scorecard.qmd) check moved across runs: the difference from target in every run, one panel per group. Every run is scored against the current targets, so a target change moves all runs together, not one; when the selected check's targets last changed is shown beside it ([Target Changes](data-sources.qmd#target-changes)). Green band: Good; amber: Watch; the run picked on the run slider is ringed. Gray panels (**· n too small**) have too few observations to rate; hollow gray dots mark runs that fall short.
 
 Filter the list of checks by level (L1: in the scorecard Summary; L2: detail) and by the check's status in the run picked on the run slider (*no data*: the run didn't save what the check needs). A check's status is its worst group's: a check with one group Off counts as Off.
 
@@ -135,6 +143,7 @@ scTrendAbout = {
     <div><b>Compared with:</b> ${t.compared_with ?? "–"}</div>
     <div><b>What it tells you:</b> ${t.meaning}</div>
     ${t.n_label && scTrendN ? htl.html`<div><b>${t.n_label}:</b> ${d3.format(",")(scTrendN)} (${globalCalibRun})</div>` : ""}
+    ${(scTargetChanges[scTrendKey] ?? []).map(c => htl.html`<div><b>Targets last changed:</b> ${c.id}, ${c.name}: ${c.change}</div>`)}
     <div><b>Runs with this check:</b> ${scTrendRunsWith.length} of ${scRunsWithData.length}${scTrendRunsWith.length < scRunsWithData.length ? ` (${scTrendRunsWith[0]} on; earlier runs didn't save the outputs it needs)` : ""}</div></div>`;
 }
 ```

@@ -450,6 +450,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#google-travel-times-2023" id="toc-google-travel-times-2023" class="nav-link" data-scroll-target="#google-travel-times-2023">Google travel times (2023)</a></li>
   <li><a href="#network-zones-and-boundaries" id="toc-network-zones-and-boundaries" class="nav-link" data-scroll-target="#network-zones-and-boundaries">Network, zones, and boundaries</a></li>
   <li><a href="#also-used" id="toc-also-used" class="nav-link" data-scroll-target="#also-used">Also used</a></li>
+  <li><a href="#target-changes" id="toc-target-changes" class="nav-link" data-scroll-target="#target-changes">Target Changes</a></li>
   <li><a href="#still-to-add" id="toc-still-to-add" class="nav-link" data-scroll-target="#still-to-add">Still to add</a></li>
   </ul>
 </nav>
@@ -559,6 +560,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
+<p>How each of these has changed, and when: <a href="#target-changes">Target Changes</a>.</p>
 </section>
 <section id="utah-household-travel-survey-hts-2023" class="level2">
 <h2 class="anchored" data-anchor-id="utah-household-travel-survey-hts-2023">Utah Household Travel Survey (HTS 2023)</h2>
@@ -642,6 +644,322 @@ ul.task-list li input[type="checkbox"] {
 <ul>
 <li><strong>Commercial vehicle model update:</strong> the consultant’s commercial and passenger vehicle trip tables (<code>data/trips_output_CVM_PVM.omx</code>), compared on Trip Distribution and on <a href="../report/cvm-update.html">Commercial Vehicle Model Update</a>. Its role in calibration is to be confirmed.</li>
 </ul>
+</section>
+<section id="target-changes" class="level2">
+<h2 class="anchored" data-anchor-id="target-changes">Target Changes</h2>
+<p>Every recorded version of the target data, newest first, from the target registry (<code>data/targets.yaml</code>). <strong>Every run on this site is scored against the current targets</strong>, so runs stay comparable: a change below re-scores earlier runs too. A release’s validation is the exception: it is scored against the targets in force when the release was tagged (see <a href="../report/releases.html">Releases</a>). Kinds: <strong>added</strong> (first use), <strong>changed</strong> (target values), <strong>method</strong> (how a target is computed from the data), <strong>moved</strong> (same content, new place), <strong>supporting</strong> (data behind a limit, not the target).</p>
+<p>History before 2026-08-05 comes from the calibration reports’ earlier home, WF-TDM-Documentation (<code>v10x/v1000/validation/</code>), from 2025-12-29; every file carried over from it is identical to that repo’s copy. Before that, no target record exists.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Date</th>
+<th>Data</th>
+<th>Kind</th>
+<th>Change</th>
+<th>Why</th>
+<th>Commit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2026-12-10</td>
+<td><a href="#hpms-and-udot-aadt-2023">HPMS VMT targets (2023)</a></td>
+<td>changed</td>
+<td>Freeway = Interstates plus SR-201 west of I-15, Legacy Parkway, and US-89 from Farmington to I-84, with their ramps (cv c21a9cd); no Expressway rows remain. The US-89 override was dropped. Previous file kept as report/data/4-assignhwy/hpms/VMT_Targets_2026-12-10_Interstate_freeway.csv.</td>
+<td>Investigation I03 - the targets counted limited-access highways the model codes as freeways on the non-freeway side.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/d22f70b"><code>d22f70b</code></a></td>
+</tr>
+<tr class="even">
+<td>2026-12-08</td>
+<td><a href="#utah-household-travel-survey-hts-2023">Utah Household Travel Survey (HTS 2023)</a></td>
+<td>supporting</td>
+<td>Mode share standard errors from a household bootstrap (data/hts_mode_share_se.csv), behind the mode share limits and the college-trip "too few to rate" calls.</td>
+<td>Set mode share limits from the survey's own precision.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/d2374d4"><code>d2374d4</code></a></td>
+</tr>
+<tr class="odd">
+<td>2026-12-03</td>
+<td><a href="#network-zones-and-boundaries">Screenlines and university cordons</a></td>
+<td>changed</td>
+<td>University cordons added (CVM_Screenlines_V10b_Univ).</td>
+<td>University trip checks.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/9c818f0"><code>9c818f0</code></a></td>
+</tr>
+<tr class="even">
+<td>2026-12-01</td>
+<td><a href="#hpms-and-udot-aadt-2023">HPMS VMT targets (2023)</a></td>
+<td>method</td>
+<td>Model-side override - US-89 freeway segments in Davis compared as Principal Arterial (HPMS_FTCLASS_OVERRIDES).</td>
+<td>Match HPMS, which classes US-89 as a principal arterial.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/2a81086"><code>2a81086</code></a></td>
+</tr>
+<tr class="odd">
+<td>2026-11-20</td>
+<td><a href="#utah-household-travel-survey-hts-2023">Utah Household Travel Survey (HTS 2023)</a></td>
+<td>moved</td>
+<td>Household and linked-trip extracts committed to data/ for the distribution and mode choice pages (they had been read from a local folder outside git).</td>
+<td>Reproducible report builds.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/e691afc"><code>e691afc</code></a></td>
+</tr>
+<tr class="even">
+<td>2026-11-20</td>
+<td><a href="#uta-transit-on-board-survey-obs-2024">UTA Transit On-Board Survey (OBS 2024)</a></td>
+<td>moved</td>
+<td>Committed to data/.</td>
+<td>Reproducible report builds. Whether it matches the earlier local copy is not recorded.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/e691afc"><code>e691afc</code></a></td>
+</tr>
+<tr class="odd">
+<td>2026-11-20</td>
+<td><a href="#udot-continuous-count-stations-ccs-2023">UDOT continuous count stations (CCS 2023)</a></td>
+<td>moved</td>
+<td>Daily count totals, station workbooks, and the year-override list committed to data/.</td>
+<td>Reproducible report builds.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/e691afc"><code>e691afc</code></a></td>
+</tr>
+<tr class="even">
+<td>2026-11-20</td>
+<td><a href="#also-used">Commercial vehicle model update trip tables</a></td>
+<td>added</td>
+<td>The consultant's commercial and passenger vehicle trip tables, for comparison.</td>
+<td>Commercial vehicle model update review.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/e691afc"><code>e691afc</code></a></td>
+</tr>
+<tr class="odd">
+<td>2026-11-18</td>
+<td><a href="#udot-continuous-count-stations-ccs-2023">UDOT continuous count stations (CCS 2023)</a></td>
+<td>changed</td>
+<td>Four more stations added.</td>
+<td>Coverage.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/5e665e8"><code>5e665e8</code></a></td>
+</tr>
+<tr class="even">
+<td>2026-11-17</td>
+<td><a href="#udot-continuous-count-stations-ccs-2023">UDOT continuous count stations (CCS 2023)</a></td>
+<td>changed</td>
+<td>Stations -633 and -635 added.</td>
+<td>Parallel corridor calibration.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/4811151"><code>4811151</code></a></td>
+</tr>
+<tr class="odd">
+<td>2026-11-16</td>
+<td><a href="#udot-continuous-count-stations-ccs-2023">UDOT continuous count stations (CCS 2023)</a></td>
+<td>method</td>
+<td>Station volumes aggregated once for every page; a volume aggregation bug fixed.</td>
+<td>Pages disagreed on station volumes.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/ca370b5"><code>ca370b5</code></a></td>
+</tr>
+<tr class="even">
+<td>2026-11-11</td>
+<td><a href="#udot-continuous-count-stations-ccs-2023">UDOT continuous count stations (CCS 2023)</a></td>
+<td>method</td>
+<td>Year overrides - a station with no usable 2023 data in the window uses its 2024 counts.</td>
+<td>Keep stations that lost 2023 data.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/6be9dbe"><code>6be9dbe</code></a></td>
+</tr>
+<tr class="odd">
+<td>2026-08-17</td>
+<td><a href="#udot-continuous-count-stations-ccs-2023">UDOT continuous count stations (CCS 2023)</a></td>
+<td>changed</td>
+<td>Supplemental stations added (JKLP_…_supplement.csv, SiteData_supplement.csv); stations -307 and -615 matched to the right model segments.</td>
+<td>More coverage; two stations were on the wrong segments.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/666243a"><code>666243a</code></a></td>
+</tr>
+<tr class="even">
+<td>2026-08-12</td>
+<td><a href="#network-zones-and-boundaries">Screenlines and university cordons</a></td>
+<td>added</td>
+<td>TDM screenlines (CVM_Screenlines_V10b).</td>
+<td>Screenline validation.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/ab3f892"><code>ab3f892</code></a></td>
+</tr>
+<tr class="odd">
+<td>2026-08-06</td>
+<td><a href="#hpms-and-udot-aadt-2023">HPMS VMT targets (2023)</a></td>
+<td>moved</td>
+<td>Target file committed here, byte-identical to cv d2e3ec9.</td>
+<td>Calibration reports moved here.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/847b553"><code>847b553</code></a></td>
+</tr>
+<tr class="even">
+<td>2026-08-05</td>
+<td><a href="#utah-household-travel-survey-hts-2023">Trip-length targets (HTS 2023, smoothed)</a></td>
+<td>moved</td>
+<td>Carried into this repo unchanged.</td>
+<td>Calibration reports moved here.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/19ece85"><code>19ece85</code></a></td>
+</tr>
+<tr class="odd">
+<td>2026-08-05</td>
+<td><a href="#american-community-survey-acs-2023-5-year">American Community Survey (ACS 2023 5-year)</a></td>
+<td>moved</td>
+<td>Carried into this repo unchanged.</td>
+<td>Calibration reports moved here.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/19ece85"><code>19ece85</code></a></td>
+</tr>
+<tr class="even">
+<td>2026-08-05</td>
+<td><a href="#uta-transit-on-board-survey-obs-2024">UTA Transit On-Board Survey (OBS 2024)</a></td>
+<td>added</td>
+<td>First recorded here, read from a local inputs folder outside git (../inputs/UTA_OBS_2024_Linked_FactorAdjusted.csv); earlier reports also read it from outside git, so its content before 2026-11-20 is not recorded.</td>
+<td>Transit targets for the mode choice page.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/19ece85"><code>19ece85</code></a></td>
+</tr>
+<tr class="odd">
+<td>2026-08-05</td>
+<td><a href="#uta-rail-station-boardings">UTA rail station boardings</a></td>
+<td>moved</td>
+<td>Carried into this repo unchanged.</td>
+<td>Calibration reports moved here.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/19ece85"><code>19ece85</code></a></td>
+</tr>
+<tr class="even">
+<td>2026-08-05</td>
+<td><a href="#udot-continuous-count-stations-ccs-2023">UDOT continuous count stations (CCS 2023)</a></td>
+<td>moved</td>
+<td>Carried into this repo unchanged.</td>
+<td>Calibration reports moved here.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/19ece85"><code>19ece85</code></a></td>
+</tr>
+<tr class="odd">
+<td>2026-08-05</td>
+<td><a href="#hpms-and-udot-aadt-2023">HPMS / UDOT segment AADT (2023)</a></td>
+<td>moved</td>
+<td>Carried into this repo.</td>
+<td>Calibration reports moved here.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/19ece85"><code>19ece85</code></a></td>
+</tr>
+<tr class="even">
+<td>2026-08-05</td>
+<td><a href="#google-travel-times-2023">Google travel times (2023)</a></td>
+<td>moved</td>
+<td>Carried into this repo.</td>
+<td>Calibration reports moved here.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Calibration/commit/19ece85"><code>19ece85</code></a></td>
+</tr>
+<tr class="odd">
+<td>2026-08-03</td>
+<td><a href="#hpms-and-udot-aadt-2023">HPMS VMT targets (2023)</a></td>
+<td>added</td>
+<td>VMT compared with these targets in the calibration report (reclass ratio file added).</td>
+<td>VMT validation by county and facility type.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Documentation/commit/bf83cc10"><code>bf83cc10</code></a> (WF-TDM-Documentation)</td>
+</tr>
+<tr class="even">
+<td>2026-07-28</td>
+<td><a href="#udot-continuous-count-stations-ccs-2023">UDOT continuous count stations (CCS 2023)</a></td>
+<td>changed</td>
+<td>Light / medium / heavy split from UDOT's 2025 split factors (LT_MD_HV_Split_Factors_2025.csv) in place of the fixed shares. Most of the 20-30 ft bin moves to light vehicles.</td>
+<td>UDOT's updated length-to-class factors.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Documentation/commit/a64d530e"><code>a64d530e</code></a> (WF-TDM-Documentation)</td>
+</tr>
+<tr class="odd">
+<td>2026-07-21</td>
+<td><a href="#hpms-and-udot-aadt-2023">HPMS VMT targets (2023)</a></td>
+<td>added</td>
+<td>VMT targets by super district and HPMS functional class from FHWA's 2023 HPMS sections, light / medium / heavy, with medium and heavy scaled by the CCS 2025/2003 reclass ratio. Freeway = Interstates only.</td>
+<td>Downloadable targets file written by that repo's report (commit message); Local excluded, since CCS has no ratio for it.</td>
+<td><a href="https://github.com/WFRCAnalytics/DATA-Commercial-Vehicle-Observed-for-TDM/commit/d2e3ec9"><code>d2e3ec9</code></a> (DATA-Commercial-Vehicle-Observed-for-TDM)</td>
+</tr>
+<tr class="even">
+<td>2026-03-20</td>
+<td><a href="#american-community-survey-acs-2023-5-year">American Community Survey (ACS 2023 5-year)</a></td>
+<td>changed</td>
+<td>ACS tables downloaded again, with places added (B08201 by place).</td>
+<td>Vehicle ownership diagnostics by city.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Documentation/commit/f14a972d"><code>f14a972d</code></a> (WF-TDM-Documentation)</td>
+</tr>
+<tr class="odd">
+<td>2026-03-11</td>
+<td><a href="#american-community-survey-acs-2023-5-year">American Community Survey (ACS 2023 5-year)</a></td>
+<td>changed</td>
+<td>PUMS income split into four categories.</td>
+<td>Match the model's income groups.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Documentation/commit/4634170e"><code>4634170e</code></a> (WF-TDM-Documentation)</td>
+</tr>
+<tr class="even">
+<td>2026-03-09</td>
+<td><a href="#american-community-survey-acs-2023-5-year">American Community Survey (ACS 2023 5-year)</a></td>
+<td>added</td>
+<td>ACS B08201 / B11001 and 2023 PUMS for household disaggregation and auto ownership.</td>
+<td>First household model comparison for v10.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Documentation/commit/2650f664"><code>2650f664</code></a> (WF-TDM-Documentation)</td>
+</tr>
+<tr class="odd">
+<td>2026-02-05</td>
+<td><a href="#udot-continuous-count-stations-ccs-2023">UDOT continuous count stations (CCS 2023)</a></td>
+<td>changed</td>
+<td>Replaced with UDOT's vehicle classification counts by length (Sept-Nov 2023 weekdays); light / medium / heavy split with fixed length-bin shares in the report code (20-30 ft half light, half medium; 30-50 ft 30% light, 50% medium, 20% heavy; 50-79 ft 10% medium, 90% heavy).</td>
+<td>Counts by vehicle class for truck calibration.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Documentation/commit/46a0560d"><code>46a0560d</code></a> (WF-TDM-Documentation)</td>
+</tr>
+<tr class="even">
+<td>2026-02-03</td>
+<td><a href="#utah-household-travel-survey-hts-2023">Trip-length targets (HTS 2023, smoothed)</a></td>
+<td>changed</td>
+<td>Replaced with the 2023 HTS trip lengths, smoothed and adjusted (AdjustedSmoothedObservedTLF02022026, dfTLF_Obs_wSmoothed_20260203).</td>
+<td>Targets from the 2023 survey.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Documentation/commit/d020a5b4"><code>d020a5b4</code></a> (WF-TDM-Documentation)</td>
+</tr>
+<tr class="odd">
+<td>2026-02-02</td>
+<td><a href="#uta-rail-station-boardings">UTA rail station boardings</a></td>
+<td>added</td>
+<td>Rail station boardings and alightings by month, compared with commuter rail boardings.</td>
+<td>Commuter rail boarding comparison (APC).</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Documentation/commit/e0119c6c"><code>e0119c6c</code></a> (WF-TDM-Documentation)</td>
+</tr>
+<tr class="even">
+<td>2026-01-30</td>
+<td><a href="#udot-continuous-count-stations-ccs-2023">UDOT continuous count stations (CCS 2023)</a></td>
+<td>changed</td>
+<td>Station -664 removed.</td>
+<td>not recorded</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Documentation/commit/d6d0b6a6"><code>d6d0b6a6</code></a> (WF-TDM-Documentation)</td>
+</tr>
+<tr class="odd">
+<td>2026-01-29</td>
+<td><a href="#utah-household-travel-survey-hts-2023">Trip-length targets (HTS 2023, smoothed)</a></td>
+<td>added</td>
+<td>Trip-length distributions from the earlier smoothed observed set (dfTLF_Obs_wSmoothed_20221209).</td>
+<td>First distribution comparison for v10.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Documentation/commit/b94444b0"><code>b94444b0</code></a> (WF-TDM-Documentation)</td>
+</tr>
+<tr class="even">
+<td>2026-01-20</td>
+<td><a href="#udot-continuous-count-stations-ccs-2023">UDOT continuous count stations (CCS 2023)</a></td>
+<td>added</td>
+<td>CCS daily counts with a station-to-segment crosswalk (CCS_Data_v2.gpkg).</td>
+<td>First count comparison for v10.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Documentation/commit/be368dd9"><code>be368dd9</code></a> (WF-TDM-Documentation)</td>
+</tr>
+<tr class="odd">
+<td>2026-01-16</td>
+<td><a href="#hpms-and-udot-aadt-2023">HPMS / UDOT segment AADT (2023)</a></td>
+<td>added</td>
+<td>Segment AADT and weekday factors (FAC_WDAVG) on the model segments.</td>
+<td>Assignment validation for v10.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Documentation/commit/219ec2f3"><code>219ec2f3</code></a> (WF-TDM-Documentation)</td>
+</tr>
+<tr class="even">
+<td>2026-01-16</td>
+<td><a href="#google-travel-times-2023">Google travel times (2023)</a></td>
+<td>added</td>
+<td>Origin-destination travel times by period, WFRC and MAG samples.</td>
+<td>Speed comparison for v10.</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Documentation/commit/219ec2f3"><code>219ec2f3</code></a> (WF-TDM-Documentation)</td>
+</tr>
+<tr class="odd">
+<td>2026-01-03</td>
+<td><a href="#utah-household-travel-survey-hts-2023">Utah Household Travel Survey (HTS 2023)</a></td>
+<td>added</td>
+<td>Trip generation compared with the 2023 HTS (BigQuery).</td>
+<td>"Update trip gen validation with new HTS and Model" (commit message).</td>
+<td><a href="https://github.com/WFRCAnalytics/WF-TDM-Documentation/commit/c3a6b837"><code>c3a6b837</code></a> (WF-TDM-Documentation)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Read live, not versioned here:</strong> Utah Household Travel Survey (HTS 2023): Trip rates are read from BigQuery at render time. Neither the tables' content nor a checksum is recorded, so a change there would not show here.</p>
 </section>
 <section id="still-to-add" class="level2">
 <h2 class="anchored" data-anchor-id="still-to-add">Still to add</h2>

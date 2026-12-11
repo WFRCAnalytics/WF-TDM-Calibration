@@ -441,6 +441,7 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#releases-and-adopted-runs" id="toc-releases-and-adopted-runs" class="nav-link active" data-scroll-target="#releases-and-adopted-runs">Releases and adopted runs</a></li>
+  <li><a href="#targets-at-each-release" id="toc-targets-at-each-release" class="nav-link" data-scroll-target="#targets-at-each-release">Targets at each release</a></li>
   <li><a href="#history" id="toc-history" class="nav-link" data-scroll-target="#history">History</a></li>
   <li><a href="#how-a-run-is-adopted" id="toc-how-a-run-is-adopted" class="nav-link" data-scroll-target="#how-a-run-is-adopted">How a run is adopted</a></li>
   </ul>
@@ -507,6 +508,14 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 <p><strong>Checked.</strong> <code>tdmcalib check-release</code> compares a release tag’s <code>GeneralParameters.block</code> and mode choice constants with the adopted run’s overrides and final constants (<code>src/tdmcalib/releases.py</code>). Last run 2026-12-10: <strong>C70 vs <code>v10.0.0-beta.2</code>: parameters match (46 checked), mode choice constants match (214 checked).</strong> <code>v10.0.0-beta.1</code> predates this repo, so it has no run YAML to check against; it is tagged on C33’s commit.</p>
+</section>
+<section id="targets-at-each-release" class="level2">
+<h2 class="anchored" data-anchor-id="targets-at-each-release">Targets at each release</h2>
+<p>The target data each release’s adopted run was judged against: the version of every dataset in force on the release date, from the target registry (<code>data/targets.yaml</code>), and what has changed since. The calibration site scores every run, adopted ones included, against the current targets; a release’s validation keeps the ones below.</p>
+<p><strong><code>v10.0.0-beta.2</code></strong> (2026-09-01, C70). In force: Utah Household Travel Survey (HTS 2023) (2026-01-03); Trip-length targets (HTS 2023, smoothed) (2026-08-05); American Community Survey (ACS 2023 5-year) (2026-08-05); UTA Transit On-Board Survey (OBS 2024) (2026-08-05); UTA rail station boardings (2026-08-05); UDOT continuous count stations (CCS 2023) (2026-08-17); HPMS VMT targets (2023) (2026-08-06); HPMS / UDOT segment AADT (2023) (2026-08-05); Screenlines and university cordons (2026-08-12); Google travel times (2023) (2026-08-05). No record by then (not yet used, or read from outside git): Commercial vehicle model update trip tables.</p>
+<p>Changed since (8): UDOT continuous count stations (CCS 2023) 2026-11-11 (method); UDOT continuous count stations (CCS 2023) 2026-11-16 (method); UDOT continuous count stations (CCS 2023) 2026-11-17 (changed); UDOT continuous count stations (CCS 2023) 2026-11-18 (changed); Commercial vehicle model update trip tables 2026-11-20 (added); HPMS VMT targets (2023) 2026-12-01 (method); Screenlines and university cordons 2026-12-03 (changed); HPMS VMT targets (2023) 2026-12-10 (changed).</p>
+<p><strong><code>v10.0.0-beta.1</code></strong> (2026-03-31, C33). In force: Utah Household Travel Survey (HTS 2023) (2026-01-03); Trip-length targets (HTS 2023, smoothed) (2026-02-03); American Community Survey (ACS 2023 5-year) (2026-03-20); UTA rail station boardings (2026-02-02); UDOT continuous count stations (CCS 2023) (2026-02-05); HPMS / UDOT segment AADT (2023) (2026-01-16); Google travel times (2023) (2026-01-16). No record by then (not yet used, or read from outside git): UTA Transit On-Board Survey (OBS 2024); HPMS VMT targets (2023); Screenlines and university cordons; Commercial vehicle model update trip tables.</p>
+<p>Changed since (14): HPMS VMT targets (2023) 2026-07-21 (added); UDOT continuous count stations (CCS 2023) 2026-07-28 (changed); HPMS VMT targets (2023) 2026-08-03 (added); UTA Transit On-Board Survey (OBS 2024) 2026-08-05 (added); Screenlines and university cordons 2026-08-12 (added); UDOT continuous count stations (CCS 2023) 2026-08-17 (changed); UDOT continuous count stations (CCS 2023) 2026-11-11 (method); UDOT continuous count stations (CCS 2023) 2026-11-16 (method); UDOT continuous count stations (CCS 2023) 2026-11-17 (changed); UDOT continuous count stations (CCS 2023) 2026-11-18 (changed); Commercial vehicle model update trip tables 2026-11-20 (added); HPMS VMT targets (2023) 2026-12-01 (method); Screenlines and university cordons 2026-12-03 (changed); HPMS VMT targets (2023) 2026-12-10 (changed).</p>
 </section>
 <section id="history" class="level2">
 <h2 class="anchored" data-anchor-id="history">History</h2>
