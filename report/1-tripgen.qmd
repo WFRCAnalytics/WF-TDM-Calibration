@@ -236,12 +236,8 @@ viewof metricSelect = Inputs.select(metricMap, {
 ```
 
 ```{ojs}
-// Legend is its own independent cell (not referenced from inside the chart
-// cell below) so that if it fails to evaluate -- e.g. Observable's CDN
-// (@d3/color-legend) being unreachable -- only this swatch is affected, not
-// the charts themselves. Same decoupling cvm-update.qmd's/3-modechoice.qmd's
-// dumbbell legends use.
-import {Legend} from "@d3/color-legend"
+// Legend (the shared helper in _chart_theme.qmd) is its own cell, kept
+// apart from the chart cell below.
 
 tripDumbbellColorScale = d3.scaleOrdinal(["HTS " + htsYearSelect, "Model"], [themeTarget, themeModel])
 keyTripDumbbell = Legend(tripDumbbellColorScale, {title: "Data Source"})

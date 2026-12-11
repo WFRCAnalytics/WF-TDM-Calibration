@@ -20,7 +20,7 @@
 //   5  Step and section checks (.wf-tdm-stepchk*, .wf-tdm-secchk*)
 //   6  Report page tables: calibration factors, emissions inputs, sensitivity,
 //      VMT trends, investigations (.wf-tdm-cf-*, -ei-*, -sens-*, -vt-*, -inv-*),
-//      geography tables (.wf-tdm-geo-table)
+//      geography tables (.wf-tdm-geo-table), map placeholders (.wf-tdm-map, .wf-tdm-map-cell)
 //   7  Report chart grids (dumbbell and segment grids)
 // =============================================================================
 
@@ -444,6 +444,42 @@ $wf-tdm-geo-tint-soft: mix($wf-tdm-accent, $wf-tdm-bg, 9%);
   display: flex; align-items: center; justify-content: center; padding: 6px 4px;
   background: $wf-tdm-geo-tint; color: $wf-tdm-ink; font-weight: 700; font-size: 0.75rem; white-space: nowrap;
 }
+
+// Map placeholders. A map's container carries .wf-tdm-map and, until the map has
+// drawn, .is-loading (the site's OJS removes it on MapLibre's first `idle`). A map's
+// cell carries .wf-tdm-map-cell, and its output slot shows the same box while
+// the cell is still waiting on its data (Observable marks a pending slot
+// .observablehq--running and leaves it empty).
+@mixin wf-tdm-map-placeholder {
+  content: "Loading map…";
+  display: flex; align-items: center; justify-content: center;
+  background: $wf-tdm-surface-2; color: $wf-tdm-ink-2; font-size: 0.85rem;
+  border-radius: 6px;
+  animation: wf-tdm-map-pulse 1.6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@keyframes wf-tdm-map-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+// Inside the map: the container's own background shows until the basemap paints,
+// and a small pill (not a cover, so a slow tile never hides a usable map) until
+// the map is fully drawn.
+.wf-tdm-map { position: relative; background: $wf-tdm-surface-2; }
+.wf-tdm-map.is-loading::after {
+  content: "Loading map…";
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3;
+  padding: 0.3rem 0.8rem; border-radius: 999px; pointer-events: none;
+  background: $wf-tdm-surface; color: $wf-tdm-ink-2; font-size: 0.8rem;
+  border: 1px solid $wf-tdm-line; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  animation: wf-tdm-map-pulse 1.6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+.wf-tdm-map-cell .observablehq--running:empty::before {
+  @include wf-tdm-map-placeholder;
+  height: 560px;
+}
+
+// Chart legend: a small title above Plot's color swatches (the report's Legend() helper)
+.wf-tdm-legend { margin: 0.25rem 0 0.5rem; }
+.wf-tdm-legend-title { font-size: 0.72rem; font-weight: 700; color: $wf-tdm-ink-2; margin-bottom: 0.1rem; }
 
 // ── 7  Report chart grids ────────────────────────────────────────────────────
 // Small-multiple dumbbell charts: three across (trip purposes) or two (transit modes)

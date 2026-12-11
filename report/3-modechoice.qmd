@@ -480,8 +480,6 @@ table_filtered_data = dataTT
   )
   .map(d => ({...d, PeriodLabel: periodLabels.get(d.Period) ?? d.Period}))
 
-import {Legend, Swatches} from "@d3/color-legend"
-import {howto, altplot} from "@d3/example-components"
 
 formatPercent = d3.format(".1%")
 

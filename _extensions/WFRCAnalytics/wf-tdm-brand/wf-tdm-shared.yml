@@ -113,7 +113,10 @@ format:
     respect-user-color-scheme: true
     link-external-newwindow: true
     # Accessibility fixes: decorative listing banners, toggle name, Plot/callout ARIA, scroll regions.
-    include-after-body: _extensions/WFRCAnalytics/wf-tdm-brand/assets/js/a11y-fixes.html
+    include-after-body:
+      - _extensions/WFRCAnalytics/wf-tdm-brand/assets/js/a11y-fixes.html
+      # Previous / next links for sites with top-bar menus and no sidebar (Quarto's own need a sidebar).
+      - _extensions/WFRCAnalytics/wf-tdm-brand/assets/js/page-nav.html
     axe: true
     page-layout: full
     toc: true
