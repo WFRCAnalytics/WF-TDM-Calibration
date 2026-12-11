@@ -2524,7 +2524,7 @@ filteredStations = daily_data
 
 ## Vehicle-Miles Traveled (VMT) Validation
 
-The validation results for the Highway Assignment portion of the model are shown in this section. The target data for 2023 volumes is taken from the Utah Department of Transportation (UDOT) [Average Annual Daily Traffic (AADT) History](https://drive.google.com/file/d/1rDXm0ObugGR1zXgWUuVbzWHNt-Xs1xru/view) and associated with their respective model segments. The traffic model data is taken from segment summary report for the 2023 base year model: `Summary_SEGID.csv`. Modeled VMT is average weekday, so it is divided by each segment's `FAC_WDAVG` to convert it to average annual daily VMT before comparison with the AADT-based targets. US-89 in Davis County is coded as a freeway in the model but is a principal arterial in HPMS, so its VMT is compared as principal arterial (non-freeway); the network itself is unchanged (`HPMS_FTCLASS_OVERRIDES`, `report/preprocess/assignhwy.py`).
+The validation results for the Highway Assignment portion of the model are shown in this section. The target data for 2023 volumes is taken from the Utah Department of Transportation (UDOT) [Average Annual Daily Traffic (AADT) History](https://drive.google.com/file/d/1rDXm0ObugGR1zXgWUuVbzWHNt-Xs1xru/view) and associated with their respective model segments. The traffic model data is taken from segment summary report for the 2023 base year model: `Summary_SEGID.csv`. Modeled VMT is average weekday, so it is divided by each segment's `FAC_WDAVG` to convert it to average annual daily VMT before comparison with the AADT-based targets. The VMT targets' Freeway class is the Interstates plus the state's other limited-access highways, which the model also codes as freeways: SR-201 west of I-15, Legacy Parkway, and US-89 from Farmington to I-84 (HPMS lists these as expressways or principal arterials; see Data Sources).
 
 ```{python}
 # ---------------------------------------------------------
@@ -2759,7 +2759,8 @@ vs.write_per_run_json(repo_root, "assign", "vol_diff_stats", vol_diff_stats_expo
 fips_map = {3: 'Box Elder', 11: 'Davis', 35: 'Salt Lake', 49: 'Utah', 57: 'Weber'}
 
 # Modeled AWDT VMT -> AADT VMT per segment (/ FAC_WDAVG), HPMS functional-
-# class overrides (US-89), rollups to County x FTCLASS/FTGROUP x vehType plus
+# class overrides (none since the targets count limited-access highways as
+# Freeway), rollups to County x FTCLASS/FTGROUP x vehType plus
 # 'All Roadways' and Region (CO_FIPS 99), joined to the targets with
 # vmtDiff / vmtDiffPct. Shared with report/scorecard.qmd -- see
 # report/preprocess/assignhwy.py's vmt_compare().

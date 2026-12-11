@@ -520,16 +520,18 @@ PATH_IN_CCS_COUNTS_SUPPLEMENT = Path(
 )
 PATH_IN_VMT_TARGETS = Path("data/4-assignhwy/VMT_Targets_by_SuperDistrict_FacilityType.csv")
 
-# HPMS functional-class overrides (VMT validation only). The TDM codes some
-# routes as Freeway (FT >= 30) that HPMS -- and so the VMT targets -- list as
-# Principal Arterial (e.g. US-89 in Davis County). Reclassify those segments
-# so they're compared against the matching target class. Applies to the VMT
-# rollup only; the network's own FT/FTCLASS is untouched. Routes are matched
-# on the SEGID route prefix (SEGID = "<route>_<milepost>...").
-# Each entry: route prefix -> {from TDM FTCLASS: to HPMS FTCLASS}.
-HPMS_FTCLASS_OVERRIDES = {
-    "0089": {"Freeway": "Principal Arterial"},  # US-89
-}
+# HPMS functional-class overrides (VMT validation only): routes the TDM codes
+# as Freeway (FT >= 30) that the VMT targets list as another class, so they're
+# compared against the matching target class. Applies to the VMT rollup only;
+# the network's own FT/FTCLASS is untouched. Routes are matched on the SEGID
+# route prefix (SEGID = "<route>_<milepost>..."). Each entry: route prefix ->
+# {from TDM FTCLASS: to HPMS FTCLASS}.
+# Empty since 2026-12-11: the targets now count the state's limited-access
+# highways (SR-201 west of I-15, Legacy Parkway, and US-89 from Farmington to
+# I-84) as Freeway, as the TDM does, so US-89's old override was dropped
+# (DATA-Commercial-Vehicle-Observed-for-TDM, scripts/build_hpms_vmt_by_county_facility.py,
+# LIMITED_ACCESS).
+HPMS_FTCLASS_OVERRIDES = {}
 
 
 def ccs_period_targets(repo_root: Path, df_bridge: pd.DataFrame) -> pd.DataFrame:
