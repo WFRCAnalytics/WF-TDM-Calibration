@@ -1,0 +1,55 @@
+release: v10.0.0-beta.1
+run: C33
+mode: reference
+retroactive: true
+as_of: '2026-03-31'
+tdm_tag_commit: ab38e100
+frozen: '2026-12-11'
+calibration_repo_commit: 05067b5
+targets_in_force:
+  hts_2023: '2026-01-03'
+  tlf_targets: '2026-02-03'
+  acs_2023: '2026-03-20'
+  obs_2024: null
+  rail_boardings: '2026-02-02'
+  ccs_2023: '2026-02-05'
+  hpms_vmt: null
+  hpms_segment_aadt: '2026-01-16'
+  screenlines: null
+  google_speeds: '2026-01-16'
+  cvm_trip_tables: null
+method_changes_since:
+- dataset: ccs_2023
+  id: '2026-11-11'
+  change: Year overrides - a station with no usable 2023 data in the window uses its 2024 counts.
+  in_snapshot: kept
+- dataset: ccs_2023
+  id: '2026-11-16'
+  change: Station volumes aggregated once for every page; a volume aggregation bug fixed.
+  in_snapshot: kept
+- dataset: hpms_vmt
+  id: '2026-12-01'
+  change: Model-side override - US-89 freeway segments in Davis compared as Principal Arterial (HPMS_FTCLASS_OVERRIDES).
+  in_snapshot: kept
+notes: 'beta.1 (2026-03-31) predates this repo and its scorecard. Its validation is the calibration report
+  as it stood at release, kept in WF-TDM-Documentation: the C33 pages rendered on 2026-04-02 (commit 5d5317b6),
+  the day after the tag. They are linked here as they were, not re-scored. No limits were set for it.'
+reference:
+  repo: docs
+  commit: 5d5317b6
+  path: _site/v10x/v1000/validation/qmd-C33/
+  pages:
+  - - 0-hhdisag-autoown.html
+    - Household disaggregation and auto ownership
+  - - 1-tripgen.html
+    - Trip generation
+  - - 2a-distribute.html
+    - Trip distribution
+  - - 2b-hbwdestchoice.html
+    - Home-based work destination choice
+  - - 3-modechoice.html
+    - Mode choice
+  - - 4-assignhwy.html
+    - Highway assignment
+  - - 7-modelresults.html
+    - Model results

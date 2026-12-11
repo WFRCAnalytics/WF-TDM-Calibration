@@ -1,0 +1,68 @@
+release: v10.0.0-beta.2
+run: C70
+mode: rescore
+retroactive: true
+as_of: '2026-09-01'
+tdm_tag_commit: 2772f0b1
+frozen: '2026-12-11'
+calibration_repo_commit: 05067b5
+targets_in_force:
+  hts_2023: '2026-01-03'
+  tlf_targets: '2026-08-05'
+  acs_2023: '2026-08-05'
+  obs_2024: '2026-08-05'
+  rail_boardings: '2026-08-05'
+  ccs_2023: '2026-08-17'
+  hpms_vmt: '2026-08-06'
+  hpms_segment_aadt: '2026-08-05'
+  screenlines: '2026-08-12'
+  google_speeds: '2026-08-05'
+  cvm_trip_tables: null
+method_changes_since:
+- dataset: ccs_2023
+  id: '2026-11-11'
+  change: Year overrides - a station with no usable 2023 data in the window uses its 2024 counts.
+  in_snapshot: undone, by the year-override substitution above
+- dataset: ccs_2023
+  id: '2026-11-16'
+  change: Station volumes aggregated once for every page; a volume aggregation bug fixed.
+  in_snapshot: kept; it fixed a bug, so the tag-date result would have been wrong
+- dataset: hpms_vmt
+  id: '2026-12-01'
+  change: Model-side override - US-89 freeway segments in Davis compared as Principal Arterial (HPMS_FTCLASS_OVERRIDES).
+  in_snapshot: not applied; the override was dropped on 2026-12-10 with the new VMT targets, and the tag-date
+    targets had no such override either
+notes: 'Made on 2026-12-11, after the release (2026-09-01). The scorecard and its limits did not exist
+  when beta.2 was tagged: the first limits were recorded on 2026-12-05. So C70 is scored here against
+  the target data in force on the tag date, but with limits set after its results were known, which the
+  Practice Guide (3.5) asks to set first. It is scored with today''s comparison code; the code changes
+  to how targets are computed since the tag are listed below.'
+as_of_commit: c8ee507
+local_files_copied:
+- data/UT_HTS_2023_Linked_Trips.csv
+restore:
+  restored:
+  - report/data/4-assignhwy/UDOT_VehicleClassificationCounts/SiteData.csv
+  - report/data/4-assignhwy/UDOT_VehicleClassificationCounts/SiteData_supplement.csv
+  - report/data/4-assignhwy/VMT_Targets_by_SuperDistrict_FacilityType.csv
+  absent_then:
+  - config/screenlines.yaml
+  - data/2023 Station 301-431.xlsx
+  - data/2023 Station 501-733.xlsx
+  - data/CCS_Observed_Counts_Raw.csv
+  - data/UTA_OBS_2024_Linked_FactorAdjusted.csv
+  - data/UT_HTS_2023_Households.csv
+  - data/hts_mode_share_se.csv
+  - data/trips_output_CVM_PVM.omx
+  unchanged: 5104
+substitutions:
+- path: data/ccs_year_overrides.csv
+  use: header-only
+  why: Year overrides began 2026-11-11; on the tag date a station with no 2023 data in the window was
+    left out.
+- path: report/data/4-assignhwy/Screenlines/CVM_Screenlines_V10b_Univ.shp
+  use: report/data/4-assignhwy/Screenlines/CVM_Screenlines_V10b.shp
+  why: The university cordons were added 2026-12-03; on the tag date the screenlines were the TDM's own
+    21.
+trip_rates_scored: true
+scorecard_notes: []

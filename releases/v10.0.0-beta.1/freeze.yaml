@@ -1,0 +1,22 @@
+# Input to `tdmcalib freeze-validation --release v10.0.0-beta.1` (src/tdmcalib/validation.py).
+release: v10.0.0-beta.1
+run: C33
+mode: reference
+retroactive: true
+notes: >-
+  beta.1 (2026-03-31) predates this repo and its scorecard. Its validation is the
+  calibration report as it stood at release, kept in WF-TDM-Documentation: the C33
+  pages rendered on 2026-04-02 (commit 5d5317b6), the day after the tag. They are
+  linked here as they were, not re-scored. No limits were set for it.
+reference:
+  repo: docs
+  commit: 5d5317b6
+  path: _site/v10x/v1000/validation/qmd-C33/
+  pages:
+    - [0-hhdisag-autoown.html, Household disaggregation and auto ownership]
+    - [1-tripgen.html, Trip generation]
+    - [2a-distribute.html, Trip distribution]
+    - [2b-hbwdestchoice.html, Home-based work destination choice]
+    - [3-modechoice.html, Mode choice]
+    - [4-assignhwy.html, Highway assignment]
+    - [7-modelresults.html, Model results]

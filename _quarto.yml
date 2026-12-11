@@ -91,6 +91,13 @@ website:
             href: report/investigations/I02-crt-terminal-boarding.qmd
           - text: "Truck VMT: Freeway vs Non-freeway (I03)"
             href: report/investigations/I03-truck-vmt-split.qmd
+      # one frozen page per TDM release (releases/<tag>/; report/_validation_body.qmd)
+      - text: "Validation"
+        menu:
+          - text: "v10.0.0-beta.2 (C70)"
+            href: report/validation/v10.0.0-beta.2.qmd
+          - text: "v10.0.0-beta.1 (C33)"
+            href: report/validation/v10.0.0-beta.1.qmd
       # standing reference, not tied to any one run
       - text: "Reference"
         menu:
