@@ -1,0 +1,179 @@
+```{python}
+#| include: false
+# The body of one release's Validation page (Practice Guide 3.5). The page sets
+# RELEASE, then includes this file. Everything here reads only the release's
+# frozen snapshot, releases/<RELEASE>/ (written by `tdmcalib freeze-validation`,
+# src/tdmcalib/validation.py): manifest.yaml, scorecard.csv, tolerances.yaml, and
+# narrative.md if written. Nothing on this page changes when the calibration site's
+# targets, limits, or runs do.
+import html as _html
+from pathlib import Path as _Path
+
+import pandas as _pd
+import yaml as _yaml
+
+from tdmcalib import targets as _tg
+
+_root = _Path("../..")
+_dir = _root / "releases" / RELEASE
+_man = _yaml.safe_load((_dir / "manifest.yaml").read_text(encoding="utf-8"))
+_reg = _tg.load(_root)  # dataset names and version text only; versions come from the manifest
+_sc = _pd.read_csv(_dir / "scorecard.csv") if (_dir / "scorecard.csv").exists() else None
+_narr = (_dir / "narrative.md").read_text(encoding="utf-8") if (_dir / "narrative.md").exists() else ""
+_GUIDE = "https://wfrcanalytics.github.io/WF-TDM-Practice-Guide"
+_STATUS = {"good": "Good", "watch": "Watch", "off": "Off", "small n": "n too small", "not rated": "Not rated"}
+_NUM = {"VMT": ",.0f", "trips": ",.0f", "vehicles": ",.0f", "miles": ".2f", "mph": ".1f", "boardings/trip": ".2f"}
+
+
+def _e(t):
+    return _html.escape(" ".join(str(t).split()))
+
+
+def _val(r, v):
+    if _pd.isna(v):
+        return "–"
+    if r.measure == "share_pts":
+        return f"{v:.1%}"
+    if r.measure in ("value", "value_min"):
+        return f"{v:.0%}"
+    return format(v, _NUM.get(r.unit, ",.2f"))
+
+
+def _score(r):
+    if _pd.isna(r.score):
+        return "–"
+    return {"share_pts": f"{r.score:+.1f} pts", "pct_diff": f"{r.score:+.1%}"}.get(r.measure, f"{r.score:.0%}")
+
+
+def _table(df, cols=("Check", "Group", "Model", "Target", "Difference", "Status")):
+    out = ['<table class="wf-tdm-inv-table wf-tdm-inv-num"><thead><tr>' + "".join(f"<th>{c}</th>" for c in cols) + "</tr></thead><tbody>"]
+    for r in df.itertuples():
+        grp = _e(r.group) + (f" · {_e(r.period)}" if isinstance(r.period, str) and r.period else "")
+        out.append(f"<tr><td>{_e(r.indicator)}</td><td>{grp}</td><td>{_val(r, r.model)}</td>"
+                   f"<td>{_val(r, r.target) if r.measure not in ('value', 'value_min') else '–'}</td>"
+                   f"<td>{_score(r)}</td><td>{_STATUS.get(r.status, r.status)}</td></tr>")
+    out.append("</tbody></table>")
+    return "".join(out)
+
+
+def _ordered(df):
+    return df.sort_values(["stage_order", "indicator_key", "group_order", "period"], na_position="last")
+```
+
+```{python}
+#| output: asis
+_kind = "retroactive snapshot" if _man.get("retroactive") else "snapshot"
+print(f"::: {{.callout-important}}\n## {RELEASE}: {_kind}\n"
+      f"Adopted run **{_man['run']}**, " + ("scored against" if _man["mode"] == "rescore" else "with") + f" the target data in force on **{_man['as_of']}**"
+      + (f" (TDM tag commit `{_man['tdm_tag_commit']}`)" if _man.get("tdm_tag_commit") else "")
+      + f". Frozen {_man['frozen']} from calibration repo commit `{_man['calibration_repo_commit']}`. "
+      "This page reads only that snapshot (`releases/" + RELEASE + "/`): later changes to the calibration site's targets, limits, or runs do not change it. "
+      "Corrections are recorded as errata, not edits (Practice Guide 4.5).\n\n"
+      + _e(_man.get("notes", "")) + "\n:::\n")
+print("**Not yet shown: reproduction.** The Practice Guide's gate (3.5, rule 5) asks for a run of the tagged release itself, with no calibration overrides, that gives the same results. "
+      "`tdmcalib check-release` confirms the release carries the run's parameters and constants; the reproduction run has not been made. "
+      "Until it is, these are the results of the calibration run the release adopted.\n")
+```
+
+```{python}
+#| output: asis
+if _man["mode"] == "reference":
+    ref = _man["reference"]
+    base = f"{_tg.REPOS[ref['repo']][1]}/blob/{ref['commit']}/{ref['path']}"
+    print("## Validation at Release\n")
+    print(f"This release's validation is the calibration report as it stood at release, kept in {_tg.REPOS[ref['repo']][0]} "
+          f"at commit [`{ref['commit']}`]({_tg.REPOS[ref['repo']][1]}/tree/{ref['commit']}/{ref['path']}). "
+          "The pages are large (the mode choice page is 80 MB); GitHub shows their source, and **Download** gives the page to open in a browser.\n")
+    for page, title in ref["pages"]:
+        print(f"- [{_e(title)}]({base}{page})")
+    print()
+```
+
+```{python}
+#| output: asis
+if _sc is not None:
+    l1 = _sc[_sc["level"] == 1]
+    counts = l1["status"].value_counts()
+    print("## 1. Summary\n")
+    print(f"{len(l1)} Level 1 results (the body of the report; Practice Guide 3.2): "
+          + ", ".join(f"**{counts.get(s, 0)} {_STATUS[s]}**" for s in ("good", "watch", "off", "small n", "not rated") if counts.get(s, 0))
+          + f". With Level 2, {len(_sc)} results in all. Good and Watch are the scorecard's limits ([section 2](#data-and-method)).\n")
+    if _narr:
+        print(_narr + "\n")
+    else:
+        print("*The written summary (what was compared, headline fit, main limitations) is still to be added: `releases/" + RELEASE + "/narrative.md`.*\n")
+    for stage, g in _ordered(l1).groupby("stage_order", sort=True):
+        print(f"\n**{_e(g['stage'].iloc[0])}**\n")
+        print(_table(g))
+```
+
+```{python}
+#| output: asis
+if _sc is not None or _man["mode"] == "reference":
+    print("## 2. Data and Method {#data-and-method}\n")
+    print(f"The observed data in force on {_man['as_of']}, from the target registry (`data/targets.yaml`; how each has changed since is on [Observed Data Sources](../data-sources.qmd#target-changes)):\n")
+    rows = ["| Data | Version | What it was |", "|---|---|---|"]
+    for k, vid in _man["targets_in_force"].items():
+        ds = _reg["datasets"].get(k, {"name": k, "versions": []})
+        v = next((x for x in ds["versions"] if str(x["id"]) == str(vid)), None)
+        rows.append(f"| {_e(ds['name'])} | {vid or 'none recorded'} | {_e(v['change']) if v else 'not yet used, or read from outside git'} |")
+    print("\n".join(rows) + "\n")
+    if _man.get("restore"):
+        r = _man["restore"]
+        print(f"To score the run as of that date, {len(r['restored'])} target files were put back to their {_man['as_of']} versions "
+              f"(calibration repo commit `{_man.get('as_of_commit', '')}`); {r['unchanged']} were already the same.")
+        if r["absent_then"]:
+            shown = r["absent_then"][:12]
+            print(f" {len(r['absent_then'])} files the code reads now did not exist then and were used as they are now: "
+                  + ", ".join(f"`{f}`" for f in shown) + (" ..." if len(r["absent_then"]) > 12 else "") + ".")
+        print("\n")
+    for s in _man.get("substitutions") or []:
+        print(f"- `{s['path']}` → {s['use']}: {_e(s['why'])}")
+    if _man.get("substitutions"):
+        print()
+    if _man.get("method_changes_since") and _man["mode"] == "rescore":
+        print("Changes since then to how targets are computed. The snapshot uses today's comparison code, so each is kept unless noted:\n")
+        for m in _man["method_changes_since"]:
+            print(f"- {m['id']}, {_e(_reg['datasets'].get(m['dataset'], {}).get('name', m['dataset']))}: {_e(m['change'])} "
+                  f"**In this snapshot: {_e(m['in_snapshot'])}.**")
+        print()
+    if _sc is not None:
+        print("**Limits.** Each check's Good and Watch limits and their sources are in this snapshot's `tolerances.yaml`, a copy of `data/scorecard_tolerances.yaml` when it was frozen. "
+              "**Comparison labels** (Practice Guide 3.1) are in each table's check: calibration check (the data were used to adjust the model) or independent validation (they were not).\n")
+        if not _man.get("trip_rates_scored", True):
+            print("Trip rates were not scored: the snapshot was frozen without access to the HTS tables in BigQuery.\n")
+```
+
+```{python}
+#| output: asis
+if _sc is not None:
+    print("## 3. Calibration Summary\n")
+    print(f"How {_man['run']} was reached: the [Calibration Run Log](../../calibration-runs.qmd) and the [Calibration Factors](../calibration-factors.qmd) (every adjustment factor, by run). "
+          "*A table of calibration rounds by model stage (target, change, result; Practice Guide 3.5) is still to be written.*\n")
+    print("## 4. Checks by Model Stage\n")
+    print("Level 1 is in the summary above. Level 2, by stage:\n")
+    for stage, g in _ordered(_sc[_sc["level"] != 1]).groupby("stage_order", sort=True):
+        print(f"<details><summary>{_e(g['stage'].iloc[0])}: {len(g)} results</summary>\n\n{_table(g)}\n\n</details>\n")
+    print("## 5. Independent Validation\n")
+    iv = _sc[_sc["label"] == "independent validation"]
+    if iv.empty:
+        print("None: every check compares the model with data used to calibrate it.\n")
+    else:
+        print(f"Results against data not used in calibration ({len(iv)}). Everything else on this page is a calibration check: agreement shows fit, not independent accuracy.\n")
+        print(_table(_ordered(iv)))
+    print("\n## 6. Known Misfits\n")
+    off = _ordered(_sc[_sc["status"] == "off"])
+    print(f"Results outside the Watch limit ({len(off)}), with the note recorded on the scorecard where there is one (Practice Guide 3.2, rule 6). "
+          "*Reasons not yet recorded read \"–\"; they are added in `narrative.md`, not here.*\n")
+    rows = ['<table class="wf-tdm-inv-table"><thead><tr><th>Check</th><th>Group</th><th>Difference</th><th>Note</th></tr></thead><tbody>']
+    for r in off.itertuples():
+        grp = _e(r.group) + (f" · {_e(r.period)}" if isinstance(r.period, str) and r.period else "")
+        rows.append(f"<tr><td>{_e(r.indicator)}</td><td>{grp}</td><td>{_score(r)}</td><td>{_e(r.note) if isinstance(r.note, str) and r.note else '–'}</td></tr>")
+    print("".join(rows) + "</tbody></table>\n")
+    print("## 7. Sensitivity Tests and Forecast Reasonableness\n")
+    print(f"Not run for this release. The standard test set (Practice Guide 3.6) runs on a release's adopted run as `<run>-sensitivity`; see [Sensitivity Tests](../aq-sensitivity.qmd).\n")
+    print("## 8. Review\n")
+    print("No peer or Model Users Group review is recorded for this release (Practice Guide 3.7).\n")
+print("## 9. Appropriate Use\n")
+print(f"See the model-use notes in the [Practice Guide, 1.3]({_GUIDE}/sharing.html#s1-3).\n")
+```

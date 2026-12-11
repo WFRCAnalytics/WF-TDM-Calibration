@@ -109,6 +109,28 @@ def _targets_changed_since_tag(repo_root, tdm_path, tag):
         return None
 
 
+@main.command("freeze-validation")
+@click.option("--release", "tag", required=True, help="TDM release tag, e.g. v10.0.0-beta.2.")
+@click.option("--force", is_flag=True, help="Remake an existing snapshot (only one never published).")
+@click.pass_context
+def freeze_validation_cmd(ctx, tag, force):
+    """Freeze a release's validation snapshot (Practice Guide 3.5) from
+    releases/<tag>/freeze.yaml: the adopted run scored against the target
+    versions in force on the release date (data/targets.yaml), written to
+    releases/<tag>/ for its Validation page (src/tdmcalib/validation.py)."""
+    from tdmcalib import validation
+
+    repo_root = ctx.obj["repo_root"]
+    framework = cfg.load_framework_config(repo_root)
+    tdm_path = repo_root / framework["tdm_submodule_path"]
+    try:
+        out = validation.freeze(repo_root, tag, tdm_path, force=force)
+    except (FileNotFoundError, FileExistsError) as e:
+        click.echo(f"[FAIL] {e}", err=True)
+        sys.exit(1)
+    click.echo(f"[OK  ] {tag}: snapshot in {out.relative_to(repo_root)}")
+
+
 @main.command("validate-config")
 @click.option("--run", "calib_run_id", default=None, help="Validate only this calibration run.")
 @click.pass_context

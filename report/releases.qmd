@@ -46,9 +46,19 @@ def tag_info(tag):
 for r in rows:
     r["commit"], r["date"] = tag_info(r["release"])
 releases = sorted(rows, key=lambda r: r["date"], reverse=True)
+
+
+def validation_cell(tag):
+    """Link to the release's frozen Validation page (releases/<tag>/manifest.yaml), if made."""
+    man = repo_root / "releases" / tag / "manifest.yaml"
+    if not man.exists():
+        return "not frozen"
+    m = yaml.safe_load(man.read_text(encoding="utf-8"))
+    kind = "retroactive" if m.get("retroactive") else "snapshot"
+    return f"[{kind}, as of {m['as_of']}](validation/{tag}.qmd)"
 release_md = "\n".join(
-    ["| Release | Date | TDM commit | Adopted run | Recorded in |", "|---|---|---|---|---|"]
-    + [f"| `{r['release']}` | {r['date']} | `{r['commit']}` | {r['run']} | `{r['where']}` |" for r in releases])
+    ["| Release | Date | TDM commit | Adopted run | Validation | Recorded in |", "|---|---|---|---|---|---|"]
+    + [f"| `{r['release']}` | {r['date']} | `{r['commit']}` | {r['run']} | {validation_cell(r['release'])} | `{r['where']}` |" for r in releases])
 ```
 
 Which calibration run each TDM release ships. A release adopts one run: its calibration factors (the General Parameters overrides) and its mode choice constants go into the release's TDM commit, and that run's scorecard becomes the release's validation results (the Practice Guide's Validation Report, 3.5). Every other run is a draft.
@@ -103,5 +113,6 @@ The `v9.x` tags are the previous model generation's releases, maintained separat
 1. Pick the run from the [Calibration Scorecard](scorecard.qmd) and its notes.
 2. Tag the TDM commit that carries the run's parameters and constants, and in the same step set `release: <tag>` in that run's YAML (only that run).
 3. Run `tdmcalib check-release --run <id>`; it must match before the release is announced.
-4. Copy the sensitivity test set to `<run>-sensitivity` with `release:` set, and run it and the forecast years ([Sensitivity Tests](aq-sensitivity.qmd), [VMT Trends](aq-vmt-trends.qmd)).
-5. Re-render: the scorecard then shows the run as the release's validation results, not a draft.
+4. Write `releases/<tag>/freeze.yaml` and run `tdmcalib freeze-validation --release <tag>`: the run's results scored against the targets in force on the tag date, frozen for its Validation page (Practice Guide 3.5). A snapshot is never remade; corrections go on errata.
+5. Copy the sensitivity test set to `<run>-sensitivity` with `release:` set, and run it and the forecast years ([Sensitivity Tests](aq-sensitivity.qmd), [VMT Trends](aq-vmt-trends.qmd)).
+6. Re-render: the scorecard then shows the run as the release's validation results, not a draft.

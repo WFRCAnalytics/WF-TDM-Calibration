@@ -1,0 +1,23 @@
+# Input to `tdmcalib freeze-validation --release v10.0.0-beta.2` (src/tdmcalib/validation.py).
+release: v10.0.0-beta.2
+run: C70
+mode: rescore
+retroactive: true
+notes: >-
+  Made on 2026-12-11, after the release (2026-09-01). The scorecard and its limits
+  did not exist when beta.2 was tagged: the first limits were recorded on 2026-12-05.
+  So C70 is scored here against the target data in force on the tag date, but with
+  limits set after its results were known, which the Practice Guide (3.5) asks to set
+  first. It is scored with today's comparison code; the code changes to how targets
+  are computed since the tag are listed below.
+substitutions:
+  - path: data/ccs_year_overrides.csv
+    use: header-only
+    why: Year overrides began 2026-11-11; on the tag date a station with no 2023 data in the window was left out.
+  - path: report/data/4-assignhwy/Screenlines/CVM_Screenlines_V10b_Univ.shp
+    use: report/data/4-assignhwy/Screenlines/CVM_Screenlines_V10b.shp
+    why: The university cordons were added 2026-12-03; on the tag date the screenlines were the TDM's own 21.
+method_changes:
+  "2026-11-11": undone, by the year-override substitution above
+  "2026-11-16": kept; it fixed a bug, so the tag-date result would have been wrong
+  "2026-12-01": not applied; the override was dropped on 2026-12-10 with the new VMT targets, and the tag-date targets had no such override either

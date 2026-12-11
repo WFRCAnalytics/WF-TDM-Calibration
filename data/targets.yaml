@@ -22,6 +22,8 @@
 #   name, anchor   the dataset and its section on report/data-sources.qmd
 #   checks         scorecard checks (data/scorecard_tolerances.yaml keys) that use it
 #   files          files in this repo that hold it now
+#   local_only     files it needs that are kept out of git (too large or restricted);
+#                  not versioned, so a frozen snapshot uses them as they are
 #   live           sources read at render time, not stored in git (their content is
 #                  not versioned here; see `live_note`)
 #   versions       oldest first. Each:
@@ -48,6 +50,8 @@ datasets:
       - data/UT_HTS_2023_Households.csv
       - data/UT_HTS_2023_Linked_Trips.csv
       - data/hts_mode_share_se.csv
+    local_only:
+      - data/UT_HTS_2023_Linked_Trips.csv
     live:
       - "BigQuery wfrc-modeling-data.prd_tdm_hts_2023 (hh, person, trip_linked)"
       - "BigQuery wfrc-modeling-data.prd_tdm_hts_2012 (reference only)"
@@ -65,7 +69,7 @@ datasets:
         repo: this
         commit: e691afc
         kind: moved
-        change: Household and linked-trip extracts committed to data/ for the distribution and mode choice pages (they had been read from a local folder outside git).
+        change: Household extract committed to data/ (it had been read from a local folder outside git). The linked-trip extract (150 MB) stays local and out of git (local_only).
         why: Reproducible report builds.
       - id: "2026-12-08"
         repo: this
