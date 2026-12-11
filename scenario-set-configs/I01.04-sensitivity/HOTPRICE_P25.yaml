@@ -4,9 +4,11 @@ short_description: Managed-lane price +25%
 compare_to: BASE
 description: >-
   HOT lane toll bounds +25%: HOT_Toll_Min 25 -> 31 and HOT_Toll_Max 200 -> 250
-  cents. C94 runs the stock toll calculation, which sends tolls to the maximum
-  (see CustomGeneralParameters.block, AsgnHOTTollFix_FinAsgn), so this raises
-  the charged toll about 25%.
+  cents.
+  With the HOT toll fix (AsgnHOTTollFix_FinAsgn = 1) a zone's toll is
+  interpolated between the two bounds from its hourly per-lane volume, so
+  raising both bounds about 25% raises the toll at any given volume about
+  25%; the outer loop then lets volumes and tolls settle together.
 control_center_overrides:
   HOT_Toll_Min: 31
   HOT_Toll_Max: 250

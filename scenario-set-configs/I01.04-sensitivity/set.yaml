@@ -1,0 +1,24 @@
+scenario_set_id: I01.04-sensitivity
+description: >-
+  The Practice Guide 3.6 sensitivity test set, run on I01.04's setup: the C94
+  calibration with every final-assignment fix (consistent generalized-cost
+  step, frozen prices with an outer loop of up to 10 rounds, HOT toll fix,
+  truck fix, stepped gap targets). Replaces C94-sensitivity, which would run
+  the stock final assignment and so carry the HOT toll bug (every toll at
+  the maximum). Each scenario changes one input and is compared with BASE
+  (I01.04 re-run unchanged in this set, so every comparison uses the same
+  TDM checkout, driver script, and folder setup). Each scenario states its
+  expected response and range before it runs (Practice Guide 3.6, rule 1);
+  results are rated Good inside the range, Watch right direction but outside
+  it, Off wrong direction (rule 2). Answers 40 CFR 93.122(b)(1)(vi). When a
+  release adopts a run, copy this set to <run>-sensitivity with `release:`
+  set. See README.md in this folder for the metrics and for building the
+  three tests that need edited inputs.
+author: Bill Hereth
+base_run: I01.04
+
+# Every scenario inherits I01.04's tdm_ref, driver script, General Parameter
+# overrides (calibration factors and the final-assignment switches) and
+# Control Center overrides (custom master network, screenlines, cores), all
+# base year 2023, so no year-dependent overrides are needed here.
+# start_from_copy / start_at_label are not inherited: each scenario runs in full.
