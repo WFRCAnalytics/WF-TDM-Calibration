@@ -70,9 +70,9 @@ print(f"::: {{.callout-important}}\n## {RELEASE}: {_kind}\n"
       "This page reads only that snapshot (`releases/" + RELEASE + "/`): later changes to the calibration site's targets, limits, or runs do not change it. "
       "Corrections are recorded as errata, not edits (Practice Guide 4.5).\n\n"
       + _e(_man.get("notes", "")) + "\n:::\n")
-print("**Not yet shown: reproduction.** The Practice Guide's gate (3.5, rule 5) asks for a run of the tagged release itself, with no calibration overrides, that gives the same results. "
-      "`tdmcalib check-release` confirms the release carries the run's parameters and constants; the reproduction run has not been made. "
-      "Until it is, these are the results of the calibration run the release adopted.\n")
+print("**Reproduction is checked outside this site.** The Practice Guide's gate (3.5, rule 5) asks for a run of the tagged release itself, with no calibration overrides, that gives the same results. "
+      "Those runs are made and checked elsewhere for now, and their results are not recorded here. "
+      "Here, `tdmcalib check-release` confirms the release carries the run's parameters and constants, and the results below are those of the calibration run the release adopted.\n")
 ```
 
 ```{python}
