@@ -68,13 +68,7 @@ ojs_define(scData=sc_df, scRunOrder=calib_runs, scTol=sc_tol, scNotes=sc_notes,
 {{< include _chart_theme.qmd >}}
 {{< include _scorecard_common.qmd >}}
 
-The scorecard rates the run picked on the run slider in three parts:
-
-- **Convergence gate:** did the run settle? (Practice Guide 2.4)
-- **Validation checks:** model results against observed counts, surveys, ridership, and speeds. Each is either a **calibration check** (the data was used to adjust the model, so agreement shows fit) or **independent validation** (it wasn't). (Practice Guide 3.1)
-- **Conformity considerations:** the travel model methods air quality conformity requires (40 CFR 93.122(b)), tracked so the model is ready for it; not the conformity analysis itself. (Practice Guide 2.3)
-
-Status: <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-good">✓</span>**Good**</span>, <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-watch">▲</span>**Watch**</span>, and <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-off">✕</span>**Off**</span>, plus <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-na">–</span>**Not available**</span>, <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-neutral">→</span>**Outside the TDM**</span>, <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-neutral">·</span>**n too small**</span>, and <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-neutral">○</span>**Not rated**</span>. [Status definitions](#wf-tdm-sc-pop-status){.wf-tdm-sc-pop-open} · [Where the limits come from](#wf-tdm-sc-pop-limits){.wf-tdm-sc-pop-open} · Differences are (model − target) ÷ target, percentage points for shares, or the difference in the check's own units (IX trip rate). Tolerances: `data/scorecard_tolerances.yaml`; conformity: `data/scorecard_conformity.yaml`.
+Rates the run picked on the run slider: convergence gate, validation checks, and conformity considerations. [How the scorecard works](#wf-tdm-sc-pop-about){.wf-tdm-sc-pop-open} · [Status definitions](#wf-tdm-sc-pop-status){.wf-tdm-sc-pop-open} · [Where the limits come from](#wf-tdm-sc-pop-limits){.wf-tdm-sc-pop-open}
 
 ```{ojs}
 //| echo: false
@@ -181,6 +175,20 @@ stageHistory = stage => {
 }
 ```
 
+::: {#wf-tdm-sc-pop-about .wf-tdm-sc-pop}
+[How the scorecard works]{.wf-tdm-sc-pop-title}
+
+The scorecard rates the run picked on the run slider in three parts:
+
+- **Convergence gate:** did the run settle? (Practice Guide 2.4)
+- **Validation checks:** model results against observed counts, surveys, ridership, and speeds. Each is either a **calibration check** (the data was used to adjust the model, so agreement shows fit) or **independent validation** (it wasn't). (Practice Guide 3.1)
+- **Conformity considerations:** the travel model methods air quality conformity requires (40 CFR 93.122(b)), tracked so the model is ready for it; not the conformity analysis itself. (Practice Guide 2.3)
+
+Status: <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-good">✓</span>**Good**</span>, <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-watch">▲</span>**Watch**</span>, and <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-off">✕</span>**Off**</span>, plus <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-na">–</span>**Not available**</span>, <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-neutral">→</span>**Outside the TDM**</span>, <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-neutral">·</span>**n too small**</span>, and <span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot wf-tdm-status-neutral">○</span>**Not rated**</span>. [Status definitions](#wf-tdm-sc-pop-status){.wf-tdm-sc-pop-open}
+
+Differences are (model − target) ÷ target, percentage points for shares, or the difference in the check's own units (IX trip rate). Tolerances: `data/scorecard_tolerances.yaml`; conformity: `data/scorecard_conformity.yaml`.
+:::
+
 ::: {#wf-tdm-sc-pop-status .wf-tdm-sc-pop}
 [Status definitions]{.wf-tdm-sc-pop-title}
 
@@ -250,7 +258,8 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("a.wf-tdm-sc-pop-open");
   if (!a) return;
-  const dlg = document.getElementById(a.getAttribute("href").slice(1));
+  // a.hash, not the href: Quarto rewrites these hrefs into full URLs
+  const dlg = a.hash && document.getElementById(a.hash.slice(1));
   if (dlg && dlg.showModal) { e.preventDefault(); dlg.showModal(); }
 });
 </script>

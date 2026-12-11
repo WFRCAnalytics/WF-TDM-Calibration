@@ -1,0 +1,20 @@
+scenario,compared_with,metric,scope,direction,measure,range_low,range_high,input_pct_change,scenario_value,base_value,pct_change,measured,rating
+AOC_M25,C99,vmt_region,,up,elasticity,-0.3,-0.1,-25,,,,,not run
+AOC_M25,C99,transit_share,,down,pct_change,,,,,,,,not run
+AOC_P25,C99,vmt_region,,down,elasticity,-0.3,-0.1,25,,,,,not run
+AOC_P25,C99,transit_share,,up,pct_change,,,,,,,,not run
+AOC_P25,C99,walk_bike_share,,up,pct_change,,,,,,,,not run
+FARE_P25,C99,transit_boardings,,down,elasticity,-0.5,-0.2,25,,,,,not run
+FARE_P25,C99,transit_trips_bus_vs_rail,,down,pct_change,,,,,,,,not run
+GROWTH_DAYBREAK,C99,district_trips,"the scaled district's TAZs, productions plus attractions",up,pct_change,8,12,,,,,,not measured
+GROWTH_DAYBREAK,C99,vmt_region,,up,pct_change,,,,,,,,not run
+HEADWAY_FR50,C99,corridor_boardings,FrontRunner,up,elasticity,0.3,0.6,100,,,,,not measured
+HEADWAY_FR50,C99,transit_share,,up,pct_change,,,,,,,,not run
+HOTPRICE_P25,C99,managed_lane_volume,,down,elasticity,-0.5,0,25,,,,,not run
+HOTPRICE_P25,C99,parallel_gp_volume,general-purpose lanes alongside the HOT lanes,up,pct_change,,,,,,,,not run
+LANES_I15DAVIS,C99,corridor_volume,"I-15 Davis County, changed links",up,pct_change,,,,,,,,not measured
+LANES_I15DAVIS,C99,parallel_volume,"US-89, Legacy Parkway, and SR-106 alongside the changed links",down,pct_change,,,,,,,,not measured
+LANES_I15DAVIS,C99,vmt_region,,up,elasticity,0,0.3,,,,,,not run
+TELEWORK_P5,C99,hbw_trips,,down,pct_change,-6,-4,,,,,,not run
+TELEWORK_P5,C99,vmt_peak_vs_offpeak,,down,pct_change,,,,,,,,not run
+TELEWORK_P5,C99,vmt_region,,down,pct_change,,,,,,,,not run

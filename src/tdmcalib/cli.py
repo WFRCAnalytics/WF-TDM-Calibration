@@ -766,5 +766,29 @@ def scenario_status_cmd(ctx, set_id):
         click.echo("No scenarios declared yet.")
 
 
+@scenario_grp.command("summarize")
+@click.option("--set", "set_id", required=True)
+@click.pass_context
+def scenario_summarize_cmd(ctx, set_id):
+    """Sensitivity results: each scenario's metrics, change from its base,
+    and rating against its expected response (src/tdmcalib/sensitivity.py).
+    Writes scenarios/<set>/sensitivity_metrics.csv and sensitivity_results.csv
+    (both committed; the Sensitivity Tests page reads them). Reads curated
+    outputs, so run it on the machine that ran the scenarios."""
+    import pandas as pd
+
+    from tdmcalib import sensitivity as sens
+
+    repo_root = ctx.obj["repo_root"]
+    out = sens.summarize(repo_root, set_id)
+    if out["missing"]:
+        click.echo(f"  no curated outputs or saved metrics for: {', '.join(out['missing'])}", err=True)
+    res = pd.read_csv(out["results"])
+    for r in res.itertuples():
+        val = "" if pd.isna(r.measured) else f" {r.measured:+.3f} ({r.measure})"
+        click.echo(f"{r.scenario:16s} {r.metric:28s} {r.rating}{val}")
+    click.echo(f"Wrote {out['metrics'].relative_to(repo_root)} and {out['results'].relative_to(repo_root)}")
+
+
 if __name__ == "__main__":
     main()

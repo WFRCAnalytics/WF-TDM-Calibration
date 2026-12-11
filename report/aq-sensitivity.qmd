@@ -11,8 +11,13 @@ execute:
 # The sensitivity test sets under scenario-set-configs/ (scenario YAMLs with
 # kind: sensitivity / base), read as they are, with each scenario's latest
 # run status from scenarios/<set>/<scenario>/run_info/. Expected responses
-# come from each YAML's `expected:` (committed before any test runs).
+# come from each YAML's `expected:` (committed before any test runs). Results
+# come from scenarios/<set>/sensitivity_results.csv and sensitivity_metrics.csv,
+# written by `tdmcalib scenario summarize --set <set>` (src/tdmcalib/sensitivity.py).
 import json
+import math
+
+import pandas as pd
 from pathlib import Path
 
 import yaml
@@ -32,6 +37,11 @@ for set_dir in sorted((repo_root / "scenario-set-configs").iterdir()):
         continue
     cfg = yaml.safe_load(set_yaml.read_text(encoding="utf-8"))
     sets.append({"set": set_dir.name, "base_run": cfg.get("base_run", ""), "description": " ".join(cfg.get("description", "").split())})
+    res_path = repo_root / "scenarios" / set_dir.name / "sensitivity_results.csv"
+    results = {}
+    if res_path.is_file():
+        for r in pd.read_csv(res_path).to_dict("records"):
+            results[(r["scenario"], r["metric"])] = {k: (None if isinstance(v, float) and math.isnan(v) else v) for k, v in r.items()}
     for s in scs:
         info = sorted((repo_root / "scenarios" / set_dir.name / s["scenario_id"] / "run_info").glob("*.json"))
         status = json.loads(info[-1].read_text(encoding="utf-8")).get("status") if info else "not run"
@@ -44,6 +54,12 @@ for set_dir in sorted((repo_root / "scenario-set-configs").iterdir()):
                 "measure": e.get("measure", "pct_change" if e.get("range") else ""),
                 "range": "" if not e.get("range") else f"{e['range'][0]} to {e['range'][1]}",
                 "source": e.get("source", ""),
+                "compared_with": (results.get((s["scenario_id"], e.get("metric")), {}).get("compared_with") or s.get("compare_to") or cfg.get("base_run", "")),
+                "rating": results.get((s["scenario_id"], e.get("metric")), {}).get("rating") or "",
+                "measured": results.get((s["scenario_id"], e.get("metric")), {}).get("measured"),
+                "pct_change": results.get((s["scenario_id"], e.get("metric")), {}).get("pct_change"),
+                "scenario_value": results.get((s["scenario_id"], e.get("metric")), {}).get("scenario_value"),
+                "base_value": results.get((s["scenario_id"], e.get("metric")), {}).get("base_value"),
             })
 ```
 
@@ -57,10 +73,10 @@ ojs_define(sensSets=sets, sensTests=tests)
 
 Whether the model responds to changes in its inputs the way travel is known to respond: in the right direction, and by about the right amount. This is calibration's evidence for conformity's requirement that the model be sensitive to the factors that affect travel (40 CFR 93.122(b)(1)(vi)) and the Practice Guide's sensitivity tests (3.6).
 
-**How the tests work.** Each scenario changes one input and is compared with `BASE`, the same calibrated run re-run unchanged in the same set, so every difference comes from the one change. Each scenario states its expected response before it runs (Practice Guide 3.6, rule 1): a direction for every metric, and a range for the ones the literature gives an elasticity or a percent change for. A result is rated **Good** inside the range, **Watch** in the right direction but outside the range, and **Off** in the wrong direction (rule 2).
+**How the tests work.** Each scenario changes one input to the calibrated run and runs in full. It is compared with that run itself, so every difference comes from the one change. (A set adds a `BASE` scenario, the run re-run unchanged, only when the calibrated run's own outputs aren't what a full run of the set's setup would give.) Each scenario states its expected response before it runs (Practice Guide 3.6, rule 1): a direction for every metric, and a range for the ones the literature gives an elasticity or a percent change for. A result is rated **Good** inside the range, **Watch** in the right direction but outside the range, and **Off** in the wrong direction (rule 2).
 
 ::: {.callout-warning appearance="simple"}
-**Status: defined, not run.** The test set is on C94's calibration, before the final assignment fixes, the county truck factors' removal, and the calibration since. Before it runs, copy it to the run the release adopts (`<run>-sensitivity`, with `release:` set) so the tests describe the model being shipped. Three tests still need edited inputs built (FrontRunner headways, the I-15 Davis lanes, the district growth); the steps are in the set's `README.md`. Results also need a scenario report cache and a loader for the metrics below before they can show here.
+**Status: running on C99.** The base-year set `C99-sensitivity` tests the latest calibration run (stock final assignment, so every HOT toll sits at its maximum; see the managed-lane test). The auto operating cost, transit fare, and HOT price tests run first, one at a time; results show below as each finishes. The telework test waits for its factor to be tuned from C99's work-at-home share, and three tests still need edited inputs built (FrontRunner headways, the I-15 Davis lanes, the district growth; steps in the set's `README.md`). When a release adopts a run, the set is copied to `<run>-sensitivity` with `release:` set.
 :::
 
 ## Tests and expected responses
@@ -86,10 +102,24 @@ sensMetric = ({
 })
 sensArrow = d => ({up: "↑ up", down: "↓ down"})[d] ?? d
 sensMeasure = m => ({elasticity: "elasticity", pct_change: "% change"})[m] ?? m
+sensRating = ({
+  Good:  {glyph: "✓", fill: sensColor("status-good", "#0aac23"), ink: sensColor("status-good-ink", "#ffffff")},
+  Watch: {glyph: "▲", fill: sensColor("status-watch", "#fbb315"), ink: sensColor("status-watch-ink", "#0b0b0b")},
+  Off:   {glyph: "✕", fill: sensColor("status-off", "#dc3c3d"), ink: sensColor("status-off-ink", "#ffffff")}
+})
+sensColor = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(`--wf-tdm-${name}`).trim() || fallback
+sensFmt = (v, d = 2) => v == null ? "" : (v > 0 ? "+" : "") + v.toFixed(d)
+sensResult = d => {
+  const r = sensRating[d.rating];
+  if (!r) return htl.html`<span class="wf-tdm-sens-muted">${d.rating === "not measured" ? "not measured yet" : d.rating || "not run"}</span>`;
+  const val = d.measure === "elasticity" ? `${sensFmt(d.measured)} elasticity` : `${sensFmt(d.measured, 1)}%`;
+  return htl.html`<span class="wf-tdm-sc-status"><span class="wf-tdm-sc-dot" style="background:${r.fill};color:${r.ink}">${r.glyph}</span>${d.rating}</span>
+    <div class="wf-tdm-sens-nowrap">${val}</div>${d.measure === "elasticity" ? htl.html`<div class="wf-tdm-sens-muted">${sensFmt(d.pct_change, 1)}% change</div>` : ""}`;
+}
 sensStatus = s => s === "success" ? htl.html`<span class="wf-tdm-sens-run">run</span>` : s === "not run" ? htl.html`<span class="wf-tdm-sens-muted">not run</span>` : htl.html`<span class="wf-tdm-sens-muted">${s}</span>`
 htl.html`${sensSets.map(st => htl.html`<p class="wf-tdm-sens-set"><strong>${st.set}</strong> (base run ${st.base_run})</p>`)}
 <table class="wf-tdm-sens-table">
-  <thead><tr><th>Scenario</th><th>Change</th><th>Run</th><th>Metric</th><th>Expected</th><th>Range</th><th>Where the expectation comes from</th></tr></thead>
+  <thead><tr><th>Scenario</th><th>Change</th><th>Run</th><th>Metric</th><th>Expected</th><th>Range</th><th>Result vs ${sensSets.map(s => s.base_run).join(", ")}</th><th>Where the expectation comes from</th></tr></thead>
   <tbody>${d3.groups(sensRows.filter(d => d.kind !== "base"), d => d.scenario).flatMap(([sc, rs]) => rs.map((d, i) => htl.html`<tr class="${i === 0 ? "wf-tdm-sens-first" : ""}">
     <td>${i === 0 ? htl.html`<code>${sc}</code>` : ""}</td>
     <td>${i === 0 ? htl.html`${d.change}${d.ready ? "" : htl.html`<div class="wf-tdm-sens-muted">inputs to build first</div>`}` : ""}</td>
@@ -97,14 +127,17 @@ htl.html`${sensSets.map(st => htl.html`<p class="wf-tdm-sens-set"><strong>${st.s
     <td>${sensMetric[d.metric] ?? d.metric}${d.scope ? htl.html`<div class="wf-tdm-sens-muted">${d.scope}</div>` : ""}</td>
     <td class="wf-tdm-sens-nowrap">${sensArrow(d.direction)}</td>
     <td class="wf-tdm-sens-nowrap">${d.range ? `${d.range} (${sensMeasure(d.measure)})` : htl.html`<span class="wf-tdm-sens-muted">direction only</span>`}</td>
+    <td>${sensResult(d)}</td>
     <td class="wf-tdm-sens-source">${d.source}</td></tr>`))}</tbody></table>`
 ```
 
-Ranges are elasticities (the metric's percent change divided by the input's) or percent changes, as marked. "Direction only" metrics are rated Good in the expected direction and Off in the other.
+Ranges are elasticities (the metric's percent change divided by the input's) or percent changes, as marked. "Direction only" metrics are rated Good in the expected direction and Off in the other; no change at all counts as Off. A "minus" metric (peak minus off-peak, bus minus rail) is the difference of the two percent changes, in percentage points.
+
+How each metric is measured, from the run's curated outputs (`src/tdmcalib/sensitivity.py`): VMT from the segment summary (every road with a segment ID, both directions, no centroid connectors); HOT lane VMT from the segments' managed-lane rows, and the general-purpose lanes alongside from the freeway rows of the same segments; mode shares, linked transit trips by mode, and home-based work trips from the regional mode share summaries (peak plus off-peak). Corridor and district metrics need the changed links, lines, or zones and are measured when those tests' inputs are built.
 
 ## Still to add
 
-- **Re-base the set** on the adopted run and run it (`tdmcalib scenario run-set --set <run>-sensitivity`), one model run at a time.
+- **Finish the C99 set**: tune and run the telework test.
 - **Build the three edited inputs** (README steps 1–3).
-- **A results table** here: each metric's change from `BASE`, its rating, and the expected range beside it.
+- **Corridor and district metrics** for the three tests with edited inputs.
 - **Forecast-year sensitivity**: the same pricing tests on a forecast year, since conformity analyses forecast years.

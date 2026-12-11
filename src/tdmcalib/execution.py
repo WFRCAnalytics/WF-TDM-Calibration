@@ -497,9 +497,17 @@ def run_scenario(
     """run() for one scenario of a scenario set (see scenarios.py): same
     attempt, recorded under scenarios/<set>/<scenario>/run_info/ with a
     "scenario" block. No report cache or publish yet."""
-    return _execute(
+    result = _execute(
         repo_root, _scenario_target(repo_root, set_id, scenario_id), force, start_at_label, driver_script
     )
+    if result.get("status") == "success":
+        # sensitivity results (scenarios/<set>/sensitivity_*.csv); never fails the run
+        try:
+            from tdmcalib import sensitivity as sens
+            sens.summarize(repo_root, set_id)
+        except Exception:  # noqa: BLE001
+            pass
+    return result
 
 
 def _execute(
