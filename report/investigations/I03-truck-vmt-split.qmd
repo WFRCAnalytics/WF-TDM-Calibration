@@ -161,6 +161,29 @@ def by_county(df, mask_fn, col):
 
 
 GEOS = COUNTIES + ["Region"]
+
+# --- the new targets (2026-12-11): Freeway = Interstates + the state's other limited-access
+# highways (limited_access in the lookups, from the target script's own LIMITED_ACCESS list)
+NEW_TARGET_CSV = report_dir / ah.PATH_IN_VMT_TARGETS
+NEW_GROUPS = ["Freeway", "State route", "Local-agency"]
+hp["la"] = hp["limited_access"].astype(bool)
+hp_cls_new = hp["f_system"].map(FS_TARGET).where(~hp["la"], "Freeway")
+hp["MD_new"] = hp["MD_VMT"] * hp_cls_new.map(ratio.iloc[:, 0])
+hp["HV_new"] = hp["HV_VMT"] * hp_cls_new.map(ratio.iloc[:, 1])
+hp["cls_new"] = hp_cls_new
+hp["new_grp"] = np.select([(hp["f_system"] == 1) | hp["la"], hp["owner"] == "State"], ["Freeway", "State route"], "Local-agency")
+segm = segm.merge(lk[["SEGID", "limited_access"]], on="SEGID", how="left")
+segm["la"] = segm["limited_access"].fillna(False).astype(bool) & on_hpms
+segm["new_grp"] = np.select([~on_hpms, (segm["f_system"] == 1) | segm["la"], segm["owner"] == "State"],
+                            ["Not in HPMS", "Freeway", "State route"], "Local-agency")
+# the scorecard's grouping now: the model's own class, no override, Local left out
+segm["sc_grp"] = np.select([segm["FTCLASS"] == "Freeway", segm["FTCLASS"] == "Local"], ["Freeway", "Local"], "Non-freeway")
+tfn = pd.read_csv(NEW_TARGET_CSV).rename(columns={"Super District": "County", "Facility Type": "FTCLASS"})
+tfn["All"] = tfn["PC/LT VMT"] + tfn["MD VMT"] + tfn["HV VMT"]
+tfn = tfn.rename(columns={"MD VMT": "MD", "HV VMT": "HV"})
+tfn["sc_grp"] = np.where(tfn["FTCLASS"] == "Freeway", "Freeway", "Non-freeway")
+ccs = ccs.merge(segm[["SEGID", "new_grp"]], on="SEGID", how="left")
+ccs["side_new"] = np.where(ccs["new_grp"] == "Freeway", "Freeway", "Off the freeways")
 ```
 
 ```{python}
@@ -176,7 +199,7 @@ This page reads one calibration run, **C99**, and no investigation runs yet. VMT
 
 ::: {.callout-important}
 ## Targets updated 2026-12-11
-Since this analysis, the calibration targets count the state's other limited-access highways as Freeway, as the model does: SR-201 west of I-15, Legacy Parkway, and US-89 from Farmington to I-84 (with their ramps). The US-89 override on the model side was dropped with it. HPMS and model freeway centerline miles now agree within about 7 miles across the region (232.8 vs 239.3 in C99), the rest being Bangerter's interchange section, SR-201 west of MP 8.7, and SR-92. The scorecard's `vmt_truck_ftclass` for C99 then reads, against the adjusted targets: MD freeway 1.05 and non-freeway 0.88, HV freeway 1.14 and non-freeway 0.61 (Salt Lake HV non-freeway 0.35). The truck shortfall on state routes off the freeways remains. It was not a classification problem.
+Since this analysis, the calibration targets count the state's other limited-access highways as Freeway, as the model does: SR-201 west of I-15, Legacy Parkway, and US-89 from Farmington to I-84 (with their ramps). The US-89 override on the model side was dropped with it. HPMS and model freeway centerline miles now agree within about 7 miles across the region (232.8 vs 239.3 in C99), the rest being Bangerter's interchange section, SR-201 west of MP 8.7, and SR-92. The scorecard's `vmt_truck_ftclass` for C99 then reads, against the adjusted targets: MD freeway 1.05 and non-freeway 0.88, HV freeway 1.14 and non-freeway 0.61 (Salt Lake HV non-freeway 0.35). The truck shortfall on state routes off the freeways remains. It was not a classification problem. The *With the New Targets* section below reruns the analysis against them.
 :::
 
 ## The Gap, as Scored Now
@@ -412,6 +435,149 @@ table(["County", "Now: freeway", "Now: non-freeway (w/o Local)", "Regrouped: Int
 ```
 
 All vehicles, model / target (thousand AADT VMT). The targets include ramps and collector-distributor roads; whether the model's segment VMT includes its ramps is still to check, and it would matter most on the Interstate side.
+
+## With the New Targets
+
+On 2026-12-11 the targets were rebuilt with **Freeway** as the Interstates plus the state's other limited-access highways, which the model also codes as freeways: SR-201 west of I-15 (MP 8.70–16.76), Legacy Parkway, and US-89 from Farmington to I-84 (MP 395.50–406.61), with their ramps, and I-15's ramps to Legacy and US-89 in Farmington. Those roads take the Freeway reclass ratio. The model-side US-89 override was dropped. This section repeats the analysis above against them, same run (C99).
+
+```{python}
+#| output: asis
+chk = hp.groupby(["County", "cls_new"])[["All", "MD_new", "HV_new"]].sum().rename(columns={"MD_new": "MD", "HV_new": "HV"})
+chk.index.names = ["County", "FTCLASS"]
+tchk = tfn.set_index(["County", "FTCLASS"])[["All", "MD", "HV"]]
+diff = (chk.reindex(tchk.index) / tchk - 1).abs().max()
+extra = sorted(set(chk.index) - set(tchk.index))
+print(f"Rebuilt here from the HPMS lookups with the target script's own list of limited-access sections, the new targets match the target file "
+      f"for every county and class to within {max(diff.max(), 1e-6):.2%}"
+      + (f" (rebuilt classes not in the file: {extra})" if extra else "") + ".\n")
+```
+
+### The gap, as scored now
+
+The scorecard's `vmt_truck_ftclass` against the new target file: the model's own Freeway class, no override, non-freeway without Local.
+
+```{python}
+#| output: asis
+for veh, name in (("MD", "Medium trucks (MD)"), ("HV", "Heavy trucks (HV)")):
+    rows = []
+    for geo in GEOS:
+        r = [geo]
+        for g in ("Freeway", "Non-freeway"):
+            r.append(pair(by_county(segm, lambda d: d["sc_grp"] == g, veh).get(geo, 0),
+                          by_county(tfn, lambda d: d["sc_grp"] == g, veh).get(geo, 0)))
+        r.append(pair(by_county(segm, lambda d: d["sc_grp"] != "Local", veh).get(geo, 0),
+                      by_county(tfn, lambda d: d["County"].notna(), veh).get(geo, 0)))
+        rows.append(r)
+    print(f"\n**{name}**: model / target (thousand AADT VMT)\n")
+    table(["County", "Freeway", "Non-freeway (w/o Local)", "Both"], rows, bold_last=True)
+```
+
+```{python}
+#| output: asis
+rows = []
+for geo in GEOS:
+    r = [geo]
+    for g in ("Freeway", "Non-freeway"):
+        r.append(pair(by_county(segm, lambda d: d["sc_grp"] == g, "All").get(geo, 0),
+                      by_county(tfn, lambda d: d["sc_grp"] == g, "All").get(geo, 0)))
+    rows.append(r)
+print("\n**All vehicles**: model / target (thousand AADT VMT)\n")
+table(["County", "Freeway", "Non-freeway (w/o Local)"], rows, bold_last=True)
+```
+
+### Do the freeway classes match now?
+
+```{python}
+#| output: asis
+pmn = hp[hp["rid_type"] == "PM"]
+rows = []
+for geo in GEOS:
+    h = by_county(pmn, lambda d: d["new_grp"] == "Freeway", "miles").get(geo, 0)
+    own = by_county(segm, lambda d: d["FTCLASS"] == "Freeway", "DISTANCE").get(geo, 0)
+    mat = by_county(segm, lambda d: d["new_grp"] == "Freeway", "DISTANCE").get(geo, 0)
+    rows.append([geo, f"{h:,.1f}", f"{own:,.1f}", f"{own - h:+,.1f}", f"{mat:,.1f}"])
+print("**Freeway centerline miles**\n")
+table(["County", "HPMS freeway", "Model, its own Freeway", "Model − HPMS", "Model, matched to HPMS freeway"], rows, bold_last=True)
+```
+
+```{python}
+#| output: asis
+x = segm[on_hpms & ((segm["FTCLASS"] == "Freeway") != (segm["new_grp"] == "Freeway"))]
+g = (x.groupby(["route", "County", "FTCLASS", "cls"], as_index=False)
+     .agg(miles=("DISTANCE", "sum"), MD=("MD", "sum"), HV=("HV", "sum"))
+     .sort_values("miles", ascending=False))
+g = g[g["miles"] >= 0.3]
+rows = [[NAMES.get(r.route, r.route), r.County, r.FTCLASS, r.cls, f"{r.miles:.1f}", fmt_k(r.MD), fmt_k(r.HV)] for r in g.itertuples()]
+print("**Where the model and the new targets still disagree on what is a freeway** (segments on an HPMS road, 0.3 mile or more)\n")
+table(["Route", "County", "Model class", "HPMS class", "Miles", "Model MD (k)", "Model HV (k)"], rows)
+```
+
+### Like for like
+
+Grouped the way the new targets are: freeways (Interstates and the limited-access highways), then state routes off the freeways, then the model's trucks on local-agency roads, which have no truck target. Adjusted and original as above.
+
+```{python}
+#| output: asis
+def tgtn(df, g, col, geo):
+    return by_county(df, lambda d: d["new_grp"] == g, col).get(geo, 0)
+
+
+for veh, name in (("MD", "Medium trucks (MD)"), ("HV", "Heavy trucks (HV)")):
+    rows = []
+    for geo in GEOS:
+        r = [geo]
+        for g in ("Freeway", "State route"):
+            m = tgtn(segm, g, veh, geo)
+            a, o = tgtn(hp, g, f"{veh}_new", geo), tgtn(hp, g, f"{veh}_orig", geo)
+            r += [fmt_k(m), f"{fmt_k(a)} {muted(fmt_ratio(m / a if a else np.nan))}", f"{fmt_k(o)} {muted(fmt_ratio(m / o if o else np.nan))}"]
+        r.append(fmt_k(tgtn(segm, "Local-agency", veh, geo)))
+        rows.append(r)
+    print(f"\n**{name}** (thousand AADT VMT)\n")
+    table(["County", "Freeway: model", "adjusted", "original", "State route: model", "adjusted", "original", "Model on local-agency roads"],
+          rows, bold_last=True)
+```
+
+### CCS, freeway and off
+
+```{python}
+#| output: asis
+rows = []
+for side in ("Freeway", "Off the freeways"):
+    for co in COUNTIES + ["All"]:
+        x = ccs[(ccs["side_new"] == side) & ((ccs["COUNTY_NAME"] == co) | (co == "All"))]
+        if x.empty:
+            continue
+        rows.append([
+            f"{side}, all counties" if co == "All" else f"{side}, {co}",
+            f"{len(x)}",
+            fmt_ratio(x["DY_Vol"].sum() / x["ccs_All"].sum()),
+            f"{fmt_ratio(x['DY_Vol_MD'].sum() / x['ccs_MD'].sum())} {muted(fmt_pct(x['ccs_MD'].sum() / x['ccs_All'].sum()) + ' vs ' + fmt_pct(x['DY_Vol_MD'].sum() / x['DY_Vol'].sum()))}",
+            f"{fmt_ratio(x['DY_Vol_HV'].sum() / x['ccs_HV'].sum())} {muted(fmt_pct(x['ccs_HV'].sum() / x['ccs_All'].sum()) + ' vs ' + fmt_pct(x['DY_Vol_HV'].sum() / x['DY_Vol'].sum()))}",
+        ])
+table(["Stations", "Count", "All vehicles, model / counted", "MD, model / counted", "HV, model / counted"], rows)
+```
+
+### Where the state-route gap is now
+
+```{python}
+#| output: asis
+sr_m = segm[segm["new_grp"] == "State route"].groupby(["County", "route"])[["DISTANCE", "MD", "HV"]].sum()
+sr_t = hp[hp["new_grp"] == "State route"].groupby(["County", "route"])[["MD_new", "HV_new"]].sum()
+sr = sr_m.join(sr_t, how="outer").fillna(0).reset_index()
+for co in ["Salt Lake", "Davis", "Utah", "Weber"]:
+    x = sr[sr["County"] == co].assign(gap=lambda d: d["HV"] - d["HV_new"]).sort_values("gap").head(6)
+    rows = [[route_name(r.route), f"{r.DISTANCE:,.0f}", pair(r.HV, r.HV_new), pair(r.MD, r.MD_new)] for r in x.itertuples()]
+    print(f"\n**{co}**: the six state routes off the freeways with the largest HV shortfall\n")
+    table(["Route", "Model miles", "HV, model / target", "MD, model / target"], rows)
+```
+
+### What the new targets show
+
+- **The freeway classes now match.** HPMS and model freeway centerline miles agree within 6.5 miles across the region. What is left is three short stretches the model codes as freeway and HPMS doesn't count as limited access: Bangerter's interchange section (3.8 miles), SR-201 west of MP 8.7 (2.5), and SR-92 (2.0). Together they carry about 24k MD and 11k HV AADT VMT, too little to move any check. Davis's gap was the classes. Salt Lake's is not.
+- **All vehicles are on target.** For the region, freeway is 1.00 and non-freeway 1.02. By county, only Davis non-freeway (0.86) and Utah non-freeway (1.14) are more than 6% off.
+- **Trucks on freeways are a little high against HPMS, a little low against the counts.** Against the adjusted targets, freeway MD is 1.05 and HV 1.14 (1.17 in Davis and Salt Lake). At the 33 freeway CCS stations, the model has 0.93 of the counted MD and 0.94 of the HV. The two disagree by 10–20% on the freeways. The counts are measured; the HPMS truck AADT is mostly factored.
+- **Trucks off the freeways are short, and the scorecard flatters it.** The scorecard's non-freeway MD reads 0.88 only because it includes the model's trucks on local-agency roads (283k MD, 44k HV), which have no target. On state routes alone, the model has 0.60 of the adjusted MD and 0.53 of the HV. At the 47 CCS stations off the freeways, it has 0.72 of the counted MD and 0.59 of the HV (Salt Lake HV 0.34). Both sources agree: too few trucks on state arterials, most of all heavy trucks in Salt Lake and Davis.
+- **Some route targets look high.** SR-209 in Salt Lake has an HV target of 41k against 17k MD, more combination trucks than single-unit on an arterial. A few route-level HPMS truck numbers like this are worth checking against UDOT's counts before they are trusted. Davis has no CCS station off the freeways any more (its were all on Legacy and US-89), so its arterial targets have no count check.
 
 ## Next Steps
 

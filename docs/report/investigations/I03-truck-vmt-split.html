@@ -450,6 +450,15 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#second-check-ccs-classification-counts" id="toc-second-check-ccs-classification-counts" class="nav-link" data-scroll-target="#second-check-ccs-classification-counts">Second Check: CCS Classification Counts</a></li>
   <li><a href="#where-the-state-route-gap-is" id="toc-where-the-state-route-gap-is" class="nav-link" data-scroll-target="#where-the-state-route-gap-is">Where the State-Route Gap Is</a></li>
   <li><a href="#what-the-scorecard-would-read" id="toc-what-the-scorecard-would-read" class="nav-link" data-scroll-target="#what-the-scorecard-would-read">What the Scorecard Would Read</a></li>
+  <li><a href="#with-the-new-targets" id="toc-with-the-new-targets" class="nav-link" data-scroll-target="#with-the-new-targets">With the New Targets</a>
+  <ul class="collapse">
+  <li><a href="#the-gap-as-scored-now-1" id="toc-the-gap-as-scored-now-1" class="nav-link" data-scroll-target="#the-gap-as-scored-now-1">The gap, as scored now</a></li>
+  <li><a href="#do-the-freeway-classes-match-now" id="toc-do-the-freeway-classes-match-now" class="nav-link" data-scroll-target="#do-the-freeway-classes-match-now">Do the freeway classes match now?</a></li>
+  <li><a href="#like-for-like-1" id="toc-like-for-like-1" class="nav-link" data-scroll-target="#like-for-like-1">Like for like</a></li>
+  <li><a href="#ccs-freeway-and-off" id="toc-ccs-freeway-and-off" class="nav-link" data-scroll-target="#ccs-freeway-and-off">CCS, freeway and off</a></li>
+  <li><a href="#where-the-state-route-gap-is-now" id="toc-where-the-state-route-gap-is-now" class="nav-link" data-scroll-target="#where-the-state-route-gap-is-now">Where the state-route gap is now</a></li>
+  <li><a href="#what-the-new-targets-show" id="toc-what-the-new-targets-show" class="nav-link" data-scroll-target="#what-the-new-targets-show">What the new targets show</a></li>
+  </ul></li>
   <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next Steps</a></li>
   </ul>
 </nav>
@@ -478,7 +487,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p><strong>Question.</strong> In C99, medium (MD) and heavy (HV) truck VMT is within 2% of the HPMS-based targets for the region as a whole, but the model puts too much of it on freeways and too little on everything else: HV is +18% on freeways and -38% on non-freeways (w/o Local), MD +12% and -18%. The worst gaps are Salt Lake HV non-freeway (-69%) and Davis MD non-freeway (-58%). Is the gap in the model (truck routing, trip lengths, missing local truck trips) or in the targets (how the HPMS truck VMT was built)? The CCS vehicle classification counts give a second, measured check at count stations.</p>
-<p><strong>Status: open.</strong> First look (C99, 2026-12-10). The targets are HPMS 2023 truck AADT by HPMS functional class, times the 2025/2003 reclass ratio (rebuilt exactly here). Two things made the scorecard’s split misleading: HPMS’s freeway class is the Interstates only, while the model also codes Legacy Parkway, SR-201, US-89 in Davis, part of Bangerter, and SR-92 as freeways; and HPMS has truck counts only on state roads, while the model also puts trucks on city and county roads. Grouped the way the targets are (each segment given its HPMS class and owner; Interstate and state-route miles match within a few miles), Interstate truck VMT is close (MD 1.03, HV 1.12) and the shortfall is on state routes off the Interstates (MD 0.64, HV 0.66; Salt Lake HV 0.37). The CCS counts agree (off the Interstates MD 0.75, HV 0.63 of counted). Against the original HPMS truck VMT (before the 2025/2003 ratio) the state-route shortfall is larger (MD 0.40, HV 0.41) while Interstate HV is close (0.94): the adjustment narrows the gap, it doesn’t make it. Davis was mostly a grouping problem. Proposed: the scorecard’s VMT checks group by HPMS class and owner (not yet adopted). Update 2026-12-11: the calibration targets now count SR-201 west of I-15, Legacy Parkway, and US-89 from Farmington to I-84 as Freeway (built in DATA-Commercial-Vehicle-Observed-for-TDM), and the US-89 override was dropped. C99 then reads MD freeway 1.05 / non-freeway 0.88 and HV 1.14 / 0.61 of the adjusted targets: the non-freeway truck shortfall remains.</p>
+<p><strong>Status: open.</strong> First look (C99, 2026-12-10). The targets are HPMS 2023 truck AADT by HPMS functional class, times the 2025/2003 reclass ratio (rebuilt exactly here). Two things made the scorecard’s split misleading: HPMS’s freeway class is the Interstates only, while the model also codes Legacy Parkway, SR-201, US-89 in Davis, part of Bangerter, and SR-92 as freeways; and HPMS has truck counts only on state roads, while the model also puts trucks on city and county roads. Grouped the way the targets are (each segment given its HPMS class and owner; Interstate and state-route miles match within a few miles), Interstate truck VMT is close (MD 1.03, HV 1.12) and the shortfall is on state routes off the Interstates (MD 0.64, HV 0.66; Salt Lake HV 0.37). The CCS counts agree (off the Interstates MD 0.75, HV 0.63 of counted). Against the original HPMS truck VMT (before the 2025/2003 ratio) the state-route shortfall is larger (MD 0.40, HV 0.41) while Interstate HV is close (0.94): the adjustment narrows the gap, it doesn’t make it. Davis was mostly a grouping problem. Proposed: the scorecard’s VMT checks group by HPMS class and owner (not yet adopted). Update 2026-12-11: the calibration targets now count SR-201 west of I-15, Legacy Parkway, and US-89 from Farmington to I-84 as Freeway (built in DATA-Commercial-Vehicle-Observed-for-TDM), and the US-89 override was dropped. C99 then reads MD freeway 1.05 / non-freeway 0.88 and HV 1.14 / 0.61 of the adjusted targets: the non-freeway truck shortfall remains. The page’s “With the New Targets” section reruns the analysis: freeway miles match within 6.5; on state routes alone the model has MD 0.60 and HV 0.53 of the adjusted targets (the scorecard’s 0.88 MD includes local-agency trucks with no target); CCS off the freeways MD 0.72, HV 0.59; freeway trucks 1.05-1.14 of HPMS but 0.93-0.94 of the CCS counts.</p>
 <p>Opened 2026-12-10 after the new Level 2 scorecard check vmt_truck_ftclass (MD and HV VMT by county, freeway and non-freeway w/o Local) showed the split. No runs yet: the analysis reads C99’s report cache, the HPMS segment file, and the CCS classification counts. 2026-12-11: VMT targets reclassified (limited-access highways as Freeway); the page stays pinned to the 2026-12-10 target file (report/data/4-assignhwy/hpms/).</p>
 <div class="callout callout-style-simple callout-note no-icon">
 <div class="callout-body d-flex">
@@ -500,7 +509,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Since this analysis, the calibration targets count the state’s other limited-access highways as Freeway, as the model does: SR-201 west of I-15, Legacy Parkway, and US-89 from Farmington to I-84 (with their ramps). The US-89 override on the model side was dropped with it. HPMS and model freeway centerline miles now agree within about 7 miles across the region (232.8 vs 239.3 in C99), the rest being Bangerter’s interchange section, SR-201 west of MP 8.7, and SR-92. The scorecard’s <code>vmt_truck_ftclass</code> for C99 then reads, against the adjusted targets: MD freeway 1.05 and non-freeway 0.88, HV freeway 1.14 and non-freeway 0.61 (Salt Lake HV non-freeway 0.35). The truck shortfall on state routes off the freeways remains. It was not a classification problem.</p>
+<p>Since this analysis, the calibration targets count the state’s other limited-access highways as Freeway, as the model does: SR-201 west of I-15, Legacy Parkway, and US-89 from Farmington to I-84 (with their ramps). The US-89 override on the model side was dropped with it. HPMS and model freeway centerline miles now agree within about 7 miles across the region (232.8 vs 239.3 in C99), the rest being Bangerter’s interchange section, SR-201 west of MP 8.7, and SR-92. The scorecard’s <code>vmt_truck_ftclass</code> for C99 then reads, against the adjusted targets: MD freeway 1.05 and non-freeway 0.88, HV freeway 1.14 and non-freeway 0.61 (Salt Lake HV non-freeway 0.35). The truck shortfall on state routes off the freeways remains. It was not a classification problem. The <em>With the New Targets</em> section below reruns the analysis against them.</p>
 </div>
 </div>
 <section id="the-gap-as-scored-now" class="level2">
@@ -4012,6 +4021,1588 @@ Region
 </tbody>
 </table>
 <p>All vehicles, model / target (thousand AADT VMT). The targets include ramps and collector-distributor roads; whether the model’s segment VMT includes its ramps is still to check, and it would matter most on the Interstate side.</p>
+</section>
+<section id="with-the-new-targets" class="level2">
+<h2 class="anchored" data-anchor-id="with-the-new-targets">With the New Targets</h2>
+<p>On 2026-12-11 the targets were rebuilt with <strong>Freeway</strong> as the Interstates plus the state’s other limited-access highways, which the model also codes as freeways: SR-201 west of I-15 (MP 8.70–16.76), Legacy Parkway, and US-89 from Farmington to I-84 (MP 395.50–406.61), with their ramps, and I-15’s ramps to Legacy and US-89 in Farmington. Those roads take the Freeway reclass ratio. The model-side US-89 override was dropped. This section repeats the analysis above against them, same run (C99).</p>
+<p>Rebuilt here from the HPMS lookups with the target script’s own list of limited-access sections, the new targets match the target file for every county and class to within 0.08%.</p>
+<section id="the-gap-as-scored-now-1" class="level3">
+<h3 class="anchored" data-anchor-id="the-gap-as-scored-now-1">The gap, as scored now</h3>
+<p>The scorecard’s <code>vmt_truck_ftclass</code> against the new target file: the model’s own Freeway class, no override, non-freeway without Local.</p>
+<p><strong>Medium trucks (MD)</strong>: model / target (thousand AADT VMT)</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+County
+</th>
+<th>
+Freeway
+</th>
+<th>
+Non-freeway (w/o Local)
+</th>
+<th>
+Both
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Box Elder
+</td>
+<td>
+74 / 75 <span class="wf-tdm-inv-muted">0.99</span>
+</td>
+<td>
+31 / 31 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+<td>
+105 / 105 <span class="wf-tdm-inv-muted">1.00</span>
+</td>
+</tr>
+<tr>
+<td>
+Weber
+</td>
+<td>
+96 / 92 <span class="wf-tdm-inv-muted">1.03</span>
+</td>
+<td>
+112 / 124 <span class="wf-tdm-inv-muted">0.90</span>
+</td>
+<td>
+207 / 216 <span class="wf-tdm-inv-muted">0.96</span>
+</td>
+</tr>
+<tr>
+<td>
+Davis
+</td>
+<td>
+267 / 245 <span class="wf-tdm-inv-muted">1.09</span>
+</td>
+<td>
+17 / 71 <span class="wf-tdm-inv-muted">0.24</span>
+</td>
+<td>
+284 / 316 <span class="wf-tdm-inv-muted">0.90</span>
+</td>
+</tr>
+<tr>
+<td>
+Salt Lake
+</td>
+<td>
+620 / 598 <span class="wf-tdm-inv-muted">1.04</span>
+</td>
+<td>
+454 / 525 <span class="wf-tdm-inv-muted">0.87</span>
+</td>
+<td>
+1,074 / 1,124 <span class="wf-tdm-inv-muted">0.96</span>
+</td>
+</tr>
+<tr>
+<td>
+Utah
+</td>
+<td>
+357 / 332 <span class="wf-tdm-inv-muted">1.07</span>
+</td>
+<td>
+293 / 286 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+<td>
+650 / 619 <span class="wf-tdm-inv-muted">1.05</span>
+</td>
+</tr>
+<tr style="font-weight:600">
+<td>
+Region
+</td>
+<td>
+1,413 / 1,343 <span class="wf-tdm-inv-muted">1.05</span>
+</td>
+<td>
+908 / 1,037 <span class="wf-tdm-inv-muted">0.88</span>
+</td>
+<td>
+2,321 / 2,380 <span class="wf-tdm-inv-muted">0.98</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Heavy trucks (HV)</strong>: model / target (thousand AADT VMT)</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+County
+</th>
+<th>
+Freeway
+</th>
+<th>
+Non-freeway (w/o Local)
+</th>
+<th>
+Both
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Box Elder
+</td>
+<td>
+117 / 114 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+<td>
+25 / 31 <span class="wf-tdm-inv-muted">0.80</span>
+</td>
+<td>
+142 / 146 <span class="wf-tdm-inv-muted">0.98</span>
+</td>
+</tr>
+<tr>
+<td>
+Weber
+</td>
+<td>
+154 / 144 <span class="wf-tdm-inv-muted">1.08</span>
+</td>
+<td>
+61 / 73 <span class="wf-tdm-inv-muted">0.83</span>
+</td>
+<td>
+215 / 217 <span class="wf-tdm-inv-muted">0.99</span>
+</td>
+</tr>
+<tr>
+<td>
+Davis
+</td>
+<td>
+334 / 287 <span class="wf-tdm-inv-muted">1.17</span>
+</td>
+<td>
+6 / 38 <span class="wf-tdm-inv-muted">0.15</span>
+</td>
+<td>
+340 / 325 <span class="wf-tdm-inv-muted">1.05</span>
+</td>
+</tr>
+<tr>
+<td>
+Salt Lake
+</td>
+<td>
+556 / 468 <span class="wf-tdm-inv-muted">1.19</span>
+</td>
+<td>
+69 / 199 <span class="wf-tdm-inv-muted">0.35</span>
+</td>
+<td>
+626 / 667 <span class="wf-tdm-inv-muted">0.94</span>
+</td>
+</tr>
+<tr>
+<td>
+Utah
+</td>
+<td>
+410 / 364 <span class="wf-tdm-inv-muted">1.13</span>
+</td>
+<td>
+146 / 162 <span class="wf-tdm-inv-muted">0.90</span>
+</td>
+<td>
+556 / 526 <span class="wf-tdm-inv-muted">1.06</span>
+</td>
+</tr>
+<tr style="font-weight:600">
+<td>
+Region
+</td>
+<td>
+1,573 / 1,377 <span class="wf-tdm-inv-muted">1.14</span>
+</td>
+<td>
+306 / 504 <span class="wf-tdm-inv-muted">0.61</span>
+</td>
+<td>
+1,879 / 1,880 <span class="wf-tdm-inv-muted">1.00</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>All vehicles</strong>: model / target (thousand AADT VMT)</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+County
+</th>
+<th>
+Freeway
+</th>
+<th>
+Non-freeway (w/o Local)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Box Elder
+</td>
+<td>
+968 / 951 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+<td>
+607 / 585 <span class="wf-tdm-inv-muted">1.04</span>
+</td>
+</tr>
+<tr>
+<td>
+Weber
+</td>
+<td>
+1,422 / 1,519 <span class="wf-tdm-inv-muted">0.94</span>
+</td>
+<td>
+2,720 / 2,649 <span class="wf-tdm-inv-muted">1.03</span>
+</td>
+</tr>
+<tr>
+<td>
+Davis
+</td>
+<td>
+5,428 / 5,163 <span class="wf-tdm-inv-muted">1.05</span>
+</td>
+<td>
+2,105 / 2,456 <span class="wf-tdm-inv-muted">0.86</span>
+</td>
+</tr>
+<tr>
+<td>
+Salt Lake
+</td>
+<td>
+11,906 / 12,150 <span class="wf-tdm-inv-muted">0.98</span>
+</td>
+<td>
+13,432 / 13,490 <span class="wf-tdm-inv-muted">1.00</span>
+</td>
+</tr>
+<tr>
+<td>
+Utah
+</td>
+<td>
+6,043 / 6,003 <span class="wf-tdm-inv-muted">1.01</span>
+</td>
+<td>
+6,927 / 6,092 <span class="wf-tdm-inv-muted">1.14</span>
+</td>
+</tr>
+<tr style="font-weight:600">
+<td>
+Region
+</td>
+<td>
+25,768 / 25,786 <span class="wf-tdm-inv-muted">1.00</span>
+</td>
+<td>
+25,791 / 25,272 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="do-the-freeway-classes-match-now" class="level3">
+<h3 class="anchored" data-anchor-id="do-the-freeway-classes-match-now">Do the freeway classes match now?</h3>
+<p><strong>Freeway centerline miles</strong></p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+County
+</th>
+<th>
+HPMS freeway
+</th>
+<th>
+Model, its own Freeway
+</th>
+<th>
+Model − HPMS
+</th>
+<th>
+Model, matched to HPMS freeway
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Box Elder
+</td>
+<td>
+18.3
+</td>
+<td>
+16.3
+</td>
+<td>
+-2.0
+</td>
+<td>
+16.3
+</td>
+</tr>
+<tr>
+<td>
+Weber
+</td>
+<td>
+18.9
+</td>
+<td>
+20.1
+</td>
+<td>
++1.2
+</td>
+<td>
+20.4
+</td>
+</tr>
+<tr>
+<td>
+Davis
+</td>
+<td>
+54.4
+</td>
+<td>
+54.4
+</td>
+<td>
+-0.1
+</td>
+<td>
+54.4
+</td>
+</tr>
+<tr>
+<td>
+Salt Lake
+</td>
+<td>
+96.8
+</td>
+<td>
+102.1
+</td>
+<td>
++5.3
+</td>
+<td>
+96.4
+</td>
+</tr>
+<tr>
+<td>
+Utah
+</td>
+<td>
+44.3
+</td>
+<td>
+46.4
+</td>
+<td>
++2.0
+</td>
+<td>
+43.3
+</td>
+</tr>
+<tr style="font-weight:600">
+<td>
+Region
+</td>
+<td>
+232.8
+</td>
+<td>
+239.3
+</td>
+<td>
++6.5
+</td>
+<td>
+230.7
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Where the model and the new targets still disagree on what is a freeway</strong> (segments on an HPMS road, 0.3 mile or more)</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+Route
+</th>
+<th>
+County
+</th>
+<th>
+Model class
+</th>
+<th>
+HPMS class
+</th>
+<th>
+Miles
+</th>
+<th>
+Model MD (k)
+</th>
+<th>
+Model HV (k)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Bangerter Hwy (SR-154)
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Freeway
+</td>
+<td>
+Other Principal Arterial
+</td>
+<td>
+3.8
+</td>
+<td>
+18
+</td>
+<td>
+6
+</td>
+</tr>
+<tr>
+<td>
+SR-201
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Freeway
+</td>
+<td>
+Other Principal Arterial
+</td>
+<td>
+2.5
+</td>
+<td>
+4
+</td>
+<td>
+5
+</td>
+</tr>
+<tr>
+<td>
+SR-92
+</td>
+<td>
+Utah
+</td>
+<td>
+Freeway
+</td>
+<td>
+Other Principal Arterial
+</td>
+<td>
+2.0
+</td>
+<td>
+2
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<td>
+WFRC
+</td>
+<td>
+Salt Lake
+</td>
+<td>
+Collector
+</td>
+<td>
+Other Freeway &amp; Expressway
+</td>
+<td>
+1.1
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="like-for-like-1" class="level3">
+<h3 class="anchored" data-anchor-id="like-for-like-1">Like for like</h3>
+<p>Grouped the way the new targets are: freeways (Interstates and the limited-access highways), then state routes off the freeways, then the model’s trucks on local-agency roads, which have no truck target. Adjusted and original as above.</p>
+<p><strong>Medium trucks (MD)</strong> (thousand AADT VMT)</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+County
+</th>
+<th>
+Freeway: model
+</th>
+<th>
+adjusted
+</th>
+<th>
+original
+</th>
+<th>
+State route: model
+</th>
+<th>
+adjusted
+</th>
+<th>
+original
+</th>
+<th>
+Model on local-agency roads
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Box Elder
+</td>
+<td>
+74
+</td>
+<td>
+75 <span class="wf-tdm-inv-muted">0.99</span>
+</td>
+<td>
+117 <span class="wf-tdm-inv-muted">0.63</span>
+</td>
+<td>
+26
+</td>
+<td>
+31 <span class="wf-tdm-inv-muted">0.86</span>
+</td>
+<td>
+49 <span class="wf-tdm-inv-muted">0.54</span>
+</td>
+<td>
+5
+</td>
+</tr>
+<tr>
+<td>
+Weber
+</td>
+<td>
+96
+</td>
+<td>
+92 <span class="wf-tdm-inv-muted">1.04</span>
+</td>
+<td>
+144 <span class="wf-tdm-inv-muted">0.67</span>
+</td>
+<td>
+81
+</td>
+<td>
+124 <span class="wf-tdm-inv-muted">0.65</span>
+</td>
+<td>
+197 <span class="wf-tdm-inv-muted">0.41</span>
+</td>
+<td>
+28
+</td>
+</tr>
+<tr>
+<td>
+Davis
+</td>
+<td>
+267
+</td>
+<td>
+245 <span class="wf-tdm-inv-muted">1.09</span>
+</td>
+<td>
+383 <span class="wf-tdm-inv-muted">0.70</span>
+</td>
+<td>
+11
+</td>
+<td>
+71 <span class="wf-tdm-inv-muted">0.15</span>
+</td>
+<td>
+113 <span class="wf-tdm-inv-muted">0.10</span>
+</td>
+<td>
+5
+</td>
+</tr>
+<tr>
+<td>
+Salt Lake
+</td>
+<td>
+598
+</td>
+<td>
+598 <span class="wf-tdm-inv-muted">1.00</span>
+</td>
+<td>
+933 <span class="wf-tdm-inv-muted">0.64</span>
+</td>
+<td>
+284
+</td>
+<td>
+525 <span class="wf-tdm-inv-muted">0.54</span>
+</td>
+<td>
+838 <span class="wf-tdm-inv-muted">0.34</span>
+</td>
+<td>
+174
+</td>
+</tr>
+<tr>
+<td>
+Utah
+</td>
+<td>
+348
+</td>
+<td>
+332 <span class="wf-tdm-inv-muted">1.05</span>
+</td>
+<td>
+519 <span class="wf-tdm-inv-muted">0.67</span>
+</td>
+<td>
+219
+</td>
+<td>
+286 <span class="wf-tdm-inv-muted">0.77</span>
+</td>
+<td>
+456 <span class="wf-tdm-inv-muted">0.48</span>
+</td>
+<td>
+70
+</td>
+</tr>
+<tr style="font-weight:600">
+<td>
+Region
+</td>
+<td>
+1,383
+</td>
+<td>
+1,343 <span class="wf-tdm-inv-muted">1.03</span>
+</td>
+<td>
+2,095 <span class="wf-tdm-inv-muted">0.66</span>
+</td>
+<td>
+621
+</td>
+<td>
+1,037 <span class="wf-tdm-inv-muted">0.60</span>
+</td>
+<td>
+1,652 <span class="wf-tdm-inv-muted">0.38</span>
+</td>
+<td>
+283
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Heavy trucks (HV)</strong> (thousand AADT VMT)</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+County
+</th>
+<th>
+Freeway: model
+</th>
+<th>
+adjusted
+</th>
+<th>
+original
+</th>
+<th>
+State route: model
+</th>
+<th>
+adjusted
+</th>
+<th>
+original
+</th>
+<th>
+Model on local-agency roads
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Box Elder
+</td>
+<td>
+117
+</td>
+<td>
+114 <span class="wf-tdm-inv-muted">1.02</span>
+</td>
+<td>
+137 <span class="wf-tdm-inv-muted">0.86</span>
+</td>
+<td>
+21
+</td>
+<td>
+31 <span class="wf-tdm-inv-muted">0.69</span>
+</td>
+<td>
+50 <span class="wf-tdm-inv-muted">0.42</span>
+</td>
+<td>
+3
+</td>
+</tr>
+<tr>
+<td>
+Weber
+</td>
+<td>
+155
+</td>
+<td>
+144 <span class="wf-tdm-inv-muted">1.08</span>
+</td>
+<td>
+171 <span class="wf-tdm-inv-muted">0.90</span>
+</td>
+<td>
+45
+</td>
+<td>
+73 <span class="wf-tdm-inv-muted">0.61</span>
+</td>
+<td>
+125 <span class="wf-tdm-inv-muted">0.36</span>
+</td>
+<td>
+15
+</td>
+</tr>
+<tr>
+<td>
+Davis
+</td>
+<td>
+334
+</td>
+<td>
+287 <span class="wf-tdm-inv-muted">1.17</span>
+</td>
+<td>
+342 <span class="wf-tdm-inv-muted">0.98</span>
+</td>
+<td>
+4
+</td>
+<td>
+38 <span class="wf-tdm-inv-muted">0.09</span>
+</td>
+<td>
+65 <span class="wf-tdm-inv-muted">0.05</span>
+</td>
+<td>
+2
+</td>
+</tr>
+<tr>
+<td>
+Salt Lake
+</td>
+<td>
+545
+</td>
+<td>
+468 <span class="wf-tdm-inv-muted">1.17</span>
+</td>
+<td>
+558 <span class="wf-tdm-inv-muted">0.98</span>
+</td>
+<td>
+58
+</td>
+<td>
+199 <span class="wf-tdm-inv-muted">0.29</span>
+</td>
+<td>
+317 <span class="wf-tdm-inv-muted">0.18</span>
+</td>
+<td>
+20
+</td>
+</tr>
+<tr>
+<td>
+Utah
+</td>
+<td>
+403
+</td>
+<td>
+364 <span class="wf-tdm-inv-muted">1.11</span>
+</td>
+<td>
+435 <span class="wf-tdm-inv-muted">0.93</span>
+</td>
+<td>
+141
+</td>
+<td>
+162 <span class="wf-tdm-inv-muted">0.87</span>
+</td>
+<td>
+266 <span class="wf-tdm-inv-muted">0.53</span>
+</td>
+<td>
+4
+</td>
+</tr>
+<tr style="font-weight:600">
+<td>
+Region
+</td>
+<td>
+1,554
+</td>
+<td>
+1,377 <span class="wf-tdm-inv-muted">1.13</span>
+</td>
+<td>
+1,644 <span class="wf-tdm-inv-muted">0.95</span>
+</td>
+<td>
+268
+</td>
+<td>
+504 <span class="wf-tdm-inv-muted">0.53</span>
+</td>
+<td>
+824 <span class="wf-tdm-inv-muted">0.33</span>
+</td>
+<td>
+44
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ccs-freeway-and-off" class="level3">
+<h3 class="anchored" data-anchor-id="ccs-freeway-and-off">CCS, freeway and off</h3>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+Stations
+</th>
+<th>
+Count
+</th>
+<th>
+All vehicles, model / counted
+</th>
+<th>
+MD, model / counted
+</th>
+<th>
+HV, model / counted
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Freeway, Box Elder
+</td>
+<td>
+1
+</td>
+<td>
+1.06
+</td>
+<td>
+1.11 <span class="wf-tdm-inv-muted">7.9% vs 8.2%</span>
+</td>
+<td>
+0.72 <span class="wf-tdm-inv-muted">19.0% vs 12.9%</span>
+</td>
+</tr>
+<tr>
+<td>
+Freeway, Weber
+</td>
+<td>
+1
+</td>
+<td>
+0.87
+</td>
+<td>
+0.82 <span class="wf-tdm-inv-muted">6.5% vs 6.1%</span>
+</td>
+<td>
+0.73 <span class="wf-tdm-inv-muted">10.8% vs 9.1%</span>
+</td>
+</tr>
+<tr>
+<td>
+Freeway, Davis
+</td>
+<td>
+6
+</td>
+<td>
+1.06
+</td>
+<td>
+0.91 <span class="wf-tdm-inv-muted">5.3% vs 4.6%</span>
+</td>
+<td>
+0.97 <span class="wf-tdm-inv-muted">6.1% vs 5.6%</span>
+</td>
+</tr>
+<tr>
+<td>
+Freeway, Salt Lake
+</td>
+<td>
+9
+</td>
+<td>
+0.95
+</td>
+<td>
+0.85 <span class="wf-tdm-inv-muted">6.1% vs 5.5%</span>
+</td>
+<td>
+0.88 <span class="wf-tdm-inv-muted">4.6% vs 4.3%</span>
+</td>
+</tr>
+<tr>
+<td>
+Freeway, Utah
+</td>
+<td>
+16
+</td>
+<td>
+0.98
+</td>
+<td>
+0.96 <span class="wf-tdm-inv-muted">6.1% vs 6.0%</span>
+</td>
+<td>
+0.98 <span class="wf-tdm-inv-muted">6.5% vs 6.6%</span>
+</td>
+</tr>
+<tr>
+<td>
+Freeway, all counties
+</td>
+<td>
+33
+</td>
+<td>
+0.98
+</td>
+<td>
+0.93 <span class="wf-tdm-inv-muted">6.0% vs 5.7%</span>
+</td>
+<td>
+0.94 <span class="wf-tdm-inv-muted">6.3% vs 6.1%</span>
+</td>
+</tr>
+<tr>
+<td>
+Off the freeways, Box Elder
+</td>
+<td>
+1
+</td>
+<td>
+1.08
+</td>
+<td>
+0.78 <span class="wf-tdm-inv-muted">6.4% vs 4.6%</span>
+</td>
+<td>
+0.86 <span class="wf-tdm-inv-muted">6.5% vs 5.2%</span>
+</td>
+</tr>
+<tr>
+<td>
+Off the freeways, Weber
+</td>
+<td>
+1
+</td>
+<td>
+1.16
+</td>
+<td>
+1.16 <span class="wf-tdm-inv-muted">5.2% vs 5.2%</span>
+</td>
+<td>
+4.36 <span class="wf-tdm-inv-muted">0.7% vs 2.7%</span>
+</td>
+</tr>
+<tr>
+<td>
+Off the freeways, Salt Lake
+</td>
+<td>
+18
+</td>
+<td>
+1.10
+</td>
+<td>
+0.58 <span class="wf-tdm-inv-muted">6.0% vs 3.2%</span>
+</td>
+<td>
+0.34 <span class="wf-tdm-inv-muted">1.4% vs 0.4%</span>
+</td>
+</tr>
+<tr>
+<td>
+Off the freeways, Utah
+</td>
+<td>
+27
+</td>
+<td>
+0.96
+</td>
+<td>
+0.84 <span class="wf-tdm-inv-muted">5.5% vs 4.9%</span>
+</td>
+<td>
+0.65 <span class="wf-tdm-inv-muted">2.2% vs 1.5%</span>
+</td>
+</tr>
+<tr>
+<td>
+Off the freeways, all counties
+</td>
+<td>
+47
+</td>
+<td>
+1.03
+</td>
+<td>
+0.72 <span class="wf-tdm-inv-muted">5.8% vs 4.0%</span>
+</td>
+<td>
+0.59 <span class="wf-tdm-inv-muted">1.8% vs 1.1%</span>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="where-the-state-route-gap-is-now" class="level3">
+<h3 class="anchored" data-anchor-id="where-the-state-route-gap-is-now">Where the state-route gap is now</h3>
+<p><strong>Salt Lake</strong>: the six state routes off the freeways with the largest HV shortfall</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+Route
+</th>
+<th>
+Model miles
+</th>
+<th>
+HV, model / target
+</th>
+<th>
+MD, model / target
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+SR-209
+</td>
+<td>
+18
+</td>
+<td>
+1 / 41 <span class="wf-tdm-inv-muted">0.03</span>
+</td>
+<td>
+17 / 17 <span class="wf-tdm-inv-muted">0.96</span>
+</td>
+</tr>
+<tr>
+<td>
+Bangerter Hwy (SR-154)
+</td>
+<td>
+24
+</td>
+<td>
+12 / 31 <span class="wf-tdm-inv-muted">0.40</span>
+</td>
+<td>
+62 / 86 <span class="wf-tdm-inv-muted">0.73</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-71
+</td>
+<td>
+22
+</td>
+<td>
+1 / 15 <span class="wf-tdm-inv-muted">0.09</span>
+</td>
+<td>
+22 / 41 <span class="wf-tdm-inv-muted">0.55</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-111
+</td>
+<td>
+11
+</td>
+<td>
+2 / 14 <span class="wf-tdm-inv-muted">0.14</span>
+</td>
+<td>
+4 / 13 <span class="wf-tdm-inv-muted">0.29</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-68
+</td>
+<td>
+27
+</td>
+<td>
+3 / 13 <span class="wf-tdm-inv-muted">0.21</span>
+</td>
+<td>
+24 / 76 <span class="wf-tdm-inv-muted">0.31</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-173
+</td>
+<td>
+10
+</td>
+<td>
+1 / 9 <span class="wf-tdm-inv-muted">0.06</span>
+</td>
+<td>
+6 / 14 <span class="wf-tdm-inv-muted">0.40</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Davis</strong>: the six state routes off the freeways with the largest HV shortfall</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+Route
+</th>
+<th>
+Model miles
+</th>
+<th>
+HV, model / target
+</th>
+<th>
+MD, model / target
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+SR-68
+</td>
+<td>
+8
+</td>
+<td>
+1 / 7 <span class="wf-tdm-inv-muted">0.11</span>
+</td>
+<td>
+2 / 6 <span class="wf-tdm-inv-muted">0.27</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-108
+</td>
+<td>
+9
+</td>
+<td>
+1 / 6 <span class="wf-tdm-inv-muted">0.12</span>
+</td>
+<td>
+2 / 12 <span class="wf-tdm-inv-muted">0.19</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-126
+</td>
+<td>
+8
+</td>
+<td>
+0 / 4 <span class="wf-tdm-inv-muted">0.04</span>
+</td>
+<td>
+1 / 10 <span class="wf-tdm-inv-muted">0.14</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-193
+</td>
+<td>
+9
+</td>
+<td>
+1 / 5 <span class="wf-tdm-inv-muted">0.21</span>
+</td>
+<td>
+2 / 9 <span class="wf-tdm-inv-muted">0.19</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-106
+</td>
+<td>
+9
+</td>
+<td>
+0 / 4 <span class="wf-tdm-inv-muted">0.02</span>
+</td>
+<td>
+0 / 6 <span class="wf-tdm-inv-muted">0.06</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-37
+</td>
+<td>
+6
+</td>
+<td>
+0 / 2 <span class="wf-tdm-inv-muted">0.03</span>
+</td>
+<td>
+0 / 4 <span class="wf-tdm-inv-muted">0.08</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Utah</strong>: the six state routes off the freeways with the largest HV shortfall</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+Route
+</th>
+<th>
+Model miles
+</th>
+<th>
+HV, model / target
+</th>
+<th>
+MD, model / target
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+US-89
+</td>
+<td>
+46
+</td>
+<td>
+3 / 14 <span class="wf-tdm-inv-muted">0.22</span>
+</td>
+<td>
+36 / 62 <span class="wf-tdm-inv-muted">0.58</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-198
+</td>
+<td>
+16
+</td>
+<td>
+0 / 7 <span class="wf-tdm-inv-muted">0.03</span>
+</td>
+<td>
+6 / 16 <span class="wf-tdm-inv-muted">0.35</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-73
+</td>
+<td>
+21
+</td>
+<td>
+2 / 7 <span class="wf-tdm-inv-muted">0.36</span>
+</td>
+<td>
+6 / 13 <span class="wf-tdm-inv-muted">0.49</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-68
+</td>
+<td>
+36
+</td>
+<td>
+2 / 7 <span class="wf-tdm-inv-muted">0.36</span>
+</td>
+<td>
+6 / 13 <span class="wf-tdm-inv-muted">0.50</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-265
+</td>
+<td>
+4
+</td>
+<td>
+1 / 4 <span class="wf-tdm-inv-muted">0.23</span>
+</td>
+<td>
+9 / 22 <span class="wf-tdm-inv-muted">0.42</span>
+</td>
+</tr>
+<tr>
+<td>
+Pioneer Crossing (SR-145)
+</td>
+<td>
+7
+</td>
+<td>
+0 / 3 <span class="wf-tdm-inv-muted">0.10</span>
+</td>
+<td>
+12 / 11 <span class="wf-tdm-inv-muted">1.08</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Weber</strong>: the six state routes off the freeways with the largest HV shortfall</p>
+<table class="wf-tdm-inv-table wf-tdm-inv-num">
+<thead>
+<tr>
+<th>
+Route
+</th>
+<th>
+Model miles
+</th>
+<th>
+HV, model / target
+</th>
+<th>
+MD, model / target
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+SR-97
+</td>
+<td>
+5
+</td>
+<td>
+1 / 14 <span class="wf-tdm-inv-muted">0.04</span>
+</td>
+<td>
+2 / 8 <span class="wf-tdm-inv-muted">0.22</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-203
+</td>
+<td>
+6
+</td>
+<td>
+3 / 10 <span class="wf-tdm-inv-muted">0.30</span>
+</td>
+<td>
+8 / 7 <span class="wf-tdm-inv-muted">1.08</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-79
+</td>
+<td>
+6
+</td>
+<td>
+4 / 9 <span class="wf-tdm-inv-muted">0.39</span>
+</td>
+<td>
+6 / 3 <span class="wf-tdm-inv-muted">1.91</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-26
+</td>
+<td>
+4
+</td>
+<td>
+3 / 7 <span class="wf-tdm-inv-muted">0.46</span>
+</td>
+<td>
+5 / 11 <span class="wf-tdm-inv-muted">0.49</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-39
+</td>
+<td>
+11
+</td>
+<td>
+5 / 7 <span class="wf-tdm-inv-muted">0.75</span>
+</td>
+<td>
+9 / 15 <span class="wf-tdm-inv-muted">0.59</span>
+</td>
+</tr>
+<tr>
+<td>
+SR-108
+</td>
+<td>
+4
+</td>
+<td>
+1 / 3 <span class="wf-tdm-inv-muted">0.29</span>
+</td>
+<td>
+2 / 5 <span class="wf-tdm-inv-muted">0.50</span>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-the-new-targets-show" class="level3">
+<h3 class="anchored" data-anchor-id="what-the-new-targets-show">What the new targets show</h3>
+<ul>
+<li><strong>The freeway classes now match.</strong> HPMS and model freeway centerline miles agree within 6.5 miles across the region. What is left is three short stretches the model codes as freeway and HPMS doesn’t count as limited access: Bangerter’s interchange section (3.8 miles), SR-201 west of MP 8.7 (2.5), and SR-92 (2.0). Together they carry about 24k MD and 11k HV AADT VMT, too little to move any check. Davis’s gap was the classes. Salt Lake’s is not.</li>
+<li><strong>All vehicles are on target.</strong> For the region, freeway is 1.00 and non-freeway 1.02. By county, only Davis non-freeway (0.86) and Utah non-freeway (1.14) are more than 6% off.</li>
+<li><strong>Trucks on freeways are a little high against HPMS, a little low against the counts.</strong> Against the adjusted targets, freeway MD is 1.05 and HV 1.14 (1.17 in Davis and Salt Lake). At the 33 freeway CCS stations, the model has 0.93 of the counted MD and 0.94 of the HV. The two disagree by 10–20% on the freeways. The counts are measured; the HPMS truck AADT is mostly factored.</li>
+<li><strong>Trucks off the freeways are short, and the scorecard flatters it.</strong> The scorecard’s non-freeway MD reads 0.88 only because it includes the model’s trucks on local-agency roads (283k MD, 44k HV), which have no target. On state routes alone, the model has 0.60 of the adjusted MD and 0.53 of the HV. At the 47 CCS stations off the freeways, it has 0.72 of the counted MD and 0.59 of the HV (Salt Lake HV 0.34). Both sources agree: too few trucks on state arterials, most of all heavy trucks in Salt Lake and Davis.</li>
+<li><strong>Some route targets look high.</strong> SR-209 in Salt Lake has an HV target of 41k against 17k MD, more combination trucks than single-unit on an arterial. A few route-level HPMS truck numbers like this are worth checking against UDOT’s counts before they are trusted. Davis has no CCS station off the freeways any more (its were all on Legacy and US-89), so its arterial targets have no count check.</li>
+</ul>
+</section>
 </section>
 <section id="next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="next-steps">Next Steps</h2>
