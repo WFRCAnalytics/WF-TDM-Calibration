@@ -1,9 +1,7 @@
-# I01.04-sensitivity: Practice Guide 3.6 sensitivity tests
+# C99-sensitivity: Practice Guide 3.6 sensitivity tests
 
-Each scenario changes one input from I01.04 (C94's calibration with the fixed final
-assignment) and is compared with `BASE` (I01.04 re-run unchanged in this set). Copied
-from `C94-sensitivity`, which ran nothing: the stock assignment's HOT toll bug would
-have made `HOTPRICE_P25` meaningless. Expected responses and ranges are in each YAML's
+Base year 2023. Each scenario changes one input from C99 and is compared with `BASE`
+(C99 re-run unchanged in this set). Expected responses and ranges are in each YAML's
 `expected:` and were committed before any test ran (Practice Guide 3.6, rule 1).
 
 | Scenario | Change | Ready to run |
@@ -18,9 +16,9 @@ have made `HOTPRICE_P25` meaningless. Expected responses and ranges are in each 
 | `GROWTH_DAYBREAK` | +10% households and jobs in one district | after step 3 |
 
 ```bash
-tdmcalib scenario validate --set I01.04-sensitivity
-tdmcalib scenario run --set I01.04-sensitivity --scenario BASE
-tdmcalib scenario run-set --set I01.04-sensitivity --only BASE,AOC_P25,AOC_M25,FARE_P25,HOTPRICE_P25,TELEWORK_P5
+tdmcalib scenario validate --set C99-sensitivity
+tdmcalib scenario run --set C99-sensitivity --scenario BASE
+tdmcalib scenario run-set --set C99-sensitivity --only BASE,AOC_P25,AOC_M25,FARE_P25,HOTPRICE_P25,TELEWORK_P5
 ```
 
 ## Inputs still to build
@@ -30,7 +28,7 @@ a network copy is excluded like the other master network files).
 
 1. **`Lin_2023_FR50/`**: copy the TDM's `1_Inputs/4_Transit/Lin_2023/`, then halve every
    `HEADWAY` value on the FrontRunner lines.
-2. **`WFv1000_MasterNet_20260430_sfac_cfac_I15DAVIS.net`**: copy I01.04's master network
+2. **`WFv1000_MasterNet_20260430_sfac_cfac_I15DAVIS.net`**: copy C99's master network
    and add one to the 2023 lane field on the I-15 links between Farmington (US-89) and
    the Salt Lake County line, both directions. Record the link list and the added
    lane-miles here (the elasticity's denominator).

@@ -236,7 +236,7 @@ they run. Schemas: `config/schemas/scenario_set.schema.json`, `scenario.schema.j
 |---|---|---|
 | `C94-needs` | C94 | Needs 2036/2046/2055 on the stock final assignment |
 | `I01.04-needs` | I01.04 | Needs 2036/2046/2055 on I01.04's setup (every final-assignment fix) |
-| `I01.04-sensitivity` | I01.04 | Practice Guide 3.6 sensitivity tests with expected ranges (see the set's `README.md`) |
+| `C99-sensitivity` | C99 | Practice Guide 3.6 sensitivity tests, base year with expected ranges (see the set's `README.md`) |
 
 ```bash
 tdmcalib scenario validate                               # schemas + merged override keys, every set (or --set S)
