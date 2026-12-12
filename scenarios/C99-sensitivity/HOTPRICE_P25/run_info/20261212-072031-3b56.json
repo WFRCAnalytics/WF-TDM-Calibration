@@ -1,0 +1,1813 @@
+{
+  "schema_version": 1,
+  "calib_run_id": "C99",
+  "run_id": "20261212-072031-3b56",
+  "status": "success",
+  "execution_mode": "cli",
+  "started_at": "2026-12-12T07:20:31.357867+00:00",
+  "finished_at": "2026-12-12T11:49:42.790117+00:00",
+  "framework_commit": "8b42a9b6857d07754f7a7c4cf56a0bca38a85a3d",
+  "tdm": {
+    "requested_ref": "7552535f4cc1e3bd9339c24420b4784809e34728",
+    "resolved_commit": "7552535f4cc1e3bd9339c24420b4784809e34728",
+    "resolved_tag": "calib/C98",
+    "branch": null,
+    "detached_head": true,
+    "dirty": false
+  },
+  "control_center": {
+    "baseline_file": "_ControlCenter - Base_2023.block",
+    "overrides": {
+      "UserName": "Bill Hereth",
+      "UserCompany": "WFRC",
+      "runId": "_",
+      "Run_vizTool": 0,
+      "CoresAvailable": 16,
+      "MasterPrefix": "../../../custom-tdm-inputs/WFv1000_MasterNet_20260430_sfac_cfac",
+      "SpdFactor": "SFAC_C98",
+      "CapFactor": "CFAC_C98",
+      "HOT_Toll_Min": 31,
+      "HOT_Toll_Max": 250
+    },
+    "rendered_path": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C99-sensitivity__HOTPRICE_P25\\_ControlCenter.block",
+    "driver_script": "M:\\GitHub\\WF-TDM-Calibration\\custom-tdm-scripts\\hail-mary\\__HailMary_resumable_CountyTripGen_SplitFwySpd_NoTAZMetrics_ConsistentGapCost.s",
+    "driver_script_override": false,
+    "start_at_label": "STEP0",
+    "start_at_override": false
+  },
+  "scenario_folder": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C99-sensitivity__HOTPRICE_P25",
+  "execution": {
+    "command": [
+      "cmd.exe",
+      "/c",
+      "M:\\GitHub\\WF-TDM-Calibration\\bin\\RunModel.bat",
+      "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C99-sensitivity__HOTPRICE_P25\\_ControlCenter.block",
+      "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C99-sensitivity__HOTPRICE_P25"
+    ],
+    "exit_code": 1,
+    "log_path": "M:\\GitHub\\WF-TDM-Calibration\\tdm\\Scenarios\\C99-sensitivity__HOTPRICE_P25\\logs\\orchestrator_invocation.log",
+    "status_source": "model_log",
+    "model_log": {
+      "outcome": "success",
+      "crashed_step": null,
+      "started_at": "2026-12-12,  00:20:39",
+      "finished_at": "2026-12-12,  04:41:44",
+      "run_time": "004:21:04",
+      "exit_code_mismatch": true
+    }
+  },
+  "outputs": {
+    "inventory_count": 923,
+    "inventory_total_bytes": 35581936368,
+    "curated": [
+      {
+        "relative_path": "0_InputProcessing/SE_File.dbf",
+        "size_bytes": 819526,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "68429ebd59fac8605c61f392dea1e1d0dae6d6b8de8dc99dc2ad583bf83ad1ca",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/SE_File.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/Joint_HHSize_Income_Worker.dbf",
+        "size_bytes": 1718622,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "a28fe620bd405f7be28492819b533d707424243ea3b230f28e4a35031769cb18",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/Joint_HHSize_Income_Worker.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/VO_HH1_IncLoHi_Worker_VehOwn.dbf",
+        "size_bytes": 490555,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "2a149f4cb9b2f3deead925421d47fd9d28f84527ae38344bd3be2b16900794a0",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/VO_HH1_IncLoHi_Worker_VehOwn.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/VO_HH2_IncLoHi_Worker_VehOwn.dbf",
+        "size_bytes": 492562,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "68b25f66948d9531357343c149a5b39cd292a1d50e2f32651141b8e3197ed42b",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/VO_HH2_IncLoHi_Worker_VehOwn.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/VO_HH3_IncLoHi_Worker_VehOwn.dbf",
+        "size_bytes": 488192,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "880eda7e013203434df59fcde89d8187a64e53ce4e5b18df0cf64299d12a5037",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/VO_HH3_IncLoHi_Worker_VehOwn.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/VO_HH4_IncLoHi_Worker_VehOwn.dbf",
+        "size_bytes": 488645,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "9ab0a06e8ce4aff47457163b085e108f63bb225d009fbacb86d442acc9842a83",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/VO_HH4_IncLoHi_Worker_VehOwn.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/VO_HH5_IncLoHi_Worker_VehOwn.dbf",
+        "size_bytes": 486838,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "d131c5d30f62fd7b16596ae4a1467a88dfd4a3344e90794079eb4e246d44420d",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/VO_HH5_IncLoHi_Worker_VehOwn.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/VO_HH6_IncLoHi_Worker_VehOwn.dbf",
+        "size_bytes": 487504,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "2ced573e0b79c3b1ba4f667099d1d61b2a979e208adb6fd658a63f2c58f0e257",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/VO_HH6_IncLoHi_Worker_VehOwn.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "1_HHDisag_AutoOwn/VO_HHSize_VehOwn.dbf",
+        "size_bytes": 506255,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "00f3d0739249b4d918f5ca64a0d781ebcecd3792cbe1f874d1cfec75be00be4e",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/VO_HHSize_VehOwn.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/_Stats - Distrib Loaded Net.csv",
+        "size_bytes": 6310,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "3bc684fe0afe41f49e3194def2fd8357358203886ffc96176290843c751ac9b4",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Stats - Distrib Loaded Net.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/_Stats - Distrib Trip Table.csv",
+        "size_bytes": 5787,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "64ee14677a959ca57d2cbff4ff11b876e1a0d84377bc9b0cb358e3b4adf79683",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Stats - Distrib Trip Table.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 9313108,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "a030f33a932c2625df6286d4c7fefe281b45f8d64aabd20c56d0cc1750c0f8c4",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__HBW.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 3983288,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBShp"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "729b08cdd2adceb4132a40272de8a2994c20cd19abc450b405fed70af11c1990",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__HBShp.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 9545769,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBOth"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "56bdbe75f80c72ef37065efa2ad016faefa1b25584501a5ead3f977d39c4c4d0",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__HBOth.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 2006507,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBSch_Pr"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "75421626a627c669ef36338df67ea3d218798c2ea5e363d96088084274312da8",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__HBSch_Pr.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 1677329,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBSch_Sc"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "854a8cb36086ded85402a82f125dea3342ca4629bd827b2c40b3e97e87dcff1b",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__HBSch_Sc.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 524015,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBC"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "4de0a9beba1307acf344fd2aa5319bfe653cbe9674e3a48ea2d95aea32a2f2f2",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__HBC.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 7848475,
+        "entry_type": "matrix",
+        "tabs": [
+          "NHBW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "52ec2d6f02eb2a408e877f61ebdbe0acc3e5ccb7f18141dbb2c3925191c1259e",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__NHBW.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 8149111,
+        "entry_type": "matrix",
+        "tabs": [
+          "NHBNW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "93ab3f148ea2104627afd4c4ac32f13a7e2c1baf26cc4cd8b739b94089006130",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__NHBNW.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 9050848,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_LT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "6cc25b9ebfa235dffcf7f13290351d6486343f4a56a47e9815da6ed3e746793c",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_LT.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 5339868,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_MD"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "978fa789b9a2182c8ac19ab713823800d0e75b1d9e8ef29946562b43893c1593",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_MD.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 1696157,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_HV"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "f9367fb6a90945834bc38097f0c72eff7e0fdb2a5b36f1ffa63f01f1379e7fba",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_HV.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 3580599,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_LT_D2D"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "da3626dd242bd20932a53ca360e439dd9f5cfb97dd5ac1361eb30b60efe59cb0",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_LT_D2D.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 4207678,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_LT_HnS"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "8efaaa1ea9ac0d20f92e7da5f049bd27c90921a703d31a2fb777f892bfee9fad",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_LT_HnS.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 7105323,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_LT_Lcl"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "946851b6f58eab5c8e3d5e5bdea2d27eca0176f1dc909efa3d28d33bf14ccb49",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_LT_Lcl.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 4347535,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_LT_Reg"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "48b36cb60f4ae33c33019f2c1c561a39663a768342823d36dcf41de52e1e06eb",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_LT_Reg.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 2227027,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_LT_LHl"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "4c77603b3c16d784005982964a1004fecf560c8532e5574496e6bc7107dc4813",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_LT_LHl.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 4869005,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_LT_Unk"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "b431cdbe4ca72dffc56dc124690ce162f7c26c6901be755d06b136b19598d4f0",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_LT_Unk.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 980675,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_MD_D2D"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "50e2ac321dd06dcd7fa6761ecb9de471e3ea875754b4dd5f0d074803a58989db",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_MD_D2D.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 2953649,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_MD_HnS"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "e88852d2c0855aa934ddaf9886a061e5df3e0769dd5a8b5e866a10482e270825",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_MD_HnS.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 4156543,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_MD_Lcl"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "465cd6625489d0b9432cf237f44bfb623fffd168dadb3c2a07a7a31080005a54",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_MD_Lcl.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 1188653,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_MD_Reg"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "b23b5a857f57c3a2d1eff23bdc5492fa3e666537b661e8bfcf41ab1989a0e2fc",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_MD_Reg.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 657443,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_MD_LHl"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "edb96070bbc3a0ebce455d31562d8932cfa9df48e7453d20dcb002e21f0fbb52",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_MD_LHl.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 1148123,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_MD_Unk"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "d77fe57d85b6fa3e0799497be84c7cb11e5f8a5d66d021c0440a368b5ac85ec8",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_MD_Unk.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 1017485,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_HV_D2D"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "12eb63e8c2860289d030af6b6c9a0a3ed415ef343bcf57b87b78127fa4fc9dcb",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_HV_D2D.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 758806,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_HV_HnS"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "a1daa9e768f2c9ccf7e656997a193f02ffbd0ac847dc4c8f20ef6040ff362d2c",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_HV_HnS.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 1435213,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_HV_Lcl"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "010c2e90999297dc569f219aa442571e0004d4560f90fe818958c5efa3b0f422",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_HV_Lcl.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 685954,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_HV_Reg"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "d777909b19cffb9c2e11124dc872fa114f93bb65ae770713d95cf9af9d1595ac",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_HV_Reg.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 648051,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_HV_LHl"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "a7b1b6ded4773a2ae0700c3c1fb80d3a1ceaf9bd735a6270218057d662de32d8",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_HV_LHl.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 858410,
+        "entry_type": "matrix",
+        "tabs": [
+          "II_HV_Unk"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "13fcd52f8eaa044e4e790c8573db90350efb974a5672984e41194501930186f3",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__II_HV_Unk.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 764262,
+        "entry_type": "matrix",
+        "tabs": [
+          "IX"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "0f4d9ed387a5ba0b07b218342bb9f3609bbb0a105711bf9869ed91a8cadd2615",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__IX.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 590808,
+        "entry_type": "matrix",
+        "tabs": [
+          "XI"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "c42bbdd5f25c75d4b1097e2ed3bab253750e0d35b45d58240523ba78eb42cced",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__XI.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 631049,
+        "entry_type": "matrix",
+        "tabs": [
+          "IX_MD"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "9cc9da8a8f74b23c3f543aac0d5e47cab5529487396658ac3dbb163362beb826",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__IX_MD.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 554914,
+        "entry_type": "matrix",
+        "tabs": [
+          "XI_MD"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "d7c1944d69d0ace44f8492aed6594f354ce4c5f6f802c119c93192b63ff09af4",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__XI_MD.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 643250,
+        "entry_type": "matrix",
+        "tabs": [
+          "IX_HV"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "230b74c9f532b1b4f71ac8df55577d89110f00c034b2aea855d0c45ed63eeb31",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__IX_HV.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/PA_AllPurp_GRAVITY.mtx",
+        "size_bytes": 561884,
+        "entry_type": "matrix",
+        "tabs": [
+          "XI_HV"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "6a8207e8af73bf1dbd114b5bd1681a2c5176d98d6696e1583bfcad1c75c37b74",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/PA_AllPurp_GRAVITY__XI_HV.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/pa_final.csv",
+        "size_bytes": 590941,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "ac2ade805d1ee269f325582ddaf5b0fec891715b848151dead96e995fb5e6db0",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/pa_final.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 37290278,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "9f78d3ff208df1365f046502eb55eb02c08d64fd490fa17b4e466949be26cf2f",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_Dist__HBW.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 36651402,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBShp"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "c7b2b5327fa516f80bc624a9c96e48c73710254aaf08b1d25e37182d99678ac8",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_Dist__HBShp.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 36624139,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBOth"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "ef6ee530d37f4058c3f1617d55d451b0a5aeb853b1227c0ce43d20eac0dc4cfb",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_Dist__HBOth.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 36627837,
+        "entry_type": "matrix",
+        "tabs": [
+          "NHBW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "9eead62096be1d2ce3721ead8eda2fe36d4b35c5c67dca84c1ae0ad0a79fe95e",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_Dist__NHBW.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 36617319,
+        "entry_type": "matrix",
+        "tabs": [
+          "NHBNW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "d7ceac7e9acec7776000264ac7f01cc764632969c11c4b5347b9f60a0022d257",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_Dist__NHBNW.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 37252302,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBS"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "1ce71c7ababd5a6df69a42fa08fef6d25905cdc7a880e81ad633c76ee0699c0f",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_Dist__HBS.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 37320636,
+        "entry_type": "matrix",
+        "tabs": [
+          "LT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "e3ac94a6a7854ced4c2b1f0b62a2d9a70be077405a7141e3879f08b6f3bc0539",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_Dist__LT.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 37314333,
+        "entry_type": "matrix",
+        "tabs": [
+          "MD"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "310b40cc1b5af1ffcad44460390be568c8bcc29bf2804fb987130c3b2592b6a6",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_Dist__MD.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 37359994,
+        "entry_type": "matrix",
+        "tabs": [
+          "HV"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "7da5608e3e278e56bd715fea18573c71aa37ac3d7028782418da090ef99395e3",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_Dist__HV.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_Dist.mtx",
+        "size_bytes": 1310087,
+        "entry_type": "matrix",
+        "tabs": [
+          "Ext"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "0e7a0db8bea8412114cf099e22f5e821e4feec16ec2d0917c8829338a24515af",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_Dist__Ext.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40552123,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "81f1408c10774476f742b87b8e9b0228ffca0e170006d0c85078cc85b6e2ada0",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_GC__HBW.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40221990,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBShp"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "a4737b5236f8efe6731f47be773b74af5bb95c3e7c17230808558a82a34fa2ec",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_GC__HBShp.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40257931,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBOth"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "b758a1e2444cfff9de4c9476fa19d7e1d5bead5d412270c05927b4ff5682693e",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_GC__HBOth.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40270939,
+        "entry_type": "matrix",
+        "tabs": [
+          "NHBW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "95a493e9a537dc0f9455022ad8bf5c441c7b7f4c7807b8ecec7d34e793e319a6",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_GC__NHBW.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40288116,
+        "entry_type": "matrix",
+        "tabs": [
+          "NHBNW"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "228e26a6b66663fa42bf6861ef310b0ab4f0f879600299f4926b54a549cea829",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_GC__NHBNW.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40943979,
+        "entry_type": "matrix",
+        "tabs": [
+          "HBS"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "0e29bdc1fe7e9c826308641ce386968d3190fe5596085648088cf028ab106a45",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_GC__HBS.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40329742,
+        "entry_type": "matrix",
+        "tabs": [
+          "LT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "0f03fca3e41962e5740a140f1adaadefc24a63cbf25da050bd57c03c108af1b6",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_GC__LT.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 40960829,
+        "entry_type": "matrix",
+        "tabs": [
+          "MD"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "abdfdb4cc8d55274573ebc95fd3271a26942f3b90d632cc014a4dc10d8fc2042",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_GC__MD.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 41074543,
+        "entry_type": "matrix",
+        "tabs": [
+          "HV"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "c48e656c848241b509061df7dd701454b57b7274889b98f19b122824fb5061f2",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_GC__HV.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/skm_DY_GC.mtx",
+        "size_bytes": 1340355,
+        "entry_type": "matrix",
+        "tabs": [
+          "Ext"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "23ca913995d10d135bb1a4d290d5622890e3a6b24c442838db7ab823696ca495",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_DY_GC__Ext.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/SumToDistricts/DISTLRG_PA_Gravity_AllPurp.csv",
+        "size_bytes": 490998,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "827bfeb268a3e8f42cd5bf2f22ac11e7b163029c69d94bf13db55971d1ce980e",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/DISTLRG_PA_Gravity_AllPurp.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/TLF/TLF_Cost.csv",
+        "size_bytes": 216812,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "283e98f23da56882ead9f7ff6a7594d6be13bda562aa391fbc4fa919aeb91a9e",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/TLF_Cost.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/TLF/TLF_Dist.csv",
+        "size_bytes": 108812,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "c9297fa9124fb2f73f50d1d81db22903ac80b95d84ff5a0348b8f609b193afd0",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/TLF_Dist.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "3_Distribute/TLF/TLF_Time.csv",
+        "size_bytes": 108812,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "874cb492928aa910a366d8ea22507780dfb8972421e046498a4ff727dae6961e",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/TLF_Time.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/1a_Skims/skm_d8_Ok.mtx",
+        "size_bytes": 2810709,
+        "entry_type": "matrix",
+        "tabs": [
+          "D8"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "1c114f7ec7feded55b7c68c63cc719152624f31d91dda812269a23b8f825cf71",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_d8_Ok.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/1a_Skims/skm_d8_Pk.mtx",
+        "size_bytes": 3021715,
+        "entry_type": "matrix",
+        "tabs": [
+          "D8"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "4334ec836e81d60248405a61d621906ccfffbf004ca47e85990daf13e85fb27e",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_d8_Pk.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/1a_Skims/skm_w8_Ok.mtx",
+        "size_bytes": 1132034,
+        "entry_type": "matrix",
+        "tabs": [
+          "D8"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "439eed4a5b3aa534d56e1a46e29c2ea46781c3885a39c864d6b45916029cbd47",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_w8_Ok.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/1a_Skims/skm_w8_Pk.mtx",
+        "size_bytes": 1329873,
+        "entry_type": "matrix",
+        "tabs": [
+          "D8"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "0b221f93b7fe714f2c1eb50a695866e1cee1d01a71cb5bb979f67274f8a08e38",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/skm_w8_Pk.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/2_DetailedTripMatrices/AllTrips_Ok.mtx",
+        "size_bytes": 3771238,
+        "entry_type": "matrix",
+        "tabs": [
+          "wCRT",
+          "dCRT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "8d5a1c96823412d9c9de2b4ecf64721a37694d609e62f772773aa823d55b83ea",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/AllTrips_Ok.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/2_DetailedTripMatrices/AllTrips_Pk.mtx",
+        "size_bytes": 4265030,
+        "entry_type": "matrix",
+        "tabs": [
+          "wCRT",
+          "dCRT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "f255417069decf726a7079fc828ef24d960332e1f4e5a756fa10de2229a217b0",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/AllTrips_Pk.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/2_DetailedTripMatrices/IMZ_TripTotals.csv",
+        "size_bytes": 139,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "767ac161a707d3347a759b4b404f3a1f3121e7b537e5c601e1ab3b95e5ff7cde",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/IMZ_TripTotals.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/3_TransitAssign/_transit_brding_summary_node.csv",
+        "size_bytes": 12320081,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "822729b9085c78421490e5a7d64ab48e088a6d651ac60778b8f5fc2377bf3b3e",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_transit_brding_summary_node.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/3_TransitAssign/_transit_rider_summary_link.csv",
+        "size_bytes": 20996391,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "3d0b307ec6c2bf67e9c6836022eee32a24c084d16f326bad5c62520566d212e4",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_transit_rider_summary_link.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/4_Shares/_RegionShares_Ok.csv",
+        "size_bytes": 8544,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "5c72aee17e9d7a03c25f8083f677c20ccf9d5d62bfbb8445c03aca2ad400d2e9",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_RegionShares_Ok.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/4_Shares/_RegionShares_Pk.csv",
+        "size_bytes": 8540,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "ea5b564e2ca9b7dfa776d5314a8d97e0bac7910d98ccfdd01fdfe101fe3e917d",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_RegionShares_Pk.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "4_ModeChoice/5_DistrictSummary/DISTLRG_PA_AllPurp.csv",
+        "size_bytes": 121815,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "c052d4990e2f3a5b04e5e553957b1042011d0f401b62f826f7cd7c709a25cf84",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/DISTLRG_PA_AllPurp.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "5_AssignHwy/0_ConvergeReports/_Stats - Final Assign.csv",
+        "size_bytes": 25984,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "b132bad323b14c05637c6ee44acd5b65fceccd8644bfd378366929a7eb86aa9d",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Stats - Final Assign.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "5_AssignHwy/2b_Shapefiles/_Summary.dbf",
+        "size_bytes": 6597023,
+        "entry_type": "datafile",
+        "columns": [
+          "A",
+          "B",
+          "SEGID",
+          "LINKID",
+          "STREET",
+          "DISTANCE",
+          "FT",
+          "FTCLASS",
+          "ATYPENAME",
+          "CO_NAME",
+          "LANES",
+          "FF_SPD",
+          "SFAC",
+          "CFAC",
+          "DY_VOL",
+          "DY_SPD",
+          "AM_CAP",
+          "MD_CAP",
+          "PM_CAP",
+          "EV_CAP",
+          "AM_VC",
+          "MD_VC",
+          "PM_VC",
+          "EV_VC"
+        ],
+        "sha256": "2de411b9b3b2050796753f3cfc2bc60f0bdf09f5a5703465f8c04147067152ae",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Summary_filtered.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "5_AssignHwy/4_Summaries/_Summary_Screenline.csv",
+        "size_bytes": 8848,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "380bd826c25656419582d5f0de0f3399ec71934dc8ec312787d5de124cf908e2",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Summary_Screenline.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "5_AssignHwy/4_Summaries/_Summary_SEGID.csv",
+        "size_bytes": 7969921,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "979ba9bf9bd191854dcb8dc40053e745b4067324e5e4ec7711ecf23c9e53f651",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Summary_SEGID.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "5_AssignHwy/4_Summaries/_Summary_SEGID_Detailed.csv",
+        "size_bytes": 49664981,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "4aafd0a99d0c8a4e8e8fa7390dc087bb1bc258df47baf375da181687643daa74",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Summary_SEGID_Detailed.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "5_AssignHwy/5_FinalNetSkims/Skm_AM.mtx",
+        "size_bytes": 75844390,
+        "entry_type": "matrix",
+        "tabs": [
+          "GP_Dist",
+          "GP_IVT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "f20fadec1c8dda968f2505e9792adbfc4dba54890c9925e1f12aad35dc9a6068",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/Skm_AM.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "5_AssignHwy/5_FinalNetSkims/Skm_EV.mtx",
+        "size_bytes": 75499398,
+        "entry_type": "matrix",
+        "tabs": [
+          "GP_Dist",
+          "GP_IVT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "686416269f7a4d2aeb8a2d81b99c01c575bf7ba670d66f039848b3f8e089bbf2",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/Skm_EV.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "5_AssignHwy/5_FinalNetSkims/Skm_MD.mtx",
+        "size_bytes": 75781280,
+        "entry_type": "matrix",
+        "tabs": [
+          "GP_Dist",
+          "GP_IVT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "2775ef9b62f70f3d84b12d7a75bd67f68f86c6a9258646bcc3cb48866b591275",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/Skm_MD.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "5_AssignHwy/5_FinalNetSkims/Skm_PM.mtx",
+        "size_bytes": 76863674,
+        "entry_type": "matrix",
+        "tabs": [
+          "GP_Dist",
+          "GP_IVT"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "fe69a056e55a30ffaac198ff25660563ce257824eac3a3ddbda93fb9bdf255cf",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/Skm_PM.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "_Log/py_LogFile - mc_HBW_dest_choice.txt",
+        "size_bytes": 2521,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "eb0ec2ce4464bc7a056901a25644aa7a18095d93251f0f618ac84a6f90b9ca9c",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/py_LogFile - mc_HBW_dest_choice.txt",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 1 - AM.csv",
+        "size_bytes": 1401,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "e9a4ae4a9313f9af2d180095522f40b7c7a53b7dfe3710158829476f5024927c",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 1 - AM.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 1 - EV.csv",
+        "size_bytes": 366,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "731483053fb36d92d3cb1acf0bc22353cc41e1293cd038c7712238890e4889eb",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 1 - EV.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 1 - MD.csv",
+        "size_bytes": 780,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "58cefffcc3273c234265b817a7b82473c0460aef67c0c67acc6eccf9cf7f8372",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 1 - MD.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 1 - PM.csv",
+        "size_bytes": 2229,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "2ab22fdb4ea883ee19b2c42178b6c2c951be995b5b1b09cb0897a2958f60caef",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 1 - PM.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 2 - AM.csv",
+        "size_bytes": 1194,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "0d123dea18321ecd5915175e289c5ae3239da9d0099e6b7256b184a5f5431f08",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 2 - AM.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 2 - EV.csv",
+        "size_bytes": 366,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "1c9e4e58f1067d6f1837ea599a31c961e28acf80e46d8358891ec160ad1f7ce7",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 2 - EV.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 2 - MD.csv",
+        "size_bytes": 573,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "2302c105666c2e60d7f939572671fb36a9bb6687ccbd9197e268355a03562c16",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 2 - MD.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 2 - PM.csv",
+        "size_bytes": 1608,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "c4b776689429f09e9e6f55f4244f624d17cb89320930bf7ad8d078ff4186526c",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 2 - PM.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 3 - AM.csv",
+        "size_bytes": 4092,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "cc89f4396289a3c8791f717c33d9c11b7ba33464ca752de36d45f649fef080e2",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 3 - AM.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 3 - EV.csv",
+        "size_bytes": 366,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "491035905fb8221c80e705953b799ab007bbfb378df1de69da61e31fdc7d2dfb",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 3 - EV.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 3 - MD.csv",
+        "size_bytes": 1401,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "acfbdb79e39abbfa22903382892f0ad80ca71aafbb4f3db4e8ea7be870306ad9",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 3 - MD.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 3 - PM.csv",
+        "size_bytes": 4920,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "83960382173666dccc37f54d648a857fe3bdb559841ce7712b4b6f9ae3dc5cce",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 3 - PM.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 4 - AM.csv",
+        "size_bytes": 12993,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "924614a79311f4a687408b7ad08194e18d4810a46ba7ee312336877457ed9862",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 4 - AM.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 4 - EV.csv",
+        "size_bytes": 573,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "4faf371c06e1d2b84d8fcda5c4b43ab77bcf30649ce36642ece327e01480d931",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 4 - EV.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 4 - MD.csv",
+        "size_bytes": 4920,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "931d97a77a797ec946cfc6b951b2784414e72e1dd13180089a444b45ad8c7742",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 4 - MD.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/_Convergence - FB 4 - PM.csv",
+        "size_bytes": 15477,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "d72d8174a427753e539517388dd88df0c731dcebf7b936ce53feaa4704cdccd5",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_Convergence - FB 4 - PM.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/pa_HBW_0veh_hi.mtx",
+        "size_bytes": 907047,
+        "entry_type": "matrix",
+        "tabs": [
+          "trips"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "785c1fe855099727f2665274f5847f5130f632521e2e950defe08986fcd1c6c8",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/pa_HBW_0veh_hi.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/pa_HBW_0veh_lo.mtx",
+        "size_bytes": 833143,
+        "entry_type": "matrix",
+        "tabs": [
+          "trips"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "ca0d1153f1d3867080ea37f2f69cbedbd404f6688f45ed60342739c143cca449",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/pa_HBW_0veh_lo.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/pa_HBW_1veh_hi.mtx",
+        "size_bytes": 4031778,
+        "entry_type": "matrix",
+        "tabs": [
+          "trips"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "5bcad5c285084d98428fac0a9c42396ea6126b13017e6df2e8dec78db9baac05",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/pa_HBW_1veh_hi.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/pa_HBW_1veh_lo.mtx",
+        "size_bytes": 3904934,
+        "entry_type": "matrix",
+        "tabs": [
+          "trips"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "148d8676e559bb6e6c5ca25d783979c5859f485dfd2fe05624f3d3141ff64023",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/pa_HBW_1veh_lo.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/pa_HBW_2veh_hi_noXI.mtx",
+        "size_bytes": 8613072,
+        "entry_type": "matrix",
+        "tabs": [
+          "trips"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "1116a31f2d1a879b80184db15d1fb926b2f009f57c754415db5ea5fe4e3c295b",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/pa_HBW_2veh_hi_noXI.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/4_ModeChoice/pa_HBW_2veh_lo_noXI.mtx",
+        "size_bytes": 4142040,
+        "entry_type": "matrix",
+        "tabs": [
+          "trips"
+        ],
+        "format": "omx",
+        "source_format": "mtx",
+        "sha256": "27bbb066c3cdb6d3ab0353cd0b94ad6bd578d404254c0c9a7699014dbfd01d1c",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/pa_HBW_2veh_lo_noXI.omx",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/5_AssignHwy/Screenline_Segment_Lookup.csv",
+        "size_bytes": 4352,
+        "entry_type": "datafile",
+        "columns": null,
+        "sha256": "51e95e40db4d4d88e1b878e0341d43023d8a9b045efa8a4682f7c2c8e1211f83",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/Screenline_Segment_Lookup.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "tdm:1_Inputs/0_GlobalData/4_ModeChoice/coeffs/mc_constants.csv",
+        "entry_type": "mc_constants",
+        "size_bytes": 7479,
+        "sha256": "094ff68f17b63e388e4370e3e2a5d1b070c752a80a26e708d7ab6241ebabe885",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/mc_constants.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "tdm:1_Inputs/0_GlobalData/4_ModeChoice/coeffs/mc_coefficients.csv",
+        "entry_type": "mc_constants",
+        "size_bytes": 2533,
+        "sha256": "3676c1fb3c2ec1365dd1a4670e6c9bbd8053b3675307632af4520f6a2fe22673",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/mc_coefficients.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "tdm:1_Inputs/0_GlobalData/4_ModeChoice/coeffs/mc_nesting.csv",
+        "entry_type": "mc_constants",
+        "size_bytes": 190,
+        "sha256": "4ca79424d4c627299e964524bae56eb423a88ac0e39b0d6b209b746b36507d8c",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/mc_nesting.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/5_AssignHwy/tmp_<period>.net:_HOT_Tolls - Final Assign.csv",
+        "entry_type": "hot_tolls",
+        "size_bytes": 12995,
+        "sha256": "036624436bfaf8315a375dbb6a77a283ad6f200fa2f766bf00a612ef069711f3",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_HOT_Tolls - Final Assign.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/*_tmp.net:_RampPen - By Stage.csv",
+        "entry_type": "ramp_penalties",
+        "size_bytes": 126016,
+        "sha256": "8f3dcf3b34cea7e28be11ee9844285a47fbe77ca9a984d2688c34c0e3953cae5",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_RampPen - By Stage.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "Temp/3_Distribute/<n>_tmp.net:_HOT_Tolls - Feedback Loop.csv",
+        "entry_type": "fb_tolls",
+        "size_bytes": 5354,
+        "sha256": "c7ed1c49f34ba32cf2d770f3acdb1051a814dcdfcadfe6fb543e1b17ab20048a",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_HOT_Tolls - Feedback Loop.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "0_InputProcessing/c_Hwy*.dbf:_HOT_Links.csv",
+        "entry_type": "hot_links",
+        "size_bytes": 34689,
+        "sha256": "624ef8094c04c82e00ca1bd2fdd6070c38da3fc460e94f86675d78ee8d8b0b2f",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_staging/_HOT_Links.csv",
+        "committed": false
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 1 - AM.csv",
+        "entry_type": "promoted",
+        "size_bytes": 1401,
+        "sha256": "e9a4ae4a9313f9af2d180095522f40b7c7a53b7dfe3710158829476f5024927c",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 1 - AM.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 1 - EV.csv",
+        "entry_type": "promoted",
+        "size_bytes": 366,
+        "sha256": "731483053fb36d92d3cb1acf0bc22353cc41e1293cd038c7712238890e4889eb",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 1 - EV.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 1 - MD.csv",
+        "entry_type": "promoted",
+        "size_bytes": 780,
+        "sha256": "58cefffcc3273c234265b817a7b82473c0460aef67c0c67acc6eccf9cf7f8372",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 1 - MD.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 1 - PM.csv",
+        "entry_type": "promoted",
+        "size_bytes": 2229,
+        "sha256": "2ab22fdb4ea883ee19b2c42178b6c2c951be995b5b1b09cb0897a2958f60caef",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 1 - PM.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 2 - AM.csv",
+        "entry_type": "promoted",
+        "size_bytes": 1194,
+        "sha256": "0d123dea18321ecd5915175e289c5ae3239da9d0099e6b7256b184a5f5431f08",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 2 - AM.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 2 - EV.csv",
+        "entry_type": "promoted",
+        "size_bytes": 366,
+        "sha256": "1c9e4e58f1067d6f1837ea599a31c961e28acf80e46d8358891ec160ad1f7ce7",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 2 - EV.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 2 - MD.csv",
+        "entry_type": "promoted",
+        "size_bytes": 573,
+        "sha256": "2302c105666c2e60d7f939572671fb36a9bb6687ccbd9197e268355a03562c16",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 2 - MD.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 2 - PM.csv",
+        "entry_type": "promoted",
+        "size_bytes": 1608,
+        "sha256": "c4b776689429f09e9e6f55f4244f624d17cb89320930bf7ad8d078ff4186526c",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 2 - PM.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 3 - AM.csv",
+        "entry_type": "promoted",
+        "size_bytes": 4092,
+        "sha256": "cc89f4396289a3c8791f717c33d9c11b7ba33464ca752de36d45f649fef080e2",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 3 - AM.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 3 - EV.csv",
+        "entry_type": "promoted",
+        "size_bytes": 366,
+        "sha256": "491035905fb8221c80e705953b799ab007bbfb378df1de69da61e31fdc7d2dfb",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 3 - EV.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 3 - MD.csv",
+        "entry_type": "promoted",
+        "size_bytes": 1401,
+        "sha256": "acfbdb79e39abbfa22903382892f0ad80ca71aafbb4f3db4e8ea7be870306ad9",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 3 - MD.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 3 - PM.csv",
+        "entry_type": "promoted",
+        "size_bytes": 4920,
+        "sha256": "83960382173666dccc37f54d648a857fe3bdb559841ce7712b4b6f9ae3dc5cce",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 3 - PM.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 4 - AM.csv",
+        "entry_type": "promoted",
+        "size_bytes": 12993,
+        "sha256": "924614a79311f4a687408b7ad08194e18d4810a46ba7ee312336877457ed9862",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 4 - AM.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 4 - EV.csv",
+        "entry_type": "promoted",
+        "size_bytes": 573,
+        "sha256": "4faf371c06e1d2b84d8fcda5c4b43ab77bcf30649ce36642ece327e01480d931",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 4 - EV.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 4 - MD.csv",
+        "entry_type": "promoted",
+        "size_bytes": 4920,
+        "sha256": "931d97a77a797ec946cfc6b951b2784414e72e1dd13180089a444b45ad8c7742",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 4 - MD.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Convergence - FB 4 - PM.csv",
+        "entry_type": "promoted",
+        "size_bytes": 15477,
+        "sha256": "d72d8174a427753e539517388dd88df0c731dcebf7b936ce53feaa4704cdccd5",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Convergence - FB 4 - PM.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_HOT_Links.csv",
+        "entry_type": "promoted",
+        "size_bytes": 34689,
+        "sha256": "624ef8094c04c82e00ca1bd2fdd6070c38da3fc460e94f86675d78ee8d8b0b2f",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_HOT_Links.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_HOT_Tolls - Feedback Loop.csv",
+        "entry_type": "promoted",
+        "size_bytes": 5354,
+        "sha256": "c7ed1c49f34ba32cf2d770f3acdb1051a814dcdfcadfe6fb543e1b17ab20048a",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_HOT_Tolls - Feedback Loop.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_HOT_Tolls - Final Assign.csv",
+        "entry_type": "promoted",
+        "size_bytes": 12995,
+        "sha256": "036624436bfaf8315a375dbb6a77a283ad6f200fa2f766bf00a612ef069711f3",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_HOT_Tolls - Final Assign.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_RampPen - By Stage.csv",
+        "entry_type": "promoted",
+        "size_bytes": 126016,
+        "sha256": "8f3dcf3b34cea7e28be11ee9844285a47fbe77ca9a984d2688c34c0e3953cae5",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_RampPen - By Stage.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_RegionShares_Ok.csv",
+        "entry_type": "promoted",
+        "size_bytes": 8544,
+        "sha256": "5c72aee17e9d7a03c25f8083f677c20ccf9d5d62bfbb8445c03aca2ad400d2e9",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_RegionShares_Ok.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_RegionShares_Pk.csv",
+        "entry_type": "promoted",
+        "size_bytes": 8540,
+        "sha256": "ea5b564e2ca9b7dfa776d5314a8d97e0bac7910d98ccfdd01fdfe101fe3e917d",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_RegionShares_Pk.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Stats - Distrib Loaded Net.csv",
+        "entry_type": "promoted",
+        "size_bytes": 6310,
+        "sha256": "3bc684fe0afe41f49e3194def2fd8357358203886ffc96176290843c751ac9b4",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Stats - Distrib Loaded Net.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Stats - Distrib Trip Table.csv",
+        "entry_type": "promoted",
+        "size_bytes": 5787,
+        "sha256": "64ee14677a959ca57d2cbff4ff11b876e1a0d84377bc9b0cb358e3b4adf79683",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Stats - Distrib Trip Table.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Stats - Final Assign.csv",
+        "entry_type": "promoted",
+        "size_bytes": 25984,
+        "sha256": "b132bad323b14c05637c6ee44acd5b65fceccd8644bfd378366929a7eb86aa9d",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Stats - Final Assign.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/_Summary_Screenline.csv",
+        "entry_type": "promoted",
+        "size_bytes": 8848,
+        "sha256": "380bd826c25656419582d5f0de0f3399ec71934dc8ec312787d5de124cf908e2",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/_Summary_Screenline.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/DISTLRG_PA_AllPurp.csv",
+        "entry_type": "promoted",
+        "size_bytes": 121815,
+        "sha256": "c052d4990e2f3a5b04e5e553957b1042011d0f401b62f826f7cd7c709a25cf84",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/DISTLRG_PA_AllPurp.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/DISTLRG_PA_Gravity_AllPurp.csv",
+        "entry_type": "promoted",
+        "size_bytes": 490998,
+        "sha256": "827bfeb268a3e8f42cd5bf2f22ac11e7b163029c69d94bf13db55971d1ce980e",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/DISTLRG_PA_Gravity_AllPurp.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/IMZ_TripTotals.csv",
+        "entry_type": "promoted",
+        "size_bytes": 139,
+        "sha256": "767ac161a707d3347a759b4b404f3a1f3121e7b537e5c601e1ab3b95e5ff7cde",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/IMZ_TripTotals.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/mc_coefficients.csv",
+        "entry_type": "promoted",
+        "size_bytes": 2533,
+        "sha256": "3676c1fb3c2ec1365dd1a4670e6c9bbd8053b3675307632af4520f6a2fe22673",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/mc_coefficients.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/mc_constants.csv",
+        "entry_type": "promoted",
+        "size_bytes": 7479,
+        "sha256": "094ff68f17b63e388e4370e3e2a5d1b070c752a80a26e708d7ab6241ebabe885",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/mc_constants.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/mc_nesting.csv",
+        "entry_type": "promoted",
+        "size_bytes": 190,
+        "sha256": "4ca79424d4c627299e964524bae56eb423a88ac0e39b0d6b209b746b36507d8c",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/mc_nesting.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/py_LogFile - mc_HBW_dest_choice.txt",
+        "entry_type": "promoted",
+        "size_bytes": 2521,
+        "sha256": "eb0ec2ce4464bc7a056901a25644aa7a18095d93251f0f618ac84a6f90b9ca9c",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/py_LogFile - mc_HBW_dest_choice.txt",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/Screenline_Segment_Lookup.csv",
+        "entry_type": "promoted",
+        "size_bytes": 4352,
+        "sha256": "51e95e40db4d4d88e1b878e0341d43023d8a9b045efa8a4682f7c2c8e1211f83",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/Screenline_Segment_Lookup.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/TLF_Cost.csv",
+        "entry_type": "promoted",
+        "size_bytes": 216812,
+        "sha256": "283e98f23da56882ead9f7ff6a7594d6be13bda562aa391fbc4fa919aeb91a9e",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/TLF_Cost.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/TLF_Dist.csv",
+        "entry_type": "promoted",
+        "size_bytes": 108812,
+        "sha256": "c9297fa9124fb2f73f50d1d81db22903ac80b95d84ff5a0348b8f609b193afd0",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/TLF_Dist.csv",
+        "committed": true
+      },
+      {
+        "relative_path": "_staging/TLF_Time.csv",
+        "entry_type": "promoted",
+        "size_bytes": 108812,
+        "sha256": "874cb492928aa910a366d8ea22507780dfb8972421e046498a4ff727dae6961e",
+        "repo_path": "scenarios/C99-sensitivity/HOTPRICE_P25/TLF_Time.csv",
+        "committed": true
+      }
+    ]
+  },
+  "error": null,
+  "general_parameters": {
+    "overrides": {
+      "calibFac_tg_prod_WE_HBW": 1.15,
+      "calibFac_tg_prod_WE_NHBW": 1.15,
+      "calibFac_tg_prod_WE_NHBNW": 1.1,
+      "calibFac_tg_prod_WE_HBOth": 0.9,
+      "calibFac_tg_prod_WE_HBShp": 0.9,
+      "calibFac_ff_spd_Expwy": 0.94,
+      "calibFac_ff_spd_Fwy": 0.9,
+      "BE_FwyTruckCostFac": 1,
+      "BE_NonFwyTruckCostFac": 1,
+      "BE_RampTruckPenAdd": 0,
+      "DA_FwyTruckCostFac": 1,
+      "DA_NonFwyTruckCostFac": 1,
+      "DA_RampTruckPenAdd": 0,
+      "SL_FwyTruckCostFac": 1,
+      "SL_NonFwyTruckCostFac": 1,
+      "SL_RampTruckPenAdd": 0,
+      "UT_FwyTruckCostFac": 1,
+      "UT_NonFwyTruckCostFac": 1,
+      "UT_RampTruckPenAdd": 0,
+      "WE_FwyTruckCostFac": 1,
+      "WE_NonFwyTruckCostFac": 1,
+      "WE_RampTruckPenAdd": 0
+    }
+  },
+  "raw_archive": {
+    "status": "skipped",
+    "reason": "raw_archive_dir not set in config/local.yaml"
+  },
+  "scenario": {
+    "set_id": "C99-sensitivity",
+    "scenario_id": "HOTPRICE_P25",
+    "kind": "sensitivity",
+    "base_run": "C99"
+  }
+}
